@@ -1,0 +1,31 @@
+// 가벼운 점검(의존성 없음, 1분 안) — 냥이점집 marketing/instagram/due.mjs 와 같은 구조(2026-12-05 클라우드 이전 초안)
+// 보관함(cruise-queue 브랜치)의 날짜별 JSON 만 읽고 "지금 무거운 일을 할 필요가 있나"를 GitHub 출력으로 알린다.
+//   find=1     앞으로 7일 중 정보 파일(편)이 정해지지 않은 날이 있다 → 찾기·쓰기·검사(B, Gemini 무료)
+//   make=1     오늘·내일 편 중 아직 영상이 안 만들어진 편이 있다 → 만들기(렌더)
+//   publish=1  만들어진 편 중 올릴 시간이 됐는데 안 올린 편이 있다 → 올리기(지금은 연습 모드: 기록만)
+//   empty=1    23시가 넘었는데 오늘 만들어진 편이 0 이다 → 빨간 실패로 알림
+// 보관함 한 날 = [{ slot:"morning"|"evening", time:"HH:MM", data_file, status:"planned"|"made"|"posted"|"held", release, made_at, posted_at, note }]
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
+const QUEUE = process.env.CRUISE_QUEUE || path.join(path.dirname(fileURLToPath(import.meta.url)), "queue");
+export const DEADLINE = { morning: "19:30", evening: "23:59" };
+
+export function seoulNow() {
+  const p = Object.fromEntries(new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Seoul", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).formatToParts(new Date()).map((x) => [x.type, x.value]));
+  return { date: `${p.year}-${p.month}-${p.day}`, time: `${p.hour}:${p.minute}` };
+}
+export const addDays = (date, n) => { const d = new Date(`${date}T00:00:00Z`); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
+export const readDay = (date) => { try { return JSON.parse(fs.readFileSync(path.join(QUEUE, `${date}.json`), "utf8")); } catch { return null; } };
+
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  const now = seoulNow(), today = readDay(now.date) ?? [], tomorrow = readDay(addDays(now.date, 1)) ?? [];
+  const find = Array.from({ length: 7 }, (_, i) => addDays(now.date, i)).some((d) => !readDay(d));
+  const make = [...today, ...tomorrow].some((e) => e.status === "planned");
+  const publish = today.some((e) => e.status === "made" && e.time <= now.time && now.time <= (DEADLINE[e.slot] ?? "23:59"));
+  const empty = now.time >= "23:00" && !today.some((e) => e.status === "made" || e.status === "posted");
+  const out = { find: +find, make: +make, publish: +publish, empty: +empty };
+  console.log(`${now.date} ${now.time} 점검: ${JSON.stringify(out)}`);
+  if (process.env.GITHUB_OUTPUT) fs.appendFileSync(process.env.GITHUB_OUTPUT, Object.entries(out).map(([k, v]) => `${k}=${v}`).join("\n") + "\n");
+}

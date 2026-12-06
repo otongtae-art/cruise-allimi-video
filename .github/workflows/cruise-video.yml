@@ -1,0 +1,138 @@
+# 크루즈알리미 영상 자동 제작 — 초안(2026-12-05, 공개 저장소에 올림 2026-12-07).
+# 대표 결정(2026-12-05): 목소리 = 대표 목소리(CosyVoice, 러너 CPU) + **공개 저장소**(무료 무제한, 4코어).
+# 구조는 냥이점집 arcana/.github/workflows/instagram.yml 과 같다:
+#   1) check: 하루 여러 번 보관함 JSON 만 읽는 가벼운 점검(cloud/due.mjs, 1분 안). 시간대마다 두 번 기회(17·47분).
+#   2) run:   할 일이 있을 때만 — 찾기·선별·쓰기(Gemini 무료) → 검사기(연습 모드) → 만들기(목소리·렌더) → 올리기(지금은 연습 모드: 기록만).
+# 보관함·장부는 cruise-queue 브랜치(JSON, 커밋에 [skip ci]). 공개되는 것: 코드, 공식 자료 정리 장부, 대기열.
+#   **사람 관련 기록(DM 발송·댓글 단 사람)은 이 저장소에 절대 남기지 않는다** — 인스타 세션 쪽(비공개)에서만.
+# 영상·표지·카드는 저장소에 넣지 않고 릴리스(cruise-<날짜>-<칸>)에 붙인다.
+#
+# 필요한 설정(Settings → Secrets and variables → Actions)
+#   Secrets:   GEMINI_API_KEY   B 찾기·쓰기(무료 등급)
+#              VOICE_KEY        목소리 견본 잠금 암호(긴 무작위 문자열). 견본은 voice-prompt.enc(AES-256, openssl) 로만 릴리스에 둔다
+#              (게시 단계를 켤 때) 인스타·유튜브 토큰 — 지금은 넣지 않는다
+#   Variables: CRUISE_PUBLISH   1 이면 실제 게시. 비우면 연습 모드(기본)
+# 재료(릴리스 'assets-v1' 에 한 번 올려 두고 받는다):
+#   sources-graded.tar   색 맞춘 자료화면(Pexels License — 재배포 금지 조항: 원본 그대로 묶음 배포는 피하고, 4.2초 조각·보정본만)
+#   voice-prompt.enc     대표 목소리 견본(prompt.wav·prompt.txt 를 tar 로 묶어 VOICE_KEY 로 잠근 것). 원본은 어디에도 올리지 않는다
+# 공개 저장소 주의: 포크에서 온 PR 실행에는 Secrets 가 전달되지 않는다(GitHub 기본). pull_request_target 은 쓰지 않는다.
+name: cruise-video
+on:
+  # 예약은 cloud/run.mjs 를 다 쓰고 연습 모드 한 편 시험이 끝난 뒤에 켠다(2026-12-07). 지금은 수동 실행만.
+  # schedule:
+  #   - cron: "17,47 22,23,0,1,10,11 * * *"   # 한국 07~10시 · 19~20시대에 30분마다
+  #   - cron: "47 3,6,13 * * *"
+  workflow_dispatch:
+    inputs:
+      step:
+        description: "find | make | publish | all (비우면 check 결과대로)"
+        required: false
+permissions:
+  contents: write
+concurrency: cruise-video
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      find: ${{ steps.due.outputs.find }}
+      make: ${{ steps.due.outputs.make }}
+      publish: ${{ steps.due.outputs.publish }}
+    env:
+      CRUISE_QUEUE: ${{ github.workspace }}/queue
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          sparse-checkout: cloud
+      - name: 보관함 가져오기
+        run: |
+          if git ls-remote --exit-code --heads origin cruise-queue >/dev/null; then
+            git clone --depth 1 --branch cruise-queue "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" queue
+          else mkdir queue; fi
+      - id: due
+        run: node cloud/due.mjs
+      - if: steps.due.outputs.empty == '1'
+        run: echo "::error::오늘 만들어진 크루즈 편이 0 이에요" && exit 1
+
+  run:
+    needs: check
+    if: needs.check.outputs.find == '1' || needs.check.outputs.make == '1' || needs.check.outputs.publish == '1' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    env:
+      CRUISE_QUEUE: ${{ github.workspace }}/queue
+      HYPERFRAMES_NO_TELEMETRY: "1"
+      CHROME: /usr/bin/google-chrome
+      PYTHON: python3
+      CRUISE_CPU_THREADS: "4"
+      CRUISE_STT_MODEL: large-v3       # CPU 4코어 측정: small·medium 은 숫자를 잘못 들어 맞는 목소리도 떨어뜨림 → large-v3(7줄 164초, 숫자 전부 맞음)
+    steps:
+      - uses: actions/checkout@v5
+      - name: 새는 것 검사(시작 — 저장소 자체)
+        run: node cloud/leakcheck.mjs .
+      - name: 보관함
+        run: |
+          if git ls-remote --exit-code --heads origin cruise-queue >/dev/null; then
+            git clone --depth 1 --branch cruise-queue "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" queue
+          else mkdir queue && cd queue && git init -b cruise-queue && git remote add origin "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git"; fi
+      - uses: actions/setup-node@v5
+        with: { node-version: 22 }
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.10" }
+      - name: 도구(ffmpeg·ffprobe·글꼴 자르기·HyperFrames·글꼴)
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg >/dev/null
+          pip install -q fonttools
+          npm install --no-save --no-package-lock --prefix "$RUNNER_TEMP/hf" hyperframes@0.10.10 >/dev/null
+          echo "HF_BIN=$RUNNER_TEMP/hf/node_modules/hyperframes/bin/hyperframes.mjs" >> "$GITHUB_ENV"
+          mkdir -p kit/fonts && curl -sSfL -o kit/fonts/NotoSansKR-VF.ttf "https://raw.githubusercontent.com/google/fonts/main/ofl/notosanskr/NotoSansKR%5Bwght%5D.ttf"
+      - name: 재료 — 색 맞춘 자료화면
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          gh release download assets-v1 -p 'sources-graded.tar' -D "$RUNNER_TEMP/a"
+          mkdir -p sources && tar -xf "$RUNNER_TEMP/a/sources-graded.tar" -C sources
+      - name: 재료 — 목소리 견본 풀기(러너 임시 폴더에만, 기록에 안 찍힘)
+        if: needs.check.outputs.make == '1' || inputs.step == 'make' || inputs.step == 'all'
+        env: { GH_TOKEN: "${{ github.token }}", VOICE_KEY: "${{ secrets.VOICE_KEY }}" }
+        run: |
+          gh release download assets-v1 -p 'voice-prompt.enc' -D "$RUNNER_TEMP/a"
+          mkdir -p "$RUNNER_TEMP/voice"
+          openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -md sha256 -pass env:VOICE_KEY -in "$RUNNER_TEMP/a/voice-prompt.enc" | tar -x -C "$RUNNER_TEMP/voice"
+          echo "CRUISE_VOICE_DIR=$RUNNER_TEMP/voice" >> "$GITHUB_ENV"
+      - name: 목소리 도구(CosyVoice CPU) — 캐시
+        uses: actions/cache@v4
+        with:
+          path: ~/cosy
+          key: cosy-fun3-0.5b-cpu-v1
+      - name: CosyVoice 설치(캐시 없을 때만)
+        run: bash cloud/setup-cosy.sh "$HOME/cosy"
+      - name: B 찾기·선별·쓰기·검사(Gemini 무료) — 설계 B_정보파일자동_설계초안.md, 코드는 A 확인 뒤
+        if: needs.check.outputs.find == '1'
+        run: echo "B 단계는 대표가 A 를 확인한 뒤 만든다"
+      - name: 만들기(보관함의 planned 편)
+        if: needs.check.outputs.make == '1' || inputs.step == 'make' || inputs.step == 'all'
+        env: { COSY_DIR: "/home/runner/cosy/CosyVoice", COSY_PY: "/home/runner/cosy/venv/bin/python" }
+        run: node cloud/run.mjs make
+      - name: 새는 것 검사(올리기 전 — 보관함·만든 결과·올릴 목록)
+        run: |
+          export CRUISE_UPLOADS="$(cat "$RUNNER_TEMP/uploads.txt" 2>/dev/null)"
+          node cloud/leakcheck.mjs . queue
+      - name: 결과를 릴리스에 올리기(영상·표지·카드만)
+        if: success() && (needs.check.outputs.make == '1' || inputs.step == 'make' || inputs.step == 'all')
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: node cloud/run.mjs release
+      - name: 올리기(연습 모드 — CRUISE_PUBLISH 가 1 이 아니면 기록만)
+        if: success() && (needs.check.outputs.publish == '1' || inputs.step == 'publish')
+        env: { CRUISE_PUBLISH: "${{ vars.CRUISE_PUBLISH }}" }
+        run: node cloud/run.mjs publish
+      - name: 목소리 견본 지우기
+        if: always()
+        run: rm -rf "$RUNNER_TEMP/voice" "$RUNNER_TEMP/a/voice-prompt.enc"
+      - name: 보관함 저장(새는 것 검사 통과할 때만)
+        if: success()
+        working-directory: queue
+        run: |
+          node ../cloud/leakcheck.mjs .
+          git config user.name "cruise-allimi-bot" && git config user.email "noreply@github.com"
+          git add -A && (git diff --cached --quiet || git commit -m "크루즈 보관함 갱신 [skip ci]")
+          for i in 1 2 3; do git pull --rebase -q origin cruise-queue 2>/dev/null || true; git push origin HEAD:cruise-queue && break; sleep 5; done

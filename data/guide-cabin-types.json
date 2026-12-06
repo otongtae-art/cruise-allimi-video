@@ -1,0 +1,264 @@
+{
+  "schema_version": 1,
+  "id": "gde-cabin-types",
+  "kind": "guide",
+  "slug": "cabin-types",
+  "title": "크루즈 방 네 종류: 인사이드·오션뷰·발코니·스위트",
+  "summary": "창과 발코니로 나뉘는 방 네 종류, MSC 벨리시마 방 넓이 예",
+  "status": "확인됨",
+  "checked_at": "2026-12-02",
+  "recheck_due": "2027-03-02",
+  "scope_note": "MSC 공식 안내 기준(흔들림은 로얄캐리비안 안내)",
+  "sources": [
+    {
+      "id": "msc-faq",
+      "name": "MSC Cruises 공식 FAQ — Cabins",
+      "short": "MSC 공식 FAQ",
+      "url": "https://www.msccruises.com/int/faq/cabins",
+      "checked_at": "2026-12-02",
+      "official_kind": "cruise_line",
+      "quote": "External cabins feature a porthole or a balcony, while internal ones do not."
+    },
+    {
+      "id": "msc-cabin",
+      "name": "MSC Cruises 공식 — MSC Bellissima Cabins & Suites",
+      "short": "MSC 공식",
+      "url": "https://www.msccruises.com/int/our-cruises/ships/msc-bellissima/cabins-suites",
+      "checked_at": "2026-12-02",
+      "official_kind": "cruise_line",
+      "quote": "Surface 10 sqm, deck 5-14 (single use)"
+    },
+    {
+      "id": "rc-rooms",
+      "name": "Royal Caribbean 공식 — What Are the Best Rooms on a Cruise Ship",
+      "short": "로얄캐리비안 공식",
+      "url": "https://www.royalcaribbean.com/guides/what-are-the-best-rooms-on-a-cruise-ship",
+      "checked_at": "2026-12-02",
+      "official_kind": "cruise_line",
+      "quote": "They have the least movement."
+    }
+  ],
+  "question": "크루즈 방은 어떻게 나뉘나요?",
+  "answer_short": "창이 없으면 인사이드, 창이 있으면 오션뷰, 발코니가 있으면 발코니·스위트",
+  "table": {
+    "columns": [
+      "종류",
+      "바깥 쪽",
+      "벨리시마 넓이 예"
+    ],
+    "widths": [
+      0.9,
+      1.15,
+      1.45
+    ],
+    "rows": [
+      [
+        "인사이드",
+        "창 없음",
+        "15㎡"
+      ],
+      [
+        "오션뷰",
+        "창 있음",
+        "16㎡"
+      ],
+      [
+        "발코니",
+        "[발코니]",
+        "17㎡ + 발코니 4㎡"
+      ],
+      [
+        "스위트",
+        "[발코니]",
+        "25㎡ + 발코니 6㎡"
+      ]
+    ]
+  },
+  "size_compare": [
+    {
+      "label": "1인용 스튜디오 인사이드",
+      "value": 10,
+      "text": "10㎡",
+      "src": "msc-cabin"
+    },
+    {
+      "label": "디럭스 인사이드",
+      "value": 15,
+      "text": "15㎡",
+      "src": "msc-cabin"
+    },
+    {
+      "label": "디럭스 오션뷰",
+      "value": 16,
+      "text": "16㎡",
+      "src": "msc-cabin"
+    },
+    {
+      "label": "디럭스 발코니(발코니 빼고)",
+      "value": 17,
+      "text": "17㎡",
+      "src": "msc-cabin"
+    },
+    {
+      "label": "프리미엄 스위트 아우레아",
+      "value": 25,
+      "text": "25㎡",
+      "src": "msc-cabin"
+    },
+    {
+      "label": "요트클럽 로열 스위트",
+      "value": 58,
+      "text": "58㎡",
+      "me": true,
+      "src": "msc-cabin"
+    }
+  ],
+  "facts": [
+    {
+      "id": "def",
+      "label": "MSC 방 구분",
+      "text": "바깥쪽 방은 창이나 발코니가 있고, 안쪽 방은 없어요",
+      "src": "msc-faq"
+    },
+    {
+      "id": "min",
+      "label": "벨리시마 가장 작은 방(1인용)",
+      "text": "10㎡",
+      "value": 10,
+      "src": "msc-cabin"
+    },
+    {
+      "id": "max",
+      "label": "벨리시마 요트클럽 로열 스위트",
+      "text": "58㎡",
+      "value": 58,
+      "src": "msc-cabin"
+    },
+    {
+      "id": "mid",
+      "label": "흔들림이 가장 적은 곳",
+      "text": "배 가운데 방",
+      "src": "rc-rooms"
+    }
+  ],
+  "exceptions": [
+    {
+      "text": "같은 종류의 방이어도 넓이·배치·가구가 다를 수 있어요",
+      "src": "msc-cabin"
+    },
+    {
+      "text": "MSC는 같은 방도 [서비스 묶음]에 따라 값이 달라요",
+      "src": "msc-faq"
+    }
+  ],
+  "video": {
+    "template": "question",
+    "stock": {
+      "clip": "deck-view-sea.mp4"
+    },
+    "scenes": [
+      {
+        "use": "hook",
+        "strip": "크루즈 방",
+        "key": "네 가지",
+        "say": "크루즈 방, 이름은 여러 개지만 크게 보면 네 가지예요.",
+        "dur": 2.2
+      },
+      {
+        "use": "table",
+        "from": "table",
+        "src": "msc-faq",
+        "kicker": "MSC의 경우",
+        "title": "창과 [발코니]로 나뉘어요",
+        "say": "기준은 창과 발코니입니다. 엠에스씨 안내를 보면 창이 없으면 인사이드, 창이 있으면 오션뷰, 발코니가 있으면 발코니와 스위트로 나눠요."
+      },
+      {
+        "use": "size",
+        "src": "msc-cabin",
+        "kicker": "MSC 벨리시마 방 넓이",
+        "title": "[10㎡]부터 [58㎡]까지",
+        "say": "넓이는 얼마나 차이 날까요? 벨리시마에서 혼자 쓰는 방은 10제곱미터인데, 가장 넓은 스위트는 58제곱미터나 됩니다.",
+        "big": "58㎡",
+        "big_sub": "가장 넓은 방",
+        "items": [
+          {
+            "label": "1인용 스튜디오 인사이드",
+            "value": 10,
+            "text": "10㎡",
+            "src": "msc-cabin"
+          },
+          {
+            "label": "디럭스 인사이드",
+            "value": 15,
+            "text": "15㎡",
+            "src": "msc-cabin"
+          },
+          {
+            "label": "디럭스 발코니(발코니 빼고)",
+            "value": 17,
+            "text": "17㎡",
+            "src": "msc-cabin"
+          },
+          {
+            "label": "요트클럽 로열 스위트",
+            "value": 58,
+            "text": "58㎡",
+            "me": true,
+            "src": "msc-cabin"
+          }
+        ]
+      },
+      {
+        "use": "qa",
+        "src": "rc-rooms",
+        "kicker": "로얄캐리비안의 경우",
+        "title": "멀미가 걱정되면",
+        "q": "덜 흔들리는 방은?",
+        "a": "배 [가운데] 방",
+        "sub": "로얄캐리비안은 배 가운데 방이 가장 덜 흔들린다고 안내해요",
+        "say": "멀미가 걱정된다면 배 가운데 방을 보세요. 로얄캐리비안은 거기가 가장 덜 흔들린다고 안내합니다."
+      },
+      {
+        "use": "list",
+        "from": "exceptions",
+        "src": "msc-cabin",
+        "kicker": "예약 전에",
+        "title": "이것도 확인",
+        "say": "같은 종류의 방이어도 넓이와 배치가 다를 수 있어요. 예약 전에 크루즈 회사 안내를 한 번 더 확인하세요."
+      }
+    ],
+    "end_line": "자세한 내용은 설명란 링크",
+    "headline": [
+      "크루즈 방",
+      "[네 종류] 차이"
+    ],
+    "broll": [
+      "deck-view-sea.mp4",
+      "couple-happy.mp4",
+      "ship-pool-mountain.mp4",
+      "deck-scenic.mp4",
+      "elderly-wine.mp4",
+      "sunset-sea.mp4",
+      "wake-blue.mp4",
+      "deck-horizon.mp4"
+    ]
+  },
+  "card": {
+    "dm": true,
+    "cover_kicker": "크루즈 방 고르기",
+    "cover_title": "크루즈 방, [네 가지]만 알면 돼요",
+    "cover_sub": "인사이드·오션뷰·발코니·스위트, 넓이까지"
+  },
+  "posts": {
+    "youtube_title": "크루즈 방 네 종류, 창 하나로 갈려요 #크루즈",
+    "youtube_description": "MSC 공식 안내 기준(확인 2026.12.02). 흔들림 내용은 로얄캐리비안 공식 안내입니다. 방 넓이는 MSC 벨리시마 예이며 배마다 다릅니다.\n자세히: (설명란 링크 자리)",
+    "instagram_first_line": "크루즈 방 고르다 막힌 분",
+    "instagram_caption": "크루즈 방 네 종류와 넓이를 MSC 공식 안내 기준으로 정리했습니다(확인 2026.12.02). 자세한 내용은 프로필 링크.",
+    "instagram_hashtags": [
+      "크루즈",
+      "크루즈여행",
+      "크루즈객실",
+      "MSC벨리시마"
+    ]
+  }
+}

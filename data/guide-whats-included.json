@@ -1,0 +1,240 @@
+{
+  "schema_version": 1,
+  "id": "gde-whats-included",
+  "kind": "guide",
+  "slug": "whats-included",
+  "title": "크루즈 요금에 들어 있는 것, 따로 내는 것",
+  "summary": "로얄캐리비안 공식 안내 기준 포함·별도 항목과 MSC 아시아 일정의 선상 봉사료",
+  "status": "확인됨",
+  "checked_at": "2026-12-02",
+  "recheck_due": "2027-03-02",
+  "scope_note": "로얄캐리비안·MSC 공식 안내 기준",
+  "sources": [
+    {
+      "id": "rc-incl",
+      "name": "Royal Caribbean 공식 — What Is Included on a Cruise?",
+      "short": "로얄캐리비안 공식",
+      "url": "https://www.royalcaribbean.com/guides/what-is-included-on-a-cruise",
+      "checked_at": "2026-12-02",
+      "official_kind": "cruise_line",
+      "quote": "Guided shore excursions in every port are booked separately"
+    },
+    {
+      "id": "msc-hsc",
+      "name": "MSC Cruises 공식 — Hotel Service Charge",
+      "short": "MSC 공식",
+      "url": "https://www.msccruises.com/int/manage-booking/before-you-go/hotel-service-charge",
+      "checked_at": "2026-12-02",
+      "official_kind": "cruise_line",
+      "quote": "Hotel Service Charge is mandatory as an integrated part of the total price"
+    },
+    {
+      "id": "msc-faq",
+      "name": "MSC Cruises 공식 FAQ — Cabins / On board information",
+      "short": "MSC 공식 FAQ",
+      "url": "https://www.msccruises.com/int/faq/cabins",
+      "checked_at": "2026-12-02",
+      "official_kind": "cruise_line",
+      "quote": "Wi-Fi is available on board all of our ships (at a fee)."
+    },
+    {
+      "id": "msc-onboard",
+      "name": "MSC Cruises 공식 FAQ — On board information",
+      "short": "MSC 공식 FAQ",
+      "url": "https://www.msccruises.com/int/faq/on-board-information",
+      "checked_at": "2026-12-02",
+      "official_kind": "cruise_line",
+      "quote": "15% gratuity"
+    }
+  ],
+  "question": "크루즈 요금에 뭐가 들어 있나요?",
+  "answer_short": "방·기본 식사·공연은 포함, 술·와이파이·항구 관광은 별도",
+  "included": [
+    {
+      "text": "방",
+      "src": "rc-incl"
+    },
+    {
+      "text": "무료 식당(정찬·뷔페)",
+      "src": "rc-incl"
+    },
+    {
+      "text": "물·커피·차·주스",
+      "src": "rc-incl"
+    },
+    {
+      "text": "극장 공연",
+      "src": "rc-incl"
+    },
+    {
+      "text": "수영장·피트니스",
+      "src": "rc-incl"
+    },
+    {
+      "text": "어린이·청소년 프로그램",
+      "src": "rc-incl"
+    }
+  ],
+  "not_included": [
+    {
+      "text": "술·탄산음료",
+      "src": "rc-incl"
+    },
+    {
+      "text": "유료 식당",
+      "src": "rc-incl"
+    },
+    {
+      "text": "항구 관광",
+      "src": "rc-incl"
+    },
+    {
+      "text": "와이파이",
+      "src": "rc-incl"
+    },
+    {
+      "text": "스파",
+      "src": "rc-incl"
+    },
+    {
+      "text": "룸서비스 요금",
+      "src": "rc-incl"
+    }
+  ],
+  "facts": [
+    {
+      "id": "hsc-asia",
+      "label": "MSC 한·중·일 일정 팁(2세 이상)",
+      "text": "1인 1박 US$18",
+      "value": 18,
+      "unit": "USD",
+      "src": "msc-hsc"
+    },
+    {
+      "id": "hsc-yc",
+      "label": "MSC 요트클럽 아시아 일정",
+      "text": "1인 1박 US$21",
+      "value": 21,
+      "unit": "USD",
+      "src": "msc-hsc"
+    },
+    {
+      "id": "hsc-baby",
+      "label": "2세 미만",
+      "text": "봉사료 없음",
+      "src": "msc-hsc"
+    },
+    {
+      "id": "bar-tip",
+      "label": "MSC 한·중·일 일정, 바에서 음료 살 때",
+      "text": "15%",
+      "value": 15,
+      "unit": "%",
+      "src": "msc-onboard"
+    }
+  ],
+  "exceptions": [
+    {
+      "text": "MSC 와이파이는 유료",
+      "src": "msc-faq"
+    },
+    {
+      "text": "MSC 세탁 서비스는 유료",
+      "src": "msc-faq"
+    },
+    {
+      "text": "바에서 음료 사면 추가 [15%]",
+      "src": "msc-onboard"
+    }
+  ],
+  "body": [
+    "로얄캐리비안 공식 안내는 방, 무료 식당, 기본 음료, 극장 공연, 수영장과 피트니스, 어린이·청소년 프로그램을 요금에 포함된 것으로 적고 있다.",
+    "술·탄산음료, 유료 식당, 항구 관광, 와이파이, 스파는 따로 낸다.",
+    "MSC는 중국·일본·한국 일정의 팁(봉사료)를 1인 1박 US$18(요트클럽 US$21)로 정하고, 요금 총액의 일부로 받는다. 2세 미만은 받지 않는다."
+  ],
+  "video": {
+    "template": "question",
+    "stock": {
+      "clip": "deck-horizon.mp4"
+    },
+    "scenes": [
+      {
+        "use": "hook",
+        "strip": "크루즈 요금",
+        "key": "어디까지 포함?",
+        "say": "크루즈 요금 안에는 뭐가 들어 있을까요?",
+        "dur": 2.4
+      },
+      {
+        "use": "incl",
+        "src": "rc-incl",
+        "kicker": "로얄캐리비안의 경우",
+        "title": "요금에 [들어 있는 것]",
+        "no": [],
+        "say": "로얄캐리비안 안내를 찾아보니 방과 무료 식당은 기본으로 들어 있어요. 물과 커피, 극장 공연, 수영장도 요금에 포함입니다."
+      },
+      {
+        "use": "incl",
+        "src": "rc-incl",
+        "kicker": "로얄캐리비안의 경우",
+        "title": "[따로 내는 것]",
+        "yes": [],
+        "say": "대신 술과 탄산음료는 요금과 별도입니다. 유료 식당과 항구에서 하는 관광, 와이파이, 스파도 따로 내야 해요."
+      },
+      {
+        "use": "qa",
+        "src": "msc-hsc",
+        "kicker": "MSC 한국·일본·중국 일정",
+        "title": "팁(봉사료)",
+        "q": "MSC 한국·일본·중국 일정",
+        "a": "1인 1박 [US$18]",
+        "sub": "2세 이상 · 요트클럽 US$21 · 요금에 이미 포함",
+        "say": "엠에스씨는 팁이 요금에 이미 들어 있어요. 한국과 일본, 중국 일정은 1인 1박 18달러예요."
+      },
+      {
+        "use": "list",
+        "from": "exceptions",
+        "src": "msc-faq",
+        "kicker": "MSC의 경우",
+        "title": "이것도 [유료]",
+        "say": "와이파이와 세탁도 돈을 따로 내야 하고요. 이 일정에선 바에서 음료를 사면 15%가 더 붙습니다."
+      },
+      {
+        "use": "list",
+        "src": "rc-incl",
+        "kicker": "예약 전에",
+        "title": "이것만 확인",
+        "numbered": true,
+        "items": [
+          "팁이 총액에 들었는지",
+          "음료·와이파이를 쓸 계획인지",
+          "항구 관광을 따로 살지"
+        ],
+        "say": "그러니까 예약 전에 팁이 총액에 들었는지부터 보세요. 음료와 와이파이, 항구 관광은 미리 계획해 두시고요."
+      }
+    ],
+    "end_line": "자세한 내용은 설명란 링크",
+    "headline": [
+      "크루즈 요금",
+      "어디까지 [포함]일까?"
+    ]
+  },
+  "card": {
+    "dm": true,
+    "cover_kicker": "로얄캐리비안·MSC의 경우",
+    "cover_title": "크루즈 요금, [어디까지 포함?]",
+    "cover_sub": "들어 있는 것과 따로 내는 것, 팁(봉사료)까지"
+  },
+  "posts": {
+    "youtube_title": "크루즈 요금에 들어 있는 것 vs 따로 내는 것 #크루즈",
+    "youtube_description": "로얄캐리비안·MSC 공식 안내 기준(확인 2026.12.02). 선사·일정·방에 따라 달라질 수 있으니 예약 전 공식 안내를 확인하세요.\n출처: royalcaribbean.com, msccruises.com\n자세히: (설명란 링크 자리)",
+    "instagram_first_line": "크루즈 처음 알아보는 분",
+    "instagram_caption": "크루즈 요금, 어디까지 포함일까요? 로얄캐리비안·MSC 공식 안내 기준으로 정리했습니다(확인 2026.12.02). 자세한 내용은 프로필 링크.",
+    "instagram_hashtags": [
+      "크루즈",
+      "크루즈여행",
+      "크루즈요금",
+      "크루즈팁"
+    ]
+  }
+}

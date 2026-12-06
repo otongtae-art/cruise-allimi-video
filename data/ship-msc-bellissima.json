@@ -1,0 +1,294 @@
+{
+  "schema_version": 1,
+  "id": "shp-msc-bellissima",
+  "kind": "ship",
+  "slug": "msc-bellissima",
+  "title": "MSC 벨리시마, 숫자로 보는 배",
+  "summary": "배 크기 171,598톤, 길이 316m, 승객 5,654명. 2027년 인천에서 타고 내리는 일정이 있는 MSC 크루즈 배",
+  "status": "확인됨",
+  "checked_at": "2026-12-02",
+  "recheck_due": "2027-03-02",
+  "scope_note": "MSC 크루즈 공식 페이지 기준",
+  "line": "MSC",
+  "name_ko": "MSC 벨리시마",
+  "name_en": "MSC Bellissima",
+  "gross_tonnage": 171598,
+  "passengers": 5654,
+  "length_m": 316,
+  "crew": 1596,
+  "sources": [
+    {
+      "id": "msc-ship",
+      "name": "MSC Cruises 공식 — MSC Bellissima",
+      "short": "MSC 공식",
+      "url": "https://www.msccruises.com/int/our-cruises/ships/msc-bellissima",
+      "checked_at": "2026-12-02",
+      "official_kind": "cruise_line",
+      "quote": "Gross tonnage: 171,598 tons"
+    },
+    {
+      "id": "msc-cabin",
+      "name": "MSC Cruises 공식 — MSC Bellissima Cabins & Suites",
+      "short": "MSC 공식",
+      "url": "https://www.msccruises.com/int/our-cruises/ships/msc-bellissima/cabins-suites",
+      "checked_at": "2026-12-02",
+      "official_kind": "cruise_line",
+      "quote": "Surface 15 sqm, deck 5-10"
+    },
+    {
+      "id": "msc-kr",
+      "name": "MSC 크루즈 코리아 공식 — 아시아 크루즈 2026-2027",
+      "short": "MSC 공식",
+      "url": "https://www.msccruises.com/int/korea/cruise-deals/asia",
+      "checked_at": "2026-12-02",
+      "official_kind": "cruise_line",
+      "quote": "Leaving from: Incheon Disembarkation port: Keelung (Taipei)"
+    }
+  ],
+  "facts": [
+    {
+      "id": "gt",
+      "label": "배 크기",
+      "text": "171,598톤",
+      "value": 171598,
+      "unit": "GT",
+      "src": "msc-ship"
+    },
+    {
+      "id": "len",
+      "label": "길이",
+      "text": "316m",
+      "value": 316,
+      "unit": "m",
+      "src": "msc-ship"
+    },
+    {
+      "id": "pax",
+      "label": "승객",
+      "text": "5,654명",
+      "value": 5654,
+      "src": "msc-ship"
+    },
+    {
+      "id": "cabins",
+      "label": "방",
+      "text": "2,217실",
+      "value": 2217,
+      "src": "msc-ship"
+    },
+    {
+      "id": "crew",
+      "label": "승무원",
+      "text": "1,596명",
+      "value": 1596,
+      "src": "msc-ship"
+    },
+    {
+      "id": "dining",
+      "label": "식당",
+      "text": "9곳",
+      "value": 9,
+      "src": "msc-ship"
+    },
+    {
+      "id": "promenade",
+      "label": "실내 산책로(갤러리아 벨리시마)",
+      "text": "96m",
+      "value": 96,
+      "unit": "m",
+      "src": "msc-ship"
+    },
+    {
+      "id": "dome",
+      "label": "LED 천장 돔",
+      "text": "80m",
+      "value": 80,
+      "unit": "m",
+      "src": "msc-ship"
+    }
+  ],
+  "size_compare": [
+    {
+      "label": "배 길이",
+      "value": 316,
+      "text": "316m",
+      "me": true,
+      "src": "msc-ship"
+    },
+    {
+      "label": "실내 산책로",
+      "value": 96,
+      "text": "96m",
+      "src": "msc-ship"
+    },
+    {
+      "label": "LED 천장 돔",
+      "value": 80,
+      "text": "80m",
+      "src": "msc-ship"
+    }
+  ],
+  "cabin_table": {
+    "columns": [
+      "종류",
+      "방 이름 예",
+      "넓이"
+    ],
+    "widths": [
+      0.9,
+      1.6,
+      1.3
+    ],
+    "rows": [
+      [
+        "인사이드",
+        "Deluxe Interior",
+        "15㎡"
+      ],
+      [
+        "오션뷰",
+        "Deluxe Ocean View",
+        "16㎡"
+      ],
+      [
+        "발코니",
+        "Deluxe Balcony",
+        "17㎡ + 발코니 4㎡"
+      ],
+      [
+        "스위트",
+        "Premium Suite Aurea",
+        "25㎡ + 발코니 6㎡"
+      ],
+      [
+        "요트클럽",
+        "Royal Suite",
+        "[58㎡] + 발코니 39㎡"
+      ]
+    ]
+  },
+  "korea_calls": [
+    {
+      "text": "6/10 도쿄 출발 → 가고시마 → [인천에서 내림] (4박)",
+      "date": "2027-06-10",
+      "src": "msc-kr"
+    },
+    {
+      "text": "6/20 [인천 출발] → 지룽(타이베이)에서 내림 (3박)",
+      "date": "2027-06-20",
+      "src": "msc-kr"
+    },
+    {
+      "text": "1~3월·8~9월 상하이 왕복편이 제주 강정·부산에 들름",
+      "src": "msc-kr"
+    }
+  ],
+  "video": {
+    "template": "ship",
+    "stock": {
+      "clip": "deck-aerial-wake.mp4"
+    },
+    "scenes": [
+      {
+        "use": "hook",
+        "strip": "인천에서 타는 배",
+        "key": "MSC 벨리시마",
+        "keyMax": 96,
+        "say": "2027년, 인천에서 타고 내릴 수 있는 배가 있습니다. 엠에스씨 벨리시마예요.",
+        "dur": 2.6
+      },
+      {
+        "use": "facts",
+        "ids": [
+          "gt",
+          "len",
+          "pax",
+          "cabins"
+        ],
+        "src": "msc-ship",
+        "kicker": "MSC 벨리시마",
+        "title": "숫자로 보는 배",
+        "say": "얼마나 큰 배인지 찾아봤는데요. 크기는 171,598톤, 길이는 316미터입니다. 승객은 5,654명까지, 방은 2,217개예요.",
+        "big": "171,598톤",
+        "big_sub": "배 크기(톤)"
+      },
+      {
+        "use": "size",
+        "src": "msc-ship",
+        "kicker": "배 안의 길이",
+        "title": "실내 산책로만 [96m]",
+        "say": "배 안에는 96미터짜리 실내 산책로가 있어요. 그 위로 80미터 길이의 엘이디 천장이 이어집니다.",
+        "big": "96m",
+        "big_sub": "실내 산책로"
+      },
+      {
+        "use": "table",
+        "from": "cabin_table_short",
+        "src": "msc-cabin",
+        "kicker": "방 넓이 예",
+        "title": "방은 이렇게 나뉘어요",
+        "note": "같은 종류의 방도 넓이·배치가 다를 수 있어요",
+        "say": "창 없는 방이 15제곱미터부터 시작하는데요. 제일 넓은 스위트는 58제곱미터입니다."
+      },
+      {
+        "use": "list",
+        "from": "korea_calls",
+        "src": "msc-kr",
+        "kicker": "2027년 한국 일정",
+        "title": "한국에서 [타고 내리는] 날",
+        "say": "6월 10일엔 도쿄에서 출발해 인천에서 내리는 4박이 있고요. 6월 20일엔 인천에서 타는 3박이 있어요."
+      }
+    ],
+    "end_line": "자세한 내용은 설명란 링크",
+    "headline": [
+      "MSC 벨리시마",
+      "[숫자]로 보는 배"
+    ]
+  },
+  "card": {
+    "dm": true,
+    "cover_kicker": "MSC 벨리시마",
+    "cover_title": "MSC 벨리시마, [숫자로 보는 배]",
+    "cover_sub": "크기, 방 넓이, 2027년 한국 일정"
+  },
+  "posts": {
+    "youtube_title": "인천에서 타는 배, MSC 벨리시마 숫자로 보기 #크루즈",
+    "youtube_description": "MSC 크루즈 공식 페이지 기준(확인 2026.12.02). 일정은 바뀔 수 있으니 예약 전 선사 공식 안내를 확인하세요.\n자세히: (설명란 링크 자리)",
+    "instagram_first_line": "인천에서 배 타고 싶은 분",
+    "instagram_caption": "MSC 벨리시마를 공식 페이지 숫자로 정리했습니다(확인 2026.12.02). 자세한 내용은 프로필 링크.",
+    "instagram_hashtags": [
+      "크루즈",
+      "크루즈여행",
+      "MSC벨리시마",
+      "인천크루즈"
+    ]
+  },
+  "cabin_table_short": {
+    "columns": [
+      "종류",
+      "넓이"
+    ],
+    "widths": [
+      1,
+      1.7
+    ],
+    "rows": [
+      [
+        "인사이드",
+        "15㎡"
+      ],
+      [
+        "발코니",
+        "17㎡ + 발코니 4㎡"
+      ],
+      [
+        "스위트",
+        "25㎡ + 발코니 6㎡"
+      ],
+      [
+        "요트클럽",
+        "[58㎡] + 발코니 39㎡"
+      ]
+    ]
+  }
+}

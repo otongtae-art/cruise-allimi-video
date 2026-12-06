@@ -1,0 +1,410 @@
+// 크루즈로그 한 번에 만들기: 정보 파일 하나 → 영상 + 정리 카드
+//   node kit/make.mjs <data.json> <편 폴더 이름> [--no-voice] [--no-render] [--no-cards] [--no-music] [--no-score]
+// 순서: 사전 검사 → 장면 목록 → 목소리(대표 목소리, CosyVoice) → 다듬기(무음 자르기·1.15배·EQ·음량 맞춤)
+//       → 받아 적어 대조(Whisper + 고유명사 목록, 어긋나면 다시 합성) → 배경 음악 합성(kit/bgm.mjs)
+//       → 조립(효과음·음악 덕킹) → hyperframes check → 렌더 → 최종 음량 맞춤(-14 LUFS / -1 dBTP)
+//       → 휴대폰용 압축 → 장면표(sheet.jpg) → 소리 점수(earshot critique, 깔려 있을 때만)
+//       → 정리 카드 → 최종 검사 → manifest.json
+// 이 스크립트는 아무것도 올리지 않는다. 결과물은 episodes/<편>/out/ 에만 생긴다.
+import { path as toolPath } from "./paths.mjs"; // 맨 먼저: local-paths.json → process.env
+import { readFileSync, writeFileSync, mkdirSync, existsSync, copyFileSync, readdirSync, renameSync, rmSync, statSync } from "node:fs";
+import { execFileSync } from "node:child_process";
+import { dirname, join, resolve, basename } from "node:path";
+import { fileURLToPath } from "node:url";
+import { createHash } from "node:crypto";
+import { buildReel } from "./kit.mjs";
+import { plan, fareOk } from "./templates.mjs";
+import { toSpeech, normalizeKo } from "./konum.mjs";
+import { buildCards } from "./cards.mjs";
+import { buildCovers } from "./cover.mjs";
+import { lintKo, textsOf } from "./lint-ko.mjs";
+import { screenTexts } from "./screen-texts.mjs";
+import { makeBgm } from "./bgm.mjs";
+import { measureAudio, masterAudio, contactSheet, EARSHOT, TARGET } from "./finish.mjs";
+
+const KIT = dirname(fileURLToPath(import.meta.url));
+const ROOT = resolve(KIT, "..");
+const COSY_PY = toolPath("COSY_PY");
+const HF = toolPath("HF_BIN");
+if (!COSY_PY || !HF) { console.error("COSY_PY·HF_BIN 이 없어요 — 환경변수나 local-paths.json(kit/paths.mjs 참고)"); process.exit(1); }
+const VOICE_DIR = process.env.CRUISE_VOICE_DIR || join(ROOT, "sources/voice"); // 러너: 암호 풀어 둔 임시 폴더
+const VOICE = { wav: join(VOICE_DIR, "prompt.wav"), txt: join(VOICE_DIR, "prompt.txt") };
+const SPEED = 1.15, PASS = 0.9, RETRY = 2;
+
+// 쓰지 않는 말(14-4, 14-9). 탑승한 것처럼 쓰는 1인칭도 막는다.
+export const BANNED = [
+  /최저가/, /마감\s*임박|곧\s*마감/, /남은\s*객실/, /DM\s*으로\s*보내/, /디엠으로\s*보내/, /보내\s*드릴게요/,
+  /(제가|저희가|직접)\s*(타|탔|타 ?봤|타봤|탑승)/, /타\s*봤(는데|어요|습니다)/, /다녀왔/, /탑승\s*후기/, /승선\s*후기/,
+];
+// cruise_line_kr_agent = 선사가 공식 파트너로 지정한 한국 판매사(DATA_FORMAT.md 1장). partner_basis 근거가 있어야 한다
+const OFFICIAL_KINDS = ["cruise_line", "cruise_line_kr_agent", "port", "government"];
+const DM_WORD = "정리본";
+
+const args = process.argv.slice(2);
+const flag = (f) => args.includes(f);
+const T_START = Date.now();
+const [dataPath, epName] = args.filter((a) => !a.startsWith("--"));
+if (!dataPath || !epName) { console.error("사용: node kit/make.mjs <data.json> <편 폴더 이름> [--no-voice] [--no-render] [--no-cards]"); process.exit(2); }
+const EP = join(ROOT, "episodes", epName);
+const log = (...m) => console.log(`[make ${new Date().toTimeString().slice(0, 8)}]`, ...m);
+const run = (cmd, a, opt = {}) => execFileSync(cmd, a, { stdio: opt.quiet ? "pipe" : "inherit", cwd: opt.cwd, maxBuffer: 1 << 26 });
+
+// ── 0. 정보 파일 읽기 + 사전 검사 ──
+const data = JSON.parse(readFileSync(dataPath, "utf8"));
+const problems = [];
+function precheck(d) {
+  const out = [];
+  if (d.schema_version !== 1) out.push("schema_version 이 1 이 아님");
+  for (const k of ["id", "kind", "slug", "title", "summary", "status", "checked_at", "scope_note"]) if (!d[k]) out.push(`필수 칸 비어 있음: ${k}`);
+  if (!d.sources?.length) out.push("출처가 없음");
+  for (const s of d.sources || []) {
+    if (!s.id || !s.name || !s.url || !s.checked_at) out.push(`출처 칸 부족: ${s.id || s.name}`);
+    if (!/^https:\/\//.test(s.url || "")) out.push(`출처 주소가 https 가 아님: ${s.id}`);
+    if (!OFFICIAL_KINDS.includes(s.official_kind)) out.push(`공식 출처 종류가 아님(${s.official_kind}): ${s.id}`);
+    if (s.official_kind === "cruise_line_kr_agent") {
+      const pb = s.partner_basis || {};
+      const miss = ["url", "partner", "operator_evidence", "checked_at"].filter((k) => !pb[k]);
+      if (miss.length) out.push(`선사 지정 한국 판매사 근거 칸 부족(${miss.join(", ")}): ${s.id}`);
+    }
+  }
+  if (d.card?.dm !== false && d.card?.last_line && !d.card.last_line.includes(DM_WORD)) out.push(`DM 을 켠 편인데 card.last_line 에 '${DM_WORD}'이 없음`);
+  // 읽기용 문장(sayTts)이 따로 있으면 say 와 같은 말이어야 한다 — 대본을 고치고 sayTts 를 안 고치면 옛 대본을 읽는다(2026-12-03 실제로 있었음)
+  (d.video?.scenes || []).forEach((sc, i) => {
+    if (!sc.sayTts || !sc.say) return;
+    const bi = (t) => { const s = normalizeKo(toSpeech(t)).replace(/\s/g, ""); const o = new Set(); for (let k = 0; k < s.length - 1; k++) o.add(s.slice(k, k + 2)); return o; };
+    const a = bi(sc.say), b = bi(sc.sayTts); let n = 0; for (const x of a) if (b.has(x)) n++;
+    if ((2 * n) / (a.size + b.size || 1) < 0.75) out.push(`scenes[${i}].sayTts 가 say 와 다름(옛 대본?) — sayTts 를 지우거나 고칠 것`);
+  });
+  const ids = new Set((d.sources || []).map((s) => s.id));
+  JSON.stringify(d, (k, v) => { if ((k === "src" || k === "source") && typeof v === "string" && !ids.has(v)) out.push(`없는 출처를 가리킴: ${v}`); return v; });
+  for (const f of d.fares || []) if (f.amount != null && !fareOk(f)) out.push(`요금 조건 칸 부족 → 금액을 화면에 내지 않음(${f.cabin || "?"})`);
+  return out;
+}
+problems.push(...precheck(data));
+const hard = problems.filter((p) => !p.startsWith("요금 조건"));
+if (hard.length) { console.error("사전 검사에서 멈춤:\n - " + hard.join("\n - ")); process.exit(1); }
+// 대본 말투 검사(AI 티, kit/lint-ko.mjs) — 걸리면 이 편은 보류하고 만들지 않는다(2026-12-02 대표 지시)
+// 끝 안내(목소리로 읽는 한 줄)도 같이 검사. 정리본 편은 '정리본' 낱말이 꼭 있어야 한다
+const plan0 = plan(data);
+const lint = lintKo([...textsOf(data), { where: "끝 안내(유튜브)", text: plan0.endSay, kind: "say" }, ...(flag("--no-reels") ? [] : [{ where: "끝 안내(릴스)", text: plan0.lastSay, kind: "say" }])]);
+if (data.card?.dm !== false && !flag("--no-reels") && !plan0.lastSay.includes(DM_WORD)) { console.error(`릴스 끝 안내 목소리(card.last_say)에 '${DM_WORD}'이 없음`); process.exit(1); }
+// 화면 글자 전부(표·상자·이름표·끝 화면 포함)도 같은 검사(2026-12-03 대장 검토 B-4: 업계 용어·딱딱한 말끝은 화면에서도 보류)
+const lintScreen = lintKo(screenTexts(data, { reels: !flag("--no-reels") }));
+if (lintScreen.hold) { console.error("화면 글자 말투 검사에서 보류:\n - " + lintScreen.holdReasons.join("\n - ") + "\n(자세히: node kit/screen-texts.mjs " + dataPath + ")"); process.exit(1); }
+if (lint.hold) { console.error("대본 말투 검사에서 보류:\n - " + lint.holdReasons.join("\n - ") + "\n(자세히: node kit/lint-ko.mjs " + dataPath + ")"); process.exit(1); }
+
+function bannedIn(texts) {
+  const hits = [];
+  for (const t of texts) for (const re of BANNED) if (re.test(t)) hits.push(`${re} ← "${t}"`);
+  return hits;
+}
+
+// ── 1. 편 폴더 준비 ──
+mkdirSync(join(EP, "assets/clips"), { recursive: true });
+mkdirSync(join(EP, "out"), { recursive: true });
+copyFileSync(dataPath, join(EP, "data.json"));
+writeFileSync(join(EP, "hyperframes.json"), JSON.stringify({ $schema: "https://hyperframes.heygen.com/schema/hyperframes.json", paths: { blocks: "compositions", components: "compositions/components", assets: "assets" }, media: { autoProxy: true } }, null, 2));
+writeFileSync(join(EP, "package.json"), JSON.stringify({ name: `cruiselog-${epName}`, private: true, type: "module" }, null, 2));
+writeFileSync(join(EP, "meta.json"), JSON.stringify({ id: `cruiselog-${epName}`, name: `cruiselog-${epName}`, createdAt: new Date().toISOString() }, null, 2));
+
+// 장면 목록을 만들고(매번 새로), 쓰는 자료화면을 복사하고, 읽기용 문장을 붙인다
+// HDR(HLG·PQ) 영상이 하나라도 있으면 렌더가 'HDR 겹치기' 방식으로 바뀌어 10배 넘게 느려진다 → 미리 SDR 로 바꿔 둘 것
+const hdrChecked = new Set();
+function noHdr(f) {
+  if (hdrChecked.has(f)) return;
+  const t = execFileSync("ffprobe", ["-v", "error", "-select_streams", "v:0", "-show_entries", "stream=color_transfer", "-of", "csv=p=0", f]).toString().trim();
+  if (/arib-std-b67|smpte2084/.test(t)) throw new Error(`HDR 자료화면(${t}): ${f} — ffmpeg zscale+tonemap 으로 SDR 변환 후 쓸 것(archive/hdr-orig 참고)`);
+  hdrChecked.add(f);
+}
+function beatsNow() {
+  const p = plan(data);
+  for (const b of p.beats) for (const c of [b.clip, ...(b.broll || [])].filter(Boolean)) noHdr(join(ROOT, "sources/pexels", basename(c)));
+  for (const b of p.beats) {
+    if (b.clip) {
+      // 색 맞춘 판(kit/grade.mjs, 2026-12-05)이 있으면 그것을, 매번 덮어쓴다
+      const name = basename(b.clip), graded = join(ROOT, "sources/pexels-graded", name), src = existsSync(graded) ? graded : join(ROOT, "sources/pexels", name);
+      if (!existsSync(src)) throw new Error(`자료화면이 없음: ${src}`);
+      copyFileSync(src, join(EP, "assets/clips", name));
+    }
+    for (const c of b.broll || []) {
+      // 배경 조각은 미리 4.2초로 잘라 둔 가벼운 파일(sources/pexels-bg, 원본 0.4초부터)을 쓴다 — 원본 그대로면 렌더가 10분 넘게 걸림
+      const name = basename(c), gl = join(ROOT, "sources/pexels-bg-graded", name), lite = join(ROOT, "sources/pexels-bg", name), src = existsSync(gl) ? gl : existsSync(lite) ? lite : join(ROOT, "sources/pexels", name);
+      if (!existsSync(src)) throw new Error(`자료화면이 없음: ${src}`);
+      mkdirSync(join(EP, "assets/bg"), { recursive: true }); copyFileSync(src, join(EP, "assets/bg", name));
+    }
+    if (b.img) {
+      const src = join(ROOT, "sources", b.img);
+      if (!existsSync(src)) throw new Error(`사진이 없음: ${src}`);
+      const name = basename(b.img);
+      copyFileSync(src, join(EP, "assets", name));
+      b.img = name;
+    }
+    if (b.say) b.sayTts = b._sayTts || toSpeech(b.say);
+  }
+  // 데이터에 sayTts 가 따로 있으면 그것을 쓴다
+  (data.video?.scenes || []).forEach((sc, i) => { if (sc.sayTts && p.beats[i]) p.beats[i].sayTts = sc.sayTts; });
+  return p;
+}
+const endVoScript = (p) => ({ "end-yt": toSpeech(p.endSay), ...(flag("--no-reels") ? {} : { "end-reels": toSpeech(p.lastSay) }) });
+function assemble(endLine) {
+  const p = beatsNow();
+  // 끝 안내 목소리: 두 판의 문장을 다 vo-script 에 넣어 한 번에 합성하고, 판마다 맞는 것을 깐다(2026-12-03)
+  const reels = !!endLine && endLine === p.lastLine;
+  const r = buildReel({ beats: p.beats, style: data.video?.style || "neon", endLine: endLine || p.endLine, out: EP, meta: `크루즈알리미 ${data.id}`, headline: p.headline,
+    extraVo: endVoScript(p), endVo: reels ? "end-reels" : "end-yt", noBreak: rawNames(data) });
+  return { p, r };
+}
+
+let { p, r } = assemble();
+// 줄바꿈 자동 검사(2026-12-03 대장 검토 A-3): 첫 조립에서 걸리면 목소리 만들기 전에 보류. 결과는 manifest 에
+function holdWrap(wr, label) {
+  console.error(`줄바꿈 검사에서 보류(${label}) — 문제 ${wr.issues.length}건:\n - ` + wr.issues.map((x) => `(${x.rule}) ${x.where}: ${x.msg}${x.lines?.length ? " | " + x.lines.join(" / ") : ""}`).join("\n - "));
+  mkdirSync(join(EP, "out"), { recursive: true });
+  writeFileSync(join(EP, "out", "manifest.json"), JSON.stringify({ made_at: new Date().toISOString(), data_id: data.id, hold: true, hold_reason: "줄바꿈 검사", wrap: { [label]: wr } }, null, 1));
+  process.exit(1);
+}
+if (!r.wrap.pass) holdWrap(r.wrap, "첫 조립");
+log(`장면 ${p.beats.length}개(틀: ${p.template}), 첫 조립 ${r.total}초`);
+
+// ── 2. 목소리 → 다듬기 → 받아 적어 대조 ──
+const voScript = JSON.parse(readFileSync(join(EP, "vo-script.json"), "utf8"));
+const sayOf = { ...Object.fromEntries(r.beats.filter((b) => b.say).map((b) => [b.id, b.say])), "end-yt": p.endSay, ...(flag("--no-reels") ? {} : { "end-reels": p.lastSay }) };
+const voReport = {};
+function lev(a, b) {
+  const m = a.length, n = b.length; if (!m || !n) return Math.max(m, n);
+  let prev = Array.from({ length: n + 1 }, (_, j) => j);
+  for (let i = 1; i <= m; i++) { const cur = [i]; for (let j = 1; j <= n; j++) cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); prev = cur; }
+  return prev[n];
+}
+const sim = (a, b) => { const x = normalizeKo(a), y = normalizeKo(b); return 1 - lev(x, y) / Math.max(1, x.length, y.length); };
+// 숫자 대조: Whisper 가 숫자로 받아 적은 값이 대본에 없으면 유사도와 상관없이 미통과.
+// (2026-12-02: "5월 10일"을 "5월 11일"로 읽었는데 유사도 0.95 로 통과한 일이 있었다)
+const NATIVE = { 한: 1, 하나: 1, 두: 2, 둘: 2, 세: 3, 셋: 3, 네: 4, 넷: 4, 다섯: 5, 여섯: 6, 일곱: 7, 여덟: 8, 아홉: 9, 열: 10, 스무: 20, 스물: 20 };
+function numbersOf(text) {
+  const s = new Set();
+  for (const m of String(text || "").match(/\d[\d,.]*/g) || []) { const v = m.replace(/,/g, "").replace(/\.$/, ""); s.add(String(+v)); v.split(".").forEach((x) => x && s.add(String(+x))); }
+  for (const m of String(text || "").matchAll(/(한|하나|두|둘|세|셋|네|넷|다섯|여섯|일곱|여덟|아홉|열|스무|스물)\s*(시|척|대|개|명|편|가지|번|곳|박|살)/g)) s.add(String(NATIVE[m[1]]));
+  return s;
+}
+function numberMismatch(script, heard) {
+  const want = numbersOf(script);
+  // "17만 1598" 처럼 만 단위로 받아 적은 것은 한 수로 합친다
+  const h = String(heard || "").replace(/(\d+)\s*만\s*(\d{1,4})?/g, (m, a, b) => String(+a * 10000 + (+b || 0)));
+  return [...(h.match(/\d[\d,.]*/g) || [])].map((m) => String(+m.replace(/,/g, "").replace(/\.$/, ""))).filter((v) => !want.has(v));
+}
+
+function synth(ids) {
+  run(COSY_PY, [join(KIT, "voice.py"), EP, VOICE.wav, VOICE.txt, ids.join(",")]);
+  mkdirSync(join(EP, "assets/vo-raw"), { recursive: true });
+  for (const id of ids) renameSync(join(EP, "assets/vo", `${id}.wav`), join(EP, "assets/vo-raw", `${id}.wav`));
+  polish(ids);
+}
+// 다듬기(원본 vo-raw 에서 매번 새로): 앞뒤 무음 자르기 → 1.15배 → 80Hz 아래 웅웅 소리 빼기
+// → 1.8kHz 부근 -3dB(earshot critique 가 짚은 "거슬리는 중음") → 6kHz 부근 -3dB(치찰음) → 음량 맞춤(-16 LUFS) → 48kHz 모노
+const VOICE_AF = [
+  "silenceremove=start_periods=1:start_threshold=-45dB:start_silence=0.05",
+  "areverse", "silenceremove=start_periods=1:start_threshold=-45dB:start_silence=0.12", "areverse",
+  `atempo=${SPEED}`, "highpass=f=80", "equalizer=f=1800:t=q:w=0.9:g=-3", "equalizer=f=6000:t=q:w=1.4:g=-3", "loudnorm=I=-16:TP=-1.5:LRA=11",
+].join(",");
+function polish(ids) {
+  for (const id of ids) {
+    const raw = join(EP, "assets/vo-raw", `${id}.wav`);
+    if (existsSync(raw)) run("ffmpeg", ["-y", "-loglevel", "error", "-i", raw, "-af", VOICE_AF, "-ar", "48000", "-ac", "1", join(EP, "assets/vo", `${id}.wav`)]);
+  }
+}
+// 고유명사 원문(배·선사·항구 이름) — 화면에서 줄바꿈 안 되게 묶는 데 쓴다(gfx.mjs setNoBreak)
+function rawNames(d) {
+  const w = new Set(d.glossary || []);
+  for (const s of d.sailings || []) [s.ship, s.line, s.embark_port, s.disembark_port, ...(s.route || [])].forEach((x) => x && w.add(x));
+  for (const i of d.itinerary || []) if (i.port) w.add(i.port);
+  for (const sc of d.video?.scenes || []) (sc.stops || []).forEach((x) => w.add(typeof x === "string" ? x : x?.name));
+  if (d.ship?.name) w.add(d.ship.name);
+  if (d.ship?.name_ko) w.add(d.ship.name_ko);
+  for (const k of ["MSC 벨리시마", "MSC 월드 유로파", "바이킹 힐드", "쿼크 울트라마린", "실버 노바", "실버 뮤즈", "로얄캐리비안 인터내셔널", "제주 강정", "부산항 국제여객터미널"]) w.add(k);
+  return [...w].filter((x) => typeof x === "string" && /\s/.test(x));
+}
+// 받아 적기 때 Whisper 에 미리 알려 줄 고유명사(배·선사·항구·출처 이름). 문장 전체는 주지 않는다(대조가 무뎌지므로)
+function glossary(d) {
+  const w = new Set(d.glossary || []);
+  for (const s of d.sailings || []) [s.ship, s.line, s.embark_port, s.disembark_port, ...(s.route || [])].forEach((x) => x && w.add(x));
+  for (const i of d.itinerary || []) if (i.port) w.add(i.port);
+  for (const sc of d.video?.scenes || []) (sc.stops || []).forEach((x) => w.add(x));
+  for (const s of d.sources || []) if (s.short) w.add(s.short);
+  if (d.ship?.name) w.add(d.ship.name);
+  return [...w].filter((x) => x && x !== "해상").map((x) => toSpeech(String(x))).join(", ").slice(0, 600);
+}
+function transcribe(ids) {
+  const out = join(EP, "out/stt.json");
+  execFileSync(COSY_PY, [join(KIT, "stt.py"), process.env.CRUISE_STT_MODEL || "large-v3", out, ...ids.map((id) => join(EP, "assets/vo", `${id}.wav`))], { stdio: "pipe", maxBuffer: 1 << 26, env: { ...process.env, CRUISE_STT_PROMPT: glossary(data) } });
+  const j = JSON.parse(readFileSync(out, "utf8"));
+  return Object.fromEntries(ids.map((id) => [id, j[join(EP, "assets/vo", `${id}.wav`)] || ""]));
+}
+
+if (!flag("--no-voice")) {
+  mkdirSync(join(EP, "assets/vo"), { recursive: true });
+  // 문장이 바뀌지 않았고 이미 통과한 목소리는 다시 만들지 않는다
+  const cacheFile = join(EP, "assets/vo/.done.json");
+  const cache = existsSync(cacheFile) ? JSON.parse(readFileSync(cacheFile, "utf8")) : {};
+  let todo = Object.keys(voScript).filter((id) => !(cache[id] && cache[id].tts === voScript[id] && cache[id].pass && !numberMismatch(sayOf[id], cache[id].heard).length && existsSync(join(EP, "assets/vo", `${id}.wav`))));
+  for (const id of Object.keys(voScript)) if (!todo.includes(id)) voReport[id] = { ...cache[id], reused: true };
+  polish(Object.keys(voScript).filter((id) => !todo.includes(id))); // 이미 통과한 목소리도 지금 다듬기 설정으로 다시 다듬는다
+  for (let attempt = 0; attempt <= RETRY && todo.length; attempt++) {
+    log(`목소리 합성 ${attempt ? "(다시) " : ""}${todo.length}개`);
+    synth(todo);
+    const heard = transcribe(todo);
+    const fail = [];
+    for (const id of todo) {
+      const s = sim(voScript[id], heard[id]);
+      const wrongNums = numberMismatch(sayOf[id], heard[id]);
+      voReport[id] = { script: sayOf[id], tts: voScript[id], heard: heard[id], similarity: +s.toFixed(3), wrong_numbers: wrongNums, attempts: attempt + 1, pass: s >= PASS && !wrongNums.length };
+      if (!voReport[id].pass) fail.push(id);
+    }
+    log(`받아 적기 대조: 통과 ${todo.length - fail.length} / ${todo.length}`);
+    todo = fail;
+  }
+  if (todo.length) problems.push(`받아 적기 대조 미통과(사람이 들어 볼 것): ${todo.join(", ")}`);
+  writeFileSync(cacheFile, JSON.stringify(voReport, null, 1));
+  ({ p, r } = assemble());
+  log(`목소리 길이에 맞춰 다시 조립: ${r.total}초`);
+}
+
+// ── 2-1. 배경 음악(코드 합성, 저작권 없음) ──
+// 끝 화면 길이가 판마다 달라서(유튜브·릴스 끝 문구) 넉넉히 길게 만들고, 소리 태그의 길이·페이드아웃으로 끊는다
+const outDir = join(EP, "out");
+if (!flag("--no-music")) {
+  const bg = makeBgm(r.total + 8, join(EP, "assets/bgm.wav"), data.id);
+  log(`배경 음악 ${bg.seconds.toFixed(1)}초 합성(코드, 씨앗 ${data.id}), 내레이션 동안 덕킹`);
+} else rmSync(join(EP, "assets/bgm.wav"), { force: true });
+
+// ── 3. 판마다: 조립 → 화면 검사 → 렌더 → 최종 음량 → 휴대폰용 압축 → 장면표 → 소리 점수 ──
+// 유튜브판(끝: 설명란 링크)과 릴스판(끝: 카드 마지막 문구 — DM 편은 '정리본' 안내, 아니면 프로필 링크)은 끝 화면만 다르다
+const phone = join(outDir, `${data.slug}.mp4`), phoneReels = join(outDir, `${data.slug}-reels.mp4`);
+// 판마다 그 플랫폼의 안전 영역으로 검사(유튜브=쇼츠 48~888, 릴스=인스타 65~1015). 틱톡에는 올리지 않으므로 틱톡 오른쪽 780 제한은 쓰지 않는다(2026-12-03 대표: 가운데가 안 맞음)
+const variants = [{ key: "youtube", line: p.endLine, file: phone, sheet: "sheet.jpg", crit: "critique.json", check: "check.json" }];
+if (!flag("--no-reels")) variants.push({ key: "reels", line: p.lastLine, file: phoneReels, sheet: "sheet-reels.jpg", crit: "critique-reels.json", check: "check-reels.json" });
+const timing = {}, audioReport = {}, scores = {}, checks = {}, wraps = {};
+let checkErrors = 0;
+const endLines = [];
+for (const v of variants) {
+  ({ p, r } = assemble(v.line));
+  endLines.push(r.endLine);
+  wraps[v.key] = r.wrap;
+  if (!r.wrap.pass) holdWrap(r.wrap, v.key);
+  let checkJson = null;
+  try {
+    checkJson = JSON.parse(execFileSync("node", [HF, "check", "--json", "--safe-zone", v.key === "reels" ? "reels" : "shorts"], { cwd: EP, maxBuffer: 1 << 26 }).toString());
+  } catch (e) {
+    try { checkJson = JSON.parse(e.stdout?.toString() || "null"); } catch { checkJson = { error: String(e.message).slice(0, 400) }; }
+  }
+  writeFileSync(join(outDir, v.check), JSON.stringify(checkJson, null, 1));
+  const errs = JSON.stringify(checkJson || {}).match(/"severity": ?"error"/g)?.length || 0;
+  const warns = {};
+  for (const m of JSON.stringify(checkJson || {}).match(/"code": ?"[^"]+"/g) || []) { const k = m.replace(/"code": ?"/, "").slice(0, -1); warns[k] = (warns[k] || 0) + 1; }
+  checks[v.key] = { errors: errs, codes: warns, duration_s: r.total, end_line: r.endLine };
+  checkErrors += errs;
+  if (errs) problems.push(`hyperframes check 오류 ${errs}건(out/${v.check})`);
+  if (flag("--no-render")) continue;
+  log(`[${v.key}] 렌더 시작(${r.total}초, 끝 문구 "${r.endLine}")`);
+  const master = join(outDir, "master.mp4");
+  let t0 = Date.now();
+  run("node", [HF, "render", "-o", "out/master.mp4"], { cwd: EP });
+  timing[`${v.key}_render_s`] = +((Date.now() - t0) / 1000).toFixed(1);
+  // 최종 음량 맞춤: 2회 측정 loudnorm(유튜브·인스타가 맞추는 재생 음량)
+  const mixed = join(outDir, "mix-master.wav");
+  audioReport[`${v.key}_before_master`] = masterAudio(master, mixed).measured;
+  t0 = Date.now();
+  run("ffmpeg", ["-y", "-loglevel", "error", "-i", master, "-i", mixed, "-map", "0:v:0", "-map", "1:a:0", "-c:v", "libx264", "-preset", "slow", "-crf", "20", "-maxrate", "8M", "-bufsize", "16M", "-pix_fmt", "yuv420p", "-r", "30", "-vf", "scale=1080:1920", "-c:a", "aac", "-b:a", "192k", "-ar", "48000", "-movflags", "+faststart", "-shortest", v.file]);
+  timing[`${v.key}_encode_s`] = +((Date.now() - t0) / 1000).toFixed(1);
+  rmSync(mixed, { force: true });
+  audioReport[v.key] = measureAudio(v.file);
+  log(`[${v.key}] 소리 측정: ${audioReport[v.key].lufs} LUFS, 최고점 ${audioReport[v.key].true_peak_dbtp} dBTP, 음량 폭 ${audioReport[v.key].lra_lu} LU`);
+  // 장면표: 장면마다 한 장 + 끝 화면 한 장
+  const endShot = { id: "end", start: +(r.total - 1.2).toFixed(2), dur: 1.0 };
+  contactSheet(v.file, [...r.beats, endShot], join(outDir, v.sheet));
+  // 소리 점수: earshot CLI(MIT, 로컬)가 깔려 있으면 전문 영상 7편 기준과 비교. 없으면 건너뛴다(필수 아님)
+  if (!flag("--no-score") && existsSync(EARSHOT)) {
+    t0 = Date.now();
+    try {
+      execFileSync(EARSHOT, ["critique", v.file, "--json", "--out", join(outDir, v.crit)], { stdio: "pipe", maxBuffer: 1 << 26, timeout: 600000 });
+      const c = JSON.parse(readFileSync(join(outDir, v.crit), "utf8"));
+      scores[v.key] = { tool: "earshot critique 1.0.0", score: c.score, verdict: c.verdict, in_range: `${c.in_range}/${c.scored}`, critical: c.critical_issues, major: c.major_issues, actions: c.actions.map((a) => `${a.weight}: ${a.action}`) };
+      log(`[${v.key}] 소리 점수 ${c.score} (${c.verdict}), 심각 ${c.critical_issues} · 주요 ${c.major_issues}`);
+    } catch (e) { scores[v.key] = { error: String(e.message).slice(0, 300) }; }
+    timing[`${v.key}_score_s`] = +((Date.now() - t0) / 1000).toFixed(1);
+  }
+}
+// 장면 목록·카드·최종 검사는 유튜브판 기준으로 다시 맞춰 둔다(장면은 두 판이 같다)
+({ p, r } = assemble(p.endLine));
+audioReport.final = audioReport.youtube;
+const score = scores.youtube || null;
+
+// ── 4. 정리 카드 ──
+let cards = [], covers = [];
+if (!flag("--no-cards")) {
+  const cdir = join(outDir, "cards");
+  rmSync(cdir, { recursive: true, force: true });
+  mkdirSync(cdir, { recursive: true });
+  cards = buildCards(p, cdir);
+  log(`카드 ${cards.length}장`);
+  // 표지(2026-12-05 A-6): 릴스 표지·썸네일·카드 첫 장을 배 사진 + 큰 글 한 줄로. 카드 첫 장은 사진 표지로 바꾼다
+  covers = buildCovers(p, outDir);
+  const cc = covers.find((c) => c.file.endsWith("card-cover.jpg"));
+  if (cc && cards[0]) { copyFileSync(cc.file, cards[0].file); cards[0].bytes = cc.bytes; }
+  log(`표지 ${covers.length}장(out/covers)`);
+}
+
+// ── 5. 최종 검사: 화면 글자 = 검증된 데이터, 그래픽 장면마다 데이터에 출처가 있음(화면에는 출처를 적지 않는다), 금지어 없음 ──
+const dataNums = new Set();
+JSON.stringify({ ...data, video: undefined, card: undefined, posts: undefined }).replace(/\d[\d,]*(?:\.\d+)?/g, (m) => { dataNums.add(m.replace(/,/g, "")); m.split(/[,.]/).forEach((x) => dataNums.add(String(+x))); return m; });
+const screen = r.beats.flatMap((b) => b.texts).concat([...endLines, p.cover.title, p.cover.sub, p.cover.kicker, ...p.cards.flatMap((c) => [c.title, c.kicker])]).filter(Boolean);
+// 숫자 하나가 데이터에 있는가. "2026.12.02" 같은 날짜 표기는 조각마다 본다.
+const known = (m) => { const v = m.replace(/,/g, ""); return dataNums.has(v) || dataNums.has(String(+v)) || m.split(/[.]/).every((x) => dataNums.has(String(+x.replace(/,/g, "")))); };
+const strayNums = [];
+for (const t of screen) for (const m of t.match(/\d[\d,.]*\d|\d/g) || []) if (!known(m)) strayNums.push(`${m} ← "${t}"`);
+const sayNums = [];
+for (const b of r.beats) for (const m of (b.say || "").match(/\d[\d,.]*\d|\d/g) || []) if (!known(m)) sayNums.push(`${m} ← "${b.say}"`);
+const srcIds = new Set((data.sources || []).map((s) => s.id));
+const noSource = r.beats.filter((b, i) => p.beats[i]?.gfx && !srcIds.has(p.beats[i].srcId)).map((b) => b.id);
+const banned = bannedIn([...screen, ...r.beats.map((b) => b.say), ...Object.values(data.posts || {}).map(String)]);
+const final = {
+  screen_numbers_not_in_data: strayNums,
+  narration_numbers_not_in_data: sayNums,
+  gfx_scenes_without_source: noSource,
+  banned_phrases: banned,
+  pass: !strayNums.length && !sayNums.length && !noSource.length && !banned.length,
+};
+if (!final.pass) problems.push("최종 검사 미통과(manifest.json 의 final 참고)");
+
+const sha = (f) => (existsSync(f) ? createHash("sha256").update(readFileSync(f)).digest("hex") : null);
+const probe = (f) => (existsSync(f) ? JSON.parse(execFileSync("ffprobe", ["-v", "error", "-show_entries", "format=duration,size,bit_rate:stream=codec_name,width,height,r_frame_rate", "-of", "json", f]).toString()) : null);
+const manifest = {
+  made_at: new Date().toISOString(),
+  data_id: data.id, kind: data.kind, template: p.template, checked_at: data.checked_at,
+  data_sha256: sha(join(EP, "data.json")),
+  duration_s: r.total,
+  beats: r.beats.map((b) => ({ id: b.id, start: b.start, dur: b.dur, say: b.say, texts: b.texts })),
+  sources: data.sources.map((s) => ({ id: s.id, name: s.name, url: s.url, checked_at: s.checked_at, official_kind: s.official_kind })),
+  lint: { pass: !lint.hold, hits: lint.hits.map((h) => `${h.level} ${h.rule}: ${h.hit} (${h.where})`) },
+  lint_screen: { pass: !lintScreen.hold, hits: lintScreen.hits.map((h) => `${h.level} ${h.rule}: ${h.hit} (${h.where})`) },
+  wrap: wraps,
+  stock: { provider: "Pexels", license: "Pexels License (무료·상업 사용 가능·저작자 표시 의무 없음, https://www.pexels.com/license/)", clips: [...new Set(p.beats.flatMap((b) => [b.clip, ...(b.broll || [])]).filter(Boolean).map((c) => basename(c)))], note: "특정 배·선사의 시설로 소개하지 않음, 로고·배 이름이 크게 보이는 컷 제외" },
+  voice: voReport,
+  audio: { ...audioReport, target: TARGET, music: flag("--no-music") ? null : `kit/bgm.mjs 코드 합성(씨앗 ${data.id}), 내레이션 동안 0.35배`, sfx: "kit/sfx/SOURCES.md (earshot make, MIT)" },
+  sound_score: score,
+  timing,
+  sheet: existsSync(join(outDir, "sheet.jpg")) ? join(outDir, "sheet.jpg") : null,
+  hyperframes_check_errors: checkErrors,
+  video: existsSync(phone) ? { file: phone, sha256: sha(phone), probe: probe(phone) } : null,
+  video_reels: existsSync(phoneReels) ? { file: phoneReels, sha256: sha(phoneReels), probe: probe(phoneReels), end_line: endLines[1] } : null,
+  checks,
+  sound_scores: scores,
+  cards: cards.map((c) => ({ file: c.file, bytes: c.bytes, sha256: sha(c.file) })),
+  covers: covers.map((c) => ({ file: c.file, bytes: c.bytes, sha256: sha(c.file) })),
+  final,
+  problems,
+  note: "연습용 견본. 게시·업로드하지 않음. 승인 칸은 건드리지 않음.",
+};
+manifest.timing.total_s = +((Date.now() - T_START) / 1000).toFixed(1);
+writeFileSync(join(outDir, "manifest.json"), JSON.stringify(manifest, null, 1));
+log(`끝: ${r.total}초, 카드 ${cards.length}장, 최종 검사 ${final.pass ? "통과" : "미통과"}, 문제 ${problems.length}건`);
+for (const x of problems) log(" - " + x);

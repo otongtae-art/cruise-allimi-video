@@ -1,0 +1,26 @@
+# 공개 저장소 — 허용 목록 방식: 아래에 적은 것만 올라간다(2026-12-07)
+/*
+!/.gitignore
+!/.github/
+!/kit/
+!/cloud/
+!/data/
+!/README.md
+!/B_정보파일자동_설계초안.md
+# 큰 글꼴은 실행 때 받음(OFL)
+/kit/fonts/
+**/__pycache__/
+# 소리 원본·목소리 견본·비밀값은 절대 안 올림 (코드로 만든 효과음 kit/sfx/*.wav 만 예외)
+*.wav
+*.m4a
+*.mp3
+*.flac
+!/kit/sfx/*.wav
+prompt.*
+rec*.txt
+.env
+.env.*
+local-paths.json
+*.pem
+*.key
+out/
