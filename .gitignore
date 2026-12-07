@@ -7,6 +7,11 @@
 !/data/
 !/README.md
 !/B_정보파일자동_설계초안.md
+# 정보 자동 수집기(2026-12-07). 상태·결과·원문은 저장소에 넣지 않는다(클라우드에선 cruise-collect 브랜치·실행 산출물)
+!/collect/
+/collect/state/
+/collect/out/
+/collect/raw/
 # 큰 글꼴은 실행 때 받음(OFL)
 /kit/fonts/
 **/__pycache__/

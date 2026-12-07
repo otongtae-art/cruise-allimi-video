@@ -1,0 +1,92 @@
+{
+  "_": "자동 수집 출처 목록. auto=true 인 것만 run.mjs 가 돈다. 근거는 크루즈봇/정보수집_출처목록.md (2026-12-07 조사). 약관이 자동 수집을 금지한 곳은 넣지 않는다(사람이 확인).",
+  "checked_at": "2026-12-07",
+  "sources": [
+    {
+      "id": "ick",
+      "auto": true,
+      "name": "MSC 공식 파트너 ICK 이벤트 안내(cruisebooking.co.kr)",
+      "method": "정적 HTML(게시판)",
+      "robots": "허용",
+      "terms": "이용약관 본문 비어 있음(기본 문구)",
+      "use": "MSC 한국 출발 일정·시작가·요금 조건. official_kind cruise_line_kr_agent(DATA_FORMAT 1-1 인정)"
+    },
+    {
+      "id": "princess",
+      "auto": true,
+      "name": "Princess Cruises 공식(미국판) 일정·요금",
+      "method": "헤드리스 브라우저(자바스크립트 페이지). 수집기임을 밝힌 UA, 그림·글꼴은 받지 않음, 페이지 간격 3초 이상",
+      "robots": "User-agent:* Allow:/. /find/·/find-a-cruise/ 금지 경로는 안 씀. /itinerary-details·/en-us/cruise-destinations/ 만 씀",
+      "terms": "미국판 약관에 자동 수집 금지 언급 없음(출처목록 조사). 대장 허용 2026-12-07",
+      "use": "일본·아시아 목록에 걸린 일정 중 한국 항구(부산·제주 등)를 들르는 것. 방 종류별 요금(1인·2인 1실·세금 포함·USD)",
+      "stop_rule": "봇 확인 화면·403·429 가 나오면 우회하지 않고 그 실행에서 뺌"
+    },
+    {
+      "id": "ncl",
+      "auto": false,
+      "name": "NCL 공식(ncl.com) — 인천 출발 일정",
+      "method": "헤드리스 브라우저로 확인만 함",
+      "robots": "/vacation-builder/, /search, /booking 금지",
+      "terms": "언급 없음(개인·비상업 이용)",
+      "use": "인천(서울) 출발 노르웨이지안 제이드 일정이 있음(일정 코드 예: JADE9INCJJUNGS…YOK = 9박 인천→제주→나가사키→…→요코하마)",
+      "why_off": "2026-12-07: 일정 상세(날짜·요금)가 /vacation-builder?itineraryCode=… 에만 있다. robots.txt 가 /vacation-builder/ 를 막으므로 그 취지를 따라 자동으로 열지 않는다. 사람이 확인하거나 NCL 에 허락을 받으면 켬"
+    },
+    {
+      "id": "ctt",
+      "auto": false,
+      "name": "CruiseTimetables 한국 항구 출발·기항",
+      "method": "정적 HTML",
+      "robots": "User-agent:* 허용, Crawl-delay 1",
+      "terms": "자동 수집 언급 없음",
+      "use": "일정·기항지·선사 공식 링크. 가격은 참고가(조건 불완전)",
+      "why_off": "2026-12-07: 사이트 방화벽(GoDaddy)이 수집기임을 밝힌 UA 를 403 으로 막음. 브라우저인 척은 안 함 → 사람이 저장한 페이지를 import-saved.mjs 로 넣거나, 사이트에 허락을 받으면 켬"
+    },
+    {
+      "id": "tmk",
+      "auto": false,
+      "name": "CruiseTMK 시크릿 딜",
+      "method": "정적 HTML",
+      "robots": "User-agent:* 허용",
+      "terms": "수집 언급 없음. 24조: 얻은 정보를 승낙 없이 복제·전송·제공 금지",
+      "use": "내부 참고·후보 찾기. 영상·카드에 금액을 옮기기 전 CruiseTMK 서면 동의(제휴) 필요 — 대장 결정",
+      "why_off": "2026-12-07: 수집기 UA 로는 robots.txt 부터 403(방화벽) → 전체 금지로 봄. 약관 24조(정보 복제·제공에 승낙 필요)도 있음 → 제휴·서면 동의 받으면 켬. 그 전엔 사람이 저장한 페이지만"
+    },
+    {
+      "id": "news",
+      "auto": true,
+      "name": "뉴스 RSS(여행신문·Cruise Industry News·Seatrade·Cruise Hive)",
+      "method": "RSS",
+      "robots": "허용",
+      "terms": "제목·링크만 사용(본문 복제 안 함)",
+      "use": "새 배·새 항로·한국 기항 소식 알림"
+    },
+    {
+      "id": "wiki",
+      "auto": false,
+      "name": "위키백과 API(배 제원)",
+      "method": "공개 API",
+      "robots": "API 허용",
+      "terms": "CC BY-SA, 사실 숫자만",
+      "use": "배 숫자 후보 — 선사 공식 배 소개로 재확인",
+      "why_off": "2026-12-07: 위키백과·위키데이터 robots.txt 가 /w/api.php·rest_v1·sparql 을 막음 → 배 숫자는 data/ship-*.json(선사 공식)을 씀"
+    },
+    {
+      "id": "busan-berth",
+      "auto": true,
+      "name": "부산광역시 크루즈 선석스케줄 API(data.go.kr 15164308)",
+      "method": "공식 API(인증키)",
+      "robots": "-",
+      "terms": "이용허락범위 제한 없음",
+      "use": "부산 입출항 공식 일정. DATA_GO_KR_KEY 없으면 건너뜀"
+    },
+    {
+      "id": "repo",
+      "auto": true,
+      "name": "저장소 data/*.json(제작 세션이 선사·항만 공식 페이지로 확인한 값)",
+      "method": "파일 읽기",
+      "robots": "-",
+      "terms": "-",
+      "use": "공식 일정·배 숫자. 확인일·recheck_due 를 그대로 둠"
+    }
+  ]
+}

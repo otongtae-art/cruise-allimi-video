@@ -1,0 +1,73 @@
+# 크루즈 정보 자동 수집 — 하루 1번(2026-12-07 초안, 정보수집 세션)
+# 하는 일: collect/run.mjs — 한국 항구 출발·기항 일정, 한국 판매사 특가, 뉴스, 배 제원을 모아
+#          정보 파일(collect/out/info/*.json) + 오늘의 새 소식(today-날짜.md) + 장부(ledger.csv)를 만든다.
+# 비용 0원: 공개 저장소 러너(무료), 무료 페이지·무료 API 만. 결제·가입 없음.
+# 상태(지난번 일정·캐시)는 cruise-collect 브랜치에 JSON 으로 둔다(커밋에 [skip ci]). 사람 개인정보는 모으지 않는다.
+# 결과 정보 파일은 실행 산출물(artifact, 30일)로 남긴다. 페이지 원문 사본은 저장하지 않는다(약관상 복제 금지인 곳이 있음, 주소·sha256 만). data/ 로 옮기는 건 검사기·대장 확인 뒤.
+#
+# 설정(Settings → Secrets and variables → Actions)
+#   Secrets: DATA_GO_KR_KEY   (선택) 공공데이터포털 인증키 — 부산시 크루즈 선석스케줄 API. 없으면 그 출처만 건너뜀
+name: cruise-collect
+on:
+  # 예약 실행은 대장 확인 뒤 켠다. 켤 때: 한국 시간 06:20 = UTC 21:20
+  # schedule:
+  #   - cron: "20 21 * * *"
+  workflow_dispatch:
+    inputs:
+      max_pages:
+        description: "날짜 페이지 최대 수(기본 600)"
+        required: false
+permissions:
+  contents: write
+concurrency: cruise-collect
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      COLLECT_STATE: ${{ github.workspace }}/state
+      COLLECT_OUT: ${{ github.workspace }}/collect-out
+      COLLECT_MAX_PAGES: ${{ inputs.max_pages || '600' }}
+      TZ: Asia/Seoul
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          sparse-checkout: |
+            collect
+            cloud
+      - uses: actions/setup-node@v5
+        with: { node-version: 22 }
+      - name: 지난 상태 가져오기(cruise-collect 브랜치)
+        run: |
+          if git ls-remote --exit-code --heads origin cruise-collect >/dev/null; then
+            git clone --depth 1 --branch cruise-collect "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" state
+          else mkdir state && cd state && git init -b cruise-collect && git remote add origin "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git"; fi
+      - name: 헤드리스 브라우저 준비(Princess 공식 페이지용, 무료)
+        # 저장소에는 패키지를 넣지 않고 러너 임시 폴더에만 깐다. 실패해도 수집은 계속(그 출처만 건너뜀)
+        continue-on-error: true
+        run: |
+          npm i --no-save --prefix "$RUNNER_TEMP/pw" playwright-core@1
+          "$RUNNER_TEMP/pw/node_modules/.bin/playwright-core" install --with-deps chromium
+          echo "COLLECT_PLAYWRIGHT=$RUNNER_TEMP/pw/node_modules/playwright-core" >> "$GITHUB_ENV"
+      - name: 수집
+        env: { DATA_GO_KR_KEY: "${{ secrets.DATA_GO_KR_KEY }}" }
+        run: node collect/run.mjs
+      - name: 오늘의 새 소식(실행 요약에 표시)
+        if: always()
+        run: cat collect-out/today-*.md >> "$GITHUB_STEP_SUMMARY" || true
+      - name: 결과 보관(정보 파일·새 소식·장부. 판매사 원문 사본은 남기지 않고 주소·sha256 만 요청 기록에)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: collect-${{ github.run_id }}
+          path: collect-out
+          retention-days: 30
+      - name: 상태 저장(새는 것 검사 통과할 때만)
+        if: success()
+        working-directory: state
+        run: |
+          node ../cloud/leakcheck.mjs .
+          cp ../collect-out/today-*.json . 2>/dev/null || true
+          git config user.name "cruise-allimi-bot" && git config user.email "noreply@github.com"
+          git add -A && (git diff --cached --quiet || git commit -q -m "수집 상태 갱신 [skip ci]")
+          for i in 1 2 3; do git pull --rebase -q origin cruise-collect 2>/dev/null || true; git push -q origin HEAD:cruise-collect && break; sleep 5; done
