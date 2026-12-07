@@ -16,6 +16,11 @@ const R = [
   ["S1", "이모지", /[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/u],
   ["S1", "DM 약속형(인스타 금지어)", /(DM으로 보내|보내드려요|보내 드려요|보내드릴게요|보내 드릴게요)/],
   ["S1", "탄 것처럼 말하기", /(타 봤|타봤|가 봤|가봤|직접 타|탑승해 보|묵어 보|먹어 보니|타 보니|가 보니)/],
+  // 콘텐츠 기준 4장(2026-12-07 대표 지적, 콘텐츠_기준.md): 정보 없이 '못 찾았다·떠넘기기·아무 말 안 하기'
+  // 예외인 조건 꼬리표("항구세 별도", "2인 1실 기준")는 이 목록에 걸리지 않는다
+  ["S1", "못 찾았다는 말(기준 4장)", /(뺐어요|뺐습니다|넣지 않았|확인이 안 돼|확인되지 않|안 적혀 있|안 나와 있|지도에서 (뺐|생략))/],
+  ["S1", "떠넘기는 말(기준 4장)", /(예약할 때 (꼭 )?확인|예약 전에? (다시 |꼭 |한 번 더 )?확인|한 번 더 확인|직접 확인|이것만 확인|이것도 확인|확인하세요|확인해 보세요|확인해요)/],
+  ["S1", "아무 말도 안 하는 말(기준 4장)", /(마다 달라|마다 다릅니다|마다 다를|다를 수 있|바뀔 수 있|상황에 따라|참고하세요)/],
   // ── S2: 한 편에 세 번 이상이면 고친다
   ["S2", "AI 단골 어휘", /(다양한|핵심적|혁신적|효과적|체계적|적극적|시너지|역량|인사이트|극대화|도모|발휘|최적의|차별화된)/],
   ["S2", "번역투 조사", /(에 있어서|에 대해서?|를 통해|을 통해|로 인해|에 의해|를 가지고 있|을 가지고 있)/],
@@ -84,7 +89,7 @@ export function textsOf(data) {
   for (const h of data.video?.headline || []) out.push({ where: "video.headline", text: h.replace(/\[|\]/g, ""), kind: "screen" });
   const c = data.card || {};
   for (const k of ["cover_kicker", "cover_title", "cover_sub"]) if (c[k]) out.push({ where: `card.${k}`, text: c[k], kind: "screen" });
-  for (const k of ["youtube_title", "instagram_caption", "instagram_first_line", "threads_text"]) if (data.posts?.[k]) out.push({ where: `posts.${k}`, text: data.posts[k], kind: "post" });
+  for (const k of ["youtube_title", "youtube_description", "instagram_caption", "instagram_first_line", "threads_text"]) if (data.posts?.[k]) out.push({ where: `posts.${k}`, text: data.posts[k], kind: "post" });
   return out;
 }
 

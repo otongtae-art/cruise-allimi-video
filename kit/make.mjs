@@ -20,6 +20,7 @@ import { buildCovers } from "./cover.mjs";
 import { lintKo, textsOf } from "./lint-ko.mjs";
 import { screenTexts } from "./screen-texts.mjs";
 import { makeBgm } from "./bgm.mjs";
+import { checkBrief } from "./brief.mjs";
 import { measureAudio, masterAudio, contactSheet, EARSHOT, TARGET } from "./finish.mjs";
 
 const KIT = dirname(fileURLToPath(import.meta.url));
@@ -91,6 +92,9 @@ if (data.card?.dm !== false && !flag("--no-reels") && !plan0.lastSay.includes(DM
 // 화면 글자 전부(표·상자·이름표·끝 화면 포함)도 같은 검사(2026-12-03 대장 검토 B-4: 업계 용어·딱딱한 말끝은 화면에서도 보류)
 const lintScreen = lintKo(screenTexts(data, { reels: !flag("--no-reels") }));
 if (lintScreen.hold) { console.error("화면 글자 말투 검사에서 보류:\n - " + lintScreen.holdReasons.join("\n - ") + "\n(자세히: node kit/screen-texts.mjs " + dataPath + ")"); process.exit(1); }
+// 콘텐츠 기준(2026-12-07, 콘텐츠_기준.md): 기획표·사실 3개·장면마다 구체적 사실·훅 약속 — 걸리면 보류
+const briefProblems = checkBrief(data);
+if (briefProblems.length) { console.error("콘텐츠 기준 검사에서 보류:\n - " + briefProblems.join("\n - ") + "\n(자세히: node kit/brief.mjs " + dataPath + ")"); process.exit(1); }
 if (lint.hold) { console.error("대본 말투 검사에서 보류:\n - " + lint.holdReasons.join("\n - ") + "\n(자세히: node kit/lint-ko.mjs " + dataPath + ")"); process.exit(1); }
 
 function bannedIn(texts) {

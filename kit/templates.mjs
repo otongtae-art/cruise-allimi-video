@@ -37,6 +37,16 @@ const fareText = (f) => {
   const amt = f.currency === "KRW" ? `${Number(f.amount).toLocaleString("en-US")}원` : `${cur}${Number(f.amount).toLocaleString("en-US")}`;
   return amt + (f.price_kind === "from" ? "부터" : "");
 };
+// 방 등급이 안 적힌 요금(2026-12-07 대장 결정): cabin 에 "최저가 선실(등급 미표기)" 같은 값이 오면 조건은 찬 것으로 보되,
+// 화면에는 방 칸을 찍지 않고 "~부터 · 2인 1실 1인 · 세금·팁 별도" 꼬리표로 낸다("최저가"는 금지어라 화면에 나가면 안 됨)
+export const cabinLabeled = (f) => !!f.cabin && !/미표기|최저가/.test(f.cabin);
+const taxTip = (f) => {
+  const t = !!f.tax_included, p = !!f.tip_included;
+  if (t === p) return `세금·팁 ${t ? "포함" : "별도"}`;
+  return `세금 ${t ? "포함" : "별도"} · 팁 ${p ? "포함" : "별도"}`;
+};
+// 한 줄 꼬리표: US$369부터 · 2인 1실 1인 · 세금·팁 별도
+export const fareTag = (f) => [fareText(f), `${f.occupancy} ${f.per}`, ...(cabinLabeled(f) ? [f.cabin] : []), taxTip(f)].join(" · ");
 // 가격은 조건이 다 있어야 화면에 나간다(14-4의 2번). 하나라도 비면 금액을 숨긴다.
 export function fareOk(f) {
   return f && f.amount != null && f.currency && f.per && f.occupancy && f.cabin && f.tax_included != null && f.checked_at && f.source;
@@ -55,8 +65,9 @@ function resolve(sc, data) {
       return { type: "days", dw: sc.dw, rows: pick(data.itinerary, sc.range).map((d, i) => ({ d: d.date ? `${md(d.date)} ${wd(d.date)}` : `${i + 1}일차`, t: d.port, s: [d.arrive && `도착 ${d.arrive}`, d.depart && `출발 ${d.depart}`, d.note].filter(Boolean).join(" · ") })), note: sc.note };
     case "fare": {
       const f = (data.fares || [])[sc.index || 0];
-      if (!fareOk(f)) return { type: "fare", none: sc.none || "요금은 날짜와 방마다 달라서 예약할 때 확인해요", note: sc.note };
-      return { type: "fare", amount: fareText(f), per: `${f.per} · ${f.occupancy} 기준`, conds: [f.cabin, f.tax_included ? "세금·항만료 포함" : "세금·항만료 별도", f.tip_included ? "팁 포함" : "팁 별도", `확인 ${ymd(f.checked_at)}`], note: sc.note };
+      // 콘텐츠 기준(2026-12-07): 요금 칸이 비면 '예약할 때 확인' 같은 대체 장면을 만들지 않고 장면을 뺀다(null)
+      if (!fareOk(f)) return null;
+      return { type: "fare", amount: fareText(f), per: `${f.occupancy} ${f.per}`, conds: [...(cabinLabeled(f) ? [f.cabin] : []), taxTip(f), `확인 ${ymd(f.checked_at)}`], note: sc.note };
     }
     case "incl":
       return { type: "incl", yes: { title: sc.yes_title || "요금에 포함", items: (sc.yes || data.included || []).map((x) => x.text || x), one: sc.one }, no: { title: sc.no_title || "따로 내는 것", items: (sc.no || data.not_included || []).map((x) => x.text || x), one: sc.one }, note: sc.note };
@@ -91,7 +102,7 @@ function defaults(tpl, d) {
     case "schedule": return [hook,
       { use: "route", kicker: `${d.line} · ${d.ship}`, title: `${d.embark_port} 출발 ${d.nights}박`, say: `${d.embark_port}에서 타서 ${d.disembark_port}에서 내리는 ${d.nights}박 일정입니다.` },
       { use: "days", kicker: "날짜별 일정", title: `${ymd(d.depart_date)} 출발`, say: d.itinerary.map((x) => x.port).join(", ") + " 순서입니다." },
-      { use: "fare", kicker: "요금", title: "요금과 조건", say: fareOk((d.fares || [])[0]) ? `요금은 ${fareText(d.fares[0])}, ${d.fares[0].per} ${d.fares[0].occupancy} 기준입니다.` : "요금은 날짜와 방마다 달라서 예약할 때 확인해요." },
+      ...(fareOk((d.fares || [])[0]) ? [{ use: "fare", kicker: "요금", title: "요금과 조건", say: `요금은 ${d.fares[0].occupancy} ${d.fares[0].per} ${fareText(d.fares[0])}, ${taxTip(d.fares[0])}입니다.` }] : []),
       ...(d.included?.length || d.not_included?.length ? [{ use: "incl", kicker: "요금에 들어 있는 것", title: "포함과 별도", say: "요금에 포함되는 것과 따로 내는 것입니다." }] : [])];
     case "ship": return [hook,
       ...(d.size_compare ? [{ use: "size", kicker: d.name_ko, title: "얼마나 큰 배인가", say: d.size_compare.map((x) => `${x.label} ${x.text}`).join(", ") + "." }] : []),
@@ -107,7 +118,7 @@ function defaults(tpl, d) {
       ...(d.exceptions?.length ? [{ use: "list", from: "exceptions", kicker: "예외", title: "이럴 땐 달라요", say: d.exceptions.map((x) => x.text || x).join(" ") }] : [])];
     case "steps": return [hook,
       { use: "steps", kicker: "순서", title: d.title, say: d.steps.map((s, i) => `${i + 1}번, ${s.title}.`).join(" ") },
-      ...(d.easy_to_miss ? [{ use: "qa", q: "놓치기 쉬운 것", a: d.easy_to_miss, kicker: "주의", title: "이것만은 확인", say: d.easy_to_miss }] : [])];
+      ...(d.easy_to_miss ? [{ use: "qa", q: "놓치기 쉬운 것", a: d.easy_to_miss, kicker: "주의", title: "놓치기 쉬운 것", say: d.easy_to_miss }] : [])];
   }
   throw new Error(`모르는 틀: ${tpl}`);
 }
@@ -128,7 +139,7 @@ export function plan(data) {
   const pool = data.video?.broll || { schedule: [...BROLL.ports, ...BROLL.sea], question: [...BROLL.sea, ...BROLL.food], ship: BROLL.sea, compare: BROLL.sea, steps: [...BROLL.sea, ...BROLL.people] }[tpl] || BROLL.sea;
   let k = 0;
   const nextClips = (n, own) => (own?.length ? own : Array.from({ length: n }, () => pool[k++ % pool.length]));
-  const beats = [], cards = [];
+  const beats = [], cards = [], dropped = [];
   scenes.forEach((sc, i) => {
     if (sc.use === "hook" || sc.use === "media") {
       const m = { ...stock, ...sc };
@@ -136,6 +147,7 @@ export function plan(data) {
       return;
     }
     const gfx = resolve(sc, data);
+    if (gfx === null) { dropped.push(`scenes[${i}] ${sc.use} — 칸이 비어 뺌`); return; }
     // big: 장면 첫머리에 크게 띄울 핵심 숫자·말 하나(분양통식 '숫자 한 방'). 데이터에 있는 글자만 쓴다
     beats.push({ dur: sc.dur || 3, say: sc.say, gfx, kicker: sc.kicker, title: sc.title, srcId: sourceId(data, sc.src), big: sc.big, bigSub: sc.big_sub, broll: nextClips(3, sc.broll).map((c) => `clips/${c}`) });
     if (sc.card !== false) cards.push({ kicker: sc.kicker, title: sc.card_title || sc.title, gfx: sc.card_gfx ? resolve(sc.card_gfx, data) : gfx });
@@ -153,6 +165,7 @@ export function plan(data) {
     endSay: data.video?.end_say || END_SAY,
     cover: { kicker: c.cover_kicker || data.scope_note || "", title: c.cover_title || data.title, sub: c.cover_sub || data.summary || "", ad },
     cards,
+    dropped, // 칸이 비어 뺀 장면(콘텐츠 기준 1장). 핵심 칸이면 brief 검사에서 보류
     // DM 을 켠 편(card.dm: true)은 확정 안내 문구를 기본으로 쓴다. 직접 쓰더라도 '정리본'이 들어가야 한다(make.mjs 사전 검사)
     // 릴스 기본은 정리본 편(card.dm 생략 = 켜짐, 2026-12-02 대장 결정). dm: false 로 끈 편만 프로필 링크
     lastLine: c.last_line || (c.dm === false ? PROFILE_SAY : DM_LINE),

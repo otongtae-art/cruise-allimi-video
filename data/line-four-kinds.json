@@ -73,6 +73,30 @@
       "checked_at": "2026-12-02",
       "official_kind": "cruise_line",
       "quote": "unlimited wines and spirits, onboard gratuities, and Wi-Fi"
+    },
+    {
+      "id": "ick-busan",
+      "name": "MSC 공식 파트너 ICK — 2027년 1월~2월 부산 출도착 MSC 벨리시마 크루즈",
+      "short": "MSC 공식 파트너(ICK)",
+      "url": "https://cruisebooking.co.kr/bbs/board.php?bo_table=p1&wr_id=79",
+      "checked_at": "2026-12-02",
+      "official_kind": "cruise_line_kr_agent",
+      "quote": "Day 1. 부산 Day 2. 해상 Day 3. 상하이, 중국 Day 4. 강정(제주) Day 5. 부산",
+      "partner_basis": {
+        "url": "https://www.msccruises.com/int/korea/contact-us",
+        "partner": "ICK — International Cruise Korea",
+        "operator_evidence": "사이트 하단 \"COPYRIGHT ⓒICK, ALL RIGHTS RESERVED.\"",
+        "checked_at": "2026-12-02"
+      }
+    },
+    {
+      "id": "silversea",
+      "name": "Silversea 공식 — Incheon (Seoul) to Tokyo, SM270510014",
+      "short": "실버시 공식",
+      "url": "https://www.silversea.com/destinations/asia-cruise/incheon-seoul-to-tokyo-sm270510014.html",
+      "checked_at": "2026-12-02",
+      "official_kind": "cruise_line",
+      "quote": "Incheon (Seoul), South Korea"
     }
   ],
   "facts": [
@@ -185,6 +209,18 @@
       "label": "실버시 기본 요금에 포함",
       "text": "술·팁·와이파이",
       "src": "silver-incl"
+    },
+    {
+      "id": "kr-bel-busan",
+      "label": "MSC 벨리시마 부산 왕복",
+      "text": "2027년 1월 26일 부산 출발 · 4박",
+      "src": "ick-busan"
+    },
+    {
+      "id": "kr-sm-0510",
+      "label": "실버시 실버 뮤즈 인천 출발",
+      "text": "2027년 5월 10일 인천 → 5월 24일 도쿄 · 14박",
+      "src": "silversea"
     }
   ],
   "compare_table": {
@@ -330,6 +366,18 @@
         "title": "크기 차이는 [이만큼]",
         "say": "승객 수로 놓고 보면 차이가 이만큼 납니다.",
         "rank": true
+      },
+      {
+        "use": "list",
+        "kicker": "한국에서 바로 타려면 · 2027년",
+        "title": "대형·고급은 [한국 출발]도",
+        "items": [
+          "대형 · 벨리시마 1.26 [부산 왕복] 4박",
+          "고급 · 실버 뮤즈 5.10 [인천] → 도쿄 14박"
+        ],
+        "check": false,
+        "src": "ick-busan",
+        "say": "이 중 대형과 고급은 한국에서도 탈 수 있어요. 벨리시마는 2027년 1월 26일 부산에서 떠나요. 실버시 실버 뮤즈는 5월 10일 인천에서 출발합니다."
       }
     ],
     "end_line": "자세한 내용은 설명란 링크",
@@ -346,8 +394,8 @@
   },
   "posts": {
     "youtube_title": "크루즈 네 종류, 배 크기부터 다릅니다 #크루즈",
-    "youtube_description": "MSC·바이킹·쿼크·실버시 공식 페이지 기준(확인 2026.12.02). 종류마다 예시 배 한 척을 골랐습니다. 바이킹 내용은 호주 공식 사이트 기준입니다.\n자세히: (설명란 링크 자리)",
-    "instagram_first_line": "어떤 크루즈가 맞을지 모르는 분",
+    "youtube_description": "MSC·바이킹·쿼크·실버시 공식 페이지 기준(확인 2026.12.02). 종류마다 예시 배 한 척을 골랐습니다. 바이킹 내용은 호주 공식 사이트 기준입니다. 한국 출발 예: MSC 벨리시마 2027년 1월 26일 부산 왕복 4박, 실버 뮤즈 5월 10일 인천 → 도쿄 14박.\n자세히: (설명란 링크 자리)",
+    "instagram_first_line": "승객 6,762명 대형부터 190명 강 크루즈까지",
     "instagram_caption": "크루즈 네 종류(대형 오션·리버·탐험·럭셔리)를 각 선사 공식 페이지 숫자로 비교했습니다(확인 2026.12.02). 자세한 내용은 프로필 링크.",
     "instagram_hashtags": [
       "크루즈",
@@ -355,5 +403,45 @@
       "리버크루즈",
       "럭셔리크루즈"
     ]
+  },
+  "brief": {
+    "type": 6,
+    "type_name": "⑥ 처음 타는 사람 질문",
+    "promise": "크루즈 네 종류(대형·강·극지 탐험·고급)가 어떻게 다른지",
+    "promise_keys": [
+      "대형",
+      "강",
+      "극지",
+      "고급"
+    ],
+    "facts": [
+      {
+        "text": "MSC 월드 유로파 승객 6,762명, 식당 13곳, 수영장 7개",
+        "src": "msc-we"
+      },
+      {
+        "text": "바이킹 힐드 승객 190명, 항구마다 관광 1회 포함",
+        "src": "viking-hild"
+      },
+      {
+        "text": "쿼크 울트라마린 승객 199명, 고무보트 20척, 헬기 2대",
+        "src": "quark-um"
+      },
+      {
+        "text": "실버시 실버 노바 승객 728명, 승무원 544명, 술·팁·와이파이 포함",
+        "src": "silver-nova"
+      },
+      {
+        "text": "MSC 벨리시마 2027.1.26 부산 왕복 4박",
+        "src": "ick-busan"
+      },
+      {
+        "text": "실버 뮤즈 2027.5.10 인천 → 도쿄 14박",
+        "src": "silversea"
+      }
+    ],
+    "example": "한국 출발: MSC 벨리시마 2027년 1월 26일 부산 왕복 4박, 실버 뮤즈 5월 10일 인천 → 도쿄 14박",
+    "empty": [],
+    "end": "정리본 페이지 /v/5 → 한국 출발 일정(/v/1)으로 연결"
   }
 }

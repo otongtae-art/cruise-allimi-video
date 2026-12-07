@@ -65,7 +65,7 @@ export function toSpeech(text) {
     const n = +a.replace(/,/g, "");
     let u = unit || "", rest = "";
     for (const [k, v] of UNIT_READ) if (u === k || (u.startsWith(k) && /^[a-zA-Z%㎡²/$€]+$/.test(k) && !/^[a-zA-Z]/.test(u.slice(k.length)))) { rest = u.slice(k.length); u = v; break; }
-    const nat = NATIVE_UNITS.find((k) => u.startsWith(k));
+    const nat = u.startsWith("달러") ? null : NATIVE_UNITS.find((k) => u.startsWith(k));
     const useNative = nat && !f && n >= 1 && n <= (NATIVE_MAX[nat] || 99);
     const num = useNative ? native(n) : sino(n) + (f ? " 점 " + decimals(f.slice(1)) : "");
     return `${num}${u ? " " + u : ""}${rest}`;

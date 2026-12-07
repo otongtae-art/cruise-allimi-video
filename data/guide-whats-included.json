@@ -26,7 +26,7 @@
       "url": "https://www.msccruises.com/int/manage-booking/before-you-go/hotel-service-charge",
       "checked_at": "2026-12-02",
       "official_kind": "cruise_line",
-      "quote": "Hotel Service Charge is mandatory as an integrated part of the total price"
+      "quote": "ASIA (CHINA, JAPAN AND REPUBLIC OF KOREA) Asia MSC YACHT CLUB Asia Adults (2 years old and over) US $ 18 per night"
     },
     {
       "id": "msc-faq",
@@ -45,6 +45,36 @@
       "checked_at": "2026-12-02",
       "official_kind": "cruise_line",
       "quote": "15% gratuity"
+    },
+    {
+      "id": "ick-busan",
+      "name": "MSC 공식 파트너 ICK — 2027년 1월~2월 부산 출도착 MSC 벨리시마 크루즈",
+      "short": "MSC 공식 파트너(ICK)",
+      "url": "https://cruisebooking.co.kr/bbs/board.php?bo_table=p1&wr_id=79",
+      "checked_at": "2026-12-02",
+      "official_kind": "cruise_line_kr_agent",
+      "quote": "Day 1. 부산 Day 2. 해상 Day 3. 상하이, 중국 Day 4. 강정(제주) Day 5. 부산",
+      "partner_basis": {
+        "url": "https://www.msccruises.com/int/korea/contact-us",
+        "partner": "ICK — International Cruise Korea",
+        "operator_evidence": "사이트 하단 \"COPYRIGHT ⓒICK, ALL RIGHTS RESERVED.\"",
+        "checked_at": "2026-12-02"
+      }
+    },
+    {
+      "id": "ick-busan-fare",
+      "name": "MSC 공식 파트너 ICK — 2027년 1월~2월 부산 출도착 MSC 벨리시마 크루즈 (요금 조건)",
+      "short": "MSC 공식 파트너(ICK)",
+      "url": "https://cruisebooking.co.kr/bbs/board.php?bo_table=p1&wr_id=79",
+      "checked_at": "2026-12-07",
+      "official_kind": "cruise_line_kr_agent",
+      "quote": "상기 요금은 2인 1실 기준 1인 최저 비용이며, 세금, 선상팁(1일 $18), 개인 경비는 별도입니다.",
+      "partner_basis": {
+        "url": "https://www.msccruises.com/int/korea/contact-us",
+        "partner": "ICK — International Cruise Korea",
+        "operator_evidence": "사이트 하단 \"COPYRIGHT ⓒICK, ALL RIGHTS RESERVED.\"",
+        "checked_at": "2026-12-02"
+      }
     }
   ],
   "question": "크루즈 요금에 뭐가 들어 있나요?",
@@ -131,6 +161,19 @@
       "value": 15,
       "unit": "%",
       "src": "msc-onboard"
+    },
+    {
+      "id": "ex-bel-busan",
+      "label": "MSC 벨리시마 부산 왕복",
+      "text": "2027년 1월 26일 부산 출발 · 4박",
+      "src": "ick-busan"
+    },
+    {
+      "id": "ex-bel-tip",
+      "label": "이 일정의 팁",
+      "text": "1인 US$72 (1인 1박 US$18 × 4박, 한국 판매 요금과 별도)",
+      "value": 72,
+      "src": "ick-busan-fare"
     }
   ],
   "exceptions": [
@@ -150,7 +193,7 @@
   "body": [
     "로얄캐리비안 공식 안내는 방, 무료 식당, 기본 음료, 극장 공연, 수영장과 피트니스, 어린이·청소년 프로그램을 요금에 포함된 것으로 적고 있다.",
     "술·탄산음료, 유료 식당, 항구 관광, 와이파이, 스파는 따로 낸다.",
-    "MSC는 중국·일본·한국 일정의 팁(봉사료)를 1인 1박 US$18(요트클럽 US$21)로 정하고, 요금 총액의 일부로 받는다. 2세 미만은 받지 않는다."
+    "MSC는 중국·일본·한국 일정의 팁(봉사료)를 1인 1박 US$18(요트클럽 US$21)로 정한다. 2세 미만은 받지 않는다. MSC 공식 파트너 ICK 의 2027년 부산 출발 벨리시마 요금은 세금·선상팁(1일 $18)·개인 경비가 별도다."
   ],
   "video": {
     "template": "question",
@@ -188,8 +231,8 @@
         "title": "팁(봉사료)",
         "q": "MSC 한국·일본·중국 일정",
         "a": "1인 1박 [US$18]",
-        "sub": "2세 이상 · 요트클럽 US$21 · 요금에 이미 포함",
-        "say": "엠에스씨는 팁이 요금에 이미 들어 있어요. 한국과 일본, 중국 일정은 1인 1박 18달러예요."
+        "sub": "2세 이상 · 요트클럽 US$21 · 꼭 내는 돈",
+        "say": "엠에스씨는 팁을 꼭 내야 해요. 한국과 일본, 중국 일정은 한 사람당 하룻밤에 18달러예요."
       },
       {
         "use": "list",
@@ -200,17 +243,15 @@
         "say": "와이파이와 세탁도 돈을 따로 내야 하고요. 이 일정에선 바에서 음료를 사면 15%가 더 붙습니다."
       },
       {
-        "use": "list",
-        "src": "rc-incl",
-        "kicker": "예약 전에",
-        "title": "이것만 확인",
-        "numbered": true,
-        "items": [
-          "팁이 총액에 들었는지",
-          "음료·와이파이를 쓸 계획인지",
-          "항구 관광을 따로 살지"
-        ],
-        "say": "그러니까 예약 전에 팁이 총액에 들었는지부터 보세요. 음료와 와이파이, 항구 관광은 미리 계획해 두시고요."
+        "use": "qa",
+        "kicker": "예를 들면 · MSC 벨리시마",
+        "title": "부산 왕복 [4박]이면",
+        "q": "2027.1.26 출발이면 팁은?",
+        "a": "1인 [US$72]",
+        "sub": "US$18×4박 · 요금과 따로 냄",
+        "big": "US$72",
+        "src": "ick-busan-fare",
+        "say": "예를 들어 2027년 1월 26일에 부산에서 떠나는 벨리시마 4박이요. 한국에서 파는 요금과 따로, 팁 1인 72달러를 내요."
       }
     ],
     "end_line": "자세한 내용은 설명란 링크",
@@ -227,14 +268,48 @@
   },
   "posts": {
     "youtube_title": "크루즈 요금에 들어 있는 것 vs 따로 내는 것 #크루즈",
-    "youtube_description": "로얄캐리비안·MSC 공식 안내 기준(확인 2026.12.02). 선사·일정·방에 따라 달라질 수 있으니 예약 전 공식 안내를 확인하세요.\n출처: royalcaribbean.com, msccruises.com\n자세히: (설명란 링크 자리)",
-    "instagram_first_line": "크루즈 처음 알아보는 분",
-    "instagram_caption": "크루즈 요금, 어디까지 포함일까요? 로얄캐리비안·MSC 공식 안내 기준으로 정리했습니다(확인 2026.12.02). 자세한 내용은 프로필 링크.",
+    "youtube_description": "로얄캐리비안·MSC 공식 안내 기준(확인 2026.12.02). 예시 일정: MSC 벨리시마 2027년 1월 26일 부산 왕복 4박, 팁 1인 US$72(1인 1박 US$18)는 한국 판매 요금과 별도(MSC 공식 파트너 ICK 요금 안내, 확인 2026.12.07).\n출처: royalcaribbean.com, msccruises.com, cruisebooking.co.kr(MSC 공식 파트너 ICK)\n자세히: (설명란 링크 자리)",
+    "instagram_first_line": "MSC 한·중·일 일정 팁은 1인 1박 US$18, 꼭 내는 돈",
+    "instagram_caption": "크루즈 요금에 들어 있는 것과 따로 내는 것. 부산 출발 벨리시마 4박이면 요금과 따로 팁 1인 US$72를 내요. 로얄캐리비안·MSC 공식 안내 기준(확인 2026.12.02). 자세한 내용은 프로필 링크.",
     "instagram_hashtags": [
       "크루즈",
       "크루즈여행",
       "크루즈요금",
       "크루즈팁"
     ]
+  },
+  "brief": {
+    "type": 6,
+    "type_name": "⑥ 처음 타는 사람 질문",
+    "promise": "크루즈 요금에 들어 있는 것과 따로 내는 것",
+    "promise_keys": [
+      "포함",
+      "따로"
+    ],
+    "facts": [
+      {
+        "text": "로얄캐리비안 요금 포함: 방, 무료 식당, 물·커피, 극장 공연, 수영장",
+        "src": "rc-incl"
+      },
+      {
+        "text": "로얄캐리비안 별도: 술·탄산음료, 유료 식당, 항구 관광, 와이파이, 스파",
+        "src": "rc-incl"
+      },
+      {
+        "text": "MSC 한국·일본·중국 일정 팁 1인 1박 US$18(꼭 내는 돈)",
+        "src": "msc-hsc"
+      },
+      {
+        "text": "MSC 바 음료 15% 추가, 와이파이·세탁 유료",
+        "src": "msc-onboard"
+      },
+      {
+        "text": "MSC 벨리시마 2027.1.26 부산 왕복 4박 → 팁 1인 US$72, 한국 판매 요금(ICK)과 별도",
+        "src": "ick-busan-fare"
+      }
+    ],
+    "example": "MSC 벨리시마 2027년 1월 26일 부산 왕복 4박, 팁 1인 US$72를 요금과 따로 냄",
+    "empty": [],
+    "end": "정리본 페이지 /v/2 → 벨리시마 부산 일정(/v/1)으로 연결"
   }
 }
