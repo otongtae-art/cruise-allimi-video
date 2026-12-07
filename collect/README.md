@@ -30,6 +30,7 @@ Node 22 이상이면 된다. 따로 설치할 패키지는 없다. Princess 출�
 - robots.txt를 지킨다. robots.txt를 받을 때 401이나 403이 오면 전체 금지로 본다. 같은 사이트에는 1.5초 넘게 간격을 둔다. Crawl-delay가 더 길면 그 값을 따른다.
 - 약관이 자동 수집을 금지한 곳은 넣지 않는다. Royal Caribbean, Celebrity, Silversea, CruiseMapper가 여기에 해당한다.
 - 로그인, 회원 페이지, 예약 조회 페이지는 쓰지 않는다. 사람 개인정보는 모으지 않는다. 뉴스는 제목과 링크만 가져온다.
+- 약관이 "승낙 없는 복제·제공 금지"인 출처(CruiseTMK·롯데관광·노랑풍선)와 답을 기다리는 CruiseTimetables는 공개로 나가는 파일에 원문 인용을 남기지 않는다. 주소와 sha256만 남긴다. 클라우드는 `COLLECT_PUBLIC=1`로 돌고 `lib/scrub.mjs`가 state와 결과물을 정리한다(대장 결정 2026-12-07). ICK처럼 복제 금지가 없는 출처는 요금 조건 한 문장을 근거로 남긴다.
 - 비밀값은 환경변수로만 받는다(`DATA_GO_KR_KEY`). 출력이나 기록에 남기지 않는다.
 - ICK처럼 선실 등급을 안 적고 "2인 1실 기준 1인 최저 비용"만 적은 요금은 `cabin: "최저가 선실(등급 미표기)"`로 채우고 원래 문구를 `basis`에 남긴다(대장 결정 2026-12-07).
 - 금액은 조건 8칸(amount·currency·per·occupancy·cabin·tax_included·checked_at·source)이 다 차야 `fare`로 쓴다. 다 안 차면 `ref_price`(참고가)로만 남긴다. 영상에는 쓰지 않는다.

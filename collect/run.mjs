@@ -20,6 +20,7 @@ import * as busan from './adapters/busan_api.mjs';
 import { shipFacts } from './adapters/wiki_ship.mjs';
 import * as repo from './adapters/repo_data.mjs';
 import * as ick from './adapters/ick.mjs';
+import { scrub, restricted } from './lib/scrub.mjs';
 import * as princess from './adapters/princess.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -35,7 +36,11 @@ const REG = JSON.parse(fs.readFileSync(path.join(HERE, 'sources.json'), 'utf8'))
 const on = (id) => REG.sources.find((s) => s.id === id)?.auto === true;
 
 const rd = (f, d) => { try { return JSON.parse(fs.readFileSync(path.join(STATE, f), 'utf8')); } catch { return d; } };
-const wr = (dir, f, v) => { fs.mkdirSync(dir, { recursive: true }); fs.writeFileSync(path.join(dir, f), typeof v === 'string' ? v : JSON.stringify(v, null, 2) + '\n'); };
+// 공개로 나가는 실행(클라우드)에서는 인용 금지 출처의 원문 인용을 지우고 쓴다(lib/scrub.mjs)
+const PUBLIC = process.env.COLLECT_PUBLIC === '1';
+// 판매사 상품명(원문)은 공개 실행에서 쓰지 않고 우리가 만든 이름으로
+const dealName = (d) => (PUBLIC && restricted(d) ? `${d.ship} ${d.depart_date} ${d.embark_port} 출발 ${d.nights}박` : d.title);
+const wr = (dir, f, v) => { if (PUBLIC && typeof v !== 'string') v = scrub(v); fs.mkdirSync(dir, { recursive: true }); fs.writeFileSync(path.join(dir, f), typeof v === 'string' ? v : JSON.stringify(v, null, 2) + '\n'); };
 const rawDir = process.env.COLLECT_RAW ? path.resolve(process.env.COLLECT_RAW, TODAY) : null; // 원문 보관(클라우드에선 실행 산출물로)
 
 // 상태 파일: sailings.json·deals.json = 어제 본 목록(비교 기준), auto-*.json = 마지막으로 자동 수집에 성공한 결과
@@ -152,11 +157,11 @@ for (const info of made) {
     for (const [field, value, unit] of [['ship', s.ship, ''], ['depart_date', s.depart_date, ''], ['embark_port', s.embark_port, ''], ['nights', s.nights, '박'], ['fare', s.fare?.amount ?? s.ref_price?.amount, s.fare?.currency ?? s.ref_price?.currency]]) {
       if (value == null) continue;
       const ok = s.official_kind ? '확인됨' : '확인됨(비공식 출처)';
-      ledgerRows.push([`${info.id}#${i}-${field}`, info.id + '.json', `sailings[${i}].${field}`, value, unit || '', s.src, s.src_url, s.official_kind || '', s.quote || '', src.sha256 || '', src.fetched_at || s.checked_at || '', TODAY, s.checked_by ? '사람 저장 페이지+규칙' : '규칙',
+      ledgerRows.push([`${info.id}#${i}-${field}`, info.id + '.json', `sailings[${i}].${field}`, value, unit || '', s.src, s.src_url, s.official_kind || '', PUBLIC && restricted(s) ? '' : (s.quote || ''), src.sha256 || '', src.fetched_at || s.checked_at || '', TODAY, s.checked_by ? '사람 저장 페이지+규칙' : '규칙',
         String(s.quote_found ?? ''), field === 'fare' && p?.price?.amount && p.price.amount !== value ? p.price.amount : '', s.fare || field !== 'fare' ? ok : '참고가-조건불완전', '']);
     }
   });
-  for (const f of info.facts || []) { const so = info.sources.find((x) => x.id === f.src) || {}; ledgerRows.push([`${info.id}#${f.id}`, info.id + '.json', `facts.${f.id}`, f.text, f.unit || '', f.src, so.url || '', so.official_kind || '', f.quote || so.quote || '', '', '', TODAY, '규칙', '', '', so.official_kind ? '확인됨' : '확인됨(비공식 출처)', '']); }
+  for (const f of info.facts || []) { const so = info.sources.find((x) => x.id === f.src) || {}; ledgerRows.push([`${info.id}#${f.id}`, info.id + '.json', `facts.${f.id}`, f.text, f.unit || '', f.src, so.url || '', so.official_kind || '', PUBLIC && (restricted(so) || restricted(f)) ? '' : (f.quote || so.quote || ''), '', '', TODAY, '규칙', '', '', so.official_kind ? '확인됨' : '확인됨(비공식 출처)', '']); }
 }
 const csv = ledgerRows.map((r) => r.map((c) => /[",\n]/.test(String(c)) ? `"${String(c).replace(/"/g, '""')}"` : String(c)).join(',')).join('\n') + '\n';
 wr(OUT, 'ledger.csv', csv);
@@ -168,8 +173,8 @@ const today = {
   new_sailings: fresh.map((s) => ({ text: fmt(s), korea_departure: s.korea_departure, url: s.page_url, official_url: s.official_url })),
   price_changes: priceMoves.map(({ s, from, to }) => ({ text: `${s.ship} ${s.depart_date} ${s.embark_port}→${s.disembark_port}: $${from} → $${to} (참고가)`, url: s.page_url })),
   removed: gone.map((s) => ({ text: fmt(s), note: '목록에서 사라짐(매진·취소·사이트 변경일 수 있음 → 확인 필요)' })),
-  new_deals: newDeals.map((d) => ({ text: `${d.title} — 1인 $${d.fares[0]?.amount}~ (${d.fares[0]?.occupancy}, ${d.fares[0]?.cabin}${d.fares[0]?.tax_included ? ', 세금 포함' : ''}${d.fares[0]?.tip_included ? '·팁 포함' : ''})`, url: d.page_url })),
-  deal_price_changes: dealMoves.map(({ d, from, to }) => ({ text: `${d.title}: $${from} → $${to}`, url: d.page_url })),
+  new_deals: newDeals.map((d) => ({ text: `${dealName(d)} — 1인 $${d.fares[0]?.amount}~ (${d.fares[0]?.occupancy}, ${d.fares[0]?.cabin}${d.fares[0]?.tax_included ? ', 세금 포함' : ''}${d.fares[0]?.tip_included ? '·팁 포함' : ''})`, url: d.page_url })),
+  deal_price_changes: dealMoves.map(({ d, from, to }) => ({ text: `${dealName(d)}: $${from} → $${to}`, url: d.page_url })),
   news: newNews.map((n) => ({ text: n.title, topics: n.topics, url: n.url, published: n.published, feed: n.feed_name })),
   info_files: made.map((m) => ({ file: `info/${m.id}.json`, type: m.brief.type, title: m.title, pass: m.collect_check.pass, missing: m.collect_check.items.filter((x) => !x.ok).map((x) => x.item) })),
   errors, notes,

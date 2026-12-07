@@ -29,6 +29,8 @@ jobs:
       COLLECT_OUT: ${{ github.workspace }}/collect-out
       COLLECT_MAX_PAGES: ${{ inputs.max_pages || '600' }}
       TZ: Asia/Seoul
+      # 공개 저장소·산출물: CruiseTMK·CruiseTimetables 등 복제 금지 약관 출처는 원문 인용 없이 주소·sha256 만
+      COLLECT_PUBLIC: "1"
     steps:
       - uses: actions/checkout@v5
         with:
@@ -52,6 +54,9 @@ jobs:
       - name: 수집
         env: { DATA_GO_KR_KEY: "${{ secrets.DATA_GO_KR_KEY }}" }
         run: node collect/run.mjs
+      - name: 산출물에서 인용 지우기(복제 금지 출처)
+        if: always()
+        run: node collect/lib/scrub.mjs collect-out
       - name: 오늘의 새 소식(실행 요약에 표시)
         if: always()
         run: cat collect-out/today-*.md >> "$GITHUB_STEP_SUMMARY" || true
@@ -66,6 +71,7 @@ jobs:
         if: success()
         working-directory: state
         run: |
+          node ../collect/lib/scrub.mjs .
           node ../cloud/leakcheck.mjs .
           cp ../collect-out/today-*.json . 2>/dev/null || true
           git config user.name "cruise-allimi-bot" && git config user.email "noreply@github.com"
