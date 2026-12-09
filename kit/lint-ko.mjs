@@ -99,6 +99,6 @@ if (process.argv[1] && process.argv[1].endsWith("lint-ko.mjs")) {
     const r = lintKo(textsOf(JSON.parse(readFileSync(f, "utf8"))));
     console.log(`\n## ${f} → ${r.hold ? "보류" : "통과"}`);
     for (const h of r.hits) console.log(`  ${h.level} ${h.rule}: '${h.hit}' ← ${h.where}${h.text ? " | " + String(h.text).slice(0, 70) : ""}`);
-    if (r.hold) console.log("  보류 이유: " + r.holdReasons.join(" / "));
+    if (r.hold) { console.log("  보류 이유: " + r.holdReasons.join(" / ")); process.exitCode = 1; }
   }
 }

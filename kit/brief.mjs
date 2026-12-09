@@ -7,7 +7,7 @@
 import { plan } from "./templates.mjs";
 import { beatTexts } from "./kit.mjs";
 
-const KNOWN_PLACES = ["부산", "인천", "제주", "상하이", "도쿄", "지룽", "톈진", "나가사키", "오사카", "가고시마", "속초", "여수"];
+const KNOWN_PLACES = ["부산", "인천", "제주", "상하이", "도쿄", "지룽", "톈진", "나가사키", "오사카", "가고시마", "속초", "여수", "김포", "하네다", "나리타", "요코하마"];
 
 // 이 편 데이터에 나오는 이름들(배·선사·항구·포함 항목)
 function namesOf(data) {

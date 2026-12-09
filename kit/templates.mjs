@@ -90,6 +90,12 @@ function resolve(sc, data) {
       // 제목에 '확인'이 들어간 목록은 체크리스트로(2026-12-05 A-5)
       return { type: "list", items: pick(items, sc.range), numbered: sc.numbered, check: sc.check ?? (!sc.numbered && /확인/.test(`${sc.title || ""}`)), note: sc.note };
     }
+    case "allimi": {
+      // 알리미 카드: data.allimi = { kind, rows:[{k,v,s?,who?}] }(없으면 장면을 뺀다 — 콘텐츠 기준 1장)
+      const a = data.allimi;
+      if (!a?.rows?.length) return null;
+      return { type: "allimi", kind: a.kind || data.video?.badge, head: a.head, rows: a.rows, note: sc.note };
+    }
     default:
       throw new Error(`모르는 장면 종류: ${t}`);
   }
@@ -143,7 +149,7 @@ export function plan(data) {
   scenes.forEach((sc, i) => {
     if (sc.use === "hook" || sc.use === "media") {
       const m = { ...stock, ...sc };
-      beats.push({ dur: sc.dur || 2.4, say: sc.say, clip: m.img ? undefined : `clips/${m.clip}`, img: m.img, pos: m.pos, zoom: m.zoom || [1.15, 1.02], strip: sc.strip, key: sc.key, keyMax: sc.keyMax, keyColor: sc.keyColor, lines: sc.lines, log: sc.log, _src: m });
+      beats.push({ dur: sc.dur || 2.4, say: sc.say, clip: m.img ? undefined : `clips/${m.clip}`, img: m.img, pos: m.pos, zoom: m.zoom || [1.15, 1.02], strip: sc.strip, key: sc.key, keyMax: sc.keyMax, keyColor: sc.keyColor, lines: sc.lines, log: sc.log, alert: sc.alert, _src: m });
       return;
     }
     const gfx = resolve(sc, data);
@@ -171,5 +177,6 @@ export function plan(data) {
     lastLine: c.last_line || (c.dm === false ? PROFILE_SAY : DM_LINE),
     lastSay: c.last_say || c.last_line || (c.dm === false ? PROFILE_SAY : DM_SAY), // 따로 안 주면 화면 글자를 그대로 읽는다
     scope: data.scope_note || "",
+    badge: data.video?.badge || "", // 알림 종류 딱지(추천·가격·새 배·출발·궁금증 알림) — 위 고정 띠 첫 줄
   };
 }

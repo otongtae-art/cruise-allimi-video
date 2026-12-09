@@ -41,6 +41,9 @@ const ICON = {
   no: `<svg class="g-ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="${C.coral}"/><path d="M7.5 7.5l9 9M16.5 7.5l-9 9" fill="none" stroke="#fff" stroke-width="2.8" stroke-linecap="round"/></svg>`,
 };
 
+// 알림 종 그림(이모지 대신, 2026-12-07 컨셉 '알림 도착'·'알림 딱지'·'알리미 카드'가 같이 쓴다)
+export const bell = (s, color = "#fff") => `<svg class="bell" width="${s}" height="${s}" viewBox="0 0 24 24"><path d="M12 2.6c-.8 0-1.4.6-1.4 1.4v.6C7.9 5.2 6.2 7.5 6.2 10.3v4.2L4.4 17v1h15.2v-1l-1.8-2.5v-4.2c0-2.8-1.7-5.1-4.4-5.7V4c0-.8-.6-1.4-1.4-1.4z" fill="${color}"/><path d="M9.6 19.2a2.4 2.4 0 0 0 4.8 0z" fill="${color}"/></svg>`;
+
 export const GFX_CSS = `
 .g{display:flex;flex-direction:column;gap:.45em;width:100%;color:#fff;word-break:keep-all}
 .g div,.g span{text-wrap:balance}
@@ -94,6 +97,17 @@ export const GFX_CSS = `
 .g-chain{font-weight:900;line-height:1.3;font-size:1.02em}
 .g-chain i{font-style:normal;color:${C.peach};padding:0 .22em}
 .g-map{display:block;width:100%;height:auto}
+/* 알리미 카드(2026-12-07 컨셉 고정 장치 3): 배·언제·어디서·며칠·얼마부터·이런 분께 — 영상 끝 직전과 정리본 카드가 같은 모양 */
+.g-al{background:#fff;color:${C.ink};border-radius:.5em;overflow:hidden;box-shadow:0 .3em 1em rgba(0,0,0,.35)}
+.g-alh{display:flex;align-items:center;gap:.35em;background:${C.navy};color:#fff;font-weight:900;padding:.22em .5em;font-size:max(.92em,34px)}
+.g-alh .bell{width:1.1em;height:1.1em;flex:none}
+.g-alh .k{background:${C.yellow};color:${C.ink};border-radius:99em;padding:.04em .55em .1em;margin-left:auto;font-size:max(.84em,34px)}
+.g-alr{display:grid;grid-template-columns:auto 1fr;align-items:stretch;border-top:2px solid #e3eaee}
+.g-alr>div{background:#fff;padding:.2em .45em;line-height:1.18}
+.g-alr .l{background:${C.pale};color:${C.navy};font-weight:900;display:flex;align-items:center;white-space:nowrap;min-width:3.4em}
+.g-alr .v{font-weight:800}
+.g-alr .v small{display:block;font-size:max(.8em,34px);font-weight:700;color:#4a5a62}
+.g-alr.who .l{background:${C.yellow};color:${C.ink}} .g-alr.who .v{background:#fff8cc}
 /* 2026-12-05 A-5 판 모양 더하기: 체크리스트 · 순위 막대 · 좌우 비교 */
 .g-ck{align-items:center;background:rgba(255,255,255,.1);border:2px solid rgba(255,224,77,.35)}
 .g-cb{width:1.15em;height:1.15em;flex:none}
@@ -165,12 +179,16 @@ export function gfxHtml(g, id, base = 768) {
       const h = Math.round(base * (g.ratio || 0.66));
       const m = routeSvg(g.stops, base, h, { id: `${id}-map`, colors: C });
       extra = { line: `#${id}-map-line`, len: m.len, omitted: m.omitted };
-      const chain = g.chain === false ? "" : `<div class="g-chain r">${g.stops.map((s) => esc(s.name)).join("<i>→</i>")}</div>`;
+      const chain = g.chain === false ? "" : `<div class="g-chain r">${g.stops.map((s, i, a) => `<span style="white-space:nowrap">${esc(s.name)}${i < a.length - 1 ? "<i>→</i>" : ""}</span>`).join("<wbr>")}</div>`;
       // 이름표 자리가 없어 지도에서 이름을 뺀 항구는 아래에 적는다(항로 순서 줄이 있으면 거기 이미 다 나온다)
       const miss = g.chain === false && m.omitted.length ? `<div class="g-note r">지도에 이름을 못 적은 곳: ${m.omitted.map(esc).join(", ")}</div>` : "";
       body = `<div>${m.svg}</div>${chain}${miss}`;
       break;
     }
+    case "allimi":
+      // rows: [{k, v, s?, who?}] — 칸 이름은 데이터가 아니라 컨셉 고정(배·언제·어디서 출발·며칠·얼마부터·이런 분께)
+      body = `<div class="g-al"><div class="g-alh r">${bell(28)}<span>${esc(g.head || "크루즈알리미 카드")}</span>${g.kind ? `<span class="k">${esc(g.kind)}</span>` : ""}</div>${g.rows.map((r) => `<div class="g-alr r${r.who ? " who" : ""}"><div class="l">${esc(r.k)}</div><div class="v">${hl(r.v)}${r.s ? `<small>${esc(r.s)}</small>` : ""}</div></div>`).join("")}</div>`;
+      break;
     default:
       throw new Error(`모르는 그래픽 종류: ${g.type}`);
   }
@@ -180,7 +198,7 @@ export function gfxHtml(g, id, base = 768) {
 // 장면에 보이는 글자를 모은다(최종 검사에서 '화면 글자 = 검증된 대본' 대조에 쓴다)
 export function gfxTexts(g) {
   const out = [];
-  const walk = (v) => { if (typeof v === "string") out.push(v.replace(/\[|\]/g, "")); else if (Array.isArray(v)) v.forEach(walk); else if (v && typeof v === "object") Object.entries(v).forEach(([k, x]) => { if (!["type", "widths", "dw", "ratio", "lon", "lat", "v", "me", "one", "numbered", "start", "chain", "check", "rank"].includes(k) || (k === "v" && typeof x === "string")) walk(x); }); };
+  const walk = (v) => { if (typeof v === "string") out.push(v.replace(/\[|\]/g, "")); else if (Array.isArray(v)) v.forEach(walk); else if (v && typeof v === "object") Object.entries(v).forEach(([k, x]) => { if (!["type", "widths", "dw", "ratio", "lon", "lat", "v", "me", "one", "numbered", "start", "chain", "check", "rank", "who"].includes(k) || (k === "v" && typeof x === "string")) walk(x); }); };
   walk(g);
   return out;
 }

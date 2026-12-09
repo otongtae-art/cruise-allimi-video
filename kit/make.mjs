@@ -122,7 +122,11 @@ function noHdr(f) {
 }
 function beatsNow() {
   const p = plan(data);
-  for (const b of p.beats) for (const c of [b.clip, ...(b.broll || [])].filter(Boolean)) noHdr(join(ROOT, "sources/pexels", basename(c)));
+  // 실제로 쓸 파일을 검사한다(러너에는 원본 sources/pexels 가 없고 색 맞춘 판만 있다)
+  for (const b of p.beats) for (const c of [b.clip, ...(b.broll || [])].filter(Boolean)) {
+    const f = ["sources/pexels-graded", "sources/pexels-bg-graded", "sources/pexels-bg", "sources/pexels"].map((d) => join(ROOT, d, basename(c))).find((x) => existsSync(x));
+    if (f) noHdr(f);
+  }
   for (const b of p.beats) {
     if (b.clip) {
       // 색 맞춘 판(kit/grade.mjs, 2026-12-05)이 있으면 그것을, 매번 덮어쓴다
@@ -155,7 +159,7 @@ function assemble(endLine) {
   // 끝 안내 목소리: 두 판의 문장을 다 vo-script 에 넣어 한 번에 합성하고, 판마다 맞는 것을 깐다(2026-12-03)
   const reels = !!endLine && endLine === p.lastLine;
   const r = buildReel({ beats: p.beats, style: data.video?.style || "neon", endLine: endLine || p.endLine, out: EP, meta: `크루즈알리미 ${data.id}`, headline: p.headline,
-    extraVo: endVoScript(p), endVo: reels ? "end-reels" : "end-yt", noBreak: rawNames(data) });
+    extraVo: endVoScript(p), endVo: reels ? "end-reels" : "end-yt", noBreak: rawNames(data), badge: p.badge });
   return { p, r };
 }
 

@@ -1,0 +1,135 @@
+// 러너에서 편 만들기·릴리스 올리기·(연습 모드) 게시 기록 — cruise-video.yml 의 run 작업이 부른다(2026-12-09).
+//   node cloud/run.mjs make      보관함 오늘·내일 planned 편을 만든다. CRUISE_DATA_FILE 이 있으면 그 한 편만(수동 실행용)
+//   node cloud/run.mjs release   이번 실행에서 만든 편의 영상·표지·카드를 릴리스 cruise-<날짜>-<칸> 에 올린다
+//   node cloud/run.mjs publish   올릴 시간이 된 편을 처리한다. CRUISE_PUBLISH=1 이 아니면 기록만(연습 모드)
+// 규칙: 비밀값·목소리 파일은 찍지도 올리지도 않는다. 올릴 목록은 $RUNNER_TEMP/uploads.txt 에 적어 leakcheck 가 먼저 본다.
+// 실패하면 그 편을 held 로 적고 0 이 아닌 코드로 끝낸다(Actions 에서 빨간 실패 → 알림).
+import fs from "node:fs";
+import path from "node:path";
+import { execFileSync } from "node:child_process";
+import { fileURLToPath } from "node:url";
+import { seoulNow, addDays, readDay } from "./due.mjs";
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const QUEUE = process.env.CRUISE_QUEUE || path.join(ROOT, "cloud", "queue");
+const TMP = process.env.RUNNER_TEMP || path.join(ROOT, "out");
+const STATE = path.join(TMP, "cruise-run.json"); // make → release 사이에 넘기는 목록(이번 실행에서 만든 편)
+const step = process.argv[2];
+
+const log = (...a) => console.log("[run]", ...a);
+const writeDay = (date, entries) => { fs.mkdirSync(QUEUE, { recursive: true }); fs.writeFileSync(path.join(QUEUE, `${date}.json`), JSON.stringify(entries, null, 2) + "\n"); };
+const readJson = (f, d) => { try { return JSON.parse(fs.readFileSync(f, "utf8")); } catch { return d; } };
+const sh = (cmd, args, opt = {}) => execFileSync(cmd, args, { cwd: ROOT, stdio: "inherit", ...opt });
+
+// 정보 파일 → 편 폴더 이름. data id 앞 글자(pck-·gde-·sch-…)를 빼고 slug 를 쓴다
+function episodeOf(dataFile) {
+  const d = JSON.parse(fs.readFileSync(path.join(ROOT, dataFile), "utf8"));
+  const slug = d.slug || d.id.replace(/^[a-z]{3}-/, "");
+  return { ep: `run-${slug}`.slice(0, 60), id: d.id };
+}
+
+// 만든 결과 중 올릴 것: 영상 두 판(유튜브·릴스), 표지, 카드. 목소리·중간 파일은 넣지 않는다
+function outputsOf(ep) {
+  const out = path.join(ROOT, "episodes", ep, "out");
+  const files = [];
+  for (const f of fs.readdirSync(out)) if (/\.mp4$/.test(f) && f !== "master.mp4") files.push(path.join(out, f));
+  for (const sub of ["covers", "cards"]) {
+    const dir = path.join(out, sub);
+    if (fs.existsSync(dir)) for (const f of fs.readdirSync(dir)) if (/\.(jpe?g|png)$/i.test(f)) files.push(path.join(dir, f));
+  }
+  files.push(path.join(out, "manifest.json"));
+  return files;
+}
+
+// 검사기(크루즈봇 저장소 verifier) — CRUISE_VERIFIER 에 그 저장소 폴더가 있으면 최종 판정까지 본다
+function verify(dataFile, ep) {
+  const dir = process.env.CRUISE_VERIFIER;
+  if (!dir) return "skipped";
+  const py = process.env.CRUISE_VERIFIER_PY || process.env.PYTHON || "python3";
+  const r = execFileSync(py, ["-m", "verifier", "check", path.join(ROOT, dataFile), "--manifest", path.join(ROOT, "episodes", ep, "out", "manifest.json")], { cwd: dir, encoding: "utf8" });
+  const m = r.match(/판정:\s*(\w+)/);
+  return m ? m[1] : "unknown";
+}
+
+function makeOne(dataFile) {
+  const { ep, id } = episodeOf(dataFile);
+  fs.mkdirSync(path.join(ROOT, "episodes", ep, "out"), { recursive: true });
+  log(`만들기 시작: ${dataFile} → ${ep}`);
+  const t = Date.now();
+  sh("node", ["kit/brief.mjs", dataFile]);           // 기획표 검사(빠짐·빈 장면)
+  sh("node", ["kit/lint-ko.mjs", dataFile]);         // 말투 검사
+  sh("node", ["kit/make.mjs", dataFile, ep]);        // 목소리·받아 적기 대조·조립·렌더·카드·표지·검사
+  const verdict = verify(dataFile, ep);
+  if (!["pass", "skipped"].includes(verdict)) throw new Error(`검사기 판정 ${verdict}`);
+  log(`만들기 끝: ${ep} ${Math.round((Date.now() - t) / 1000)}초, 검사기 ${verdict}`);
+  return { ep, id, verdict, files: outputsOf(ep) };
+}
+
+function make() {
+  const now = seoulNow();
+  const made = [];
+  let failed = 0;
+  if (process.env.CRUISE_DATA_FILE) {
+    // 수동 한 편: 보관함은 건드리지 않는다
+    try { made.push({ ...makeOne(process.env.CRUISE_DATA_FILE), date: now.date, slot: "manual" }); }
+    catch (e) { failed++; console.error(`[run] 실패: ${process.env.CRUISE_DATA_FILE} — ${String(e.message).split("\n")[0]}`); }
+  } else {
+    for (const date of [now.date, addDays(now.date, 1)]) {
+      const day = readDay(date);
+      if (!day) continue;
+      for (const e of day.filter((x) => x.status === "planned")) {
+        try {
+          const r = makeOne(e.data_file);
+          Object.assign(e, { status: "made", made_at: new Date().toISOString(), release: `cruise-${date}-${e.slot}`, episode: r.ep, verifier: r.verdict });
+          made.push({ ...r, date, slot: e.slot });
+        } catch (err) {
+          failed++;
+          Object.assign(e, { status: "held", note: `만들기 실패: ${String(err.message).split("\n")[0].slice(0, 200)}` });
+          console.error(`[run] 실패: ${e.data_file} — ${e.note}`);
+        }
+        writeDay(date, day);
+      }
+    }
+  }
+  fs.mkdirSync(TMP, { recursive: true });
+  fs.writeFileSync(STATE, JSON.stringify(made, null, 1));
+  fs.writeFileSync(path.join(TMP, "uploads.txt"), made.flatMap((m) => m.files).join("\n"));
+  log(`만든 편 ${made.length}, 실패 ${failed}`);
+  if (failed) process.exit(1);
+}
+
+function release() {
+  const made = readJson(STATE, []);
+  if (!made.length) return log("올릴 편 없음");
+  for (const m of made) {
+    const tag = m.slot === "manual" ? `cruise-${m.date}-manual-${m.ep}` : `cruise-${m.date}-${m.slot}`;
+    const files = m.files.filter((f) => fs.existsSync(f) && !/\.(wav|m4a|mp3|flac)$/i.test(f));
+    let exists = true;
+    try { execFileSync("gh", ["release", "view", tag], { cwd: ROOT, stdio: "ignore" }); } catch { exists = false; }
+    if (exists) sh("gh", ["release", "upload", tag, ...files, "--clobber"]);
+    else sh("gh", ["release", "create", tag, ...files, "--title", `${m.date} ${m.slot} · ${m.id}`, "--notes", `자동 제작(연습 모드). 정보 파일 ${m.id}, 검사기 ${m.verdict}.`]);
+    log(`릴리스 ${tag}: ${files.length}개`);
+  }
+}
+
+function publish() {
+  const now = seoulNow();
+  const day = readDay(now.date) ?? [];
+  const live = process.env.CRUISE_PUBLISH === "1";
+  if (live) { console.error("[run] 실제 게시 코드는 아직 없습니다. CRUISE_PUBLISH 를 비워 두세요."); process.exit(1); }
+  const ledgerF = path.join(QUEUE, "ledger", "posts.json");
+  const ledger = readJson(ledgerF, []);
+  for (const e of day.filter((x) => x.status === "made" && x.time <= now.time)) {
+    // 연습 모드: 게시하지 않고 기록만. 게시물 id·사람 정보는 없다
+    Object.assign(e, { status: "posted", practice: true, posted_at: new Date().toISOString() });
+    ledger.push({ date: now.date, slot: e.slot, data_file: e.data_file, release: e.release, practice: true });
+    log(`연습 모드 기록: ${e.data_file}`);
+  }
+  writeDay(now.date, day);
+  fs.mkdirSync(path.dirname(ledgerF), { recursive: true });
+  fs.writeFileSync(ledgerF, JSON.stringify(ledger, null, 1) + "\n");
+}
+
+const steps = { make, release, publish };
+if (!steps[step]) { console.error("사용: node cloud/run.mjs make|release|publish"); process.exit(2); }
+steps[step]();

@@ -18,7 +18,7 @@
 # 공개 저장소 주의: 포크에서 온 PR 실행에는 Secrets 가 전달되지 않는다(GitHub 기본). pull_request_target 은 쓰지 않는다.
 name: cruise-video
 on:
-  # 예약은 cloud/run.mjs 를 다 쓰고 연습 모드 한 편 시험이 끝난 뒤에 켠다(2026-12-07). 지금은 수동 실행만.
+  # 예약은 cloud/run.mjs(2026-12-09 작성)로 연습 모드 한 편 시험이 끝난 뒤에 켠다(2026-12-07). 지금은 수동 실행만.
   # schedule:
   #   - cron: "17,47 22,23,0,1,10,11 * * *"   # 한국 07~10시 · 19~20시대에 30분마다
   #   - cron: "47 3,6,13 * * *"
@@ -26,6 +26,9 @@ on:
     inputs:
       step:
         description: "find | make | publish | all (비우면 check 결과대로)"
+        required: false
+      data_file:
+        description: "한 편만 만들 때 정보 파일(예: data/pick-diamond-princess-japan-2027-07.json). 보관함은 건드리지 않음"
         required: false
 permissions:
   contents: write
@@ -111,7 +114,7 @@ jobs:
         run: echo "B 단계는 대표가 A 를 확인한 뒤 만든다"
       - name: 만들기(보관함의 planned 편)
         if: needs.check.outputs.make == '1' || inputs.step == 'make' || inputs.step == 'all'
-        env: { COSY_DIR: "/home/runner/cosy/CosyVoice", COSY_PY: "/home/runner/cosy/venv/bin/python" }
+        env: { COSY_DIR: "/home/runner/cosy/CosyVoice", COSY_PY: "/home/runner/cosy/venv/bin/python", CRUISE_DATA_FILE: "${{ inputs.data_file }}" }
         run: node cloud/run.mjs make
       - name: 새는 것 검사(올리기 전 — 보관함·만든 결과·올릴 목록)
         run: |

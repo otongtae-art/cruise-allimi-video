@@ -9,7 +9,7 @@ import { writeFileSync, mkdirSync, existsSync, copyFileSync } from "node:fs";
 import { execFileSync } from "node:child_process";
 import { dirname, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import { GFX_CSS, gfxHtml, gfxTexts, C, esc, shape, setNoBreak, noBreakNames } from "./gfx.mjs";
+import { GFX_CSS, gfxHtml, gfxTexts, C, esc, shape, setNoBreak, noBreakNames, bell } from "./gfx.mjs";
 
 const KIT = dirname(fileURLToPath(import.meta.url));
 const W = 1080, H = 1920;
@@ -114,7 +114,7 @@ const COUNT_JS = `function countUp(tl, els, at, dur) { els.forEach((el) => { con
 const ENTER = {
   table: `{ opacity: 0, x: -40 }`, days: `{ opacity: 0, x: -40 }`, steps: `{ opacity: 0, x: -40 }`,
   facts: `{ opacity: 0, scale: .86 }`, size: `{ opacity: 0, y: 16 }`, list: `{ opacity: 0, y: 20 }`,
-  fare: `{ opacity: 0, scale: .94 }`, route: `{ opacity: 0, y: 14 }`, vs: `{ opacity: 0, y: 24 }`,
+  fare: `{ opacity: 0, scale: .94 }`, route: `{ opacity: 0, y: 14 }`, vs: `{ opacity: 0, y: 24 }`, allimi: `{ opacity: 0, x: 50 }`,
 };
 function gfxBeatHtml(b, i, fsFit, partsOnly = false) {
   const id = b.id, md = (b.mdur || b.dur) + (b.tail || 0);
@@ -260,8 +260,63 @@ function hookBeatHtml(b) {
   return wrap(id, css, body, js);
 }
 
+// ── 알림 도착(2026-12-07 컨셉 고정 장치 1): 폰 잠금화면처럼 '크루즈알리미' 알림 카드가 위에서 내려오고 띵. 알림 한 줄이 곧 훅
+//  b.alert = { kind: "추천 알림", line: "일본 일주 9박 · 1인 US$1,374부터", sub: "2027.7.2 요코하마 출발" }, b.key = 아래 큰 글자(선택)
+export const ALERT_LAND = 0.42; // 카드가 자리에 닿는 시각(띵 소리를 여기에 맞춘다)
+function alertHookHtml(b) {
+  const id = b.id, md = (b.mdur || b.dur) + (b.tail || 0), a = b.alert;
+  const media = b.img
+    ? `<img id="${id}-m" src="assets/${b.img}" alt="" style="position:absolute;left:0;top:0;width:${W}px;height:${H}px;object-fit:cover;object-position:${b.pos || "50% 50%"}">`
+    : `<video id="${id}-m" class="clip" data-start="0" data-duration="${md}" data-media-start="${b.from || 0}" muted playsinline src="assets/${b.clip}" style="position:absolute;left:0;top:0;width:${W}px;height:${H}px;object-fit:cover"></video>`;
+  const one = fit(a.line, 58, COL - 56), lineSize = one >= 46 ? one : 50; // 한 줄에 46px 이상 들어가면 한 줄, 아니면 50px 두 줄
+  const keySize = b.key ? Math.min(150, fit(b.key, 150)) : 0;
+  const chars = (t) => [...t].map((c) => c === " " ? " " : `<span class="ch">${esc(c)}</span>`).join("");
+  const css = `${FONT}
+  #root{position:absolute;inset:0;background:#000;font-family:"Noto Sans KR",sans-serif;overflow:hidden;color:#fff}
+  #${id}-frame{position:absolute;inset:0;overflow:hidden}
+  #${id}-shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(4,20,28,.62) 0%,rgba(4,20,28,.3) 45%,rgba(4,20,28,.5) 100%)}
+  #${id}-nt{position:absolute;left:${SAFE.l}px;top:${SAFE.t + 20}px;width:${COL}px;background:rgba(248,250,252,.96);color:${C.ink};border-radius:36px;padding:22px 28px 26px;box-shadow:0 18px 50px rgba(0,0,0,.45);display:flex;flex-direction:column;gap:12px}
+  #${id}-nt .top{display:flex;align-items:center;gap:14px;font-size:32px;font-weight:800;color:#3c4a52;background:rgba(248,250,252,.96)}
+  #${id}-nt .ap{display:flex;width:56px;height:56px;border-radius:13px;overflow:hidden;flex:none}
+  #${id}-nt .now{margin-left:auto;font-weight:600;color:#6b7a82}
+  #${id}-nt .kd{align-self:flex-start;display:flex;align-items:center;gap:8px;background:${C.yellow};color:${C.ink};border-radius:99px;padding:4px 18px 6px 12px;font-size:34px;font-weight:900}
+  #${id}-nt .kd .bell{width:34px;height:34px}
+  #${id}-nt .ln{font-size:${lineSize}px;font-weight:900;letter-spacing:-1.5px;line-height:1.22;word-break:keep-all;text-wrap:balance;background:rgba(248,250,252,.96)}
+  #${id}-nt .sb{font-size:36px;font-weight:700;color:#3c4a52;line-height:1.3;background:rgba(248,250,252,.96)}
+  #${id}-key{position:absolute;left:${SAFE.l}px;width:${COL}px;top:${SAFE.t + 520}px;display:flex;justify-content:center}
+  .${id}-kl{font-size:${keySize}px;font-weight:900;letter-spacing:-${Math.round(keySize * 0.045)}px;color:${b.keyColor || C.yellow};white-space:nowrap;line-height:1.06;
+    -webkit-text-stroke:${Math.round(keySize * 0.075)}px #000;paint-order:stroke fill;text-shadow:0 ${Math.round(keySize * 0.06)}px 0 rgba(0,0,0,.4)}
+  .${id}-kl .ch{display:inline-block}`;
+  const body = `
+    <div id="${id}-frame" data-layout-allow-overflow><div id="${id}-mw" style="position:absolute;inset:0">${media}</div></div>
+    <div id="${id}-shade"></div>
+    <div id="${id}-nt">
+      <div class="top"><span class="ap">${mark(56)}</span><span>${BRAND.name}</span><span class="now">지금</span></div>
+      <div class="kd">${bell(34, C.ink)}<span>${esc(a.kind)}</span></div>
+      <div class="ln">${esc(a.line)}</div>${a.sub ? `
+      <div class="sb">${esc(a.sub)}</div>` : ""}
+    </div>${b.key ? `
+    <div id="${id}-key"><div class="${id}-kl">${chars(b.key)}</div></div>` : ""}`;
+  const [s0, s1] = b.zoom || [1.14, 1.0];
+  const js = `
+  const tl = gsap.timeline({ paused: true });
+  tl.fromTo("#${id}-mw", { scale: ${s0} }, { scale: ${s1}, duration: ${md}, ease: "power1.out" }, 0);
+  // 알림이 위에서 떨어져 ${ALERT_LAND}초에 닿고, 닿는 순간 살짝 눌렸다 돌아온다(띵과 같은 순간)
+  tl.fromTo("#${id}-nt", { y: -${SAFE.t + 360}, opacity: 1 }, { y: 0, duration: ${ALERT_LAND - 0.04}, ease: "power3.out" }, 0.04);
+  tl.fromTo("#${id}-nt", { scale: 1 }, { scale: .97, duration: .07, yoyo: true, repeat: 1, ease: "power1.inOut" }, ${ALERT_LAND});
+  tl.fromTo("#${id}-nt .kd", { scale: .6, opacity: 0 }, { scale: 1, opacity: 1, duration: .26, ease: "back.out(2.4)" }, ${ALERT_LAND + 0.04});
+  tl.fromTo("#${id}-nt .kd .bell", { rotation: -22 }, { rotation: 0, duration: .5, ease: "elastic.out(1.2,.35)", transformOrigin: "50% 10%" }, ${ALERT_LAND + 0.04});
+  ${b.key ? `const cs = gsap.utils.toArray("#${id}-key .ch");
+  let at = ${ALERT_LAND + 0.3};
+  cs.forEach((el, k) => { tl.fromTo(el, { opacity: 0, y: 90, scale: .55 }, { opacity: 1, y: 0, scale: 1, duration: .3, ease: "back.out(2.2)" }, at); at += .05 * Math.pow(.84, k); });` : ""}
+  ${b.mdur && b.mdur > b.dur ? `tl.fromTo(["#${id}-nt", "#${id}-key"].filter((s) => document.querySelector(s)), { opacity: 1 }, { opacity: 0, duration: .2 }, ${(b.dur - 0.05).toFixed(2)});` : ""}
+  window.__timelines["${id}"] = tl;`;
+  return wrap(id, css, body, js);
+}
+
 // ── 영상·사진 장면
 function mediaBeatHtml(b, i, beats, style) {
+  if (i === 0 && b.alert) return alertHookHtml(b);
   if (i === 0 && style !== "kdal" && !b.lines) return hookBeatHtml(b);
   const id = b.id, md = (b.mdur || b.dur) + (b.tail || 0);
   const prevLog = i > 0 ? beats[i - 1].log || "" : "";
@@ -330,7 +385,8 @@ const wrap = (id, css, body, js) => `<template>
 function brandHtml(total, endDur, endLine, ov = {}) {
   const endAt = +(total - endDur).toFixed(2);
   // 고정 제목(두 줄 띠): 훅 장면이 끝난 뒤부터 끝 화면 전까지. 크기는 각 줄이 본문 칸 폭(660)에 들어가는 만큼
-  const head = (ov.headline || []).slice(-2);
+  // 알림 종류 딱지(2026-12-07 컨셉 고정 장치 2): 있으면 위 띠 첫 줄을 노란 딱지(종 그림 + '추천 알림')로 쓰고 제목은 한 줄
+  const head = ov.badge ? [(ov.headline || []).slice(-1)[0]].filter(Boolean) : (ov.headline || []).slice(-2);
   const hs = head.map((t, k) => Math.min(k === head.length - 1 ? 62 : 44, fit(t, 62, COL - 44 - (k === 0 && head.length > 1 ? 52 : 0))));
   const headAt = ov.headStart ?? 0;
   // 자막: 내레이션을 짧은 마디로 끊어 목소리 길이에 나눠 보여 준다(레퍼런스: 말하는 내내 자막)
@@ -349,6 +405,8 @@ function brandHtml(total, endDur, endLine, ov = {}) {
   #head .h{background:${BRAND.navy};color:#fff;font-weight:900;padding:4px 22px 8px;border-radius:12px;line-height:1.22;white-space:nowrap;box-shadow:0 6px 18px rgba(0,0,0,.3);display:flex;align-items:center;gap:12px}
   #head .h .hm{display:flex;width:40px;height:40px;border-radius:9px;overflow:hidden;flex:none;box-shadow:0 0 0 2px rgba(255,255,255,.85)}
   #head .h .y{color:${BRAND.yellow}}
+  #head .bd{background:${BRAND.yellow};color:${BRAND.ink};font-weight:900;font-size:40px;padding:4px 24px 8px 14px;border-radius:99px;display:flex;align-items:center;gap:10px;white-space:nowrap;box-shadow:0 6px 18px rgba(0,0,0,.3)}
+  #head .bd .bell{width:40px;height:40px}
   .cap{position:absolute;left:${SAFE.l}px;width:${COL}px;top:${CAP_T}px;height:${CAP_B - CAP_T}px;display:flex;align-items:center;justify-content:center;text-align:center;font-size:50px;font-weight:900;line-height:1.2;letter-spacing:-1.5px;color:#fff;word-break:keep-all;text-wrap:balance}
   /* 밝은 화면에서도 읽히게: 글자 뒤 반투명 검은 띠 + 검은 테(2026-12-03 대장 검토 C-8) */
   .cap .cw{max-width:100%;text-wrap:balance} .cap .ct{background:rgba(0,0,0,.82);border-radius:14px;padding:4px 20px 8px;-webkit-box-decoration-break:clone;box-decoration-break:clone;-webkit-text-stroke:8px #000;paint-order:stroke fill;text-shadow:0 3px 10px rgba(0,0,0,.6)}
@@ -364,7 +422,7 @@ function brandHtml(total, endDur, endLine, ov = {}) {
   </style>
   <div id="root" data-composition-id="brand" data-width="${W}" data-height="${H}">
     <div id="brand-logo"><div class="dot">${mark(50)}</div><div class="t">${BRAND.name}</div></div>
-    ${head.length ? `<div id="head" class="clip" data-start="${headAt}" data-duration="${+(endAt - headAt).toFixed(2)}">${head.map((t, k) => `<div class="h" style="font-size:${hs[k]}px">${k === 0 && head.length > 1 ? `<span class="hm">${mark(40)}</span>` : ""}<span class="ht">${hl(esc(t), "").replace(/<span style="color:">/g, '<span class="y">')}</span></div>`).join("")}</div>` : ""}
+    ${head.length ? `<div id="head" class="clip" data-start="${headAt}" data-duration="${+(endAt - headAt).toFixed(2)}">${ov.badge ? `<div class="bd">${bell(40, BRAND.ink)}<span>${esc(ov.badge)}</span></div>` : ""}${head.map((t, k) => `<div class="h" style="font-size:${hs[k]}px">${k === 0 && head.length > 1 && !ov.badge ? `<span class="hm">${mark(40)}</span>` : ""}<span class="ht">${hl(esc(t), "").replace(/<span style="color:">/g, '<span class="y">')}</span></div>`).join("")}</div>` : ""}
 ${caps.map((c, k) => `    <div id="cap${k}" class="cap" style="opacity:0"><div class="cw"><span class="ct">${esc(c.t)}</span></div></div>`).join("\n")}
     <div id="brand-end" class="clip" data-start="${endAt}" data-duration="${endDur}"><div class="in">
       <div class="big"><div class="dot">${mark(104, "endmk")}</div><div class="t">${[...BRAND.name].map((c) => `<span>${c}</span>`).join("")}</div></div>
@@ -375,7 +433,7 @@ ${caps.map((c, k) => `    <div id="cap${k}" class="cap" style="opacity:0"><div c
   <script>
   const tl = gsap.timeline({ paused: true });
   ${head.length ? `tl.fromTo("#brand-logo", { opacity: 1 }, { opacity: 0, duration: .15 }, ${Math.max(0, headAt - 0.2).toFixed(2)});
-  tl.fromTo("#head .h", { opacity: 0, x: -30 }, { opacity: 1, x: 0, duration: .3, stagger: .08, ease: "power3.out" }, ${headAt});` : `tl.fromTo("#brand-logo", { opacity: 1 }, { opacity: 0, duration: .2 }, ${endAt});`}
+  tl.fromTo("#head .h, #head .bd", { opacity: 0, x: -30 }, { opacity: 1, x: 0, duration: .3, stagger: .08, ease: "power3.out" }, ${headAt});` : `tl.fromTo("#brand-logo", { opacity: 1 }, { opacity: 0, duration: .2 }, ${endAt});`}
   ${caps.map((c, k) => `tl.fromTo("#cap${k}", { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: .12, ease: "power2.out" }, ${c.s}); tl.set("#cap${k}", { opacity: 0 }, ${+(c.s + c.d).toFixed(3)});`).join("\n  ")}
   // 끝 화면: 로고 마크가 튀어나오고 → 배가 물결 위로 들어오며 물결선이 그려지고 → 이름 글자가 차례로 → 안내 띠가 펼쳐진다
   tl.fromTo("#brand-end", { opacity: 0 }, { opacity: 1, duration: .22, ease: "power2.out" }, ${endAt});
@@ -491,7 +549,7 @@ document.fonts.ready.then(() => {
 // 장면에 보이는 글자 목록(최종 검사용)
 export function beatTexts(b) {
   if (b.gfx) return [b.kicker, b.title, b.big, b.bigSub, ...gfxTexts(b.gfx)].filter(Boolean).map((t) => String(t).replace(/\[|\]/g, ""));
-  return [b.log, b.strip, b.key, ...(b.lines || []), b.pill, b.note].filter(Boolean).map((t) => String(t).replace(/\[|\]/g, ""));
+  return [b.log, b.strip, b.key, ...(b.lines || []), b.pill, b.note, ...(b.alert ? [b.alert.kind, b.alert.line, b.alert.sub, "지금"] : [])].filter(Boolean).map((t) => String(t).replace(/\[|\]/g, ""));
 }
 
 // 자막 마디: 문장부호에서 끊고, 16자 넘으면 가운데 가까운 띄어쓰기에서 한 번 더 끊는다
@@ -531,7 +589,7 @@ export function capChunks(text) {
   }
   return merged.map((t) => t.replace(/[,.]$/, "").replace(/ /g, " "));
 }
-export function buildReel({ beats, style = "neon", endDur, endLine = "자세한 내용은 설명란 링크", out = ".", meta = "", headline = null, endVo = null, extraVo = {}, noBreak = null }) {
+export function buildReel({ beats, style = "neon", endDur, endLine = "자세한 내용은 설명란 링크", out = ".", meta = "", headline = null, endVo = null, extraVo = {}, noBreak = null, badge = "" }) {
   if (noBreak) setNoBreak(noBreak);
   // 끝 화면 길이: 끝 문구를 읽을 시간(hyperframes check 기준 0.5초 + 낱말당 0.3초, 마지막 줄 2초 이상) + 검사기가 "읽힘"으로 치기 시작하는 데 걸리는 약 1.4초
   // 2026-12-02: 2.6초 고정일 때 문구가 1.3초만 보여 "끝 안내 없음"처럼 보였다
@@ -545,7 +603,7 @@ export function buildReel({ beats, style = "neon", endDur, endLine = "자세한 
   mkdirSync(join(out, "assets/vendor"), { recursive: true });
   copyFileSync(join(KIT, "vendor/gsap.min.js"), join(out, "assets/vendor/gsap.min.js"));
   // 효과음은 kit/sfx (출처: kit/sfx/SOURCES.md). 길이는 파일에서 잰다
-  const SFX = ["sea60.wav", "whoosh_1.wav", "whoosh_2.wav", "pop_3.wav", "pop_21.wav", "pop_22.wav", "thump.wav"];
+  const SFX = ["sea60.wav", "whoosh_1.wav", "whoosh_2.wav", "pop_3.wav", "pop_21.wav", "pop_22.wav", "thump.wav", "ding.wav"];
   const LEN = {};
   for (const f of SFX) {
     copyFileSync(join(KIT, "sfx", f), join(out, "assets", f));
@@ -586,7 +644,7 @@ export function buildReel({ beats, style = "neon", endDur, endLine = "자세한 
     const span = b.vo ? b.vo.dur : b.dur - 0.3;
     for (const c of ch) { const d = +(span * c.replace(/\s/g, "").length / n).toFixed(3); caps.push({ t: c, s: +t.toFixed(3), d: +Math.max(0.4, d - 0.02).toFixed(3) }); t += d; }
   }
-  files.brand = brandHtml(total, endDur, endLine, { headline, caps, headStart: beats.length > 1 ? beats[1].start : 0 });
+  files.brand = brandHtml(total, endDur, endLine, { headline, badge, caps, headStart: beats.length > 1 ? beats[1].start : 0 });
   for (const [id, html] of Object.entries(files)) writeFileSync(join(out, "compositions", `${id}.html`), html);
 
   // 소리: 파도 바탕, 컷마다 휙(두 가지 번갈아), 키워드·표 착지 퐁, 마무리 쿵
@@ -599,10 +657,11 @@ export function buildReel({ beats, style = "neon", endDur, endLine = "자세한 
       const f = "whoosh_2.wav"; // whoosh_1 은 어택이 너무 부드러워 earshot critique 가 컷 소리로 못 잡았다(2026-12-02 시험)
       sfx.push({ src: f, at: Math.max(0, b.start - 0.06 + F), dur: LEN[f], vol: hasVo ? 0.5 : 0.7, track: 3 }); // 내레이션이 있으면 3dB 낮춤(2026-12-03 earshot: 두드러진 소리 1.90회/초 > 기준 1.66)
     }
-    if (b.key || b.lines || b.gfx) {
+    if (b.key || b.lines || b.gfx || b.alert) {
       const p = ["pop_3.wav", "pop_21.wav", "pop_22.wav"][i % 3];
       const land = i === 0 ? 0.3 : (b.tr ? 0.16 : 0) + (b.gfx ? 0.3 : b.key ? (b.strip ? 0.22 : 0.06) + 0.16 : 0.2);
-      if (i === 0 && b.key) sfx.push({ src: "pop_21.wav", at: land, dur: LEN["pop_21.wav"], vol: 0.55 * (hasVo ? 0.6 : 1), track: 4 }); // 훅 큰 글자가 내려앉는 순간
+      if (i === 0 && b.alert) sfx.push({ src: "ding.wav", at: ALERT_LAND - 0.03, dur: LEN["ding.wav"], vol: 0.8, track: 4 }); // 알림 도착 띵(카드가 닿는 순간)
+      else if (i === 0 && b.key) sfx.push({ src: "pop_21.wav", at: land, dur: LEN["pop_21.wav"], vol: 0.55 * (hasVo ? 0.6 : 1), track: 4 }); // 훅 큰 글자가 내려앉는 순간
       if (b.big) sfx.push({ src: "thump.wav", at: b.start + (b.tr ? 0.16 : 0) + 0.2, dur: LEN["thump.wav"], vol: 0.5 * (hasVo ? 0.7 : 1), track: 4 }); // 숫자 도장이 찍히는 순간 쾅(2026-12-05)
       if (i > 0) sfx.push({ src: p, at: b.start + land + F, dur: LEN[p], vol: (b.price ? 0.8 : 0.5) * (hasVo ? 0.45 : 1), track: 4 });
     }
@@ -681,7 +740,7 @@ ${voAudio}
     beats.forEach((b, i) => { if (b.gfx) { b.fsFit = fitRes[b.id]?.fs || null; b.fitH = b.gfx.type === "route" ? null : fitRes[b.id]?.h || null; writeFileSync(join(out, "compositions", `${b.id}.html`), gfxBeatHtml(b, i, b.fsFit)); } });
     writeFileSync(join(out, "fit.json"), JSON.stringify(Object.fromEntries(gb.map((b) => [b.id, { fs: b.fsFit, panel_h: b.fitH || COL_B - COL_T, map_ratio: b.gfx.ratio || null }])), null, 1));
   }
-  const wrapRes = auditWrap(out, beats, { caps, headline, endLine });
+  const wrapRes = auditWrap(out, beats, { caps, headline: badge ? (headline || []).slice(-1) : headline, endLine });
   console.log(`built ${total}s, ${beats.length} beats + end card, ${sfx.length + 1} audio clips, 줄바꿈 검사 ${wrapRes.pass ? "통과" : "문제 " + wrapRes.issues.length + "건"}`);
   return { wrap: wrapRes, total, beats: beats.map((b) => ({ id: b.id, start: b.start, dur: b.dur, say: b.say || "", texts: beatTexts(b) })), endLine };
 }

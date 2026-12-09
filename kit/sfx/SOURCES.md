@@ -10,6 +10,7 @@ earshot make 는 인터넷·외부 음원을 쓰지 않고, 공개 도메인 녹
 | pop_3.wav / pop_21.wav / pop_22.wav | `earshot make "a small soft pop when a title lands" --seed 3 / 21 / 22 --mono` |
 | thump.wav | `earshot make "a soft low boom for the final title card" --seed 31 --dur 0.7 --mono` |
 | sea60.wav | `earshot make "calm ocean waves washing on a beach, ambience" --dur 60 --seed 6` (스테레오) |
+| ding.wav | `earshot make "a bright two-tone phone notification chime, ding" --seed 1 --mono` (2026-12-07, 알림 도착 장치. earshot rank z +3.6 "notification chime") |
 
 배경 음악은 파일이 아니라 편마다 `kit/bgm.mjs` 가 코드로 합성한다(저작권 없음).
 

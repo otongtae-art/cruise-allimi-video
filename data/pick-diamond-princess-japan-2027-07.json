@@ -1,0 +1,417 @@
+{
+  "schema_version": 1,
+  "id": "pck-diamond-princess-japan-2027-07",
+  "kind": "schedule",
+  "slug": "pick-diamond-princess-japan-9n",
+  "title": "요코하마에서 도는 일본 9박, 다이아몬드 프린세스",
+  "summary": "2027년 7월 2일 요코하마 출발 9박, 하코다테·니가타·부산·나가사키·가고시마, 2인 1실 1인 US$1,374부터(세금 포함·팁 별도)",
+  "status": "확인됨",
+  "checked_at": "2026-12-07",
+  "recheck_due": "2026-12-21",
+  "scope_note": "프린세스 크루즈 공식 홈페이지(princess.com) 기준",
+  "korea_departure": false,
+  "sources": [
+    {
+      "id": "princess-m718",
+      "name": "Princess Cruises 공식 — 9-Day Circle Japan (Diamond Princess, M718)",
+      "short": "프린세스 크루즈 공식",
+      "url": "https://www.princess.com/itinerary-details?voyageCode=M718",
+      "checked_at": "2026-12-07",
+      "official_kind": "cruise_line",
+      "quote": "Interior from $1,374 … Prices are an average per person, inclusive of taxes and fees, listed in USD",
+      "note": "1 room / 2 guests 로 조회. 나라 설정이 없어 기본(미국) 판매 화면으로 보임. Fri, Jul 2, 2027 - Sun, Jul 11, 2027 · 5 ports · 3 sea days · Guests: 2706 · Refurbished date: February 01, 2019"
+    },
+    {
+      "id": "princess-crew",
+      "name": "Princess Cruises 공식 — Crew Appreciation and Service Charge Policy",
+      "short": "프린세스 크루즈 공식",
+      "url": "https://www.princess.com/html/global/disclaimers/crew-appreciation/",
+      "checked_at": "2026-12-07",
+      "official_kind": "cruise_line",
+      "quote": "All other stateroom types $18.00 USD per person per day"
+    },
+    {
+      "id": "molit-gmp-hnd",
+      "name": "대한민국 정책브리핑(국토교통부) — 김포-하네다 운항 코로나 이전 회복…주 56회→84회",
+      "short": "국토교통부",
+      "url": "https://www.korea.kr/news/policyNewsView.do?newsId=148909166",
+      "checked_at": "2026-12-07",
+      "official_kind": "government",
+      "quote": "국토교통부는 김포-하네다 운항 횟수를 기존 주 56회에서 주 84회까지 증편한다고 7일 밝혔다."
+    },
+    {
+      "id": "exim-usd",
+      "name": "한국수출입은행 — 환율정보(매매기준율)",
+      "short": "한국수출입은행",
+      "url": "https://www.koreaexim.go.kr/wg/HPHKWG057M01",
+      "checked_at": "2026-12-07",
+      "official_kind": "government",
+      "quote": "USD 미국 달러 1,304.12 1,330.47 1,317.3"
+    }
+  ],
+  "line": "프린세스 크루즈",
+  "ship": "다이아몬드 프린세스",
+  "depart_date": "2027-07-02",
+  "nights": 9,
+  "embark_port": "요코하마",
+  "disembark_port": "요코하마",
+  "sailings": [
+    {
+      "line": "프린세스 크루즈",
+      "ship": "다이아몬드 프린세스",
+      "depart_date": "2027-07-02",
+      "arrive_date": "2027-07-11",
+      "nights": 9,
+      "embark_port": "요코하마",
+      "disembark_port": "요코하마",
+      "route": [
+        "요코하마",
+        "하코다테",
+        "니가타",
+        "부산",
+        "나가사키",
+        "가고시마",
+        "요코하마"
+      ],
+      "src": "princess-m718"
+    }
+  ],
+  "itinerary": [
+    {
+      "date": "2027-07-02",
+      "port": "요코하마",
+      "depart": "15:00",
+      "src": "princess-m718"
+    },
+    {
+      "date": "2027-07-03",
+      "port": "바다 위",
+      "src": "princess-m718"
+    },
+    {
+      "date": "2027-07-04",
+      "port": "하코다테",
+      "arrive": "07:00",
+      "depart": "17:00",
+      "src": "princess-m718"
+    },
+    {
+      "date": "2027-07-05",
+      "port": "니가타",
+      "arrive": "09:00",
+      "depart": "18:00",
+      "src": "princess-m718"
+    },
+    {
+      "date": "2027-07-06",
+      "port": "바다 위",
+      "src": "princess-m718"
+    },
+    {
+      "date": "2027-07-07",
+      "port": "부산",
+      "arrive": "07:00",
+      "depart": "16:00",
+      "src": "princess-m718"
+    },
+    {
+      "date": "2027-07-08",
+      "port": "나가사키",
+      "arrive": "07:00",
+      "depart": "16:00",
+      "src": "princess-m718"
+    },
+    {
+      "date": "2027-07-09",
+      "port": "가고시마",
+      "arrive": "07:00",
+      "depart": "16:00",
+      "src": "princess-m718"
+    },
+    {
+      "date": "2027-07-10",
+      "port": "바다 위",
+      "src": "princess-m718"
+    },
+    {
+      "date": "2027-07-11",
+      "port": "요코하마",
+      "arrive": "06:30",
+      "src": "princess-m718"
+    }
+  ],
+  "fares": [
+    {
+      "amount": 1374,
+      "currency": "USD",
+      "per": "1인",
+      "occupancy": "2인 1실",
+      "cabin": "인테리어(창 없는 방)",
+      "tax_included": true,
+      "tip_included": false,
+      "price_kind": "from",
+      "checked_at": "2026-12-07",
+      "source": "princess-m718",
+      "basis": "Prices are an average per person, inclusive of taxes and fees, listed in USD (1 room / 2 guests)",
+      "krw_approx": {
+        "amount": 1810000,
+        "rate": 1317.3,
+        "rate_date": "2026-12-07",
+        "src": "exim-usd"
+      }
+    }
+  ],
+  "facts": [
+    {
+      "id": "dp-guests",
+      "label": "다이아몬드 프린세스 승객",
+      "text": "2,706명",
+      "value": 2706,
+      "src": "princess-m718"
+    },
+    {
+      "id": "dp-refurb",
+      "label": "새로 단장",
+      "text": "2019년",
+      "value": 2019,
+      "src": "princess-m718"
+    },
+    {
+      "id": "dp-ports",
+      "label": "들르는 항구",
+      "text": "5곳 · 바다 위 3일",
+      "value": 5,
+      "src": "princess-m718"
+    },
+    {
+      "id": "dp-fare",
+      "label": "인테리어(창 없는 방) 2인 1실 1인",
+      "text": "US$1,374부터 · 세금 포함",
+      "value": 1374,
+      "src": "princess-m718"
+    },
+    {
+      "id": "dp-per-night",
+      "label": "1박에",
+      "text": "약 US$153",
+      "value": 153,
+      "src": "princess-m718"
+    },
+    {
+      "id": "dp-krw",
+      "label": "원화로(1달러 1,317.3원, 2026.12.07 매매기준율)",
+      "text": "약 181만 원",
+      "value": 181,
+      "src": "exim-usd"
+    },
+    {
+      "id": "dp-tip",
+      "label": "팁(크루 감사료)",
+      "text": "1인 1일 US$18 따로",
+      "value": 18,
+      "src": "princess-crew"
+    },
+    {
+      "id": "gmp-hnd",
+      "label": "한국에서 가는 길",
+      "text": "김포 → 하네다 직항",
+      "src": "molit-gmp-hnd"
+    }
+  ],
+  "allimi": {
+    "kind": "추천 알림",
+    "rows": [
+      {
+        "k": "배",
+        "v": "다이아몬드 프린세스",
+        "s": "승객 2,706명"
+      },
+      {
+        "k": "언제",
+        "v": "2027.7.2 ~ 7.11"
+      },
+      {
+        "k": "어디서",
+        "v": "요코하마(도쿄)",
+        "s": "김포 → 하네다 직항"
+      },
+      {
+        "k": "며칠",
+        "v": "[9박] · 항구 5곳"
+      },
+      {
+        "k": "얼마부터",
+        "v": "1인 [US$1,374]부터",
+        "s": "창 없는 방 2인 1실 · 세금 포함 · 팁 별도"
+      },
+      {
+        "k": "이런 분께",
+        "v": "일본 항구 5곳을 짧게 한 번에",
+        "who": true
+      }
+    ]
+  },
+  "video": {
+    "template": "schedule",
+    "badge": "추천 알림",
+    "stock": {
+      "clip": "ship-sunrise-harbor.mp4"
+    },
+    "headline": [
+      "",
+      "요코하마 출발 일본 [9박]"
+    ],
+    "end_line": "이런 알림 계속 받으려면 구독, 정리본은 설명란",
+    "end_say": "이런 알림 계속 받으려면 구독, 정리본은 설명란에 있어요.",
+    "scenes": [
+      {
+        "use": "hook",
+        "alert": {
+          "kind": "추천 알림",
+          "line": "일본 한 바퀴 9박 · 1인 US$1,374부터",
+          "sub": "2027.7.2 요코하마 출발 · 다이아몬드 프린세스"
+        },
+        "key": "항구 5곳",
+        "say": "요코하마에서 도는 일본 9박. 1인 1,374달러부터예요.",
+        "dur": 2.6
+      },
+      {
+        "use": "facts",
+        "ids": [
+          "dp-guests",
+          "dp-refurb"
+        ],
+        "kicker": "어떤 배예요?",
+        "title": "다이아몬드 [프린세스]",
+        "big": "2,706명",
+        "big_sub": "승객",
+        "src": "princess-m718",
+        "broll": [
+          "ship-open-sea.mp4",
+          "deck-horizon.mp4"
+        ],
+        "say": "어떤 배예요? 프린세스 크루즈의 다이아몬드 프린세스예요. 승객 2,706명, 2019년에 새로 단장했어요."
+      },
+      {
+        "use": "route",
+        "kicker": "어디 들러요?",
+        "title": "항구 [5곳] · 바다 위 3일",
+        "stops": [
+          "요코하마",
+          "하코다테",
+          "니가타",
+          "부산",
+          "나가사키",
+          "가고시마",
+          "요코하마"
+        ],
+        "src": "princess-m718",
+        "broll": [
+          "tokyo-night-aerial.mp4",
+          "busan-bridge-aerial.mp4"
+        ],
+        "say": "어디 들러요? 하코다테와 니가타, 부산이요. 나가사키, 가고시마도 들러요."
+      },
+      {
+        "use": "fare",
+        "kicker": "얼마예요?",
+        "title": "창 없는 방 [1인]",
+        "big": "US$1,374",
+        "big_sub": "2인 1실 1인부터",
+        "note": "1박 약 US$153 · 원화 약 181만 원(1달러 1,317.3원, 2026.12.07)",
+        "src": "princess-m718",
+        "broll": [
+          "sunset-sea.mp4",
+          "wake-blue.mp4"
+        ],
+        "say": "얼마예요? 창 없는 방이 1인 1,374달러부터예요. 세금까지 포함이고, 원화로 약 181만 원이에요."
+      },
+      {
+        "use": "qa",
+        "kicker": "한국에서 가려면?",
+        "title": "도쿄까지 [직항]",
+        "q": "어디로 날아가요?",
+        "a": "김포 → [하네다] 직항",
+        "sub": "배는 7월 2일 오후 3시 요코하마 출발",
+        "src": "molit-gmp-hnd",
+        "broll": [
+          "tokyo-night-aerial.mp4",
+          "deck-view-sea.mp4"
+        ],
+        "say": "어떻게 가요? 김포에서 하네다까지 직항이 있어요. 배는 오후 3시에 떠나요."
+      },
+      {
+        "use": "allimi",
+        "src": "princess-m718",
+        "broll": [
+          "ship-open-sea.mp4",
+          "sunset-sea.mp4"
+        ],
+        "dur": 4.2,
+        "say": "이런 분께 맞아요. 짧게 날아가 일본 항구 5곳을 도는 분이요."
+      }
+    ]
+  },
+  "card": {
+    "dm": true,
+    "cover_kicker": "추천 알림 · 2027년 7월",
+    "cover_title": "요코하마에서 도는 [일본 9박]",
+    "cover_sub": "다이아몬드 프린세스 · 1인 US$1,374부터(2인 1실, 세금 포함)",
+    "last_line": "이런 알림 계속 받으려면 팔로우, 정리본은 댓글에 '정리본'",
+    "last_say": "이런 알림 계속 받으려면 팔로우, 정리본은 댓글에 '정리본'"
+  },
+  "posts": {
+    "youtube_title": "요코하마에서 도는 일본 9박, 1인 US$1,374부터 #크루즈",
+    "youtube_description": "추천 알림 · 프린세스 크루즈 공식 홈페이지 기준(확인 2026.12.07).\n다이아몬드 프린세스 2027년 7월 2일 요코하마 출발 → 7월 11일 요코하마 도착, 9박. 하코다테·니가타·부산·나가사키·가고시마(항구 5곳, 바다 위 3일).\n인테리어(창 없는 방) 2인 1실 1인 US$1,374부터, 세금 포함·팁(1인 1일 US$18) 별도. 원화 약 181만 원(1달러 1,317.3원, 한국수출입은행 2026.12.07 매매기준율).\n한국에서 가는 길: 김포 → 하네다 직항.\n출처: princess.com, korea.kr(국토교통부), koreaexim.go.kr\n자세히: (설명란 링크 자리)",
+    "instagram_first_line": "다이아몬드 프린세스 2027년 7월 2일 요코하마 출발 9박, 1인 US$1,374부터",
+    "instagram_caption": "요코하마에서 떠나 하코다테·니가타·부산·나가사키·가고시마를 도는 9박. 2인 1실 1인 US$1,374부터(세금 포함, 팁 별도), 원화 약 181만 원. 프린세스 크루즈 공식 홈페이지 기준(확인 2026.12.07).",
+    "instagram_hashtags": [
+      "크루즈",
+      "크루즈여행",
+      "일본크루즈",
+      "프린세스크루즈"
+    ]
+  },
+  "brief": {
+    "type": 1,
+    "type_name": "새 일정·추천 하나(추천 알림)",
+    "promise": "한국에서 가기 쉬운 일본 출발 크루즈 하나 — 배·날짜·항구·가격까지",
+    "promise_keys": [
+      "요코하마",
+      "9박",
+      "1,374",
+      "다이아몬드 프린세스"
+    ],
+    "facts": [
+      {
+        "text": "다이아몬드 프린세스 2027.7.2 요코하마 출발 → 7.11 요코하마, 9박",
+        "src": "princess-m718"
+      },
+      {
+        "text": "하코다테·니가타·부산·나가사키·가고시마, 항구 5곳·바다 위 3일",
+        "src": "princess-m718"
+      },
+      {
+        "text": "인테리어 2인 1실 1인 US$1,374부터, 세금 포함",
+        "src": "princess-m718"
+      },
+      {
+        "text": "팁(크루 감사료) 1인 1일 US$18 별도",
+        "src": "princess-crew"
+      },
+      {
+        "text": "김포 → 하네다 직항",
+        "src": "molit-gmp-hnd"
+      },
+      {
+        "text": "원화 약 181만 원(1달러 1,317.3원, 2026.12.07)",
+        "src": "exim-usd"
+      }
+    ],
+    "example": "다이아몬드 프린세스 2027년 7월 2일 요코하마 출발 9박, 1인 US$1,374부터",
+    "empty": [
+      "한국 판매 요금: 한국어 사이트(princesscruises.co.kr)의 같은 일정 원화 요금은 이번에 읽지 않음 → 장면에 넣지 않음"
+    ],
+    "end": "정리본(알리미 카드와 같은 모양) — 댓글 '정리본' → DM"
+  }
+}
