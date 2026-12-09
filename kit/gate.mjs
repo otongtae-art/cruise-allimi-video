@@ -11,7 +11,7 @@
 //  4) 원화 환산을 말하면 환율·기준일이 화면 글자에 있음
 //  5) 출처마다 https 주소·확인 날짜, 사실·장면이 가리키는 출처가 실제로 있음
 //  7) 나라별 항구 수 문구("일본 항구 5곳")가 일정과 맞음  8) 배 이름을 다루는 편에 다른 배가 알아보이는 자료화면 없음
-//  6) 길이 30~40초(쇼츠·릴스 두 판 모두), 말 속도 5.5~7.0자/초(대본 글자 수, 띄어쓰기 포함 ÷ 목소리 길이. 2026-12-09 대장: 배속 없는 1.0 묶음 합성 A안 기준)
+//  6) 길이 30~40초(쇼츠·릴스 두 판 모두), 말 속도 7.0~8.5자/초(띄어쓰기 포함 장면 글자 ÷ 쉼 뺀 줄 목소리 합. 2026-12-09 대표: A안 1.0배 그대로, 기준을 목소리에 맞춤), 받아 적기 유사도 0.75 밑 줄이 있으면 보류
 // 사용: node kit/gate.mjs <data.json> <편 폴더 이름>   → episodes/<편>/out/gate.json, 실패면 exit 1
 import { readFileSync, writeFileSync, existsSync, readdirSync } from "node:fs";
 import { CAP_OPEN_END } from "./v3.mjs";
@@ -21,7 +21,7 @@ import { fileURLToPath } from "node:url";
 import { fareTag } from "./templates.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
-export const LIMITS = { minFacts: 3, durMin: 30, durMax: 40, rateMin: 5.5, rateMax: 7.0, gap: 0.35, voiceMin: 0.75 };
+export const LIMITS = { minFacts: 3, durMin: 30, durMax: 40, rateMin: 7.0, rateMax: 8.5, voiceMin: 0.75 };
 // 근거 없이는 못 쓰는 센 말 → 필요한 근거 종류
 export const HYPE = [
   [/역대\s?(급|최저)|최저가|제일\s?싸|가장\s?싸|지금이\s?제일|내렸어요|떨어졌어요|가격\s?하락/, "가격 기록"],
@@ -124,13 +124,12 @@ export function gate(data, manifest, voDurations, frameFiles = {}, capTexts = []
   const dur = manifest?.duration_s;
   if (!(dur >= LIMITS.durMin && dur <= LIMITS.durMax)) fails.push(`길이 ${dur}초(${LIMITS.durMin}~${LIMITS.durMax}초)`);
   for (const [k, c] of Object.entries(manifest?.checks || {})) if (c?.duration_s != null && !(c.duration_s >= LIMITS.durMin && c.duration_s <= LIMITS.durMax)) fails.push(`${k} 판 길이 ${c.duration_s}초(${LIMITS.durMin}~${LIMITS.durMax}초)`);
-  // 말 속도는 목소리 비교 때 기준값(A안 5.7)을 잰 방식과 같게: 띄어쓰기 뺀 글자 ÷ (줄 목소리 길이 합 + 줄 사이 쉼 0.35초)
-  // (2026-12-09 ep-f: 띄어쓰기 포함 ÷ 쉼 뺀 길이로 재서 8.14 가 나와 잘못 보류. 같은 방식으로 견본 A 장면 = 5.43, ep-f = 6.03)
-  const chars = (v.scenes || []).reduce((a, s) => a + (s.say || "").replace(/\s/g, "").length, 0);
-  const voList = (voDurations || []).filter((x) => x > 0);
-  const voSec = voList.reduce((a, b) => a + b, 0) + LIMITS.gap * Math.max(0, voList.length - 1);
+  // 말 속도 = 띄어쓰기 포함 장면 글자 ÷ 쉼 뺀 줄 목소리 길이 합. 2026-12-09 대표 결정: A안 목소리(1.0배) 그대로, 기준을 목소리에 맞춰 7.0~8.5
+  //   (ep-f A안 실측 8.14. 목소리 비교 때의 5.7 은 띄어쓰기 뺀 글자 ÷ 쉼 포함 길이라 단위가 다름)
+  const chars = (v.scenes || []).reduce((a, s) => a + (s.say || "").length, 0);
+  const voSec = (voDurations || []).reduce((a, b) => a + b, 0);
   const rate = voSec ? +(chars / voSec).toFixed(2) : null;
-  if (!(rate >= LIMITS.rateMin && rate <= LIMITS.rateMax)) fails.push(`말 속도 ${rate}자/초(띄어쓰기 뺀 글자 ÷ 쉼 포함 목소리, ${LIMITS.rateMin}~${LIMITS.rateMax})`);
+  if (!(rate >= LIMITS.rateMin && rate <= LIMITS.rateMax)) fails.push(`말 속도 ${rate}자/초(띄어쓰기 포함 글자 ÷ 쉼 뺀 목소리, ${LIMITS.rateMin}~${LIMITS.rateMax})`);
   // 6-1) 목소리가 대본과 다른 줄(받아 적기 유사도 0.75 밑 또는 숫자 틀림) — 자동 게시라 사람이 들어 볼 수 없으니 보류
   for (const [id, r] of Object.entries(manifest?.voice || {})) if (r && (r.similarity < LIMITS.voiceMin || r.wrong_numbers?.length)) fails.push(`목소리가 대본과 다름(${id}, 유사도 ${r.similarity}${r.wrong_numbers?.length ? `, 숫자 ${r.wrong_numbers.join("/")}` : ""}): 들림 "${String(r.heard || "").slice(0, 40)}"`);
   // 7) 나라 검사: "일본 항구 5곳"처럼 나라+항구 수를 말하면 일정의 기항지(출발·도착 항구·바다 위 제외) 나라별 수와 맞아야 한다
