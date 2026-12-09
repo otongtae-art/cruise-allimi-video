@@ -52,14 +52,15 @@ export function buildRecs({ sailings, repoShips = {}, info, today, fromDays = 14
     const ports = [...new Set(route.slice(1, -1).filter((p) => p !== s.embark_port && p !== s.disembark_port))];
     const seaDays = (s.itinerary || []).filter((d) => d.port === '바다 위').length;
     const access = s.korea_departure ? null : accessOf(s.embark_port, s.depart_date, info);
-    const krw = krwOf(fare.amount, fare.currency, info?.fx);
+    const fxUse = info?.fx_exim?.per?.[fare.currency] ? info.fx_exim : info?.fx; // 수출입은행(공식)이 있으면 그것
+    const krw = krwOf(fare.amount, fare.currency, fxUse);
     const sf = shipFacts[s.ship];
     const c = {
       region: regionOf(s), ship: s.ship, line: s.line || null, depart_date: s.depart_date, nights: s.nights,
       embark_port: s.embark_port, disembark_port: s.disembark_port, route, ports_count: ports.length, sea_days: seaDays,
       korea_departure: !!s.korea_departure, korea_ports: s.korea_ports || [],
       fare, per_night: Math.round(fare.amount / s.nights), currency: fare.currency,
-      krw_approx: krw, krw_basis: krw ? { rate: info.fx.per[fare.currency], date: info.fx.date, src: 'fx-ecb' } : null,
+      krw_approx: krw, krw_basis: krw ? { rate: fxUse.per[fare.currency], date: fxUse.date, src: fxUse === info.fx_exim ? 'exim-usd' : 'fx-ecb' } : null,
       access, ship_facts: sf ? { gross_tonnage: sf.j.gross_tonnage ?? null, passengers: sf.j.passengers ?? null, src_file: sf.file } : null,
       src: fare.source, url: s.official_url || s.page_url, checked_at: fare.checked_at,
     };

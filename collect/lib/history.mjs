@@ -91,3 +91,14 @@ export function evidenceFor(dir, s) {
   if (promo) ev.push({ kind: 'promo_ends', date: promo.promo_ends, source: promo.source, url: promo.url, text: `${promo.promo_ends} 프로모션 마감(공식 화면)` });
   return { key, file: `data/price-history/${key}.jsonl`, since: rows[0]?.observed || null, days_recorded: new Set(rows.map((r) => r.observed)).size, hook_evidence: ev };
 }
+
+/** 환율 기록: data/price-history/_fx.jsonl. 한 줄 = 고시일·출처 하나. 같은 고시일·출처는 다시 쓰지 않는다 */
+export function recordFx({ dir, fx }) {
+  fs.mkdirSync(dir, { recursive: true });
+  const f = path.join(dir, '_fx.jsonl');
+  const have = new Set(fs.existsSync(f) ? fs.readFileSync(f, 'utf8').split('\n').filter(Boolean).map((l) => { const x = JSON.parse(l); return x.date + '|' + x.source; }) : []);
+  const rows = fx.filter((x) => x?.date && x.per?.USD).map((x) => ({ date: x.date, source: x.src || (x.base === 'ECB' ? 'fx-ecb' : x.base), base: x.base, per: x.per, fetched_at: x.fetched_at || null }))
+    .filter((x) => !have.has(x.date + '|' + x.source));
+  if (rows.length) fs.appendFileSync(f, rows.map((x) => JSON.stringify(x)).join('\n') + '\n');
+  return rows.length;
+}

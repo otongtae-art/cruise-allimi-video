@@ -9,6 +9,7 @@ import { get } from '../lib/http.mjs';
 
 export const SOURCES = {
   wiki_icn: { id: 'wiki-icn', name: '위키백과 Incheon International Airport — Airlines and destinations', short: '위키백과(인천공항 취항지)', url: 'https://en.wikipedia.org/wiki/Incheon_International_Airport#Airlines_and_destinations', tier: 'reference', license: 'CC BY-SA 4.0' },
+  exim: { id: 'exim-usd', name: '한국수출입은행 — 환율정보(매매기준율) 오픈 API', short: '한국수출입은행', url: 'https://www.koreaexim.go.kr/ir/HPHKIR020M01?apino=2', official_kind: 'government', tier: 'official' },
   fx: { id: 'fx-ecb', name: '유럽중앙은행 기준환율(frankfurter.app)', short: '유럽중앙은행 기준환율', url: 'https://api.frankfurter.app/latest?from=USD', tier: 'reference' },
 };
 
@@ -84,7 +85,25 @@ export async function run({ rawDir } = {}) {
   } catch (e) { errors.push('fx ' + e.message); }
   const direct = {};
   if (destText) for (const [port, g] of Object.entries(GATEWAY)) direct[port] = destText.includes(g.airport);
-  return { direct, fx, wiki_checked_at: wikiAt?.slice(0, 10) || null, errors };
+  // 수출입은행 매매기준율(공식). 인증키(EXIM_KEY, 무료 가입)가 있을 때만. 홈페이지 환율 화면은 봇 확인(쿠키 되돌림)이 있어 열지 않는다.
+  // 키가 주소에 들어가므로 get()(요청 기록에 주소가 남음) 대신 fetch 를 쓰고, 기록·오류에는 키 없는 주소만 남긴다
+  let fxExim = null;
+  if (process.env.EXIM_KEY) {
+    for (let back = 0; back < 6 && !fxExim; back++) { // 주말·공휴일·오전 11시 전은 빈 결과 → 하루씩 앞으로
+      const d = new Date(Date.now() + 9 * 3600e3 - back * 864e5).toISOString().slice(0, 10);
+      try {
+        if (back) await new Promise((r) => setTimeout(r, 2000));
+        const r = await fetch(`https://oapi.koreaexim.go.kr/site/program/financial/exchangeJSON?authkey=${encodeURIComponent(process.env.EXIM_KEY)}&searchdate=${d.replace(/-/g, '')}&data=AP01`, { headers: { 'user-agent': 'Mozilla/5.0 (compatible; cruise-info-collector/0.1; +robots-respecting)', accept: 'application/json' }, signal: AbortSignal.timeout(20000) });
+        const j = await r.json().catch(() => null);
+        if (!Array.isArray(j) || !j.length) continue;
+        const per = {};
+        for (const x of j) { const m = String(x.cur_unit).match(/^([A-Z]{3})(?:\((\d+)\))?$/); const v = Number(String(x.deal_bas_r).replace(/,/g, '')); if (m && v) per[m[1]] = Math.round((v / Number(m[2] || 1)) * 100) / 100; }
+        if (per.USD) fxExim = { date: d, base: '수출입은행 매매기준율', src: 'exim-usd', per, fetched_at: new Date().toISOString() };
+      } catch (e) { errors.push('exim ' + d + ' ' + e.name); }
+    }
+    if (!fxExim) errors.push('exim 최근 6일 결과 없음');
+  }
+  return { direct, fx, fx_exim: fxExim, wiki_checked_at: wikiAt?.slice(0, 10) || null, errors };
 }
 
 /** 항구 하나의 한국 기준 정보 */

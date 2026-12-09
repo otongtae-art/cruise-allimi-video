@@ -88,9 +88,9 @@ if (!OFFLINE) {
   if (on('korea-info')) {
     const r = await koreaInfo.run({ rawDir }); errors.push(...r.errors.map((e) => 'korea-info ' + e));
     // 둘 중 하나만 받아도 받은 것은 새로, 못 받은 것은 지난 값
-    kInfo = { direct: Object.keys(r.direct).length ? r.direct : kInfo?.direct || {}, wiki_checked_at: r.wiki_checked_at || kInfo?.wiki_checked_at || null, fx: r.fx || kInfo?.fx || null };
+    kInfo = { direct: Object.keys(r.direct).length ? r.direct : kInfo?.direct || {}, wiki_checked_at: r.wiki_checked_at || kInfo?.wiki_checked_at || null, fx: r.fx || kInfo?.fx || null, fx_exim: r.fx_exim || kInfo?.fx_exim || null };
     wr(STATE, 'korea-info.json', kInfo);
-    console.log(`[korea-info] 직항 확인 항구 ${Object.keys(kInfo.direct).length}, 환율 ${kInfo.fx ? kInfo.fx.date + ' 1달러 ' + kInfo.fx.per.USD + '원' : '없음'}`);
+    console.log(`[korea-info] 직항 확인 항구 ${Object.keys(kInfo.direct).length}, 환율 ${kInfo.fx ? kInfo.fx.date + ' 1달러 ' + kInfo.fx.per.USD + '원' : '없음'}, 수출입은행 ${kInfo.fx_exim ? kInfo.fx_exim.date + ' ' + kInfo.fx_exim.per.USD + '원' : process.env.EXIM_KEY ? '없음' : '키 없음(EXIM_KEY)'}`);
   }
   if (on('busan-berth')) {
     const r = await busan.run(); if (r.skipped) notes.push('부산시 선석스케줄 API: ' + r.skipped);
@@ -165,6 +165,8 @@ for (const d of newDeals.filter((x) => x.korea_departure).slice(0, 3)) save(B.bu
 
 // ---- 가격 기록: 공식·복제 허용 출처(Princess·ICK)의 오늘 시작가를 일정별로 덧붙인다 --------------------
 const H = hist.record({ sailings: official, dir: HIST, today: TODAY });
+// 환율도 고시일마다 남긴다(가격과 환율 날짜를 맞추려고). 덧붙이기만
+if (kInfo) H.fx = hist.recordFx({ dir: HIST, fx: [kInfo.fx, kInfo.fx_exim] });
 console.log(`[가격 기록] 일정 ${H.keys.length}개, 새 줄 ${H.added} → ${path.relative(path.join(HERE, '..'), HIST)}`);
 const historyFor = (s) => { const raw = official.find((x) => x.ship === s.ship && x.depart_date === s.depart_date && x.nights === s.nights); return raw ? hist.evidenceFor(HIST, raw) : null; };
 
