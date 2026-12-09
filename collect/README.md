@@ -40,8 +40,8 @@ Node 22 이상이면 된다. 따로 설치할 패키지는 없다. Princess 출�
 
 - 일정 하나(같은 배·같은 출항일)마다 `<판매처>-<항차 또는 배>-<출항일>.jsonl` 파일 하나. 한 줄 = 하루·판매처·방 종류 하나의 시작가.
 - 칸: `observed`(본 날), `seller`, `currency`, `cabin`, `amount`, `url`, `sha256`(본 화면 글자의 해시), `tax_included`, `price_kind`, `sold_out`, `promo`, `promo_ends`(공식 화면에 날짜가 있을 때만).
-- **덧붙이기만** 합니다. 같은 날·같은 판매처·같은 방 종류 줄은 다시 쓰지 않습니다. 클라우드는 지운 줄이 있으면 올리지 않고 멈춥니다.
-- 기록 출처는 약관이 막지 않는 공식 출처만: Princess 공식, ICK(MSC 공식 파트너). CruiseTMK·CruiseTimetables·여행사 화면은 기록하지 않고, 원문 인용도 넣지 않습니다.
+- **덧붙이기만** 합니다. 2026-12-09부터는 값(금액·매진·마감일)이 **바뀐 날에만** 줄을 씁니다(일정이 수백 개라 날마다 쓰면 너무 커짐). 어느 날의 가격 = 그날 이전 마지막 줄. 처음 본 날·마지막 본 날·본 날 수는 `_seen.json`(날마다 덮어씀)에 있습니다. 클라우드는 `_seen.json` 말고 지운 줄이 있으면 올리지 않고 멈춥니다.
+- 기록 출처는 약관이 막지 않는 공식 출처만: Princess 공식, Carnival 공식, ICK(MSC 공식 파트너). CruiseTMK·CruiseTimetables·여행사 화면은 기록하지 않고, 원문 인용도 넣지 않습니다.
 - 한 번 기록된 Princess 일정은 지역 목록에서 빠져도 날마다 다시 봅니다.
 - 추천 후보(`recs-*.json`)마다 `price_history`(기록 시작일·기록한 날 수)와 `hook_evidence`가 붙습니다. `hook_evidence`는 참일 때만 생깁니다.
   - `price_drop_day`: 바로 전 기록일보다 내림
@@ -71,6 +71,7 @@ Node 22 이상이면 된다. 따로 설치할 패키지는 없다. Princess 출�
 ## 출처별 상태 (`sources.json`의 `auto`)
 | id | 자동 | 이유 |
 |---|---|---|
+| carnival | 켬 | Carnival 공식 미국판. 사이트가 쓰는 일정 검색 응답(JSON, robots 허용)에서 3~12개월 출항, 일정마다 1박 값이 가장 싼 출항 하나(4박 이상). 시작가 from·1인(2인 1실 평균)·세금·항구 비용 별도. 사실만 저장(제목·문구·사진 안 씀). 간격 3초, 하루 최대 10쪽 |
 | princess | 켬(브라우저 있을 때) | Princess 공식 미국판. 헤드리스 브라우저로 읽음(수집기 UA·robots·간격 3초). 지역 목록(일본·아시아·지중해·북유럽·알래스카·카리브·호주)의 일정과 방 종류별 요금(1인·2인 1실·세금 포함). 봇 확인·차단이 나오면 우회 없이 뺌. `playwright-core`가 없으면 건너뜀 |
 | ncl | 끔 | NCL 인천 출발 일정은 있으나 날짜·요금이 robots.txt 가 막는 /vacation-builder 페이지에만 있음 → 사람이 확인 |
 | news | 켬 | 여행신문·Cruise Industry News·Seatrade·Cruise Hive RSS (제목·링크만) |

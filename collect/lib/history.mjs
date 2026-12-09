@@ -6,8 +6,8 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
-export const ALLOW = new Set(['princess', 'ick']);
-const SELLER = { princess: 'Princess Cruises 공식(미국판)', ick: 'MSC 공식 파트너 ICK' };
+export const ALLOW = new Set(['princess', 'ick', 'carnival']);
+const SELLER = { princess: 'Princess Cruises 공식(미국판)', ick: 'MSC 공식 파트너 ICK', carnival: 'Carnival Cruise Line 공식(미국판)' };
 // 한글 배 이름만 있는 출처(ICK)용 파일 이름
 const SHIP_EN = { 'MSC 벨리시마': 'msc-bellissima' };
 const slug = (s) => String(s || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
@@ -16,7 +16,7 @@ const dayOf = (iso) => String(iso || '').slice(0, 10);
 /** 일정 키: 판매처-항차(또는 배)-출항일 */
 export function keyOf(s) {
   const src = s.source_id || s.src_id;
-  if (src === 'princess' && s.voyage_code) return `princess-${s.voyage_code.toLowerCase()}-${s.depart_date}`;
+  if ((src === 'princess' || src === 'carnival') && s.voyage_code) return `${src}-${s.voyage_code.toLowerCase()}-${s.depart_date}`;
   return `${src}-${SHIP_EN[s.ship] || slug(s.ship_en || s.ship) || 'ship'}-${s.depart_date}-${s.nights}n`;
 }
 
@@ -38,58 +38,74 @@ export function readHistory(dir, key) {
   return fs.readFileSync(f, 'utf8').split('\n').filter(Boolean).map((l) => JSON.parse(l));
 }
 
-/** 오늘 값을 덧붙인다. 반환: { files, added, keys } */
+// 2026-12-09(대장: 후보 50개 이상 전부 기록): 일정이 수백 개라 날마다 방 종류마다 줄을 쓰면 해마다 수십 MB 가 된다.
+// → 값(금액·매진·마감일)이 바뀐 날에만 줄을 덧붙이고, "언제부터 며칠 봤는지"는 _seen.json(일정 키 → first·last·days)에 둔다.
+//   어느 날의 가격 = 그날 이전의 마지막 줄(계단식). 지난 줄은 여전히 고치지 않는다.
+export function readSeen(dir) { const f = path.join(dir, '_seen.json'); try { return JSON.parse(fs.readFileSync(f, 'utf8')); } catch { return {}; } }
+const sameRow = (a, b) => a && a.amount === b.amount && !!a.sold_out === !!b.sold_out && (a.promo_ends || null) === (b.promo_ends || null);
+
+/** 오늘 값을 덧붙인다(바뀐 것만). 반환: { files, added, keys } */
 export function record({ sailings, dir, today }) {
   fs.mkdirSync(dir, { recursive: true });
+  const seen = readSeen(dir);
   let added = 0; const keys = new Set(); const files = new Set();
   for (const s of sailings) {
     const rows = rowsOf(s, today); if (!rows.length) continue;
     const key = keyOf(s); keys.add(key);
-    const have = new Set(readHistory(dir, key).map((r) => `${r.observed}|${r.source}|${r.cabin}`));
-    const fresh = rows.filter((r) => !have.has(`${r.observed}|${r.source}|${r.cabin}`));
+    const old = readHistory(dir, key);
+    const day = rows[0].observed;
+    // 예전 방식(날마다 줄)으로 이미 오늘 줄이 있으면 그대로 둔다
+    const fresh = rows.filter((r) => { if (old.some((o) => o.observed === r.observed && o.source === r.source && o.cabin === r.cabin)) return false; const last = old.filter((o) => o.source === r.source && o.cabin === r.cabin).pop(); return !sameRow(last, r); });
+    const sv = (seen[key] ||= { first: old[0]?.observed || day, last: old.map((o) => o.observed).sort().pop() || null, days: new Set(old.map((o) => o.observed)).size });
+    if (!sv.last || day > sv.last) { sv.days += 1; sv.last = day; }
     if (!fresh.length) continue;
     fs.appendFileSync(path.join(dir, key + '.jsonl'), fresh.map((r) => JSON.stringify(r)).join('\n') + '\n');
     added += fresh.length; files.add(key);
   }
+  fs.writeFileSync(path.join(dir, '_seen.json'), JSON.stringify(Object.fromEntries(Object.entries(seen).sort()), null, 0) + '\n');
   return { added, keys: [...keys], files: [...files] };
 }
 
 const won = (n, cur) => `${cur === 'USD' ? 'US$' : cur + ' '}${Math.abs(n).toLocaleString('en-US')}`;
 const daysBetween = (a, b) => Math.round((Date.parse(b) - Date.parse(a)) / 864e5);
+const addDay = (d, n) => new Date(Date.parse(d) + n * 864e5).toISOString().slice(0, 10);
 /**
- * 센 훅의 근거(hook_evidence). 참일 때만 문장을 만든다.
- * - price_drop_week: 7일(±2일) 전 기록보다 내림
- * - price_drop_day: 바로 전 기록일보다 내림
- * - record_low: 기록 시작 이후 최저. 기록한 날이 7일 이상이고 기록 기간이 14일 이상일 때만(짧은 기록으로 "역대"를 말하지 않음)
- * - sold_out: 같은 일정에서 매진 표시가 있는 방 종류(기록 날짜 포함)
+ * 센 훅의 근거(hook_evidence). 참일 때만 문장을 만든다. seen = { first, last, days } (없으면 줄에서 셈)
+ * - price_drop_day: 바로 전 값(바뀌기 전)보다 내림. from_date 는 그 값을 기록한 날
+ * - price_drop_week: 마지막으로 본 날 7일 전의 값보다 내림(그날이 기록 시작 뒤일 때만)
+ * - record_low: 기록 시작 이후 최저. 본 날 7일 이상, 기간 14일 이상, 지금 값이 가장 쌀 때만
  */
-export function evidence(rows, cabin) {
+export function evidence(rows, cabin, seen = null) {
   const out = [];
-  const series = rows.filter((r) => r.cabin === cabin && r.amount != null).sort((a, b) => a.observed.localeCompare(b.observed));
+  const series = rows.filter((r) => r.cabin === cabin && r.amount != null && !r.sold_out).sort((a, b) => a.observed.localeCompare(b.observed));
   if (!series.length) return out;
   const last = series[series.length - 1]; const first = series[0];
-  const days = [...new Set(series.map((r) => r.observed))];
-  const base = { cabin, currency: last.currency, latest: last.amount, latest_date: last.observed, since: first.observed, days_recorded: days.length, source: last.source, url: last.url };
+  const lastSeen = seen?.last && seen.last > last.observed ? seen.last : last.observed;
+  const since = seen?.first && seen.first < first.observed ? seen.first : first.observed;
+  const days = seen?.days || new Set(series.map((r) => r.observed)).size;
+  const base = { cabin, currency: last.currency, latest: last.amount, latest_date: lastSeen, since, days_recorded: days, source: last.source, url: last.url };
   const prev = series.filter((r) => r.observed < last.observed).pop();
   if (prev && prev.amount > last.amount) out.push({ ...base, kind: 'price_drop_day', from: prev.amount, from_date: prev.observed, diff: prev.amount - last.amount, text: `${cabin} ${prev.observed.slice(5).replace('-', '.')}보다 ${won(prev.amount - last.amount, last.currency)} 내림` });
-  const wk = series.filter((r) => { const d = daysBetween(r.observed, last.observed); return d >= 5 && d <= 9; }).pop();
-  if (wk && wk.amount > last.amount) out.push({ ...base, kind: 'price_drop_week', from: wk.amount, from_date: wk.observed, diff: wk.amount - last.amount, text: `${cabin} 지난주보다 ${won(wk.amount - last.amount, last.currency)} 내림` });
+  const wkDate = addDay(lastSeen, -7);
+  const wk = wkDate >= since ? series.filter((r) => r.observed <= wkDate).pop() : null;
+  if (wk && wk.amount > last.amount) out.push({ ...base, kind: 'price_drop_week', from: wk.amount, from_date: wkDate, diff: wk.amount - last.amount, text: `${cabin} 지난주보다 ${won(wk.amount - last.amount, last.currency)} 내림` });
   const min = Math.min(...series.map((r) => r.amount));
-  const span = daysBetween(first.observed, last.observed);
-  if (last.amount === min && days.length >= 7 && span >= 14 && series.some((r) => r.amount > min)) out.push({ ...base, kind: 'record_low', text: `${cabin} 기록 시작(${first.observed}) 이후 가장 싸요`, small_print: `${first.observed}부터 ${days.length}일 기록` });
+  if (last.amount === min && days >= 7 && daysBetween(since, lastSeen) >= 14 && series.some((r) => r.amount > min)) out.push({ ...base, kind: 'record_low', text: `${cabin} 기록 시작(${since}) 이후 가장 싸요`, small_print: `${since}부터 ${days}일 기록` });
   return out;
 }
 
-/** 일정 하나의 근거 묶음: 방 종류별 + 매진 표시 */
-export function evidenceFor(dir, s) {
+/** 일정 하나의 근거 묶음: 방 종류별 + 매진 표시 + 마감일 */
+export function evidenceFor(dir, s, seenAll = null) {
   const key = keyOf(s); const rows = readHistory(dir, key);
+  const seen = (seenAll || readSeen(dir))[key] || null;
   const cabins = [...new Set(rows.map((r) => r.cabin))];
-  const ev = cabins.flatMap((c) => evidence(rows, c));
-  const lastDay = rows.map((r) => r.observed).sort().pop();
-  for (const r of rows.filter((x) => x.sold_out && x.observed === lastDay)) ev.push({ kind: 'sold_out', cabin: r.cabin, date: r.observed, source: r.source, url: r.url, text: `${r.cabin} 매진(${r.observed} 공식 화면)` });
-  const promo = rows.filter((r) => r.observed === lastDay && r.promo_ends).pop();
-  if (promo) ev.push({ kind: 'promo_ends', date: promo.promo_ends, source: promo.source, url: promo.url, text: `${promo.promo_ends} 프로모션 마감(공식 화면)` });
-  return { key, file: `data/price-history/${key}.jsonl`, since: rows[0]?.observed || null, days_recorded: new Set(rows.map((r) => r.observed)).size, hook_evidence: ev };
+  const ev = cabins.flatMap((c) => evidence(rows, c, seen));
+  // 매진: 방 종류마다 마지막 줄이 매진이면(그 뒤로 값이 안 바뀜 = 지금도 매진)
+  const lastSeen = seen?.last || rows.map((r) => r.observed).sort().pop();
+  for (const c of cabins) { const r = rows.filter((x) => x.cabin === c).pop(); if (r?.sold_out) ev.push({ kind: 'sold_out', cabin: c, date: lastSeen, first_date: r.observed, source: r.source, url: r.url, text: `${c} 매진(${lastSeen} 공식 화면)` }); }
+  const promo = rows.filter((r) => r.promo_ends).pop();
+  if (promo && promo.promo_ends >= lastSeen) ev.push({ kind: 'promo_ends', date: promo.promo_ends, source: promo.source, url: promo.url, text: `${promo.promo_ends} 프로모션 마감(공식 화면)` });
+  return { key, file: `data/price-history/${key}.jsonl`, since: seen?.first || rows[0]?.observed || null, days_recorded: seen?.days || new Set(rows.map((r) => r.observed)).size, hook_evidence: ev };
 }
 
 /** 환율 기록: data/price-history/_fx.jsonl. 한 줄 = 고시일·출처 하나. 같은 고시일·출처는 다시 쓰지 않는다 */

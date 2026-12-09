@@ -88,8 +88,8 @@ jobs:
         run: |
           git add data/price-history
           if git diff --cached --quiet; then echo "새 가격 기록 없음"; exit 0; fi
-          # append-only 검사: 지운 줄이 있으면 멈춘다
-          if git diff --cached --numstat | awk '$2 != 0 { bad=1 } END { exit !bad }'; then echo "지난 기록을 고친 흔적이 있어 멈춤"; exit 1; fi
+          # append-only 검사: 지운 줄이 있으면 멈춘다(_seen.json 은 날마다 덮어쓰는 "며칠 봤나" 표라 뺌)
+          if git diff --cached --numstat -- data/price-history ':!data/price-history/_seen.json' | awk '$2 != 0 { bad=1 } END { exit !bad }'; then echo "지난 기록을 고친 흔적이 있어 멈춤"; exit 1; fi
           node cloud/leakcheck.mjs data/price-history
           git config user.name "cruise-allimi-bot" && git config user.email "noreply@github.com"
           git commit -q -m "가격 기록 $(date +%F) [skip ci]"

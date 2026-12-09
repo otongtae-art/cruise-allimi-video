@@ -15,11 +15,21 @@
       "id": "princess",
       "auto": true,
       "name": "Princess Cruises 공식(미국판) 일정·요금",
-      "method": "헤드리스 브라우저(자바스크립트 페이지). 수집기임을 밝힌 UA, 그림·글꼴은 받지 않음, 페이지 간격 3초 이상",
+      "method": "공개 사이트맵(itinerary-sitemap.xml)의 일정 상세 페이지를 헤드리스 브라우저로. 수집기임을 밝힌 UA, 그림·글꼴은 받지 않음, 간격 3초, 하루 PRINCESS_MAX_PAGES 쪽",
       "robots": "User-agent:* Allow:/. /find/·/find-a-cruise/ 금지 경로는 안 씀. /itinerary-details·/en-us/cruise-destinations/ 만 씀",
       "terms": "미국판 약관에 자동 수집 금지 언급 없음(출처목록 조사). 대장 허용 2026-12-07",
-      "use": "일본·아시아 목록에 걸린 일정 중 한국 항구(부산·제주 등)를 들르는 것. 방 종류별 요금(1인·2인 1실·세금 포함·USD)",
+      "use": "3~12개월 안 출발 일정 전 지역. 방 종류별 시작가(from, 1인·2인 1실 평균·세금 포함·USD)",
       "stop_rule": "봇 확인 화면·403·429 가 나오면 우회하지 않고 그 실행에서 뺌"
+    },
+    {
+      "id": "carnival",
+      "auto": true,
+      "name": "Carnival Cruise Line 공식(미국판) 일정 검색",
+      "method": "사이트가 쓰는 일정 검색 응답(/cruisesearch/api/search, JSON). 수집기 UA, 간격 3초, 하루 1회 최대 CARNIVAL_MAX_PAGES 쪽(50개씩)",
+      "robots": "User-Agent:* 는 /CMS/SiteSearch/·/error/ 등만 금지. 검색·일정 경로 허용",
+      "terms": "자동 접근 금지 문구 없음. 복제·재게시 금지 → 사실(배·날짜·항구·시작가·방 종류·세금 별도)만 저장, 제목·문구·사진 저장 안 함. 대장 허용 2026-12-09",
+      "use": "3~12개월 안 출발. 일정마다 1박 값이 가장 싼 출항 하나(4박 이상). 시작가 from, 1인(2인 1실 평균), 세금·항구 비용 별도",
+      "stop_rule": "403·429·503 이나 봇 확인이 나오면 우회하지 않고 그 실행에서 뺌"
     },
     {
       "id": "ncl",
@@ -96,6 +106,12 @@
       "robots": "위키 /wiki/ 일반 문서 허용, frankfurter robots.txt 없음(404)",
       "terms": "위키 CC BY-SA 4.0(출처 표기), frankfurter 무료·키 없음",
       "use": "추천 후보의 출발 항구 도시 직항 여부·시차·원화 대략 환산. 둘 다 \"참고\" 등급. 공식 대안(인천공항 운항정보 API·한국은행 ECOS)은 인증키 필요 → 대표 가입 뒤"
+    },
+    {
+      "id": "hal",
+      "auto": false,
+      "name": "Holland America 공식",
+      "why_off": "약관 \"Any commercial use of the Site and/or Materials is strictly prohibited\" — 대장 결정으로 제외(2026-12-09)"
     }
   ]
 }

@@ -115,7 +115,7 @@ export function toSailing(p, fetchedAt, sha256 = null) {
   const ship = shipKo(p.ship_en);
   return {
     id: `princess-${p.code.toLowerCase()}-${p.depart_date}`, source_id: 'princess', src_id: 'princess', official_kind: 'cruise_line', page_url: p.url, official_url: p.url,
-    line: 'Princess', ship, ship_en: p.ship_en, depart_date: p.depart_date, arrive_date: p.arrive_date, nights: p.nights,
+    line: '프린세스 크루즈', ship, ship_en: p.ship_en, depart_date: p.depart_date, arrive_date: p.arrive_date, nights: p.nights,
     embark_port: p.route[0], disembark_port: p.route[p.route.length - 1], route: p.route,
     itinerary: p.itinerary.map(({ date, port, port_en, arrive, depart }) => ({ date, port, port_en, arrive, depart })),
     korea_ports: [...new Set(p.route.filter((x) => KOREA_PORTS.has(x)))], korea_departure: KOREA_PORTS.has(p.route[0]),
@@ -132,7 +132,7 @@ export function renameStored(s) {
   const route = it.some((x) => x.port_en) ? it.map((x) => x.port).filter((p) => p !== '바다 위') : s.route;
   // 2026-12-09 전 기록은 price_kind "avg" 로 적었지만 같은 화면의 그 출항일 시작가다 → "from"
   const fx = (f) => (f && f.price_kind === 'avg' ? { ...f, price_kind: 'from', per_basis: '2인 1실 두 사람 요금의 1인 평균' } : f);
-  return { ...s, ship: shipKo(s.ship_en || s.ship), itinerary: it, route, embark_port: route[0], disembark_port: route[route.length - 1],
+  return { ...s, line: '프린세스 크루즈', ship: shipKo(s.ship_en || s.ship), itinerary: it, route, embark_port: route[0], disembark_port: route[route.length - 1],
     fares: (s.fares || []).map(fx), fare: fx(s.fare), region: it.some((x) => x.port_en) ? regionOfItin(it) : s.region };
 }
 async function loadChromium() {

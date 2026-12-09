@@ -22,6 +22,7 @@ import * as repo from './adapters/repo_data.mjs';
 import * as ick from './adapters/ick.mjs';
 import { scrub, restricted } from './lib/scrub.mjs';
 import * as princess from './adapters/princess.mjs';
+import * as carnival from './adapters/carnival.mjs';
 import * as koreaInfo from './adapters/korea_info.mjs';
 import { buildRecs, recsMarkdown } from './lib/recs.mjs';
 import * as hist from './lib/history.mjs';
@@ -51,7 +52,7 @@ const rawDir = process.env.COLLECT_RAW ? path.resolve(process.env.COLLECT_RAW, T
 // 상태 파일: sailings.json·deals.json = 어제 본 목록(비교 기준), auto-*.json = 마지막으로 자동 수집에 성공한 결과
 const prev = { sailings: rd('sailings.json', null), deals: rd('deals.json', []), news: rd('news-seen.json', []) };
 const errors = []; const notes = [];
-let autoSailings = rd('auto-sailings.json', []); let ickSailings = rd('auto-ick.json', []).map(ick.normalize); let princessSailings = rd('auto-princess.json', []).map(princess.renameStored); let kInfo = rd('korea-info.json', null); let autoDeals = rd('auto-deals.json', []); let calls = rd('calls.json', []); let news = [];
+let autoSailings = rd('auto-sailings.json', []); let ickSailings = rd('auto-ick.json', []).map(ick.normalize); let princessSailings = rd('auto-princess.json', []).map(princess.renameStored); let kInfo = rd('korea-info.json', null); let carnivalSailings = rd('auto-carnival.json', []).map(carnival.renameStored); let autoDeals = rd('auto-deals.json', []); let calls = rd('calls.json', []); let news = [];
 
 console.log(`[수집] ${TODAY} 시작 — 지평선 ${HORIZON}, 날짜 페이지 최대 ${MAX_PAGES}${OFFLINE ? ', 오프라인' : ''}`);
 if (!OFFLINE) {
@@ -92,6 +93,16 @@ if (!OFFLINE) {
       if (!r.skipped) console.log(`[princess] 사이트맵 ${r.voyages}, 오늘 연 페이지 ${r.opened}/${r.planned}, 요금 있는 일정 ${r.sailings.length}, 판매 안 뜸 ${r.unavailable?.length || 0}, 보관 중 ${princessSailings.length}`);
     } catch (e) { errors.push('princess ' + e.message); }
   }
+  if (on('carnival')) {
+    // 대장 허용(2026-12-09): robots 허용 경로, 하루 1회, 간격 3초, 사실만, URL·sha256. 창은 Princess 와 같은 3~12개월
+    try {
+      const addD = (n) => new Date(Date.parse(TODAY) + n * 864e5).toISOString().slice(0, 10);
+      const r = await carnival.run({ windowFrom: addD(90), windowTo: addD(365) });
+      errors.push(...r.errors.map((e) => 'carnival ' + e));
+      if (r.sailings.length) { carnivalSailings = r.sailings; wr(STATE, 'auto-carnival.json', carnivalSailings); }
+      console.log(`[carnival] 검색 ${r.pages}쪽, 일정 ${r.itineraries}/${r.total}, 후보(일정마다 1박 가장 싼 출항, 4박 이상) ${r.sailings.length}`);
+    } catch (e) { errors.push('carnival ' + e.message); }
+  }
   if (on('news')) { const r = await newsA.run({ rawDir }); news = r.news; errors.push(...r.errors.map((e) => 'news ' + e)); console.log(`[news] 관련 기사 ${news.length}`); }
   if (on('korea-info')) {
     const r = await koreaInfo.run({ rawDir }); errors.push(...r.errors.map((e) => 'korea-info ' + e));
@@ -110,7 +121,7 @@ if (!OFFLINE) {
 const manualDir = path.join(STATE, 'manual');
 const manual = fs.existsSync(manualDir) ? fs.readdirSync(manualDir).filter((f) => f.endsWith('.json')).map((f) => JSON.parse(fs.readFileSync(path.join(manualDir, f), 'utf8'))) : [];
 const tag = (m) => ({ checked_by: m.checked_by, checked_at: m.checked_at });
-const official = [...ickSailings, ...princessSailings];
+const official = [...ickSailings, ...princessSailings, ...carnivalSailings];
 const observed = [...official, ...autoSailings.filter((x) => !official.some((y) => y.ship === x.ship && y.depart_date === x.depart_date))]; const deals = [...autoDeals];
 calls = [...calls];
 for (const m of manual) {
@@ -176,7 +187,8 @@ const H = hist.record({ sailings: official, dir: HIST, today: TODAY });
 // 환율도 고시일마다 남긴다(가격과 환율 날짜를 맞추려고). 덧붙이기만
 if (kInfo) H.fx = hist.recordFx({ dir: HIST, fx: [kInfo.fx, kInfo.fx_exim] });
 console.log(`[가격 기록] 일정 ${H.keys.length}개, 새 줄 ${H.added} → ${path.relative(path.join(HERE, '..'), HIST)}`);
-const historyFor = (s) => { const raw = official.find((x) => x.ship === s.ship && x.depart_date === s.depart_date && x.nights === s.nights); return raw ? hist.evidenceFor(HIST, raw) : null; };
+const seenAll = hist.readSeen(HIST);
+const historyFor = (s) => { const raw = official.find((x) => x.ship === s.ship && x.depart_date === s.depart_date && x.nights === s.nights); return raw ? hist.evidenceFor(HIST, raw, seenAll) : null; };
 
 // ---- 추천 후보(지역별, 가까운 시기, 사실이 다 찬 것) ----------------------------------------
 const recs = buildRecs({ sailings, repoShips: R.ships, info: kInfo, today: TODAY, historyFor });
