@@ -1,3 +1,4 @@
+# 자료화면 목록: "[출처:]<번호> <파일 이름>" (출처 생략 = pexels). 기존 29개는 비공개 저장소 tar 에 있음. 새 클립은 예: pixabay:<번호> <이름>
 32178385 ship-open-sea
 29227342 ship-blue-day
 41296868 ship-cloudy

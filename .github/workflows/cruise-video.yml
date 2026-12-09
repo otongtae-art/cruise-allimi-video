@@ -9,11 +9,12 @@
 #
 # 필요한 설정(Settings → Secrets and variables → Actions)
 #   Secrets:   GEMINI_API_KEY   B 찾기·쓰기(무료 등급)
-#              PEXELS_API_KEY   자료화면 받기(무료). 자료화면 묶음은 공개 릴리스에 두지 않는다(Pexels 약관 Standalone 금지)
+#              ASSETS_TOKEN     비공개 저장소 cruise-allimi-assets 읽기 전용(fine-grained, Contents: Read). 자료화면 보정본 tar 받기
+#              PEXELS_API_KEY·PIXABAY_API_KEY  (선택) 새 클립 받기. 자료화면은 공개 장소에 두지 않는다(약관 Standalone 금지)
 #              VOICE_KEY        목소리 견본 잠금 암호(긴 무작위 문자열). 견본은 voice-prompt.enc(AES-256, openssl) 로만 릴리스에 둔다
 #              (게시 단계를 켤 때) 인스타·유튜브 토큰 — 지금은 넣지 않는다
 #   Variables: CRUISE_PUBLISH   1 이면 실제 게시. 비우면 연습 모드(기본)
-# 재료(릴리스 'assets-v1' 에 한 번 올려 두고 받는다):
+# 재료: 자료화면 = 비공개 저장소 cruise-allimi-assets 릴리스 assets-v1 의 sources-graded.tar. 목소리 견본 = 이 저장소 릴리스 assets-v1 의 암호 파일:
 #   voice-prompt.enc     대표 목소리 견본(prompt.wav·prompt.txt 를 tar 로 묶어 VOICE_KEY 로 잠근 것). 원본은 어디에도 올리지 않는다
 # 공개 저장소 주의: 포크에서 온 PR 실행에는 Secrets 가 전달되지 않는다(GitHub 기본). pull_request_target 은 쓰지 않는다.
 name: cruise-video
@@ -89,11 +90,18 @@ jobs:
           npm install --no-save --no-package-lock --prefix "$RUNNER_TEMP/hf" hyperframes@0.10.10 >/dev/null
           echo "HF_BIN=$RUNNER_TEMP/hf/node_modules/hyperframes/bin/hyperframes.mjs" >> "$GITHUB_ENV"
           mkdir -p kit/fonts && curl -sSfL -o kit/fonts/NotoSansKR-VF.ttf "https://raw.githubusercontent.com/google/fonts/main/ofl/notosanskr/NotoSansKR%5Bwght%5D.ttf"
-      # 자료화면은 공개 릴리스에 두지 않는다 — Pexels 약관이 보정·자르기만 한 파일을 그대로 나눠 주는 것(Standalone)을 막음(2026-12-09 확인).
-      # 실행 때마다 Pexels API 로 원본을 받아 러너 안에서만 자르고 색을 맞춘다. 키는 Secrets PEXELS_API_KEY(무료).
-      - name: 재료 — 자료화면(Pexels API 에서 받아 러너 안에서 자르기·색 맞추기)
-        env: { PEXELS_API_KEY: "${{ secrets.PEXELS_API_KEY }}" }
+      # 자료화면은 공개되는 곳에 두지 않는다 — Pexels 약관이 보정·자르기만 한 파일의 배포(Standalone)를 막음(2026-12-09 확인).
+      # 기존 29개(Pexels 보정본)는 비공개 저장소 cruise-allimi-assets 릴리스 assets-v1 에서 받는다(ASSETS_TOKEN: 그 저장소 하나, Contents 읽기 전용).
+      # 새 클립은 cloud/stock-list.txt 의 출처별 API(PEXELS_API_KEY·PIXABAY_API_KEY, 있을 때만)로 러너에서 받아 자르고 색을 맞춘다.
+      - name: 재료 — 자료화면(비공개 저장소 tar + 새 클립은 출처 API)
+        env:
+          GH_TOKEN: "${{ secrets.ASSETS_TOKEN }}"
+          PEXELS_API_KEY: "${{ secrets.PEXELS_API_KEY }}"
+          PIXABAY_API_KEY: "${{ secrets.PIXABAY_API_KEY }}"
         run: |
+          if [ -z "$GH_TOKEN" ]; then echo "::error::ASSETS_TOKEN 이 없어요(비공개 저장소 cruise-allimi-assets 읽기 전용 토큰)"; exit 1; fi
+          gh release download assets-v1 -R otongtae-art/cruise-allimi-assets -p 'sources-graded.tar' -D "$RUNNER_TEMP/stock"
+          mkdir -p sources && tar -xf "$RUNNER_TEMP/stock/sources-graded.tar" -C sources && rm -rf "$RUNNER_TEMP/stock"
           node cloud/fetch-stock.mjs
           node kit/grade.mjs
       - name: 재료 — 목소리 견본 풀기(러너 임시 폴더에만, 기록에 안 찍힘)
