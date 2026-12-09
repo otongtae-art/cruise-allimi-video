@@ -15,11 +15,13 @@ fi
 git -C "$DIR/CosyVoice" checkout -q "$COMMIT" && git -C "$DIR/CosyVoice" submodule update -q --init --recursive
 python3 -m venv "$DIR/venv"
 PY="$DIR/venv/bin/python"
-"$PY" -m pip install -q --upgrade pip
+# setuptools 81 부터 pkg_resources 가 빠져 openai-whisper(20231117) 빌드가 깨진다(2026-12-09 러너 첫 실행) → 80 대로 고정, 빌드 격리 끔
+"$PY" -m pip install -q --upgrade pip "setuptools<81" wheel
 # CPU 판 torch 를 먼저(요구 목록의 CUDA 판을 피함), 그다음 나머지. 받아 적기 대조용 whisper 도 같은 venv 에
-"$PY" -m pip install -q torch torchaudio --index-url https://download.pytorch.org/whl/cpu
+"$PY" -m pip install -q torch==2.3.1 torchaudio==2.3.1 --index-url https://download.pytorch.org/whl/cpu  # 이 PC 와 같은 판(CUDA 대신 CPU)
 grep -viE '^(torch|torchaudio|deepspeed|tensorrt|onnxruntime-gpu|--extra-index-url)' "$DIR/CosyVoice/requirements.txt" > "$DIR/req-cpu.txt"
-"$PY" -m pip install -q -r "$DIR/req-cpu.txt" onnxruntime openai-whisper
+"$PY" -m pip install -q --no-build-isolation openai-whisper==20231117
+"$PY" -m pip install -q -r "$DIR/req-cpu.txt" onnxruntime
 "$PY" - <<EOF
 from huggingface_hub import snapshot_download
 snapshot_download("FunAudioLLM/Fun-CosyVoice3-0.5B-2512", local_dir="$DIR/CosyVoice/pretrained_models/Fun-CosyVoice3-0.5B")
