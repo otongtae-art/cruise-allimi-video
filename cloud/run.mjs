@@ -1,6 +1,6 @@
 // 러너에서 편 만들기·릴리스 올리기·(연습 모드) 게시 기록 — cruise-video.yml 의 run 작업이 부른다(2026-12-09).
 //   node cloud/run.mjs make      보관함 오늘·내일 planned 편을 만든다. 만든 뒤 kit/gate.mjs 최소 검사 — 걸리면 held. CRUISE_DATA_FILE 이 있으면 그 한 편만(수동 실행용)
-//   node cloud/run.mjs release   이번 실행에서 만든 편의 영상·표지·카드를 릴리스 cruise-<날짜>-<칸> 에 올린다
+//   node cloud/run.mjs release   이번 실행에서 만든 편의 영상·표지·카드를 새 릴리스 cruise-<날짜>-<칸>-r<run_id>-<시도> 에 올리고, 자산 목록이 이번 파일과 같은지 확인한다
 //   node cloud/run.mjs publish   올릴 시간이 된 편을 처리한다. CRUISE_PUBLISH=1 이 아니면 기록만(연습 모드)
 // 규칙: 비밀값·목소리 파일은 찍지도 올리지도 않는다. 올릴 목록은 $RUNNER_TEMP/uploads.txt 에 적어 leakcheck 가 먼저 본다.
 // 실패하면 그 편을 held 로 적고 0 이 아닌 코드로 끝낸다(Actions 에서 빨간 실패 → 알림).
@@ -98,6 +98,11 @@ function makeOne(dataFile) {
   return { ep, id, verdict, files: outputsOf(ep) };
 }
 
+// 릴리스 태그(2026-12-09 대장): 실행마다 새 태그. 같은 태그에 덮어쓰면 이번에 만들지 않은 옛 자산(04~07.jpg 등)이 섞여 남았다.
+// Actions 에서는 run_id·시도 번호를 붙이고, 로컬에서는 시각을 붙인다
+const RUN_TAG = process.env.GITHUB_RUN_ID ? `r${process.env.GITHUB_RUN_ID}-${process.env.GITHUB_RUN_ATTEMPT || 1}` : `l${Date.now()}`;
+const tagOf = (date, slot, ep) => (slot === "manual" ? `cruise-${date}-manual-${ep}` : `cruise-${date}-${slot}`) + "-" + RUN_TAG;
+
 function make() {
   const now = seoulNow();
   const made = [];
@@ -113,7 +118,7 @@ function make() {
       for (const e of day.filter((x) => x.status === "planned")) {
         try {
           const r = makeOne(e.data_file);
-          Object.assign(e, { status: "made", made_at: new Date().toISOString(), release: `cruise-${date}-${e.slot}`, episode: r.ep, verifier: r.verdict });
+          Object.assign(e, { status: "made", made_at: new Date().toISOString(), release: tagOf(date, e.slot, r.ep), episode: r.ep, verifier: r.verdict });
           made.push({ ...r, date, slot: e.slot });
         } catch (err) {
           failed++;
@@ -135,13 +140,22 @@ function release() {
   const made = readJson(STATE, []);
   if (!made.length) return log("올릴 편 없음");
   for (const m of made) {
-    const tag = m.slot === "manual" ? `cruise-${m.date}-manual-${m.ep}` : `cruise-${m.date}-${m.slot}`;
+    const tag = tagOf(m.date, m.slot, m.ep);
     const files = m.files.filter((f) => fs.existsSync(f) && !/\.(wav|m4a|mp3|flac)$/i.test(f));
+    // 릴리스 자산은 파일 이름만 남는다: 이름이 겹치면 한쪽이 덮이므로 올리기 전에 실패
+    const names = files.map((f) => path.basename(f));
+    const dup = names.filter((n, i) => names.indexOf(n) !== i);
+    if (dup.length) { console.error(`[run] 릴리스 실패 ${tag}: 이름 겹침 ${[...new Set(dup)].join(", ")}`); process.exit(1); }
+    // 같은 태그가 이미 있으면(같은 실행 재시도) 지우고 새로 만든다 — 덮어쓰기(--clobber)는 쓰지 않는다
     let exists = true;
     try { execFileSync("gh", ["release", "view", tag], { cwd: ROOT, stdio: "ignore" }); } catch { exists = false; }
-    if (exists) sh("gh", ["release", "upload", tag, ...files, "--clobber"]);
-    else sh("gh", ["release", "create", tag, ...files, "--title", `${m.date} ${m.slot} · ${m.id}`, "--notes", `자동 제작(연습 모드). 정보 파일 ${m.id}, 검사기 ${m.verdict}. 커밋 ${RUN_SHA || "?"}.`]);
-    log(`릴리스 ${tag}: ${files.length}개`);
+    if (exists) { log(`같은 태그가 있어 지우고 다시 만든다: ${tag}`); sh("gh", ["release", "delete", tag, "--yes", "--cleanup-tag"]); }
+    sh("gh", ["release", "create", tag, ...files, "--title", `${m.date} ${m.slot} · ${m.id}`, "--notes", `자동 제작(연습 모드). 정보 파일 ${m.id}, 검사기 ${m.verdict}. 커밋 ${RUN_SHA || "?"}, 실행 ${process.env.GITHUB_RUN_ID || "로컬"}.`]);
+    // 올린 뒤 검사: 릴리스 자산이 이번 실행에서 만든 파일과 정확히 같아야 한다(남은 옛 자산·빠진 파일 → 실패)
+    const got = execFileSync("gh", ["release", "view", tag, "--json", "assets", "--jq", ".assets[].name"], { cwd: ROOT, encoding: "utf8" }).split("\n").filter(Boolean);
+    const extra = got.filter((n) => !names.includes(n)), missing = names.filter((n) => !got.includes(n));
+    if (extra.length || missing.length) { console.error(`[run] 릴리스 검사 실패 ${tag}: 이번 실행이 만들지 않은 자산 [${extra.join(", ")}], 빠진 자산 [${missing.join(", ")}]`); process.exit(1); }
+    log(`릴리스 ${tag}: ${files.length}개(자산 목록 일치)`);
   }
 }
 
