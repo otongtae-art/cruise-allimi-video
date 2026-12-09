@@ -575,6 +575,7 @@ export function capChunks(text) {
       let cost = Math.abs(i - mid);
       if (/^(네|몇|두|세|한|첫|이|그|저|같은|여러|배|더|꼭|이만큼)$/.test(pw) || /^\d/.test(nw) && /^[^\d]{1,3}$/.test(pw) && !/[은는이가을를에도과와고면]$/.test(pw)) cost += 100;
       if (/^(가지|편|번|개|척|대|명|수|것|곳|만큼|때|중)/.test(nw)) cost += 100;
+      if (/\d(만|천|억)?$/.test(pw) && /^(원|달러|박|명|곳|척|시|분|월|일|톤|만)/.test(nw)) cost += 100; // 2026-12-09: '16만|원' 같은 숫자·단위 떼기 금지
       if (/[는은이가을를에서고면데요도과와,]$/.test(pw)) cost -= 6;
       if (cost < bestCost) { bestCost = cost; best = i; }
     }
@@ -656,7 +657,8 @@ export function buildReel({ beats, style = "neon", endDur, endLine = "자세한 
     const span = b.vo ? b.vo.dur : b.dur - 0.3;
     for (const c of ch) { const d = +(span * c.replace(/\s/g, "").length / n).toFixed(3); caps.push({ t: c, s: +t.toFixed(3), d: +Math.max(0.4, d - 0.02).toFixed(3) }); t += d; }
   }
-  const beatAt = (c) => beats.findIndex((b) => c.s >= b.start && c.s < b.start + b.dur + (b.tail || 0));
+  // 그 시각에 이미 시작한 장면 중 가장 늦은 것(앞 장면의 tail 이 다음 장면 시작과 겹쳐도 새 장면으로 센다 — 12-09 자막 끊김 원인)
+  const beatAt = (c) => beats.reduce((k, b, i) => (c.s >= b.start - 1e-6 ? i : k), -1);
   const capsOut = v3 ? capsV3(caps, beatAt) : caps;
   files.brand = v3
     ? brandV3(total, endDur, endLine, { badge, caps: capsOut, badgeFrom: beats.length > 1 ? beats[1].start : 0, markBig: mark(110, "endmk") })

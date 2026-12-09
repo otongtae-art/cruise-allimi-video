@@ -239,7 +239,7 @@ export function allimiV3(b, i) {
   #${id}-card .v .y{color:${C.yellow}}
   #${id}-card .row.who{background:${C.yellow};border-radius:18px;padding:8px 16px;border-top:none;margin-top:6px}
   #${id}-card .row.who .k,#${id}-card .row.who .v{color:${C.ink}}`;
-  const rows = (g.rows || []).map((r) => `<div class="row${r.who ? " who" : ""}"><div class="k" data-label>${esc(r.k)}</div><div class="v">${hlY(r.v3 ?? r.v)}</div></div>`).join("");
+  const rows = (g.rows || []).map((r) => `<div class="row${r.who ? " who" : ""}"><div class="k" data-label>${esc(r.k)}</div><div class="v">${Array.isArray(r.v3) ? r.v3.map((x) => `<span style="display:block">${hlY(x)}</span>`).join("") : hlY(r.v3 ?? r.v)}</div></div>`).join("");
   const inner = `
     ${bg.html}
     <div id="${id}-shade" data-layout-ignore></div>
@@ -281,7 +281,7 @@ export function brandV3(total, endDur, endLine, { badge = "", caps = [], badgeFr
   </style>
   <div id="root" data-composition-id="brand" data-width="${W}" data-height="${H}">
     ${badge ? `<div id="bd" class="clip" data-start="${badgeFrom}" data-duration="${+(endAt - badgeFrom).toFixed(2)}" data-label>${bell(42, C.ink)}<span>${esc(badge)}</span></div>` : ""}
-${caps.map((c, k) => `    <div id="cap${k}" class="cap" style="opacity:0"><span class="ct" data-box>${esc(c.t)}</span></div>`).join("\n")}
+${caps.map((c, k) => `    <div id="cap${k}" class="cap" style="opacity:0"><span class="ct" data-box>${capLines(c.t).map(esc).join("<br>")}</span></div>`).join("\n")}
     <div id="brand-end" class="clip" data-start="${endAt}" data-duration="${endDur}"><div class="in">
       <div class="big"><div class="dot">${markBig}</div><div class="t">${[...brandName].map((c) => `<span>${c}</span>`).join("")}</div></div>
       <div class="en" data-label>${brandEn}</div>
@@ -304,12 +304,43 @@ ${caps.map((c, k) => `    <div id="cap${k}" class="cap" style="opacity:0"><span 
 }
 
 // 자막 마디를 1.2초 이상 보이게 묶는다(같은 장면 안에서, 두 줄·줄당 14자까지)
+// 자막이 끝나면 안 되는 꼴(연결어미·조사·관형형) — gate.mjs 도 같은 규칙으로 검사(2026-12-09 대장: "하루로 치면"에서 끊기지 않게)
+export const CAP_OPEN_END = /(면|고|서|는데|인데|지만|며|면서|니까|려면|도록|은|는|을|를|이|가|에|에서|의|와|과|로|으로|까지|부터|보다|처럼|랑|하고|들르는|도는|가는|타는)$/;
+const SENT_END = /(요|다|죠|까)$/;
+const capLen = (t) => t.replace(/\s/g, "").length;
+// 자막 두 줄 나누기: 14자 넘으면 가운데 가까운 띄어쓰기에서(열린 끝 뒤를 더 좋게) 줄을 나눈다 — 줄당 14자(gate 9 line)
+export function capLines(t) {
+  if (capLen(t) <= 14 || !t.includes(" ")) return [t];
+  let best = -1, cost = Infinity;
+  for (let i = 0; i < t.length; i++) {
+    if (t[i] !== " ") continue;
+    const a = t.slice(0, i), b = t.slice(i + 1);
+    let c = Math.abs(capLen(a) - capLen(b)) + (capLen(a) > 14 || capLen(b) > 14 ? 100 : 0) - (/[,]$/.test(a) || SENT_END.test(a) ? 4 : CAP_OPEN_END.test(a) ? 2 : 0);
+    if (/\d(만|천)?$/.test(a) && /^(원|달러|박|명|곳)/.test(b)) c += 100;
+    if (c < cost) { cost = c; best = i; }
+  }
+  return [t.slice(0, best), t.slice(best + 1)];
+}
+// 시간 없이 글자만: 열린 끝으로 끝나는 마디는 뒤 마디와 합친다(26자까지)
+export function capPhrases(chunks) {
+  const out = [];
+  for (const t of chunks) {
+    const prev = out[out.length - 1];
+    if (prev != null && CAP_OPEN_END.test(prev) && capLen(prev) + capLen(t) <= 26) out[out.length - 1] = prev + " " + t;
+    else out.push(t);
+  }
+  return out;
+}
 export function capsV3(caps, beatOf) {
   const out = [];
-  const len = (t) => t.replace(/\s/g, "").length;
+  const len = capLen;
   for (const c of caps) {
     const prev = out[out.length - 1];
-    if (prev && beatOf(prev) === beatOf(c) && (prev.d < 1.2 || c.d < 1.2) && len(prev.t) + len(c.t) <= 26) { prev.t = `${prev.t} ${c.t}`; prev.d = +(c.s + c.d - prev.s).toFixed(3); }
+    const same = prev && beatOf(prev) === beatOf(c);
+    // 1) 앞 마디가 열린 끝(…면·…를·…부터)이면 이어 붙인다 2) 짧은 마디끼리는 붙이되, 앞 마디가 문장 끝(…요·…다)이면 다음 문장과 섞지 않는다
+    const open = same && CAP_OPEN_END.test(prev.t) && len(prev.t) + len(c.t) <= 26;
+    const short = same && !SENT_END.test(prev.t) && !CAP_OPEN_END.test(c.t) && (prev.d < 1.2 || c.d < 1.2) && len(prev.t) + len(c.t) <= 26;
+    if (open || short) { prev.t = `${prev.t} ${c.t}`; prev.d = +(c.s + c.d - prev.s).toFixed(3); }
     else out.push({ ...c });
   }
   // 그래도 1.2초가 안 되는 마디는 늘리고 뒤 마디를 그만큼 민다(같은 장면 안에서만, 말보다 조금 늦어질 수 있음)

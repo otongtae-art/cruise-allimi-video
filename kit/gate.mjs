@@ -6,13 +6,15 @@
 //  3-1) 센 훅(콘텐츠_기준.md 4-1): "역대급·최저가·다시 없는…" 같은 말은 video.hook_evidence 에 그 종류의 근거 칸이 있을 때만. 없으면 보류
 //       (2026-12-09: 예전 '최저가' 전면 금지를 이 규칙으로 바꿈). 근거 칸마다 종류별 필수 항목을 보고, 숫자 충격은 계산을 다시 해 본다
 //  9) 프레임 검사(kit/frames.mjs): 판마다(쇼츠·릴스) 글자 겹침·UI 자리·판 넘침·글자 크기·줄 길이·명암비·멈춤 1.2초 — out/frames-<판>.json 이 있고 통과
+//  11) 자막 끊김: 렌더된 자막 마디가 연결어미·조사(…면·…를·…부터)로 끝나면 실패 — kit/v3.mjs CAP_OPEN_END
 //  10) v3 훅: 첫 장면 0초에 숫자(num)가 있고, 첫 목소리가 그 숫자로 시작하고, hook_evidence 가 하나 이상
 //  4) 원화 환산을 말하면 환율·기준일이 화면 글자에 있음
 //  5) 출처마다 https 주소·확인 날짜, 사실·장면이 가리키는 출처가 실제로 있음
 //  7) 나라별 항구 수 문구("일본 항구 5곳")가 일정과 맞음  8) 배 이름을 다루는 편에 다른 배가 알아보이는 자료화면 없음
 //  6) 길이 30~40초(쇼츠·릴스 두 판 모두), 말 속도 7.5~9.0자/초(대본 글자 수, 띄어쓰기 포함 ÷ 목소리 길이. 2026-12-09 대장 결정 — 받아 적기 대조 통과가 속도보다 먼저)
 // 사용: node kit/gate.mjs <data.json> <편 폴더 이름>   → episodes/<편>/out/gate.json, 실패면 exit 1
-import { readFileSync, writeFileSync, existsSync } from "node:fs";
+import { readFileSync, writeFileSync, existsSync, readdirSync } from "node:fs";
+import { CAP_OPEN_END } from "./v3.mjs";
 import { join, dirname, resolve } from "node:path";
 import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
@@ -57,7 +59,7 @@ export const SHIP_CLIPS = {
 };
 const flat = (v) => (v == null ? [] : Array.isArray(v) ? v.flatMap(flat) : typeof v === "object" ? Object.values(v).flatMap(flat) : [String(v)]);
 
-export function gate(data, manifest, voDurations, frameFiles = {}) {
+export function gate(data, manifest, voDurations, frameFiles = {}, capTexts = []) {
   const fails = [];
   const v = data.video || {}, card = data.card || {};
   const speech = [...(v.scenes || []).map((s) => s.say), v.end_say, card.last_say].filter(Boolean);
@@ -144,6 +146,8 @@ export function gate(data, manifest, voDurations, frameFiles = {}) {
     const used = new Set([...(manifest?.stock?.clips || []), v.stock?.clip, ...(v.scenes || []).flatMap((s) => [s.clip, ...(s.broll || [])])].filter(Boolean).map((c) => c.split("/").pop()));
     for (const c of used) if (c in SHIP_CLIPS && SHIP_CLIPS[c] !== data.ship) fails.push(`다른 배가 알아보이는 자료화면: ${c}${SHIP_CLIPS[c] ? `(${SHIP_CLIPS[c]})` : ""} — 이 편의 배는 ${data.ship}`);
   }
+  // 11) 자막 끊김(2026-12-09): 자막 마디가 연결어미·조사로 끝나면 실패(문장·구 단위로만 나눈다)
+  for (const [i, t] of (capTexts || []).entries()) if (CAP_OPEN_END.test(t.replace(/[,.]$/, "").trim())) fails.push(`자막 ${i + 1}번이 문장 중간에서 끊김: "${t}"`);
   // 9) 프레임 검사 결과(판마다)
   const frames = {};
   for (const k of Object.keys(manifest?.checks || { youtube: 1 })) {
@@ -176,7 +180,11 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
   });
   const frameFiles = {};
   for (const k of ["youtube", "reels"]) { const f = join(EP, "out", `frames-${k}.json`); if (existsSync(f)) frameFiles[k] = JSON.parse(readFileSync(f, "utf8")); }
-  const r = gate(data, manifest, durs, frameFiles);
+  // 렌더에 들어간 자막 글자(compositions 안 .ct)
+  const capTexts = [];
+  const compDir = join(EP, "compositions");
+  if (existsSync(compDir)) for (const f of readdirSync(compDir).filter((x) => x.endsWith(".html"))) for (const m of readFileSync(join(compDir, f), "utf8").matchAll(/class="ct"[^>]*>(.*?)<\/span>/g)) capTexts.push(m[1].replace(/<br\s*\/?>/g, " ").replace(/<[^>]+>/g, "").replace(/&nbsp;| /g, " ").replace(/&amp;/g, "&").trim());
+  const r = gate(data, manifest, durs, frameFiles, capTexts);
   if (manifest) writeFileSync(join(EP, "out", "gate.json"), JSON.stringify({ checked_at: new Date().toISOString(), ...r }, null, 1));
   console.log(`최소 검사 ${r.pass ? "통과" : "보류"} — ${JSON.stringify(r.measured)}`);
   for (const f of r.fails) console.log("  - " + f);
