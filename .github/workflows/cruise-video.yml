@@ -131,12 +131,20 @@ jobs:
         if: needs.check.outputs.make == '1' || inputs.step == 'make' || inputs.step == 'all'
         env: { COSY_DIR: "/home/runner/cosy/CosyVoice", COSY_PY: "/home/runner/cosy/venv/bin/python", CRUISE_DATA_FILE: "${{ inputs.data_file }}" }
         run: node cloud/run.mjs make
-      - name: 새는 것 검사(올리기 전 — 보관함·만든 결과·올릴 목록)
+      - name: 새는 것 검사(올리기 전 — 보관함·만든 결과·올릴 목록·보류 artifact)
+        id: leak
+        if: ${{ !cancelled() }}
         run: |
-          export CRUISE_UPLOADS="$(cat "$RUNNER_TEMP/uploads.txt" 2>/dev/null)"
+          export CRUISE_UPLOADS="$(cat "$RUNNER_TEMP/uploads.txt" "$RUNNER_TEMP/held.txt" 2>/dev/null)"
           node cloud/leakcheck.mjs . queue
-      - name: 결과를 릴리스에 올리기(영상·표지·카드만)
-        if: success() && (needs.check.outputs.make == '1' || inputs.step == 'make' || inputs.step == 'all')
+      # 보류된 편(최소 검사·검사기 걸림)은 릴리스에 절대 올리지 않고 artifact 로만 7일 둔다(2026-12-09)
+      - name: 보류된 편은 artifact 로만(보존 7일)
+        if: ${{ !cancelled() && steps.leak.outcome == 'success' }}
+        uses: actions/upload-artifact@v4
+        with: { name: "held-${{ github.run_id }}", path: "${{ runner.temp }}/held-out", retention-days: 7, if-no-files-found: ignore }
+      # 릴리스에는 최소 검사를 통과한 편만(run.mjs 의 made 목록). 한 편이 보류돼도 통과한 편은 올린다
+      - name: 결과를 릴리스에 올리기(통과한 편만 — 영상·표지·카드)
+        if: ${{ !cancelled() && steps.leak.outcome == 'success' && (needs.check.outputs.make == '1' || inputs.step == 'make' || inputs.step == 'all') }}
         env: { GH_TOKEN: "${{ github.token }}" }
         run: node cloud/run.mjs release
       - name: 올리기(연습 모드 — CRUISE_PUBLISH 가 1 이 아니면 기록만)

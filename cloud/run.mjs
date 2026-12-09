@@ -7,6 +7,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { execFileSync } from "node:child_process";
+import { createHash } from "node:crypto";
 import { fileURLToPath } from "node:url";
 import { seoulNow, addDays, readDay } from "./due.mjs";
 
@@ -41,12 +42,31 @@ function outputsOf(ep) {
   return files;
 }
 
-// 보류: 영상·표지·카드를 episodes/<편>/held/ 로 옮긴다(올릴 목록에서 빠짐)
+// 보류: 영상·표지·카드를 episodes/<편>/held/ 로 옮긴다(올릴 목록에서 빠짐).
+// 보류된 편은 릴리스에 절대 올리지 않는다. $RUNNER_TEMP/held-out/<편>/ 에 복사해 Actions artifact(보존 7일)로만 남긴다(2026-12-09)
 function holdOutputs(ep) {
   const out = path.join(ROOT, "episodes", ep, "out"), held = path.join(ROOT, "episodes", ep, "held");
   fs.mkdirSync(held, { recursive: true });
-  for (const f of fs.readdirSync(out)) if (/\.mp4$/.test(f) || ["covers", "cards", "gate.json"].includes(f)) fs.renameSync(path.join(out, f), path.join(held, f));
-  log(`보류 폴더로 옮김: episodes/${ep}/held`);
+  for (const f of fs.readdirSync(out)) if ((/\.mp4$/.test(f) && f !== "master.mp4") || ["covers", "cards", "gate.json"].includes(f)) fs.renameSync(path.join(out, f), path.join(held, f));
+  const art = path.join(TMP, "held-out", ep);
+  fs.mkdirSync(art, { recursive: true });
+  fs.cpSync(held, art, { recursive: true });
+  if (fs.existsSync(path.join(out, "manifest.json"))) fs.copyFileSync(path.join(out, "manifest.json"), path.join(art, "manifest.json"));
+  const list = [];
+  const walk = (d) => { for (const f of fs.readdirSync(d)) { const p = path.join(d, f); if (fs.statSync(p).isDirectory()) walk(p); else list.push(p); } };
+  walk(art);
+  fs.appendFileSync(path.join(TMP, "held.txt"), list.join("\n") + "\n");
+  log(`보류: episodes/${ep}/held → artifact 폴더 ${art}`);
+}
+
+// 어느 판인지: 실행 시작 커밋 SHA 와 data 파일 sha256 을 manifest 에 적는다(2026-12-09)
+const RUN_SHA = process.env.GITHUB_SHA || (() => { try { return execFileSync("git", ["rev-parse", "HEAD"], { cwd: ROOT, encoding: "utf8" }).trim(); } catch { return null; } })();
+function stamp(dataFile, ep, startedAt, dataHash) {
+  const mf = path.join(ROOT, "episodes", ep, "out", "manifest.json");
+  if (!fs.existsSync(mf)) return;
+  const m = JSON.parse(fs.readFileSync(mf, "utf8"));
+  m.provenance = { commit: RUN_SHA, data_file: dataFile, data_sha256: dataHash, started_at: startedAt, run_id: process.env.GITHUB_RUN_ID || null };
+  fs.writeFileSync(mf, JSON.stringify(m, null, 1));
 }
 
 // 검사기(크루즈봇 저장소 verifier) — CRUISE_VERIFIER 에 그 저장소 폴더가 있으면 최종 판정까지 본다
@@ -63,10 +83,12 @@ function makeOne(dataFile) {
   const { ep, id } = episodeOf(dataFile);
   fs.mkdirSync(path.join(ROOT, "episodes", ep, "out"), { recursive: true });
   log(`만들기 시작: ${dataFile} → ${ep}`);
-  const t = Date.now();
+  const t = Date.now(), startedAt = new Date(t).toISOString();
+  const dataHash = createHash("sha256").update(fs.readFileSync(path.join(ROOT, dataFile))).digest("hex"); // 시작 시점의 해시
   sh("node", ["kit/brief.mjs", dataFile]);           // 기획표 검사(빠짐·빈 장면)
   sh("node", ["kit/lint-ko.mjs", dataFile]);         // 말투 검사
   sh("node", ["kit/make.mjs", dataFile, ep]);        // 목소리·받아 적기 대조·조립·렌더·카드·표지·검사
+  stamp(dataFile, ep, startedAt, dataHash);
   // 최소 검사(kit/gate.mjs, 로컬과 같은 코드). 걸리면 결과물을 held/ 로 옮겨 올리기·게시 단계에 안 넘긴다
   try { sh("node", ["kit/gate.mjs", dataFile, ep]); }
   catch { holdOutputs(ep); throw new Error("최소 검사 보류(episodes/" + ep + "/out/gate.json)"); }
@@ -118,7 +140,7 @@ function release() {
     let exists = true;
     try { execFileSync("gh", ["release", "view", tag], { cwd: ROOT, stdio: "ignore" }); } catch { exists = false; }
     if (exists) sh("gh", ["release", "upload", tag, ...files, "--clobber"]);
-    else sh("gh", ["release", "create", tag, ...files, "--title", `${m.date} ${m.slot} · ${m.id}`, "--notes", `자동 제작(연습 모드). 정보 파일 ${m.id}, 검사기 ${m.verdict}.`]);
+    else sh("gh", ["release", "create", tag, ...files, "--title", `${m.date} ${m.slot} · ${m.id}`, "--notes", `자동 제작(연습 모드). 정보 파일 ${m.id}, 검사기 ${m.verdict}. 커밋 ${RUN_SHA || "?"}.`]);
     log(`릴리스 ${tag}: ${files.length}개`);
   }
 }
