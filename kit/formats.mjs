@@ -25,6 +25,37 @@ export const STATUSES = ["후보", "시험중", "주력", "쉬는중", "탈락"]
 // 훅 글꼴 변수(대장 12-09): 주력은 대표가 고른 blackhan, 나머지는 시험(gate 9 프레임 검사를 통과한 글꼴만 — kit/v3.mjs DISPLAY 의 wf·lh 계수)
 export const HOOK_FONTS = { main: "blackhan", trial: ["gmarket", "ssurround"] };
 const HOOK_KINDS = ["가격 기록", "마감", "남은 자리", "비교 충격", "숫자 충격", "반전"];
+// 쓰기 엔진(cloud/write.mjs)이 그릴 줄 아는 장면 말(2026-12-09). 포맷 scenes 의 줄마다 이 중 하나에 맞아야 하고, 못 맞추면 그 포맷은 탈락
+export const SCENE_VOCAB = [
+  ["hook", /^훅\s*:/],                       // 첫 장면(알림 카드 + 큰 숫자)
+  ["shipdate", /^배·출발일|^배와 출발일/],    // 배 이름 + 출발 날짜
+  ["route", /항구 경로|경로 그리기/],          // 들르는 항구(줄에 '시각'이 있으면 도착 시각까지)
+  ["price", /^(지금 )?가격/],                  // 요금(굴러 올라가기) + 원화
+  ["access", /^가는 길/],                      // 한국 출발이면 '바로 타요', 아니면 인천 직항 여부
+  ["item", /^배 ?[1-5]$|^[1-5]위$/],          // 여러 척 비교의 한 척
+  ["criteria", /^고르는 기준/],                // 비교한 배들 중 무엇을 고를지 한 줄
+  ["answer", /^짧은 답/],                      // 질문형의 숫자 답
+  ["example", /^실제 일정 예시/],              // 질문형의 실제 배·일정
+  ["allimi", /^알리미 카드/],                  // 끝 앞 알리미 카드
+];
+// 훅 줄의 말 → 훅 종류
+export const HOOK_VOCAB = [
+  ["drop", /−|내린|내림/],
+  ["budget", /같은 돈/],
+  ["month", /이번 달|1박 최저/],
+  ["ports", /항구 N곳/],
+  ["question", /질문/],
+  ["best", /가장 센 숫자/],
+];
+export const sceneKind = (s) => SCENE_VOCAB.find(([, re]) => re.test(String(s || "").trim()))?.[0] || null;
+export const hookKind = (s) => HOOK_VOCAB.find(([, re]) => re.test(String(s || "")))?.[0] || null;
+export function drawable(f) {
+  const bad = [];
+  for (const s of f.scenes || []) { const k = sceneKind(s); if (!k) bad.push(`엔진이 못 그리는 장면: ${s}`); else if (k === "hook" && !hookKind(s)) bad.push(`엔진이 모르는 훅: ${s}`); }
+  if (sceneKind(f.scenes?.[0]) !== "hook") bad.push("첫 장면이 훅이 아님");
+  if (sceneKind(f.scenes?.at(-1)) !== "allimi") bad.push("끝 장면이 알리미 카드가 아님");
+  return bad;
+}
 const NEED_RE = /^(schedule|fare_nights|price_drop|compare_source|faq|new_ship|(itinerary_ports|price_history|compare_budget|month_departures):\d+)$/;
 
 const readJson = (f) => JSON.parse(readFileSync(f, "utf8"));
@@ -131,7 +162,7 @@ export function topicOf(post, pool) {
 }
 
 // ── 톰슨 샘플링(씨앗 있는 난수: 같은 날 다시 돌려도 같은 답)
-function rng(seedText) {
+export function rng(seedText) {
   let h = 2166136261; for (const c of String(seedText)) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); }
   let a = h >>> 0;
   return () => { a = (a + 0x6d2b79f5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
@@ -217,6 +248,7 @@ export function checkCandidate(f, pool, known = []) {
   const sc = (f.scenes || []).join(" ");
   if ((f.scenes || []).length < 3 || (f.scenes || []).length > 7) fails.push("장면 수 3~7");
   if (!/알리미 카드/.test(sc)) fails.push("알리미 카드 장면이 없음(컨셉 장치)");
+  for (const x of drawable(f)) fails.push(x);
   const d = f.duration_s || {};
   if (!(d.min >= RULES.durMin && d.max <= RULES.durMax && d.min <= d.max)) fails.push(`길이 ${RULES.durMin}~${RULES.durMax}초 밖`);
   const text = [f.name, f.summary, sc, f.hook_example || ""].join(" ");

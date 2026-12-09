@@ -28,7 +28,11 @@ const NEEDS_HELP = `needs 에 쓸 수 있는 값(이 밖의 값은 검사에서 
 schedule(일정+요금+기항지 있는 편), fare_nights(요금과 박수), itinerary_ports:N(항구 N곳 이상), price_history:N(가격 기록 N일 이상),
 price_drop(같은 방 종류 가격이 내림), compare_budget:N(1박 가격 ±20% 안의 배 N척), month_departures:N(한 달 안 출발 N개),
 compare_source(호텔·제주 여행 같은 비교 금액 출처), faq(처음 타는 사람 질문 정리본), new_ship(새 배 첫 출항 정보)
-hook_kinds 값: 가격 기록, 마감, 남은 자리, 비교 충격, 숫자 충격, 반전`;
+hook_kinds 값: 가격 기록, 마감, 남은 자리, 비교 충격, 숫자 충격, 반전
+scenes 의 줄은 자동 쓰기 엔진이 그릴 줄 아는 말로만 쓰세요(이 밖의 말을 쓰면 검사에서 떨어짐):
+첫 줄 "훅: …" — 훅 말에 다음 중 하나가 들어가야 함: "−N만 원"(가격 내림), "같은 돈"(1박 가격 비슷한 배 비교), "1박 최저"(한 달 출발 중 최저), "항구 N곳", "질문", "가장 센 숫자"
+가운데 줄: "배·출발일", "항구 경로" 또는 "경로 그리기(항구마다 도착·출발 시각)", "가격(굴러 올라가기)", "가는 길", "배 1"~"배 5", "1위"~"5위", "고르는 기준 한 줄", "짧은 답(숫자)", "실제 일정 예시"
+끝 줄 "알리미 카드"`;
 
 export async function generate({ formats, stats, key, model }) {
   const table = formats.map((f) => `- ${f.id} | ${f.name} | ${f.status} | ${stats[f.id]?.n || 0}편 | 평균 순위 ${stats[f.id] ? Math.round(stats[f.id].pctMean * 100) + "%" : "-"} | ${f.summary}`).join("\n");
