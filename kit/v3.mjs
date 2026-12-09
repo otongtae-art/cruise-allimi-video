@@ -1,0 +1,322 @@
+// 디자인 v3 (2026-12-09 대표 피드백 "가독성·효과·겹침·후킹" → 대장 지시 A~E)
+//  - 한 장면 정보 덩어리 최대 2개, 한 줄 최대 14자, 본문 56px 이상(칸 이름 같은 작은 표지는 data-label, 40px 이상)
+//  - 간격 체계 하나(TOK): 줄 간격 1.3, 칸 안쪽 32px, 칸 사이 24px
+//  - 인스타 릴스 UI 안전 구역: 위 220, 아래 380(=1540까지), 오른쪽 140(=940까지)에는 글자를 두지 않는다
+//  - 영상 위 글자는 늘 어두운 판(data-box) 위에. 자막이 나오는 장면의 판은 덩어리 2개까지만, 알리미 카드 장면은 자막을 끈다
+//  - 첫 장면: 0초 첫 프레임부터 가장 센 숫자 하나를 화면 폭 가득(도장 찍히듯) + 알림 카드(띵)
+//  - 효과: 숫자 굴러 올라가기(number-wheel 방식), 도장(펀치 스케일 + 흔들림), 장면 전환 휩, 형광펜 칠하기(marker-highlight 방식), 경로 그려지기
+//    (hyperframes-registry 의 number-wheel·marker-highlight·whip-pan-cut 을 이 장면 합성에 맞게 옮김)
+//  - 글자는 나타난 뒤 1.2초 이상 멈춰 있다(검사: kit/frames.mjs)
+import { C, esc, bell } from "./gfx.mjs";
+
+export const W = 1080, H = 1920;
+export const SAFE3 = { l: 140, r: 940, t: 240, b: 1540 }; // 오른쪽 140·위 220·아래 380 을 비우고 가운데 정렬(540 기준 좌우 400)
+export const UI3 = { top: 220, bottom: 1540, right: 940, left: 60 }; // 검사 기준(글자가 이 밖으로 나가면 실패)
+export const TOK = { lh: 1.3, pad: 32, gap: 24, radius: 28, body: 56, label: 44, labelMin: 40, cap: 58, plate: "rgba(7,26,36,.9)", plateHi: "rgba(7,26,36,.94)" };
+const COL = SAFE3.r - SAFE3.l; // 800
+const ZONE = { t: 400, b: 1290 }; // 정보 판 자리(위 딱지 240~320, 아래 자막 1330~1520 과 떨어짐)
+export const CAPZ = { t: 1330, b: 1520 };
+export const TR3 = 0.42;
+// 제목·훅 숫자용 굵은 한글 글꼴(전부 OFL 1.1, kit/fonts/LICENSES.md). data.video.font 로 고른다
+export const DISPLAY = {
+  blackhan: { file: "BlackHanSans-Regular.ttf", name: "Black Han Sans", wf: 1.02, lh: 1.12 },
+  dohyeon: { file: "DoHyeon-Regular.ttf", name: "Do Hyeon", wf: 1.0, lh: 1.12 },
+  jua: { file: "Jua-Regular.ttf", name: "Jua", wf: 1.0, lh: 1.12 },
+  gmarket: { file: "GmarketSansTTFBold.ttf", name: "Gmarket Sans Bold", wf: 1.13, lh: 1.12 },
+  ssurround: { file: "Cafe24Ssurround-v2.0.ttf", name: "Cafe24 Ssurround", wf: 1.12, lh: 1.32 }, // 글자 몸통이 위아래로 큼(ascent .92 + descent .38)
+};
+let DISP = "blackhan";
+export const setDisplay = (k) => { if (k && DISPLAY[k]) DISP = k; return DISP; };
+export const displayFile = () => DISPLAY[DISP].file;
+// 글꼴별 계수: wf = fontTools 로 잰 글자 폭 ÷ widthEm 어림의 최댓값, lh = 줄 높이(글자 몸통 ascent+descent 반영)
+const DF = () => DISPLAY[DISP];
+// 본문 글꼴(OFL): 화면 CSS 이름은 그대로 "Noto Sans KR"(자리 이름)이고 kit.mjs 가 잘라 넣는 원본 파일만 바뀐다
+export const BODY = { noto: "NotoSansKR-VF.ttf", pretendard: "PretendardVariable.ttf" };
+const FONT = `@font-face{font-family:"Noto Sans KR";src:url('assets/fonts/NotoSansKR-sub.ttf');font-weight:100 900}@font-face{font-family:"Disp";src:url('assets/fonts/Disp-sub.ttf')}`;
+const INK = "#071a24", RED = "#c62f22";
+const BASE0 = `${FONT}
+  #root{position:absolute;inset:0;font-family:"Noto Sans KR",sans-serif;overflow:hidden;color:#fff;line-height:${TOK.lh}}
+  .pl{background:${TOK.plate};border-radius:${TOK.radius}px;padding:${TOK.pad}px;display:flex;flex-direction:column;align-items:center;gap:${Math.round(TOK.gap / 2)}px;box-shadow:0 18px 44px rgba(0,0,0,.35)}
+  .lb{font-size:${TOK.label}px;font-weight:800;color:${C.yellow};letter-spacing:-1px;line-height:${TOK.lh};white-space:nowrap}
+  .bg{font-family:"Disp","Noto Sans KR",sans-serif;font-weight:400;color:#fff;letter-spacing:-.02em;line-height:var(--dlh);white-space:nowrap;text-align:center;-webkit-text-stroke:.06em ${INK};paint-order:stroke fill}
+  .dp{font-family:"Disp","Noto Sans KR",sans-serif;font-weight:400;letter-spacing:-.02em;line-height:var(--dlh);white-space:nowrap;text-align:center;-webkit-text-stroke:.1em ${INK};paint-order:stroke fill;text-shadow:0 .06em 0 ${INK}}
+  .bg .y{color:${C.yellow}} .bg .r{color:#ff6b57}
+  .sb{font-size:${TOK.body}px;font-weight:700;color:#fff;letter-spacing:-1px;line-height:${TOK.lh};text-align:center}
+  .sb span{display:block;white-space:nowrap}
+  .wd{display:inline-block;height:calc(var(--dlh) * 1em);overflow:hidden;vertical-align:top} .ws{display:flex;flex-direction:column} .ws span{display:block;height:calc(var(--dlh) * 1em);line-height:calc(var(--dlh) * 1em)}
+  .mk{position:relative;display:inline-block;isolation:isolate} .mk svg{position:absolute;left:-.12em;top:.08em;width:calc(100% + .24em);height:1em;overflow:visible;z-index:-1}
+  .mk b{position:relative;font-weight:inherit}`;
+
+// 고른 제목 글꼴의 줄 높이를 #root 변수(--dlh)로
+const base = () => BASE0 + `
+  #root{--dlh:${DF().lh}}`;
+
+// 글 폭 어림(em) — kit.mjs widthEm 과 같은 규칙
+export function widthEm(t) {
+  let w = 0;
+  for (const ch of String(t).replace(/\[|\]/g, "")) {
+    if (/[가-힣]/.test(ch)) w += 0.98; else if (/[0-9A-Za-z]/.test(ch)) w += 0.6; else if (ch === " " || ch === " ") w += 0.28; else if (/[~‘’'·!?,.()]/.test(ch)) w += 0.42; else w += 0.9;
+    w -= 0.04;
+  }
+  return w;
+}
+const fitPx = (t, max, width) => Math.min(max, Math.floor(width / Math.max(1, widthEm(t))));
+const dFit = (t, max, width) => Math.min(Math.round(max * 1.12 / DF().lh), Math.floor(width / Math.max(1, widthEm(t) * DF().wf)));
+const hlY = (t) => esc(t).replace(/\[(.+?)\]/g, '<span class="y">$1</span>');
+const lines = (t) => [].concat(t || []).flatMap((x) => String(x).split(" · ")).filter(Boolean);
+const subHtml = (t) => (t ? `<div class="sb">${lines(t).map((x) => `<span>${esc(x)}</span>`).join("")}</div>` : "");
+const media = (id, b, md) => b.img
+  ? `<img id="${id}-m" src="assets/${b.img}" alt="" style="position:absolute;left:0;top:0;width:${W}px;height:${H}px;object-fit:cover">`
+  : `<video id="${id}-m" class="clip" data-start="0" data-duration="${md}" data-media-start="${b.from || 0}" muted playsinline src="assets/${b.clip}" style="position:absolute;left:0;top:0;width:${W}px;height:${H}px;object-fit:cover"></video>`;
+
+// 숫자 굴러 올라가기: 숫자 자리마다 0~목표 숫자 띠를 만들고 띠를 위로 민다(띠 밖은 가려짐). 숫자 아닌 글자는 그대로
+function wheel(t) {
+  return [...String(t)].map((ch) => /\d/.test(ch)
+    ? `<span class="wd"><span class="ws" data-d="${ch}">${Array.from({ length: +ch + 1 }, (_, k) => `<span${k < +ch ? " data-roll" : ""}>${k}</span>`).join("")}</span></span>`
+    : `<span>${esc(ch)}</span>`).join("");
+}
+// 형광펜: 손으로 그은 듯한 굵은 빨간 줄(marker-highlight 의 highlight 모양). 흰 글자와 명암비 5 이상이 되게 진한 빨강
+const MARK = `<svg viewBox="0 0 100 40" preserveAspectRatio="none"><path class="mkp" d="M 3 24 C 22 20.5, 47 25.5, 68 22.5 C 79 21, 90 23, 97 21.5" fill="none" stroke="#c62f22" stroke-opacity=".95" stroke-width="34" stroke-linecap="round" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1"/></svg>`;
+const marked = (t) => `<span class="mk">${MARK}<b>${esc(t)}</b></span>`;
+
+// 덩어리 하나: { label?, big, wheel?, mark?, color?, sub? }  big 은 '\n' 으로 줄을 나눌 수 있다
+function chunkHtml(id, k, c, width) {
+  const bl = String(c.big || "").split("\n");
+  const px = c.size || Math.min(...bl.map((t) => dFit(t, c.max || 150, width - TOK.pad * 2)));
+  const inner = bl.map((t) => c.wheel ? wheel(t) : c.mark ? marked(t) : hlY(t)).join("<br>");
+  return { px, html: `<div id="${id}-c${k}" class="pl" data-box>${c.label ? `<div class="lb" data-label>${esc(c.label)}</div>` : ""}<div class="bg" style="font-size:${px}px${c.color ? `;color:${c.color}` : ""}${c.wheel ? ";letter-spacing:0" : ""}">${inner}</div>${subHtml(c.sub)}</div>` };
+}
+
+// 세로 경로(지도 대신 항로 순서를 선으로 그린다): 정류장마다 점, 강조할 곳은 빨간 점과 노란 글자
+function routeHtml(id, r) {
+  const stops = r.stops, rowH = Math.round(TOK.body * TOK.lh + 14);
+  const h = rowH * stops.length;
+  const svg = `<svg id="${id}-rt" width="56" height="${h}" viewBox="0 0 56 ${h}" style="flex:none"><path id="${id}-rl" d="M 28 ${rowH / 2} L 28 ${h - rowH / 2}" stroke="${C.yellow}" stroke-width="8" stroke-linecap="round" fill="none" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1"/>${stops.map((s, k) => `<circle class="rd" cx="28" cy="${rowH / 2 + k * rowH}" r="${s.hi ? 17 : 12}" fill="${s.hi ? "#ff6b57" : "#fff"}" stroke="#0b0b0d" stroke-width="4"/>`).join("")}</svg>`;
+  const names = `<div style="display:flex;flex-direction:column">${stops.map((s) => `<div class="rn" style="height:${rowH}px;display:flex;align-items:center;font-size:${TOK.body}px;font-weight:${s.hi ? 900 : 700};color:${s.hi ? C.yellow : "#fff"};white-space:nowrap">${esc(s.name)}${s.tag ? `<span data-label style="font-size:${TOK.label}px;font-weight:800;color:#0b0b0d;background:${C.yellow};border-radius:12px;padding:0 14px;margin-left:18px;line-height:${TOK.lh}">${esc(s.tag)}</span>` : ""}</div>`).join("")}</div>`;
+  return `<div id="${id}-route" class="pl" data-box style="flex-direction:row;align-items:flex-start;gap:${TOK.gap}px">${svg}${names}</div>`;
+}
+
+const wrap = (id, css, body, js) => `<template>
+  <style>${css}</style>
+  <div id="root" data-composition-id="${id}" data-width="${W}" data-height="${H}">${body}
+  </div>
+  <script>${js}
+  </script>
+</template>
+`;
+// 휩 전환: 새 장면이 오른쪽에서 빠르게 밀려 들어오고(맨 앞 0.34초), 장면 끝 꼬리(TR3)에서는 왼쪽으로 빠져나간다
+const whipIn = (id) => `tl.fromTo("#${id}-tr", { x: ${W} }, { x: 0, duration: .34, ease: "power3.inOut" }, 0);
+  tl.fromTo("#${id}-seam", { opacity: 1 }, { opacity: 0, duration: .34, ease: "power1.in" }, 0);`;
+const whipOut = (id, at) => `tl.to("#${id}-tr", { x: -${Math.round(W * 0.4)}, duration: ${TR3}, ease: "power3.in" }, ${at});`;
+const trWrap = (id, inner, on) => `
+    <div id="${id}-tr" data-layout-allow-overflow style="position:absolute;inset:0;overflow:hidden;background:#000${on ? ";box-shadow:-30px 0 50px rgba(0,0,0,.55)" : ""}">${inner}
+    </div>${on ? `<div id="${id}-seam" data-layout-ignore style="position:absolute;left:0;top:0;width:10px;height:${H}px;background:${C.yellow};opacity:0"></div>` : ""}`;
+const bgVideos = (id, b, md) => {
+  const broll = b.broll || [];
+  const nSeg = broll.length ? Math.max(1, Math.ceil(md / 2.0)) : 0, seg = nSeg ? +(md / nSeg).toFixed(3) : 0;
+  return {
+    html: `<div id="${id}-bgv" data-layout-ignore style="position:absolute;inset:0;overflow:hidden">${Array.from({ length: nSeg }, (_, k) => broll[k % broll.length]).map((c, k) => `<video id="${id}-v${k}" class="clip" data-start="${(k * seg).toFixed(3)}" data-hf-media-start-basis="local" data-duration="${seg}" data-media-start="0" muted playsinline src="assets/bg/${c.split("/").pop()}" style="position:absolute;left:0;top:0;width:${W}px;height:${H}px;object-fit:cover"></video>`).join("")}</div>`,
+    js: Array.from({ length: nSeg }).map((_, k) => `tl.fromTo("#${id}-v${k}", { scale: 1.08 }, { scale: 1.0, duration: ${seg}, ease: "none" }, ${(k * seg).toFixed(3)});`).join("\n  "),
+  };
+};
+const SHADE = `background:linear-gradient(180deg,rgba(4,18,26,.55) 0%,rgba(4,18,26,.25) 30%,rgba(4,18,26,.3) 65%,rgba(4,18,26,.7) 100%)`;
+// 장면 안 움직임: 덩어리마다 다른 들어오기(같은 등장을 반복하지 않는다), 간격은 뒤로 갈수록 짧게
+const ENTER_JS = (sel, at, kind) => ({
+  stamp: `tl.fromTo("${sel}", { opacity: 0, scale: 1.12, rotation: -3 }, { opacity: 1, scale: 1, rotation: 0, duration: .22, ease: "back.out(1.6)" }, ${at});`,
+  rise: `tl.fromTo("${sel}", { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: .3, ease: "power3.out" }, ${at});`,
+  slide: `tl.fromTo("${sel}", { opacity: 0, x: -50 }, { opacity: 1, x: 0, duration: .3, ease: "power3.out" }, ${at});`,
+}[kind]);
+
+// ── 첫 장면: 알림 카드(띵) + 가장 센 숫자 하나. 숫자는 0초 첫 프레임부터 화면에 있다
+export const ALERT_LAND3 = 0.4;
+export function hookV3(b) {
+  const id = b.id, md = (b.mdur || b.dur) + (b.tail || 0), a = b.alert || {};
+  const num = String(b.num || ""), numPx = dFit(num + (b.numArrow ? "가" : ""), 250, Math.round(COL / 1.08)); // 도장(1.07배)에서도 칸 폭 안. 화살표는 아래 빨간 딱지로
+  const titlePx = dFit(b.numTitle || "", 88, COL - 40);
+  // 내린 금액이 첫눈에 보이게 숫자 앞에 빨간 ▼ ("16만 원"이 가격으로 읽히지 않게 — 대장 12-09)
+  const ARROW_N = `<svg viewBox="0 0 10 10" style="height:.62em;width:.62em;margin-right:.08em;flex:none"><path d="M.6 1.2H9.4L5 9.2Z" fill="#e8402f" stroke="${INK}" stroke-width="1.1" stroke-linejoin="round"/></svg>`;
+  const ARROW = `<svg viewBox="0 0 10 10"><path d="M.6 1.2H9.4L5 9.2Z" fill="#fff" stroke="${INK}" stroke-width="1.1" stroke-linejoin="round"/></svg>`;
+  const css = `${base()}
+  #${id}-shade{position:absolute;inset:0;${SHADE}}
+  #${id}-nt{position:absolute;left:${SAFE3.l}px;top:${SAFE3.t}px;width:${COL}px;background:rgba(248,250,252,.97);color:${C.ink};border-radius:36px;padding:${TOK.pad - 8}px ${TOK.pad}px ${TOK.pad}px;box-shadow:0 18px 50px rgba(0,0,0,.45);display:flex;flex-direction:column;gap:10px}
+  #${id}-nt .top{display:flex;align-items:center;gap:14px;font-size:${TOK.labelMin}px;font-weight:800;color:#2f3c44;line-height:${TOK.lh}}
+  #${id}-nt .now{margin-left:auto;font-weight:700;color:#55636b}
+  #${id}-nt .kd{display:flex;align-items:center;gap:8px;background:${C.yellow};color:${C.ink};border-radius:99px;padding:0 18px 0 10px;font-size:${TOK.labelMin}px;font-weight:900;line-height:${TOK.lh}}
+  #${id}-nt .kd svg{width:36px;height:36px}
+  #${id}-nt .ln{font-size:${TOK.body}px;font-weight:900;letter-spacing:-1.5px;line-height:${TOK.lh};white-space:nowrap}
+  #${id}-nt .sb2{font-size:${TOK.body}px;font-weight:700;color:#2f3c44;line-height:${TOK.lh};white-space:nowrap}
+  #${id}-num{position:absolute;left:${SAFE3.l}px;width:${COL}px;top:540px;height:${ZONE.b - 540}px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:${TOK.gap}px}
+  #${id}-tt{font-size:${titlePx}px;color:#fff}
+  #${id}-nn{font-size:${numPx}px;color:${C.yellow};line-height:calc(var(--dlh) - .1);-webkit-text-stroke:.09em ${INK};text-shadow:.05em .07em 0 ${RED},0 .14em .3em rgba(0,0,0,.45);display:flex;align-items:center}
+  #${id}-rb svg{height:.62em;width:.62em;margin-right:.18em;flex:none}
+  #${id}-rb{background:${RED};color:#fff;font-family:"Disp","Noto Sans KR",sans-serif;font-size:76px;line-height:1.2;padding:4px 36px 8px;border-radius:16px;white-space:nowrap;box-shadow:0 10px 0 ${INK};display:flex;align-items:center}
+  #${id}-ns{padding:${Math.round(TOK.pad * .6)}px ${TOK.pad}px;gap:0}`;
+  const body = `
+    <div id="${id}-tr" style="position:absolute;inset:0;background:#000">
+    <div id="${id}-frame" data-layout-allow-overflow style="position:absolute;inset:0;overflow:hidden"><div id="${id}-mw" style="position:absolute;inset:0">${media(id, b, md)}</div></div>
+    <div id="${id}-shade"></div>
+    <div id="${id}-nt" data-box data-fade="${id}">
+      <div class="top" data-label><span style="display:flex;width:52px;height:52px;border-radius:12px;overflow:hidden;flex:none">${b.markSvg || ""}</span><span>크루즈알리미</span><span class="kd">${bell(36, C.ink)}<span>${esc(a.kind || "")}</span></span><span class="now">지금</span></div>
+      <div class="ln">${esc(a.line || "")}</div>${a.sub ? `
+      <div class="sb2">${esc(a.sub)}</div>` : ""}
+    </div>
+    <div id="${id}-num" data-fade="${id}">
+      ${b.numTitle ? `<div id="${id}-tt" class="dp">${esc(b.numTitle)}</div>` : ""}
+      <div id="${id}-nn" class="dp">${b.numArrow === "down" ? ARROW_N : ""}<span>${esc(num)}</span></div>
+      ${b.numBadge ? `<div id="${id}-rb" data-box><span>${esc(b.numBadge)}</span></div>` : ""}
+      ${b.numSub || b.numLabel ? `<div id="${id}-ns" class="pl" data-box>${b.numLabel ? `<div class="lb" data-label>${esc(b.numLabel)}</div>` : ""}${subHtml(b.numSub)}</div>` : ""}
+    </div>
+    </div>`;
+  const js = `
+  const tl = gsap.timeline({ paused: true });
+  tl.fromTo("#${id}-mw", { scale: 1.14 }, { scale: 1.0, duration: ${md}, ease: "power1.out" }, 0);
+  // 숫자 도장: 0초부터 보이는 상태로 1.12배 → 1배로 찍히고, 찍히는 순간 짧게 흔들림
+  // 0초 첫 프레임은 완성 화면(썸네일 겸용) → 바로 쿵 하고 한 번 튀었다 돌아온다(도장)
+  tl.to("#${id}-nn", { scale: 1.07, duration: .07, ease: "power2.out" }, 0.02); tl.to("#${id}-nn", { scale: 1, duration: .2, ease: "back.out(2.4)" }, 0.09);
+  
+  if (document.querySelector("#${id}-rb")) { tl.set("#${id}-rb", { rotation: -4 }, 0); tl.to("#${id}-rb", { scale: 1.12, rotation: -7, duration: .07, ease: "power2.out" }, .14); tl.to("#${id}-rb", { scale: 1, rotation: -4, duration: .2, ease: "back.out(2.4)" }, .21); }
+  tl.fromTo("#${id}-tr", { x: 0 }, { x: 10, duration: .035, yoyo: true, repeat: 3, ease: "none" }, .2);
+  // 알림 카드: 위에서 떨어져 ${ALERT_LAND3}초에 닿는다(띵)
+  tl.fromTo("#${id}-nt", { y: -18, opacity: 0 }, { y: 0, opacity: 1, duration: ${ALERT_LAND3 - 0.06}, ease: "power3.out" }, .06); // 위 UI 자리(220px)를 지나가지 않게 짧게 내려앉음
+  tl.fromTo("#${id}-nt", { scale: 1 }, { scale: .97, duration: .07, yoyo: true, repeat: 1, ease: "power1.inOut" }, ${ALERT_LAND3});
+  tl.fromTo("#${id}-nt .kd svg", { rotation: -22 }, { rotation: 0, duration: .5, ease: "elastic.out(1.2,.35)", transformOrigin: "50% 10%" }, ${ALERT_LAND3 + 0.03});
+  ${b.tail ? whipOut(id, b.dur) : ""}
+  ${b.mdur && b.mdur > b.dur ? `tl.to('[data-fade="${id}"]', { opacity: 0, duration: .2 }, ${(b.dur - 0.05).toFixed(2)});` : ""}
+  window.__timelines["${id}"] = tl;`;
+  return wrap(id, css, body, js);
+}
+
+// ── 정보 장면: 덩어리 1~2개(또는 경로 + 덩어리 1개). 뒤에는 자료화면
+export function infoV3(b, i) {
+  const id = b.id, md = (b.mdur || b.dur) + (b.tail || 0), v = b.v3;
+  const chunks = (v.chunks || []).slice(0, v.route ? 1 : 2);
+  const parts = chunks.map((c, k) => chunkHtml(id, k, c, COL));
+  const bg = bgVideos(id, b, md);
+  const css = `${base()}
+  #${id}-shade{position:absolute;inset:0;${SHADE}}
+  #${id}-stack{position:absolute;left:${SAFE3.l}px;width:${COL}px;top:${ZONE.t}px;height:${ZONE.b - ZONE.t}px;display:flex;flex-direction:column;align-items:stretch;justify-content:center;gap:${TOK.gap}px}`;
+  const route = v.route ? routeHtml(id, v.route) : "";
+  const order = v.route && v.routeFirst ? [route, ...parts.map((p) => p.html)] : [...parts.map((p) => p.html), route];
+  const inner = `
+    ${bg.html}
+    <div id="${id}-shade" data-layout-ignore></div>
+    <div id="${id}-stack" data-fade="${id}">${order.filter(Boolean).join("")}</div>`;
+  const body = trWrap(id, inner, i > 0);
+  const T = i > 0 ? 0.3 : 0;
+  const kinds = v.enter || ["stamp", "rise"];
+  const js = `
+  const tl = gsap.timeline({ paused: true });
+  ${i > 0 ? whipIn(id) : ""}
+  ${bg.js}
+  ${chunks.map((c, k) => ENTER_JS(`#${id}-c${k}`, (T + 0.05 + k * 0.32 * Math.pow(0.8, k)).toFixed(2), kinds[k] || "rise")).join("\n  ")}
+  // 숫자 굴러 올라가기(띠를 위로): 자리마다 조금씩 늦게
+  gsap.utils.toArray("#${id}-stack .ws").forEach((s, k) => { const d = +s.dataset.d; tl.fromTo(s, { y: 0 }, { y: -d * ${DF().lh} + "em", duration: .9, ease: "power3.out" }, ${(T + 0.12).toFixed(2)} + k * .05); });
+  // 형광펜 칠하기
+  gsap.utils.toArray("#${id}-stack .mkp").forEach((p) => tl.fromTo(p, { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: .5, ease: "power2.inOut" }, ${(T + 0.75).toFixed(2)}));
+  ${v.route ? `tl.fromTo("#${id}-route", { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: .3, ease: "power3.out" }, ${(T + (v.routeFirst ? 0.05 : 0.4)).toFixed(2)});
+  // 경로 그려지기: 선이 위에서 아래로 내려가며 점이 하나씩 튄다
+  const rdur = Math.min(${(b.dur * 0.55).toFixed(2)}, 2.4), rat = ${(T + (v.routeFirst ? 0.3 : 0.65)).toFixed(2)};
+  tl.fromTo("#${id}-rl", { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: rdur, ease: "none" }, rat);
+  gsap.utils.toArray("#${id}-route .rd").forEach((d, k, all) => tl.fromTo(d, { scale: 0, transformOrigin: "50% 50%" }, { scale: 1, duration: .24, ease: "back.out(2.6)" }, rat + rdur * k / Math.max(1, all.length - 1)));` : ""}
+  ${b.tail ? whipOut(id, b.dur) : ""}
+  ${b.mdur && b.mdur > b.dur ? `tl.to('[data-fade="${id}"]', { opacity: 0, duration: .2 }, ${(b.dur - 0.05).toFixed(2)});` : ""}
+  window.__timelines["${id}"] = tl;`;
+  return wrap(id, css, body, js);
+}
+
+// ── 알리미 카드(컨셉 고정 장치 3): 칸 6개, 칸 이름은 작은 표지(44px), 값은 56px 한 줄. 이 장면은 자막을 끈다
+export function allimiV3(b, i) {
+  const id = b.id, md = (b.mdur || b.dur) + (b.tail || 0), g = b.gfx;
+  const bg = bgVideos(id, b, md);
+  const css = `${base()}
+  #${id}-shade{position:absolute;inset:0;${SHADE}}
+  #${id}-card{position:absolute;left:${SAFE3.l}px;width:${COL}px;top:${ZONE.t}px;background:${TOK.plateHi};border-radius:${TOK.radius + 6}px;padding:${TOK.pad}px;display:flex;flex-direction:column;gap:${TOK.gap - 8}px;box-shadow:0 22px 54px rgba(0,0,0,.45);border-top:10px solid ${C.yellow}}
+  #${id}-card .hd{display:flex;align-items:center;gap:12px;font-size:${TOK.label}px;font-weight:900;color:${C.yellow};line-height:${TOK.lh};white-space:nowrap}
+  #${id}-card .hd svg{width:40px;height:40px}
+  #${id}-card .row{display:grid;grid-template-columns:${Math.round(TOK.label * 4.4)}px 1fr;column-gap:${TOK.gap}px;align-items:center;border-top:2px solid rgba(255,255,255,.14);padding-top:${TOK.gap - 8}px}
+  #${id}-card .k{font-size:${TOK.label}px;font-weight:800;color:${C.peach};line-height:${TOK.lh};white-space:nowrap}
+  #${id}-card .v{font-size:${TOK.body}px;font-weight:900;color:#fff;line-height:${TOK.lh};letter-spacing:-1.5px;white-space:nowrap}
+  #${id}-card .v .y{color:${C.yellow}}
+  #${id}-card .row.who{background:${C.yellow};border-radius:18px;padding:8px 16px;border-top:none;margin-top:6px}
+  #${id}-card .row.who .k,#${id}-card .row.who .v{color:${C.ink}}`;
+  const rows = (g.rows || []).map((r) => `<div class="row${r.who ? " who" : ""}"><div class="k" data-label>${esc(r.k)}</div><div class="v">${hlY(r.v3 ?? r.v)}</div></div>`).join("");
+  const inner = `
+    ${bg.html}
+    <div id="${id}-shade" data-layout-ignore></div>
+    <div id="${id}-card" data-box data-fade="${id}"><div class="hd" data-label>${bell(40, C.yellow)}<span>크루즈알리미 카드</span></div>${rows}</div>`;
+  const body = trWrap(id, inner, i > 0);
+  const T = i > 0 ? 0.3 : 0;
+  const js = `
+  const tl = gsap.timeline({ paused: true });
+  ${i > 0 ? whipIn(id) : ""}
+  ${bg.js}
+  tl.fromTo("#${id}-card", { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: .3, ease: "power3.out" }, ${(T + 0.02).toFixed(2)});
+  gsap.utils.toArray("#${id}-card .row").forEach((el, k) => tl.fromTo(el, { opacity: 0, x: 40 }, { opacity: 1, x: 0, duration: .26, ease: "power3.out" }, ${(T + 0.2).toFixed(2)} + .16 * k * Math.pow(.9, k)));
+  ${b.tail ? whipOut(id, b.dur) : ""}
+  ${b.mdur && b.mdur > b.dur ? `tl.to('[data-fade="${id}"]', { opacity: 0, duration: .2 }, ${(b.dur - 0.05).toFixed(2)});` : ""}
+  window.__timelines["${id}"] = tl;`;
+  return wrap(id, css, body, js);
+}
+
+// ── 위 딱지(컨셉 고정 장치 2) + 자막 + 끝 화면
+export function brandV3(total, endDur, endLine, { badge = "", caps = [], badgeFrom = 0, markSvg = "", markBig = "", brandName = "크루즈알리미", brandEn = "CRUISE ALLIMI" } = {}) {
+  const endAt = +(total - endDur).toFixed(2);
+  const endParts = /,\s/.test(endLine) ? endLine.split(/,\s*/) : [endLine];
+  return `<template>
+  <style>${FONT}
+  #root{position:absolute;inset:0;font-family:"Noto Sans KR",sans-serif;pointer-events:none;line-height:${TOK.lh}}
+  #bd{position:absolute;left:${SAFE3.l}px;top:${SAFE3.t}px;display:flex;align-items:center;gap:10px;background:${C.yellow};color:${C.ink};font-size:${TOK.label}px;font-weight:900;padding:2px 26px 4px 14px;border-radius:99px;white-space:nowrap;box-shadow:0 8px 20px rgba(0,0,0,.3)}
+  #bd svg{width:42px;height:42px}
+  .cap{position:absolute;left:${SAFE3.l}px;width:${COL}px;top:${CAPZ.t}px;height:${CAPZ.b - CAPZ.t}px;display:flex;align-items:center;justify-content:center;text-align:center}
+  .cap .ct{display:inline-block;max-width:${COL}px;background:rgba(0,0,0,.84);border-radius:18px;padding:6px 26px 10px;font-size:${TOK.cap}px;font-weight:900;line-height:${TOK.lh};letter-spacing:-1.5px;color:#fff;word-break:keep-all;text-wrap:balance}
+  #brand-end{position:absolute;inset:0;background:rgba(13,59,78,.94)}
+  #brand-end .in{position:absolute;left:${SAFE3.l}px;width:${COL}px;top:${ZONE.t}px;height:${ZONE.b - ZONE.t}px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:${TOK.gap}px}
+  #brand-end .big{display:flex;align-items:center;gap:20px}
+  #brand-end .big .dot{width:110px;height:110px;display:flex;border-radius:24px;overflow:hidden;box-shadow:0 0 0 4px #fff}
+  #brand-end .big .t{font-size:100px;font-weight:900;color:#fff;letter-spacing:-6px;line-height:1.1;white-space:nowrap}
+  #brand-end .big .t span{display:inline-block}
+  #brand-end .en{font-size:${TOK.labelMin}px;font-weight:800;color:${C.peach};letter-spacing:12px;white-space:nowrap}
+  #brand-end .line{background:${C.yellow};color:${C.ink};border-radius:24px;padding:${TOK.pad - 8}px ${TOK.pad}px;font-size:${TOK.body}px;font-weight:900;letter-spacing:-1.5px;line-height:${TOK.lh};text-align:center;margin-top:${TOK.gap}px}
+  #brand-end .line span{display:block;white-space:nowrap}
+  </style>
+  <div id="root" data-composition-id="brand" data-width="${W}" data-height="${H}">
+    ${badge ? `<div id="bd" class="clip" data-start="${badgeFrom}" data-duration="${+(endAt - badgeFrom).toFixed(2)}" data-label>${bell(42, C.ink)}<span>${esc(badge)}</span></div>` : ""}
+${caps.map((c, k) => `    <div id="cap${k}" class="cap" style="opacity:0"><span class="ct" data-box>${esc(c.t)}</span></div>`).join("\n")}
+    <div id="brand-end" class="clip" data-start="${endAt}" data-duration="${endDur}"><div class="in">
+      <div class="big"><div class="dot">${markBig}</div><div class="t">${[...brandName].map((c) => `<span>${c}</span>`).join("")}</div></div>
+      <div class="en" data-label>${brandEn}</div>
+      <div class="line" data-box>${endParts.map((p) => `<span>${esc(p)}</span>`).join("")}</div>
+    </div></div>
+  </div>
+  <script>
+  const tl = gsap.timeline({ paused: true });
+  ${badge ? `tl.fromTo("#bd", { opacity: 0, x: -30 }, { opacity: 1, x: 0, duration: .3, ease: "power3.out" }, ${badgeFrom});` : ""}
+  ${caps.map((c, k) => `tl.fromTo("#cap${k}", { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: .1, ease: "power2.out" }, ${c.s}); tl.set("#cap${k}", { opacity: 0 }, ${+(c.s + c.d).toFixed(3)});`).join("\n  ")}
+  tl.fromTo("#brand-end", { opacity: 0 }, { opacity: 1, duration: .22, ease: "power2.out" }, ${endAt});
+  tl.fromTo("#brand-end .big .dot", { scale: .5, opacity: 0, rotation: -8 }, { scale: 1, opacity: 1, rotation: 0, duration: .4, ease: "back.out(2.2)" }, ${endAt + 0.05});
+  gsap.utils.toArray("#brand-end .big .t span").forEach((el, k) => tl.fromTo(el, { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: .3, ease: "back.out(1.8)" }, ${endAt + 0.14} + .06 * k * Math.pow(.85, k)));
+  tl.fromTo("#brand-end .en", { opacity: 0 }, { opacity: 1, duration: .3 }, ${endAt + 0.3});
+  tl.fromTo("#brand-end .line", { opacity: 0, clipPath: "inset(0% 50% 0% 50% round 24px)" }, { opacity: 1, clipPath: "inset(0% 0% 0% 0% round 24px)", duration: .4, ease: "power3.out" }, ${endAt + 0.36});
+  window.__timelines["brand"] = tl;
+  </script>
+</template>
+`;
+}
+
+// 자막 마디를 1.2초 이상 보이게 묶는다(같은 장면 안에서, 두 줄·줄당 14자까지)
+export function capsV3(caps, beatOf) {
+  const out = [];
+  const len = (t) => t.replace(/\s/g, "").length;
+  for (const c of caps) {
+    const prev = out[out.length - 1];
+    if (prev && beatOf(prev) === beatOf(c) && (prev.d < 1.2 || c.d < 1.2) && len(prev.t) + len(c.t) <= 26) { prev.t = `${prev.t} ${c.t}`; prev.d = +(c.s + c.d - prev.s).toFixed(3); }
+    else out.push({ ...c });
+  }
+  // 그래도 1.2초가 안 되는 마디는 늘리고 뒤 마디를 그만큼 민다(같은 장면 안에서만, 말보다 조금 늦어질 수 있음)
+  for (let k = 0; k < out.length; k++) {
+    const c = out[k], nx = out[k + 1];
+    if (c.d < 1.25) c.d = 1.25;
+    if (nx && nx.s < c.s + c.d + 0.02) { const shift = c.s + c.d + 0.02 - nx.s; nx.s = +(nx.s + shift).toFixed(3); nx.d = +Math.max(0.4, nx.d - shift).toFixed(3); }
+  }
+  return out;
+}

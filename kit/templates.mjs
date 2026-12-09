@@ -147,9 +147,10 @@ export function plan(data) {
   const nextClips = (n, own) => (own?.length ? own : Array.from({ length: n }, () => pool[k++ % pool.length]));
   const beats = [], cards = [], dropped = [];
   scenes.forEach((sc, i) => {
+    if (sc.use === "v3") { beats.push({ dur: sc.dur || 3, say: sc.say, v3: sc, broll: nextClips(3, sc.broll).map((c) => `clips/${c}`) }); return; }
     if (sc.use === "hook" || sc.use === "media") {
       const m = { ...stock, ...sc };
-      beats.push({ dur: sc.dur || 2.4, say: sc.say, clip: m.img ? undefined : `clips/${m.clip}`, img: m.img, pos: m.pos, zoom: m.zoom || [1.15, 1.02], strip: sc.strip, key: sc.key, keyMax: sc.keyMax, keyColor: sc.keyColor, lines: sc.lines, log: sc.log, alert: sc.alert, _src: m });
+      beats.push({ dur: sc.dur || 2.4, say: sc.say, num: sc.num, numLabel: sc.num_label, numSub: sc.num_sub, numTitle: sc.num_title, numBadge: sc.num_badge, numArrow: sc.num_arrow, clip: m.img ? undefined : `clips/${m.clip}`, img: m.img, pos: m.pos, zoom: m.zoom || [1.15, 1.02], strip: sc.strip, key: sc.key, keyMax: sc.keyMax, keyColor: sc.keyColor, lines: sc.lines, log: sc.log, alert: sc.alert, _src: m });
       return;
     }
     const gfx = resolve(sc, data);
@@ -177,6 +178,7 @@ export function plan(data) {
     lastLine: c.last_line || (c.dm === false ? PROFILE_SAY : DM_LINE),
     lastSay: c.last_say || c.last_line || (c.dm === false ? PROFILE_SAY : DM_SAY), // 따로 안 주면 화면 글자를 그대로 읽는다
     scope: data.scope_note || "",
-    badge: data.video?.badge || "", // 알림 종류 딱지(추천·가격·새 배·출발·궁금증 알림) — 위 고정 띠 첫 줄
+    badge: data.video?.badge || "",
+    design: data.video?.design || "", font: data.video?.font || "", bodyFont: data.video?.body_font || "", // 알림 종류 딱지(추천·가격·새 배·출발·궁금증 알림) — 위 고정 띠 첫 줄
   };
 }

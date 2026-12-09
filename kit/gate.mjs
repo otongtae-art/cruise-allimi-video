@@ -2,11 +2,15 @@
 // 크루즈봇 검사기(verifier)와 별개로, 이 저장소만으로 도는 마지막 문지기다.
 //  1) 금지 문구(콘텐츠_기준.md 4장) — 대본·화면 글자(자막)·카드·올릴 글 전부
 //  2) 기획표 사실 3개 이상
-//  3) 요금 꼬리표 형식("US$…부터 · 2인 1실 1인 · 세금·팁 별도") + "최저가"가 어디에도 없음(요금 원문 칸 cabin·basis 는 제외)
+//  3) 요금 꼬리표 형식("US$…부터 · 2인 1실 1인 · 세금·팁 별도")
+//  3-1) 센 훅(콘텐츠_기준.md 4-1): "역대급·최저가·다시 없는…" 같은 말은 video.hook_evidence 에 그 종류의 근거 칸이 있을 때만. 없으면 보류
+//       (2026-12-09: 예전 '최저가' 전면 금지를 이 규칙으로 바꿈). 근거 칸마다 종류별 필수 항목을 보고, 숫자 충격은 계산을 다시 해 본다
+//  9) 프레임 검사(kit/frames.mjs): 판마다(쇼츠·릴스) 글자 겹침·UI 자리·판 넘침·글자 크기·줄 길이·명암비·멈춤 1.2초 — out/frames-<판>.json 이 있고 통과
+//  10) v3 훅: 첫 장면 0초에 숫자(num)가 있고, 첫 목소리가 그 숫자로 시작하고, hook_evidence 가 하나 이상
 //  4) 원화 환산을 말하면 환율·기준일이 화면 글자에 있음
 //  5) 출처마다 https 주소·확인 날짜, 사실·장면이 가리키는 출처가 실제로 있음
 //  7) 나라별 항구 수 문구("일본 항구 5곳")가 일정과 맞음  8) 배 이름을 다루는 편에 다른 배가 알아보이는 자료화면 없음
-//  6) 길이 30~40초, 말 속도 7.5~9.0자/초(대본 글자 수, 띄어쓰기 포함 ÷ 목소리 길이. 2026-12-09 대장 결정 — 받아 적기 대조 통과가 속도보다 먼저)
+//  6) 길이 30~40초(쇼츠·릴스 두 판 모두), 말 속도 7.5~9.0자/초(대본 글자 수, 띄어쓰기 포함 ÷ 목소리 길이. 2026-12-09 대장 결정 — 받아 적기 대조 통과가 속도보다 먼저)
 // 사용: node kit/gate.mjs <data.json> <편 폴더 이름>   → episodes/<편>/out/gate.json, 실패면 exit 1
 import { readFileSync, writeFileSync, existsSync } from "node:fs";
 import { join, dirname, resolve } from "node:path";
@@ -16,6 +20,21 @@ import { fareTag } from "./templates.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 export const LIMITS = { minFacts: 3, durMin: 30, durMax: 40, rateMin: 7.5, rateMax: 9.0 };
+// 근거 없이는 못 쓰는 센 말 → 필요한 근거 종류
+export const HYPE = [
+  [/역대\s?(급|최저)|최저가|제일\s?싸|가장\s?싸|지금이\s?제일|내렸어요|떨어졌어요|가격\s?하락/, "가격 기록"],
+  [/다시\s?(없는|안\s?와)|마감\s?(임박|직전)|곧\s?끝|지나면\s?끝/, "마감"],
+  [/(자리|방)\s?(얼마\s?안|거의|마감)|매진\s?직전|남은\s?자리/, "남은 자리"],
+];
+// hook_evidence 종류별로 꼭 있어야 하는 칸
+export const EVIDENCE = {
+  "가격 기록": (e) => Array.isArray(e.price_history) && (!e.file || existsSync(e.file)) && e.price_history.filter((p) => p.date && p.amount != null && p.src).length >= 2 && !!e.record_since,
+  "마감": (e) => /^\d{4}-\d{2}-\d{2}$/.test(e.deadline || "") && !!e.src,
+  "남은 자리": (e) => !!e.capture_date && !!e.src && !!e.availability,
+  "비교 충격": (e) => !!e.compare?.target && e.compare?.amount != null && !!e.compare?.src && !!e.src,
+  "숫자 충격": (e) => !!e.src && !!e.calc,
+  "반전": (e) => !!e.fact && !!e.src,
+};
 export const BANNED = [
   "뺐어요", "확인이 안 돼서", "지도에서 뺐어요", "안 적혀 있어서",
   "예약할 때 확인", "한 번 더 확인", "직접 확인", "이것만 확인", "이것도 확인",
@@ -38,7 +57,7 @@ export const SHIP_CLIPS = {
 };
 const flat = (v) => (v == null ? [] : Array.isArray(v) ? v.flatMap(flat) : typeof v === "object" ? Object.values(v).flatMap(flat) : [String(v)]);
 
-export function gate(data, manifest, voDurations) {
+export function gate(data, manifest, voDurations, frameFiles = {}) {
   const fails = [];
   const v = data.video || {}, card = data.card || {};
   const speech = [...(v.scenes || []).map((s) => s.say), v.end_say, card.last_say].filter(Boolean);
@@ -62,7 +81,25 @@ export function gate(data, manifest, voDurations) {
     const ok = /부터 · \S+ \S+ 1인 · /.test(tag) && /세금·팁 (포함|별도)$|세금 (포함|별도) · 팁 (포함|별도)$/.test(tag) && f.price_kind === "from";
     if (!ok) fails.push(`요금 꼬리표 형식이 아님: ${tag}`);
   }
-  for (const t of all) if (t.includes("최저가")) fails.push(`'최저가' 사용: ${t.slice(0, 60)}`);
+  // 3-1) 센 훅 근거
+  const ev = [].concat(v.hook_evidence || []);
+  const srcIds = new Set((data.sources || []).map((s) => s.id));
+  for (const e of ev) {
+    const chk = EVIDENCE[e.kind];
+    if (!chk) { fails.push(`hook_evidence 종류를 모름: ${e.kind}`); continue; }
+    if (!chk(e)) fails.push(`hook_evidence '${e.kind}' 근거 칸이 모자람: ${e.claim || ""}`);
+    for (const s of [].concat(e.src || [], e.compare?.src || [])) if (s && !srcIds.has(s)) fails.push(`hook_evidence 가 없는 출처를 가리킴: ${s}`);
+    // 숫자 충격: calc = { usd, rate, divide_by, claim_krw } → usd×rate÷divide_by 가 claim_krw 와 5% 안
+    if (e.calc) { // 계산이 붙은 근거는 모두 다시 계산(숫자 충격·가격 기록의 원화 환산)
+      const c = e.calc, got = (c.usd * c.rate) / (c.divide_by || 1);
+      if (!(c.claim_krw > 0) || Math.abs(got - c.claim_krw) / got > 0.05) fails.push(`숫자 충격 계산이 안 맞음: ${c.usd}×${c.rate}÷${c.divide_by || 1}=${Math.round(got)} vs ${c.claim_krw}`);
+      const fare = (data.fares || []).find((f) => f.amount === c.usd);
+      if (e.kind === "숫자 충격" && !fare) fails.push(`숫자 충격의 금액 ${c.usd} 가 요금 칸에 없음`);
+      const kr = (data.fares || []).find((f) => f.krw_approx)?.krw_approx;
+      if (kr && kr.rate !== c.rate) fails.push(`숫자 충격 환율 ${c.rate} 이 요금 칸 환율 ${kr.rate} 과 다름`);
+    }
+  }
+  for (const t of all) for (const [re, need] of HYPE) if (re.test(t) && !ev.some((e) => e.kind === need && EVIDENCE[need](e))) fails.push(`근거 없는 센 말(필요: hook_evidence '${need}'): ${t.slice(0, 60)}`);
   // 4) 원화 환산
   const saysKrw = all.some((t) => /원화|약 ?[\d,.]+ ?만 ?원/.test(t));
   if (saysKrw) {
@@ -84,6 +121,7 @@ export function gate(data, manifest, voDurations) {
   // 6) 길이·말 속도
   const dur = manifest?.duration_s;
   if (!(dur >= LIMITS.durMin && dur <= LIMITS.durMax)) fails.push(`길이 ${dur}초(${LIMITS.durMin}~${LIMITS.durMax}초)`);
+  for (const [k, c] of Object.entries(manifest?.checks || {})) if (c?.duration_s != null && !(c.duration_s >= LIMITS.durMin && c.duration_s <= LIMITS.durMax)) fails.push(`${k} 판 길이 ${c.duration_s}초(${LIMITS.durMin}~${LIMITS.durMax}초)`);
   const chars = (v.scenes || []).reduce((a, s) => a + (s.say || "").length, 0);
   const voSec = (voDurations || []).reduce((a, b) => a + b, 0);
   const rate = voSec ? +(chars / voSec).toFixed(2) : null;
@@ -106,7 +144,23 @@ export function gate(data, manifest, voDurations) {
     const used = new Set([...(manifest?.stock?.clips || []), v.stock?.clip, ...(v.scenes || []).flatMap((s) => [s.clip, ...(s.broll || [])])].filter(Boolean).map((c) => c.split("/").pop()));
     for (const c of used) if (c in SHIP_CLIPS && SHIP_CLIPS[c] !== data.ship) fails.push(`다른 배가 알아보이는 자료화면: ${c}${SHIP_CLIPS[c] ? `(${SHIP_CLIPS[c]})` : ""} — 이 편의 배는 ${data.ship}`);
   }
-  return { pass: !fails.length, fails, measured: { duration_s: dur, chars, voice_s: +voSec.toFixed(2), rate, facts: nFacts }, limits: LIMITS };
+  // 9) 프레임 검사 결과(판마다)
+  const frames = {};
+  for (const k of Object.keys(manifest?.checks || { youtube: 1 })) {
+    const f = frameFiles?.[k];
+    if (!f) { fails.push(`프레임 검사 결과 없음(${k}) — kit/frames.mjs`); continue; }
+    frames[k] = { pass: f.pass, count: f.count };
+    if (!f.pass) fails.push(`프레임 검사 실패(${k}): ${JSON.stringify(f.count || f.error)}`);
+  }
+  // 10) v3 훅
+  if (v.design === "v3") {
+    const h = (v.scenes || [])[0] || {};
+    if (!h.num) fails.push("v3 첫 장면에 숫자(num)가 없음");
+    if (!ev.length) fails.push("v3: hook_evidence 가 없음(콘텐츠_기준.md 4-1)");
+    const digits = (t) => String(t || "").replace(/[^\d]/g, "");
+    if (h.num && !digits(String(h.say || "").slice(0, 14)).includes(digits(h.num).slice(0, 2))) fails.push(`첫 목소리가 훅 숫자(${h.num})로 시작하지 않음: ${String(h.say || "").slice(0, 20)}`);
+  }
+  return { pass: !fails.length, fails, measured: { duration_s: dur, chars, voice_s: +voSec.toFixed(2), rate, facts: nFacts, frames }, limits: LIMITS };
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
@@ -120,7 +174,9 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
     const f = join(EP, "assets", "vo", `b${i + 1}.wav`);
     try { return +execFileSync("ffprobe", ["-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", f]).toString(); } catch { return 0; }
   });
-  const r = gate(data, manifest, durs);
+  const frameFiles = {};
+  for (const k of ["youtube", "reels"]) { const f = join(EP, "out", `frames-${k}.json`); if (existsSync(f)) frameFiles[k] = JSON.parse(readFileSync(f, "utf8")); }
+  const r = gate(data, manifest, durs, frameFiles);
   if (manifest) writeFileSync(join(EP, "out", "gate.json"), JSON.stringify({ checked_at: new Date().toISOString(), ...r }, null, 1));
   console.log(`최소 검사 ${r.pass ? "통과" : "보류"} — ${JSON.stringify(r.measured)}`);
   for (const f of r.fails) console.log("  - " + f);

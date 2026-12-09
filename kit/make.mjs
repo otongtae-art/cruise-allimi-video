@@ -13,6 +13,7 @@ import { dirname, join, resolve, basename } from "node:path";
 import { fileURLToPath } from "node:url";
 import { createHash } from "node:crypto";
 import { buildReel } from "./kit.mjs";
+import { auditFrames } from "./frames.mjs";
 import { plan, fareOk } from "./templates.mjs";
 import { toSpeech, normalizeKo } from "./konum.mjs";
 import { buildCards } from "./cards.mjs";
@@ -159,7 +160,7 @@ function assemble(endLine) {
   // 끝 안내 목소리: 두 판의 문장을 다 vo-script 에 넣어 한 번에 합성하고, 판마다 맞는 것을 깐다(2026-12-03)
   const reels = !!endLine && endLine === p.lastLine;
   const r = buildReel({ beats: p.beats, style: data.video?.style || "neon", endLine: endLine || p.endLine, out: EP, meta: `크루즈알리미 ${data.id}`, headline: p.headline,
-    extraVo: endVoScript(p), endVo: reels ? "end-reels" : "end-yt", noBreak: rawNames(data), badge: p.badge });
+    extraVo: endVoScript(p), endVo: reels ? "end-reels" : "end-yt", noBreak: rawNames(data), badge: p.badge, design: p.design, font: p.font, bodyFont: p.bodyFont });
   return { p, r };
 }
 
@@ -292,13 +293,15 @@ const phone = join(outDir, `${data.slug}.mp4`), phoneReels = join(outDir, `${dat
 // 판마다 그 플랫폼의 안전 영역으로 검사(유튜브=쇼츠 48~888, 릴스=인스타 65~1015). 틱톡에는 올리지 않으므로 틱톡 오른쪽 780 제한은 쓰지 않는다(2026-12-03 대표: 가운데가 안 맞음)
 const variants = [{ key: "youtube", line: p.endLine, file: phone, sheet: "sheet.jpg", crit: "critique.json", check: "check.json" }];
 if (!flag("--no-reels")) variants.push({ key: "reels", line: p.lastLine, file: phoneReels, sheet: "sheet-reels.jpg", crit: "critique-reels.json", check: "check-reels.json" });
-const timing = {}, audioReport = {}, scores = {}, checks = {}, wraps = {};
+const timing = {}, audioReport = {}, scores = {}, checks = {}, wraps = {}, frameRes = {};
 let checkErrors = 0;
 const endLines = [];
 for (const v of variants) {
   ({ p, r } = assemble(v.line));
   endLines.push(r.endLine);
   wraps[v.key] = r.wrap;
+  // 프레임 검사(gate 9): 렌더 전 완성 합성을 1/15초마다 재서 겹침·UI 자리·넘침·크기·줄 길이·명암비·멈춤 시간을 본다
+  { const fr = auditFrames(EP, v.key); frameRes[v.key] = { pass: fr.pass, count: fr.count, leaves: fr.leaves, frames: fr.frames }; log(`[${v.key}] 프레임 검사 ${fr.pass ? "통과" : "실패 " + JSON.stringify(fr.count || fr.error)}(글자 ${fr.leaves}개 · ${fr.frames}프레임)`); if (!fr.pass) problems.push(`프레임 검사 실패(${v.key}) — out/frames-${v.key}.json`); }
   if (!r.wrap.pass) holdWrap(r.wrap, v.key);
   let checkJson = null;
   try {
@@ -397,6 +400,7 @@ const manifest = {
   lint: { pass: !lint.hold, hits: lint.hits.map((h) => `${h.level} ${h.rule}: ${h.hit} (${h.where})`) },
   lint_screen: { pass: !lintScreen.hold, hits: lintScreen.hits.map((h) => `${h.level} ${h.rule}: ${h.hit} (${h.where})`) },
   wrap: wraps,
+  frames: frameRes,
   stock: { provider: "Pexels", license: "Pexels License (무료·상업 사용 가능·저작자 표시 의무 없음, https://www.pexels.com/license/)", clips: [...new Set(p.beats.flatMap((b) => [b.clip, ...(b.broll || [])]).filter(Boolean).map((c) => basename(c)))], note: "특정 배·선사의 시설로 소개하지 않음, 로고·배 이름이 크게 보이는 컷 제외" },
   voice: voReport,
   audio: { ...audioReport, target: TARGET, music: flag("--no-music") ? null : `kit/bgm.mjs 코드 합성(씨앗 ${data.id}), 내레이션 동안 0.35배`, sfx: "kit/sfx/SOURCES.md (earshot make, MIT)" },

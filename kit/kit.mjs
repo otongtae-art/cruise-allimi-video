@@ -10,6 +10,7 @@ import { execFileSync } from "node:child_process";
 import { dirname, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { GFX_CSS, gfxHtml, gfxTexts, C, esc, shape, setNoBreak, noBreakNames, bell } from "./gfx.mjs";
+import { hookV3, infoV3, allimiV3, brandV3, capsV3, ALERT_LAND3, setDisplay, displayFile, BODY } from "./v3.mjs";
 
 const KIT = dirname(fileURLToPath(import.meta.url));
 const W = 1080, H = 1920;
@@ -551,6 +552,9 @@ document.fonts.ready.then(() => {
 
 // 장면에 보이는 글자 목록(최종 검사용)
 export function beatTexts(b) {
+  const clean = (t) => String(t).replace(/\[|\]/g, "").replace(/\n/g, " ");
+  if (b.v3) return [...(b.v3.chunks || []).flatMap((c) => [c.label, c.big, ...[].concat(c.sub || [])]), ...(b.v3.route?.stops || []).flatMap((s) => [s.name, s.tag])].filter(Boolean).map(clean);
+  if (b.num) return [b.numTitle, b.num, b.numBadge, b.numLabel, ...[].concat(b.numSub || []), ...(b.alert ? [b.alert.kind, b.alert.line, b.alert.sub, "지금"] : [])].filter(Boolean).map(clean);
   if (b.gfx) return [b.kicker, b.title, b.big, b.bigSub, ...gfxTexts(b.gfx)].filter(Boolean).map((t) => String(t).replace(/\[|\]/g, ""));
   return [b.log, b.strip, b.key, ...(b.lines || []), b.pill, b.note, ...(b.alert ? [b.alert.kind, b.alert.line, b.alert.sub, "지금"] : [])].filter(Boolean).map((t) => String(t).replace(/\[|\]/g, ""));
 }
@@ -592,8 +596,10 @@ export function capChunks(text) {
   }
   return merged.map((t) => t.replace(/[,.]$/, "").replace(/ /g, " "));
 }
-export function buildReel({ beats, style = "neon", endDur, endLine = "자세한 내용은 설명란 링크", out = ".", meta = "", headline = null, endVo = null, extraVo = {}, noBreak = null, badge = "" }) {
+export function buildReel({ beats, style = "neon", endDur, endLine = "자세한 내용은 설명란 링크", out = ".", meta = "", headline = null, endVo = null, extraVo = {}, noBreak = null, badge = "", design = "", font = "", bodyFont = "" }) {
   if (noBreak) setNoBreak(noBreak);
+  const v3 = design === "v3";
+  const dispKey = v3 ? setDisplay(process.env.CRUISE_FONT || font) : "";
   // 끝 화면 길이: 끝 문구를 읽을 시간(hyperframes check 기준 0.5초 + 낱말당 0.3초, 마지막 줄 2초 이상) + 검사기가 "읽힘"으로 치기 시작하는 데 걸리는 약 1.4초
   // 2026-12-02: 2.6초 고정일 때 문구가 1.3초만 보여 "끝 안내 없음"처럼 보였다
   endDur = endDur ?? +Math.max(3.8, 1.4 + 0.6 + 0.36 * String(endLine).trim().split(/\s+/).length).toFixed(2);
@@ -637,17 +643,24 @@ export function buildReel({ beats, style = "neon", endDur, endLine = "자세한 
     b.tr = i === 0 ? null : i === 1 ? "iris" : (b.gfx?.type === beats[i - 1].gfx?.type ? "wipe" : (i % 2 ? "push" : "wipe"));
   });
   const files = {};
-  beats.forEach((b, i) => { files[b.id] = b.gfx ? gfxBeatHtml(b, i) : mediaBeatHtml(b, i, beats, style); });
+  beats.forEach((b, i) => {
+    if (v3) { b.markSvg = mark(52); files[b.id] = i === 0 ? hookV3(b) : b.gfx?.type === "allimi" ? allimiV3(b, i) : infoV3(b, i); return; }
+    files[b.id] = b.gfx ? gfxBeatHtml(b, i) : mediaBeatHtml(b, i, beats, style);
+  });
   // 자막: 목소리가 있으면 그 길이에, 없으면 장면 길이에 글자 수 비례로 나눈다
   const caps = [];
   for (const b of beats) {
-    if (!b.say) continue;
+    if (!b.say || (v3 && b.gfx?.type === "allimi")) continue; // v3: 알리미 카드 장면은 자막을 끈다(카드가 크게)
     const ch = capChunks(b.say), n = ch.reduce((a, t) => a + t.replace(/\s/g, "").length, 0) || 1;
     let t = b.start + (b.vo ? 0.12 : 0.1);
     const span = b.vo ? b.vo.dur : b.dur - 0.3;
     for (const c of ch) { const d = +(span * c.replace(/\s/g, "").length / n).toFixed(3); caps.push({ t: c, s: +t.toFixed(3), d: +Math.max(0.4, d - 0.02).toFixed(3) }); t += d; }
   }
-  files.brand = brandHtml(total, endDur, endLine, { headline, badge, caps, headStart: beats.length > 1 ? beats[1].start : 0 });
+  const beatAt = (c) => beats.findIndex((b) => c.s >= b.start && c.s < b.start + b.dur + (b.tail || 0));
+  const capsOut = v3 ? capsV3(caps, beatAt) : caps;
+  files.brand = v3
+    ? brandV3(total, endDur, endLine, { badge, caps: capsOut, badgeFrom: beats.length > 1 ? beats[1].start : 0, markBig: mark(110, "endmk") })
+    : brandHtml(total, endDur, endLine, { headline, badge, caps, headStart: beats.length > 1 ? beats[1].start : 0 });
   for (const [id, html] of Object.entries(files)) writeFileSync(join(out, "compositions", `${id}.html`), html);
 
   // 소리: 파도 바탕, 컷마다 휙(두 가지 번갈아), 키워드·표 착지 퐁, 마무리 쿵
@@ -660,13 +673,15 @@ export function buildReel({ beats, style = "neon", endDur, endLine = "자세한 
       const f = "whoosh_2.wav"; // whoosh_1 은 어택이 너무 부드러워 earshot critique 가 컷 소리로 못 잡았다(2026-12-02 시험)
       sfx.push({ src: f, at: Math.max(0, b.start - 0.06 + F), dur: LEN[f], vol: hasVo ? 0.5 : 0.7, track: 3 }); // 내레이션이 있으면 3dB 낮춤(2026-12-03 earshot: 두드러진 소리 1.90회/초 > 기준 1.66)
     }
-    if (b.key || b.lines || b.gfx || b.alert) {
+    if (b.key || b.lines || b.gfx || b.alert || b.v3 || b.num) {
       const p = ["pop_3.wav", "pop_21.wav", "pop_22.wav"][i % 3];
       const land = i === 0 ? 0.3 : (b.tr ? 0.16 : 0) + (b.gfx ? 0.3 : b.key ? (b.strip ? 0.22 : 0.06) + 0.16 : 0.2);
-      if (i === 0 && b.alert) sfx.push({ src: "ding.wav", at: ALERT_LAND - 0.03, dur: LEN["ding.wav"], vol: 0.8, track: 4 }); // 알림 도착 띵(카드가 닿는 순간)
+      if (i === 0 && v3) { sfx.push({ src: "thump.wav", at: 0, dur: LEN["thump.wav"], vol: 0.6, track: 3 }); sfx.push({ src: "ding.wav", at: ALERT_LAND3 - 0.03, dur: LEN["ding.wav"], vol: 0.8, track: 4 }); } // v3 훅: 숫자 도장 쿵 + 알림 띵
+      else if (i === 0 && b.alert) sfx.push({ src: "ding.wav", at: ALERT_LAND - 0.03, dur: LEN["ding.wav"], vol: 0.8, track: 4 }); // 알림 도착 띵(카드가 닿는 순간)
       else if (i === 0 && b.key) sfx.push({ src: "pop_21.wav", at: land, dur: LEN["pop_21.wav"], vol: 0.55 * (hasVo ? 0.6 : 1), track: 4 }); // 훅 큰 글자가 내려앉는 순간
       if (b.big) sfx.push({ src: "thump.wav", at: b.start + (b.tr ? 0.16 : 0) + 0.2, dur: LEN["thump.wav"], vol: 0.5 * (hasVo ? 0.7 : 1), track: 4 }); // 숫자 도장이 찍히는 순간 쾅(2026-12-05)
-      if (i > 0) sfx.push({ src: p, at: b.start + land + F, dur: LEN[p], vol: (b.price ? 0.8 : 0.5) * (hasVo ? 0.45 : 1), track: 4 });
+      if (i > 0 && v3) sfx.push({ src: p, at: b.start + 0.36 + F, dur: LEN[p], vol: 0.5 * (hasVo ? 0.45 : 1), track: 4 }); // v3: 첫 덩어리가 찍히는 순간
+      else if (i > 0) sfx.push({ src: p, at: b.start + land + F, dur: LEN[p], vol: (b.price ? 0.8 : 0.5) * (hasVo ? 0.45 : 1), track: 4 });
     }
   });
   sfx.push({ src: "thump.wav", at: total - endDur + 0.05 + 0.2 - 0.18 + F, dur: LEN["thump.wav"], vol: 0.6, track: 3 });
@@ -724,14 +739,16 @@ ${voAudio}
 `);
 
   // 글꼴: 쓰인 글자만
-  const FULL = join(KIT, "fonts/NotoSansKR-VF.ttf");
+  const bodyKey = v3 && BODY[process.env.CRUISE_BODY_FONT || bodyFont] ? (process.env.CRUISE_BODY_FONT || bodyFont) : "noto";
+  const FULL = join(KIT, "fonts", BODY[bodyKey]);
   const PY = process.env.PYTHON || `${process.env.LOCALAPPDATA}/Programs/Python/Python312/python.exe`;
   if (existsSync(FULL) && (process.env.PYTHON || existsSync(PY))) {
     writeFileSync(join(out, ".fonttext.txt"), Object.values(files).join("") + "0123456789" + BRAND.en);
     execFileSync(PY, ["-I", "-m", "fontTools.subset", FULL, `--text-file=${join(out, ".fonttext.txt")}`, `--output-file=${join(out, "assets/fonts/NotoSansKR-sub.ttf")}`, "--layout-features=*"]);
+    if (v3) execFileSync(PY, ["-I", "-m", "fontTools.subset", join(KIT, "fonts", displayFile()), `--text-file=${join(out, ".fonttext.txt")}`, `--output-file=${join(out, "assets/fonts/Disp-sub.ttf")}`, "--layout-features=*"]);
   }
   // 그래픽 장면 글자 크기: 헤드리스 크롬으로 재서 장면 파일에 고정(렌더 때 다시 재지 않는다 → 매번 같은 화면)
-  const gb = beats.filter((b) => b.gfx);
+  const gb = v3 ? [] : beats.filter((b) => b.gfx);
   if (gb.length) {
     let fitRes = {};
     for (let round = 0; round < 8; round++) {
@@ -743,7 +760,8 @@ ${voAudio}
     beats.forEach((b, i) => { if (b.gfx) { b.fsFit = fitRes[b.id]?.fs || null; b.fitH = b.gfx.type === "route" ? null : fitRes[b.id]?.h || null; writeFileSync(join(out, "compositions", `${b.id}.html`), gfxBeatHtml(b, i, b.fsFit)); } });
     writeFileSync(join(out, "fit.json"), JSON.stringify(Object.fromEntries(gb.map((b) => [b.id, { fs: b.fsFit, panel_h: b.fitH || COL_B - COL_T, map_ratio: b.gfx.ratio || null }])), null, 1));
   }
-  const wrapRes = auditWrap(out, beats, { caps, headline: badge ? (headline || []).slice(-1) : headline, endLine });
+  // v3: 줄바꿈·넘침·겹침은 kit/frames.mjs 가 완성 합성을 프레임마다 재서 본다(gate 9)
+  const wrapRes = v3 ? { pass: true, skipped: "v3 — kit/frames.mjs 프레임 검사로", issues: [] } : auditWrap(out, beats, { caps, headline: badge ? (headline || []).slice(-1) : headline, endLine });
   console.log(`built ${total}s, ${beats.length} beats + end card, ${sfx.length + 1} audio clips, 줄바꿈 검사 ${wrapRes.pass ? "통과" : "문제 " + wrapRes.issues.length + "건"}`);
-  return { wrap: wrapRes, total, beats: beats.map((b) => ({ id: b.id, start: b.start, dur: b.dur, say: b.say || "", texts: beatTexts(b) })), endLine };
+  return { wrap: wrapRes, design, font: dispKey, body_font: v3 ? bodyKey : "noto", endDur, total, beats: beats.map((b) => ({ id: b.id, start: b.start, dur: b.dur, say: b.say || "", texts: beatTexts(b) })), endLine };
 }

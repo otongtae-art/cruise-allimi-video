@@ -1,0 +1,46 @@
+# 포맷 실험(포맷실험_자동화.md) — 고르기·승격/탈락·새 후보·주간보고
+#   지금은 손으로만 돌린다(workflow_dispatch). 매일·매주 자동 실행(cron)은 대표 확인 뒤 대장 세션이 아래 주석을 푼다.
+#   성적 파일 metrics/<날짜>.json 은 인스타 세션(publisher/format_metrics.py)이 쓴다. 이 저장소에 없으면 고르기는 "성적 없음"으로 새 포맷부터 뽑는다.
+#   결과(formats/·주간보고/·pick.json)는 artifact 로만 남긴다(저장소에 커밋하지 않음 — 커밋 여부는 cron 켤 때 정함).
+name: cruise-formats
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "pick(다음 편 포맷) | weekly(새 후보 + 승격·탈락 + 주간보고)"
+        default: pick
+  # schedule:
+  #   - cron: "30 21 * * *"   # 매일 06:30 KST — pick
+  #   - cron: "0 23 * * 0"    # 매주 월 08:00 KST — weekly
+permissions:
+  contents: read
+jobs:
+  formats:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: 다음 편 포맷 고르기
+        if: ${{ github.event.inputs.mode != 'weekly' && github.event.schedule != '0 23 * * 0' }}
+        run: node kit/formats.mjs pick | tee pick.json
+      - name: 새 포맷 후보(Gemini) → 자동 검사
+        if: ${{ github.event.inputs.mode == 'weekly' || github.event.schedule == '0 23 * * 0' }}
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: node kit/format-gen.mjs
+      - name: 승격·탈락 + 주간보고
+        if: ${{ github.event.inputs.mode == 'weekly' || github.event.schedule == '0 23 * * 0' }}
+        run: |
+          node kit/formats.mjs status --write
+          node kit/formats.mjs report
+      - uses: actions/upload-artifact@v4
+        with:
+          name: formats-${{ github.run_id }}
+          path: |
+            formats/
+            주간보고/
+            pick.json
+          retention-days: 30
+          if-no-files-found: ignore
