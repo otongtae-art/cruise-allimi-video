@@ -5,7 +5,7 @@
 //  3) 요금 꼬리표 형식("US$…부터 · 2인 1실 1인 · 세금·팁 별도") + "최저가"가 어디에도 없음(요금 원문 칸 cabin·basis 는 제외)
 //  4) 원화 환산을 말하면 환율·기준일이 화면 글자에 있음
 //  5) 출처마다 https 주소·확인 날짜, 사실·장면이 가리키는 출처가 실제로 있음
-//  6) 길이 30~40초, 말 속도 9.5~10.5자/초(대본 글자 수 ÷ 목소리 길이, 띄어쓰기 포함)
+//  6) 길이 30~40초, 말 속도 7.5~9.0자/초(대본 글자 수, 띄어쓰기 포함 ÷ 목소리 길이. 2026-12-09 대장 결정 — 받아 적기 대조 통과가 속도보다 먼저)
 // 사용: node kit/gate.mjs <data.json> <편 폴더 이름>   → episodes/<편>/out/gate.json, 실패면 exit 1
 import { readFileSync, writeFileSync, existsSync } from "node:fs";
 import { join, dirname, resolve } from "node:path";
@@ -14,7 +14,7 @@ import { fileURLToPath } from "node:url";
 import { fareTag } from "./templates.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
-export const LIMITS = { minFacts: 3, durMin: 30, durMax: 40, rateMin: 9.5, rateMax: 10.5 };
+export const LIMITS = { minFacts: 3, durMin: 30, durMax: 40, rateMin: 7.5, rateMax: 9.0 };
 export const BANNED = [
   "뺐어요", "확인이 안 돼서", "지도에서 뺐어요", "안 적혀 있어서",
   "예약할 때 확인", "한 번 더 확인", "직접 확인", "이것만 확인", "이것도 확인",

@@ -427,7 +427,7 @@ ${caps.map((c, k) => `    <div id="cap${k}" class="cap" style="opacity:0"><div c
     <div id="brand-end" class="clip" data-start="${endAt}" data-duration="${endDur}"><div class="in">
       <div class="big"><div class="dot">${mark(104, "endmk")}</div><div class="t">${[...BRAND.name].map((c) => `<span>${c}</span>`).join("")}</div></div>
       <div class="en">${BRAND.en}</div>
-      <div class="line">${oneLine < 38 && /,\s/.test(endLine) ? endLine.split(/,\s*/).map((p) => `<span style="display:block">${esc(p)}</span>`).join("") : esc(endLine)}</div>
+      <div class="line">${/,\s/.test(endLine) && endLine.length > 16 ? endLine.split(/,\s*/).map((p) => `<span style="display:block">${esc(p)}</span>`).join("") : esc(endLine)}</div>
     </div></div>
   </div>
   <script>
