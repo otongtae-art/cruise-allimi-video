@@ -76,12 +76,20 @@ if (!OFFLINE) {
     try {
       // 기록 중인 Princess 일정은 목록에서 빠져도 다시 본다(파일 이름: princess-<항차>-<출항일>.jsonl)
       const watch = (fs.existsSync(HIST) ? fs.readdirSync(HIST) : []).map((f) => f.match(/^princess-([a-z0-9]+)-(\d{4}-\d{2}-\d{2})\.jsonl$/)).filter((m) => m && m[2] >= TODAY).map((m) => ({ code: m[1].toUpperCase(), region: princessSailings.find((x) => x.voyage_code === m[1].toUpperCase())?.region }));
-      const r = await princess.run({ today: TODAY, horizonEnd: HORIZON, watch });
+      // 추천 후보 창(대장 2026-12-09): 앞으로 3~12개월. 사이트맵 목록에서 날마다 정해진 수(PRINCESS_MAX_PAGES)만 연다
+      const addD = (n) => new Date(Date.parse(TODAY) + n * 864e5).toISOString().slice(0, 10);
+      const catalog = rd('princess-catalog.json', {});
+      const r = await princess.run({ today: TODAY, horizonEnd: HORIZON, windowFrom: addD(90), windowTo: addD(365), catalog, watch });
+      if (r.catalog) wr(STATE, 'princess-catalog.json', r.catalog);
       if (r.skipped) notes.push('Princess: ' + r.skipped);
       errors.push(...r.errors.map((e) => 'princess ' + e));
       if (r.blocked) notes.push('Princess 가 차단·봇 확인을 보여 이번 실행에서 뺌(우회 안 함). 지난 결과를 그대로 둠');
-      else if (r.sailings.length) { princessSailings = r.sailings; wr(STATE, 'auto-princess.json', princessSailings); }
-      if (!r.skipped) console.log(`[princess] 목록 일정 ${r.voyages}, 한국 들르는 일정 ${r.sailings.length}, 판매 안 뜸 ${r.unavailable?.length || 0}`);
+      // 오늘 본 것으로 바꾸고, 오늘 못 본 지난 일정은 21일 안에 본 것만 남긴다(출항 지난 것은 뺌)
+      const seenToday = new Set(r.sailings.map((x) => x.id));
+      const keep = princessSailings.filter((x) => !seenToday.has(x.id) && x.depart_date >= TODAY && (Date.parse(TODAY) - Date.parse(String(x.fetched_at).slice(0, 10))) / 864e5 <= 21);
+      princessSailings = [...r.sailings, ...keep];
+      if (!r.blocked || r.sailings.length) wr(STATE, 'auto-princess.json', princessSailings);
+      if (!r.skipped) console.log(`[princess] 사이트맵 ${r.voyages}, 오늘 연 페이지 ${r.opened}/${r.planned}, 요금 있는 일정 ${r.sailings.length}, 판매 안 뜸 ${r.unavailable?.length || 0}, 보관 중 ${princessSailings.length}`);
     } catch (e) { errors.push('princess ' + e.message); }
   }
   if (on('news')) { const r = await newsA.run({ rawDir }); news = r.news; errors.push(...r.errors.map((e) => 'news ' + e)); console.log(`[news] 관련 기사 ${news.length}`); }

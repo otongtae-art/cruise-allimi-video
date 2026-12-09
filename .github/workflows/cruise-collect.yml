@@ -24,7 +24,7 @@ concurrency: cruise-collect
 jobs:
   collect:
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 75
     env:
       COLLECT_STATE: ${{ github.workspace }}/state
       COLLECT_OUT: ${{ github.workspace }}/collect-out
@@ -32,6 +32,8 @@ jobs:
       TZ: Asia/Seoul
       # 공개 저장소·산출물: CruiseTMK·CruiseTimetables 등 복제 금지 약관 출처는 원문 인용 없이 주소·sha256 만
       COLLECT_PUBLIC: "1"
+      # Princess: 사이트맵에서 하루에 여는 상세 페이지 수(간격 3초, 약 35분). 새 일정 찾기 30쪽 + 나머지는 오래전에 본 추적 일정부터 다시 보기
+      PRINCESS_MAX_PAGES: "180"
       # 가격 기록(콘텐츠_기준 4-1 센 훅 근거). main 의 data/price-history 에 덧붙이기만 한다
       COLLECT_HISTORY: ${{ github.workspace }}/data/price-history
     steps:

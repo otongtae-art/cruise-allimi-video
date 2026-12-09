@@ -7,10 +7,14 @@
 // - 수집기 UA 로 200, 일정·5개 방 종류 요금이 보임.
 // - 요금 문구: "Prices are an average per person, inclusive of taxes and fees, listed in USD" + "1 room / 2 guests"
 //   → 1인, 2인 1실, 세금 포함, USD. 8칸이 다 찬다.
+// - 2026-12-09 확인: 상세 페이지 하나는 출항일 하나다("Fri, Jul 2, 2027 - Sun, Jul 11, 2027"). 방 종류마다 숫자 하나와
+//   "Interior from $1,249" 가 함께 나온다. "average per person"은 한 방의 두 사람 요금을 1인으로 나눈 평균이지
+//   여러 날짜의 평균이 아니다 → 그 출항일·그 방 종류의 시작가(price_kind "from"), 1인(2인 1실 기준).
+// - 일정 목록: robots.txt 가 알려 주는 공개 사이트맵(itinerary-sitemap.xml, voyageCode 약 5천 개)에서 고른다.
 // 필요한 것: playwright-core(설치형 패키지) + chromium. 없으면 이 출처를 건너뛴다(오류 아님, notes 에 남김).
 import { createRequire } from 'node:module';
 import crypto from 'node:crypto';
-import { robotsAllows } from '../lib/http.mjs';
+import { robotsAllows, get } from '../lib/http.mjs';
 import { portKo, shipKo, KOREA_PORTS } from '../lib/names.mjs';
 
 const UA = process.env.COLLECT_UA || 'Mozilla/5.0 (compatible; cruise-info-collector/0.1; +robots-respecting)';
@@ -67,7 +71,7 @@ export function parseDetail(txt, code, url) {
   const itin = [];
   const it = (t.match(/ Itinerary .*? DAY 1 (.*)$/) || [])[0] || '';
   for (const m of it.matchAll(/DAY (\d+) (.+?) (?:Mon|Tue|Wed|Thu|Fri|Sat|Sun), \w{3} \d{1,2}(?: • ([\d:]+ [AP]M)(?: - ([\d:]+ [AP]M))?)?(?= DAY \d| [A-Z])/g)) {
-    const day = Number(m[1]); if (itin.some((x) => x.day === day)) break;
+    const day = Number(m[1]); if (itin.length && day < itin[itin.length - 1].day) break; // 아래쪽 "Featured Excursions" 되풀이에서 멈춤. 같은 DAY 가 두 번(출발 + 지나가는 경치)이면 둘 다 둔다
     const date = new Date(Date.parse(depart) + (day - 1) * 864e5).toISOString().slice(0, 10);
     const port = portName(m[2]); const first = day === 1;
     const a = m[4] ? t24(m[3]) : first ? null : t24(m[3]); const d = m[4] ? t24(m[4]) : first ? t24(m[3]) : null;
@@ -76,9 +80,28 @@ export function parseDetail(txt, code, url) {
   const route = itin.map((x) => x.port).filter((p) => p !== '바다 위');
   // 매진 표시(공식 화면 "Oceanview Sold Out")와 프로모션 마감일(화면에 날짜가 적혀 있을 때만)
   const soldOut = [...priceBlock.matchAll(/(Mini-Suite|Suite|Balcony|Oceanview|Interior) Sold Out/g)].map((m) => CABIN_KO[m[1]]);
-  const pe = t.match(/(?:offer ends|ends|book by|book now through|valid through|expires)s+(?:w+day,s*)?(w{3,9}) (d{1,2}),? (d{4})/i);
+  const pe = t.match(/(?:offer ends|ends|book by|book now through|valid through|expires)\s+(?:\w+day,\s*)?(\w{3,9}) (\d{1,2}),? (\d{4})/i);
   const promoEnds = pe && MON[pe[1].slice(0, 3)] ? `${pe[3]}-${pad(MON[pe[1].slice(0, 3)])}-${pad(pe[2])}` : null;
   return { code, url, title, promo, sold_out: soldOut, promo_ends: promoEnds, depart_date: depart, arrive_date: arrive, nights, ship_en: shipEn, guests, cond_ok: condOk, fares, itinerary: itin, route };
+}
+
+// 항구 영문 이름 끝의 나라·주 → 지역. 가장 많이 들르는 지역을 고른다(출발 항구도 셈)
+const REGION_OF = [
+  ['알래스카', /Alaska|British Columbia|Inside Passage|Glacier/i],
+  ['일본', /Japan/i],
+  ['한국', /Korea/i],
+  ['동남아·아시아', /Singapore|Thailand|Vietnam|Malaysia|Indonesia|Philippines|Cambodia|Hong Kong|Taiwan|China|Brunei/i],
+  ['지중해', /Spain|Italy|Greece|France|Croatia|Turkey|Türkiye|Malta|Montenegro|Monaco|Cyprus|Israel|Egypt|Slovenia|Albania|Gibraltar/i],
+  ['북유럽', /Norway|Denmark|Sweden|Finland|Estonia|Germany|Iceland|Latvia|Lithuania|Poland|Netherlands|Belgium|Scotland|England|Ireland|United Kingdom|Faroe|Greenland/i],
+  ['카리브', /Bahamas|Jamaica|Puerto Rico|Maarten|Martin|Aruba|Curaçao|Curacao|Barbados|Antigua|Virgin Islands|St\. Thomas|Honduras|Belize|Cayman|Dominican|Grenada|Lucia|Kitts|Bonaire|Cozumel|Costa Maya|Princess Cays|Turks|Martinique|Guadeloupe|Panama|Colombia/i],
+  ['호주·뉴질랜드', /Australia|New Zealand|Fiji|New Caledonia|Vanuatu/i],
+];
+export function regionOfItin(itin) {
+  const n = {};
+  for (const x of itin || []) { const en = x.port_en || ''; if (/^at sea$/i.test(en)) continue; const r = REGION_OF.find(([, re]) => re.test(en)); if (r) n[r[0]] = (n[r[0]] || 0) + 1; }
+  if (n['한국']) { n['일본'] = (n['일본'] || 0) + n['한국']; delete n['한국']; } // 한국을 들르는 일본 일정은 일본으로(한국 출발은 추천에서 따로 가림)
+  const best = Object.entries(n).sort((a, b) => b[1] - a[1])[0];
+  return best ? best[0] : '기타';
 }
 
 /** 해석한 것 → 수집기 공통 일정 모양(ick 와 같은 칸) */
@@ -87,7 +110,7 @@ export function toSailing(p, fetchedAt, sha256 = null) {
   const checked = fetchedAt.slice(0, 10);
   const complete = p.cond_ok && p.guests === 2;
   const fares = complete ? p.fares.map((f) => ({ amount: f.amount, currency: 'USD', per: '1인', occupancy: '2인 1실', cabin: f.cabin, tax_included: true, tip_included: false,
-    checked_at: checked, source: 'princess', price_kind: 'avg', valid_for: p.depart_date, basis: SOURCE.quote + ' / 1 room / 2 guests', quote: `${f.cabin_en} $${f.amount.toLocaleString('en-US')}` })) : [];
+    checked_at: checked, source: 'princess', price_kind: 'from', per_basis: '2인 1실 두 사람 요금의 1인 평균', valid_for: p.depart_date, basis: `${f.cabin_en} from ${f.amount.toLocaleString('en-US')} · ` + SOURCE.quote + ' / 1 room / 2 guests', quote: `${f.cabin_en} $${f.amount.toLocaleString('en-US')}` })) : [];
   const cheapest = fares.slice().sort((a, b) => a.amount - b.amount)[0] || null;
   const ship = shipKo(p.ship_en);
   return {
@@ -97,7 +120,7 @@ export function toSailing(p, fetchedAt, sha256 = null) {
     itinerary: p.itinerary.map(({ date, port, port_en, arrive, depart }) => ({ date, port, port_en, arrive, depart })),
     korea_ports: [...new Set(p.route.filter((x) => KOREA_PORTS.has(x)))], korea_departure: KOREA_PORTS.has(p.route[0]),
     fare: cheapest, fares, note: p.promo ? `선사 프로모션: ${p.promo}` : undefined,
-    quote: p.title, title: p.title, fetched_at: fetchedAt, voyage_code: p.code, sha256,
+    quote: p.title, title: p.title, fetched_at: fetchedAt, voyage_code: p.code, sha256, region: regionOfItin(p.itinerary),
     promo: p.promo || null, promo_ends: p.promo_ends || null, sold_out_cabins: p.sold_out || [],
   };
 }
@@ -107,7 +130,10 @@ export function renameStored(s) {
   // 항구는 원래 영문(port_en)이 있을 때만 다시 바꾼다(없으면 그대로: 추측하지 않음)
   const it = (s.itinerary || []).map((x) => (x.port_en ? { ...x, port: portName(x.port_en) } : x));
   const route = it.some((x) => x.port_en) ? it.map((x) => x.port).filter((p) => p !== '바다 위') : s.route;
-  return { ...s, ship: shipKo(s.ship_en || s.ship), itinerary: it, route, embark_port: route[0], disembark_port: route[route.length - 1] };
+  // 2026-12-09 전 기록은 price_kind "avg" 로 적었지만 같은 화면의 그 출항일 시작가다 → "from"
+  const fx = (f) => (f && f.price_kind === 'avg' ? { ...f, price_kind: 'from', per_basis: '2인 1실 두 사람 요금의 1인 평균' } : f);
+  return { ...s, ship: shipKo(s.ship_en || s.ship), itinerary: it, route, embark_port: route[0], disembark_port: route[route.length - 1],
+    fares: (s.fares || []).map(fx), fare: fx(s.fare), region: it.some((x) => x.port_en) ? regionOfItin(it) : s.region };
 }
 async function loadChromium() {
   try { return (await import('playwright-core')).chromium; } catch { /* 저장소에 없으면 아래 */ }
@@ -115,19 +141,53 @@ async function loadChromium() {
   return null;
 }
 
-export async function run({ today, horizonEnd, perRegion = Number(process.env.PRINCESS_PER_REGION || 8), gapMs = 3000, watch = [] }) {
-  const errors = []; const sailings = [];
+/**
+ * 하루 한 번. 사이트맵의 voyageCode 중에서
+ *  1) 지금 추적 중인 일정(창 안, 요금 있음)과 가격 기록 중인 일정을 다시 보고
+ *  2) 남은 몫으로 아직 안 본 코드를 새로 본다(지역이 적게 잡힌 배부터).
+ * catalog(상태 파일)에 코드마다 출항일·지역·상태를 남겨 다음 날 고를 때 쓴다.
+ */
+export async function run({ today, horizonEnd, windowFrom, windowTo, catalog = {}, watch = [], maxPages = Number(process.env.PRINCESS_MAX_PAGES || 140), gapMs = 3000 }) {
+  const sailings = []; const errors = [];
   const chromium = await loadChromium();
-  if (!chromium) return { sailings, errors, skipped: 'playwright-core 가 없어 건너뜀(npm i --no-save playwright-core && npx playwright-core install chromium)' };
+  if (!chromium) return { sailings, errors, catalog, skipped: 'playwright-core 가 없어 건너뜀(npm i --no-save playwright-core && npx playwright-core install chromium)' };
+  // 사이트맵(공개, robots 가 알려 줌). 브라우저 없이 일반 요청으로
+  let codes = [];
+  try {
+    const r = await get(BASE + '/itinerary-sitemap.xml', { accept: 'application/xml' });
+    codes = [...new Set([...String(r.text ?? '').matchAll(/voyageCode=([A-Z0-9]+)/g)].map((m) => m[1]))];
+  } catch (e) { errors.push('sitemap ' + e.message); }
+  const inWin = (d) => d && d >= windowFrom && d <= windowTo;
+  const yrs = new Set([windowFrom.slice(3, 4), windowTo.slice(3, 4)]); // 2027 → '7' (코드 둘째 글자가 해)
+  const plan = [];
+  // 1) 다시 볼 것: 가격 기록 중 + 창 안에서 요금이 있던 것(출항 가까운 순)
+  const revisit = new Set(watch.map((w) => w.code));
+  for (const [c, x] of Object.entries(catalog)) if (x.status === 'ok' && inWin(x.depart_date)) revisit.add(c);
+  // 새 일정 찾기 몫(discover)을 늘 남긴다. 다시 볼 것은 오래전에 본 것부터(하루에 다 못 보면 며칠에 나눠 돎)
+  const discover = Math.min(Number(process.env.PRINCESS_DISCOVER || 30), maxPages);
+  plan.push(...[...revisit].sort((a, b) => (catalog[a]?.checked || '0').localeCompare(catalog[b]?.checked || '0') || (catalog[a]?.depart_date || '9').localeCompare(catalog[b]?.depart_date || '9')).slice(0, maxPages - discover));
+  // 2) 새로 볼 것: 사이트맵에 있고 아직 안 봤거나, '판매 안 뜸'이 14일 지난 것, 창 밖이던 게 창에 들어올 때
+  const letterRegion = {}; const regionCount = {};
+  for (const x of Object.values(catalog)) if (x.status === 'ok' && inWin(x.depart_date)) regionCount[x.region] = (regionCount[x.region] || 0) + 1;
+  for (const [c, x] of Object.entries(catalog)) if (x.region) { const lr = (letterRegion[c[0]] ||= {}); lr[x.region] = (lr[x.region] || 0) + 1; }
+  const scoreOf = (c) => { const lr = letterRegion[c[0]]; if (!lr) return -1; const top = Object.entries(lr).sort((a, b) => b[1] - a[1])[0][0]; return regionCount[top] || 0; };
+  const stale = (x) => !x
+    || (x.status === 'unavailable' && (Date.parse(today) - Date.parse(x.checked || '2000-01-01')) / 864e5 >= 14)
+    || (x.status === 'out' && x.depart_date > today && inWin(x.depart_date));
+  const seed = Number(today.replace(/-/g, '')) % 997;
+  const fresh = codes.filter((c) => yrs.has(c[1]) && !revisit.has(c) && stale(catalog[c]))
+    .map((c) => ({ c, k: scoreOf(c), r: (hash(c) + seed) % 997 })).sort((a, b) => a.k - b.k || a.r - b.r).map((x) => x.c);
+  plan.push(...fresh.slice(0, Math.max(0, maxPages - plan.length)));
+
   const browser = await chromium.launch(process.env.COLLECT_CHROMIUM ? { executablePath: process.env.COLLECT_CHROMIUM } : {});
   const page = await browser.newPage({ userAgent: UA });
   // 그림·글꼴·영상은 받지 않는다(사이트 부담 줄이기)
   await page.route('**/*', (r) => (['image', 'font', 'media'].includes(r.request().resourceType()) ? r.abort() : r.continue()));
-  let last = 0; let blocked = false; const unavailable = [];
+  let last = 0; let blocked = false; const unavailable = []; let opened = 0;
   const open = async (url, wait) => {
     const rb = await robotsAllows(url); if (!rb.ok) throw new Error('robots.txt 금지: ' + url);
     const gap = Math.max(gapMs, rb.delay * 1000) - (Date.now() - last); if (gap > 0) await sleep(gap);
-    last = Date.now();
+    last = Date.now(); opened++;
     const resp = await page.goto(url, { waitUntil: 'domcontentloaded', timeout: 60000 });
     const st = resp?.status() ?? 0;
     if (st === 403 || st === 429 || st === 503) { blocked = true; throw new Error(`차단 응답 ${st} — 이 출처를 이번 실행에서 뺌`); }
@@ -137,31 +197,20 @@ export async function run({ today, horizonEnd, perRegion = Number(process.env.PR
     return txt;
   };
   try {
-    const codes = new Map(); // voyageCode → 지역(처음 걸린 목록)
-    // 가격을 기록 중인 일정(추천 후보 등)은 목록에서 빠져도 날마다 다시 본다
-    for (const w of watch) if (w.code && !codes.has(w.code)) codes.set(w.code, w.region || null);
-    for (const { region, url: u } of LIST_PAGES) {
-      if (blocked) break;
-      try {
-        await open(u, () => page.waitForTimeout(10000));
-        let n = 0;
-        for (const h of await page.$$eval('a', (as) => as.map((a) => a.href))) {
-          const m = h.match(/voyageCode=([A-Z0-9]+)/); if (!m || codes.has(m[1]) || n >= perRegion) continue;
-          codes.set(m[1], region); n++;
-        }
-      } catch (e) { errors.push(`${u}: ${e.message}`); }
-    }
-    for (const [code, region] of codes) {
+    for (const code of plan) {
       if (blocked) break;
       const url = `${BASE}/itinerary-details?voyageCode=${code}`;
       try {
-        const txt = await open(url, async () => { await page.waitForSelector('text=Prices are an average', { timeout: 30000 }).catch(() => {}); await page.waitForTimeout(4000); });
-        const s = toSailing(parseDetail(txt, code, url), new Date().toISOString(), crypto.createHash('sha256').update(txt).digest('hex'));
-        if (!s) { unavailable.push(code); continue; } // 날짜·요금이 안 뜨는 일정(판매 끝 등)은 건너뜀
+        const txt = await open(url, async () => { await page.waitForSelector('text=Prices are an average', { timeout: 15000 }).catch(() => {}); await page.waitForTimeout(2500); });
+        const p = parseDetail(txt, code, url);
+        const s = toSailing(p, new Date().toISOString(), crypto.createHash('sha256').update(txt).digest('hex'));
+        if (!s || !s.fares.length) { unavailable.push(code); catalog[code] = { ...(catalog[code] || {}), status: 'unavailable', checked: today, ...(p?.depart_date ? { depart_date: p.depart_date } : {}) }; continue; }
+        catalog[code] = { status: inWin(s.depart_date) ? 'ok' : 'out', depart_date: s.depart_date, region: s.region, ship_en: s.ship_en, checked: today };
         if (s.depart_date < today || s.depart_date > horizonEnd) continue;
-        sailings.push({ ...s, region }); // 한국 항구가 없어도 남긴다(전 세계 추천 후보). 한국 관련은 korea_ports·korea_departure 로 가린다
+        sailings.push(s);
       } catch (e) { errors.push(`${code}: ${e.message}`); }
     }
-    return { sailings, voyages: codes.size, unavailable, errors, blocked };
+    return { sailings, voyages: codes.length, planned: plan.length, opened, unavailable, errors, blocked, catalog };
   } finally { await browser.close(); }
 }
+function hash(s) { let h = 0; for (const ch of s) h = (h * 31 + ch.charCodeAt(0)) >>> 0; return h; }

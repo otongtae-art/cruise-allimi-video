@@ -13,8 +13,8 @@ const md = (d) => `${Number(d.slice(5, 7))}.${Number(d.slice(8, 10))}`;
 const money = (f) => `${f.currency === 'USD' ? 'US$' : f.currency + ' '}${f.amount.toLocaleString('en-US')}`;
 
 export function regionOf(s) {
-  if (s.region) return s.region;
   if (s.korea_departure) return '한국 출발';
+  if (s.region) return s.region;
   if (JAPAN.has(s.embark_port)) return '일본';
   return '기타';
 }
@@ -34,7 +34,7 @@ function fitsOf(c) {
  * sailings: 수집기 공통 일정(공식 출처의 fare 가 있는 것), repoShips: 저장소 배 파일, info: korea_info.run() 결과
  * 반환: { generated_at, window, fx, regions: { 지역: [후보…] }, skipped: {이유: 수} }
  */
-export function buildRecs({ sailings, repoShips = {}, info, today, fromDays = 14, toDays = 270, perRegion = 3, historyFor = () => null }) {
+export function buildRecs({ sailings, repoShips = {}, info, today, fromDays = 14, toDays = 365, perRegion = 3, historyFor = () => null }) {
   const from = addDays(today, fromDays), to = addDays(today, toDays);
   const skipped = {}; const skip = (why) => { skipped[why] = (skipped[why] || 0) + 1; };
   const shipFacts = {};
@@ -86,7 +86,15 @@ export function buildRecs({ sailings, repoShips = {}, info, today, fromDays = 14
     }
     regions[k] = [...groups.values()].slice(0, perRegion);
   }
-  return { generated_at: today, window: { from, to }, fx: info?.fx || null, flights_checked_at: info?.wiki_checked_at || null, regions, total_candidates: cands.length, skipped };
+  // pool: 조건이 다 찬 후보 전부(제작이 다양성 규칙으로 고를 때 쓰는 목록). 같은 배·같은 출항일은 하나만
+  const pool = cands.map((c) => ({ id: [c.ship, c.depart_date, c.nights].join('|'), region: c.region, line: c.line, ship: c.ship, depart_date: c.depart_date, nights: c.nights,
+    embark_port: c.embark_port, disembark_port: c.disembark_port, route: c.route, amount: c.fare.amount, currency: c.fare.currency, price_kind: c.fare.price_kind, cabin: c.fare.cabin,
+    occupancy: c.fare.occupancy, tax_included: c.fare.tax_included, per_night: c.per_night, krw_approx: c.krw_approx, url: c.url, checked_at: c.checked_at, src: c.src,
+    alert_line: c.alert_line, price_history: c.price_history, hook_evidence: c.hook_evidence }));
+  const months = (d) => (Date.parse(d) - Date.parse(today)) / (30.44 * 864e5);
+  const stats = { pool: pool.length, by_region: {}, by_price_kind: {}, in_3_12_months: pool.filter((p) => months(p.depart_date) >= 3 && months(p.depart_date) <= 12).length };
+  for (const p of pool) { stats.by_region[p.region] = (stats.by_region[p.region] || 0) + 1; stats.by_price_kind[p.price_kind] = (stats.by_price_kind[p.price_kind] || 0) + 1; }
+  return { generated_at: today, window: { from, to }, fx: info?.fx || null, flights_checked_at: info?.wiki_checked_at || null, regions, total_candidates: cands.length, stats, pool, skipped };
 }
 
 export function recsMarkdown(r) {
