@@ -31,7 +31,8 @@ const HF = toolPath("HF_BIN");
 if (!COSY_PY || !HF) { console.error("COSY_PY·HF_BIN 이 없어요 — 환경변수나 local-paths.json(kit/paths.mjs 참고)"); process.exit(1); }
 const VOICE_DIR = process.env.CRUISE_VOICE_DIR || join(ROOT, "sources/voice"); // 러너: 암호 풀어 둔 임시 폴더
 const VOICE = { wav: join(VOICE_DIR, "prompt.wav"), txt: join(VOICE_DIR, "prompt.txt") };
-const SPEED = 1.15, PASS = 0.9, RETRY = 2;
+// 2026-12-09 대표 선택(목소리 비교 A안): 배속 없이 1.0, 2~3줄 묶어 한 번에 합성. 길이는 대본을 줄여 맞춘다
+const SPEED = 1.0, PASS = 0.9, RETRY = 2;
 
 // 쓰지 않는 말(14-4, 14-9). 탑승한 것처럼 쓰는 1인칭도 막는다.
 export const BANNED = [
@@ -49,7 +50,7 @@ const [dataPath, epName] = args.filter((a) => !a.startsWith("--"));
 if (!dataPath || !epName) { console.error("사용: node kit/make.mjs <data.json> <편 폴더 이름> [--no-voice] [--no-render] [--no-cards]"); process.exit(2); }
 const EP = join(ROOT, "episodes", epName);
 const log = (...m) => console.log(`[make ${new Date().toTimeString().slice(0, 8)}]`, ...m);
-const run = (cmd, a, opt = {}) => execFileSync(cmd, a, { stdio: opt.quiet ? "pipe" : "inherit", cwd: opt.cwd, maxBuffer: 1 << 26 });
+const run = (cmd, a, opt = {}) => execFileSync(cmd, a, { stdio: opt.quiet ? "pipe" : "inherit", cwd: opt.cwd, env: opt.env, maxBuffer: 1 << 26 });
 
 // ── 0. 정보 파일 읽기 + 사전 검사 ──
 const data = JSON.parse(readFileSync(dataPath, "utf8"));
@@ -204,11 +205,24 @@ function numberMismatch(script, heard) {
   return [...(h.match(/\d[\d,.]*/g) || [])].map((m) => String(+m.replace(/,/g, "").replace(/\.$/, ""))).filter((v) => !want.has(v));
 }
 
+// 묶음: 장면 줄을 순서대로 3줄씩(남는 4줄은 2+2), 끝 안내 두 줄은 한 묶음
+function voGroups(keys) {
+  const sc = keys.filter((k) => !k.startsWith("end-")), ends = keys.filter((k) => k.startsWith("end-"));
+  const out = [];
+  for (let i = 0; i < sc.length;) { const rem = sc.length - i, n = rem === 4 ? 2 : Math.min(3, rem); out.push(sc.slice(i, i + n)); i += n; }
+  if (ends.length) out.push(ends);
+  return out;
+}
+// 다시 만들 줄이 든 묶음을 통째로 합성한다. 같은 묶음의 다른 줄도 새로 생기므로 그 줄들까지 돌려준다(받아 적기도 다시)
 function synth(ids) {
-  run(COSY_PY, [join(KIT, "voice.py"), EP, VOICE.wav, VOICE.txt, ids.join(",")]);
+  const groups = voGroups(Object.keys(voScript)).filter((g) => g.some((id) => ids.includes(id)));
+  const all = groups.flat();
+  log(`묶음 합성: ${groups.map((g) => g.join("+")).join(" / ")}`);
+  run(COSY_PY, [join(KIT, "voice.py"), EP, VOICE.wav, VOICE.txt, all.join(",")], { env: { ...process.env, CRUISE_VO_GROUPS: JSON.stringify(groups) } });
   mkdirSync(join(EP, "assets/vo-raw"), { recursive: true });
-  for (const id of ids) renameSync(join(EP, "assets/vo", `${id}.wav`), join(EP, "assets/vo-raw", `${id}.wav`));
-  polish(ids);
+  for (const id of all) renameSync(join(EP, "assets/vo", `${id}.wav`), join(EP, "assets/vo-raw", `${id}.wav`));
+  polish(all);
+  return all;
 }
 // 다듬기(원본 vo-raw 에서 매번 새로): 앞뒤 무음 자르기 → 1.15배 → 80Hz 아래 웅웅 소리 빼기
 // → 1.8kHz 부근 -3dB(earshot critique 가 짚은 "거슬리는 중음") → 6kHz 부근 -3dB(치찰음) → 음량 맞춤(-16 LUFS) → 48kHz 모노
@@ -261,7 +275,7 @@ if (!flag("--no-voice")) {
   polish(Object.keys(voScript).filter((id) => !todo.includes(id))); // 이미 통과한 목소리도 지금 다듬기 설정으로 다시 다듬는다
   for (let attempt = 0; attempt <= RETRY && todo.length; attempt++) {
     log(`목소리 합성 ${attempt ? "(다시) " : ""}${todo.length}개`);
-    synth(todo);
+    todo = synth(todo);
     const heard = transcribe(todo);
     const fail = [];
     for (const id of todo) {

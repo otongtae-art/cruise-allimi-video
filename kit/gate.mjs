@@ -11,7 +11,7 @@
 //  4) 원화 환산을 말하면 환율·기준일이 화면 글자에 있음
 //  5) 출처마다 https 주소·확인 날짜, 사실·장면이 가리키는 출처가 실제로 있음
 //  7) 나라별 항구 수 문구("일본 항구 5곳")가 일정과 맞음  8) 배 이름을 다루는 편에 다른 배가 알아보이는 자료화면 없음
-//  6) 길이 30~40초(쇼츠·릴스 두 판 모두), 말 속도 7.5~9.0자/초(대본 글자 수, 띄어쓰기 포함 ÷ 목소리 길이. 2026-12-09 대장 결정 — 받아 적기 대조 통과가 속도보다 먼저)
+//  6) 길이 30~40초(쇼츠·릴스 두 판 모두), 말 속도 5.5~7.0자/초(대본 글자 수, 띄어쓰기 포함 ÷ 목소리 길이. 2026-12-09 대장: 배속 없는 1.0 묶음 합성 A안 기준)
 // 사용: node kit/gate.mjs <data.json> <편 폴더 이름>   → episodes/<편>/out/gate.json, 실패면 exit 1
 import { readFileSync, writeFileSync, existsSync, readdirSync } from "node:fs";
 import { CAP_OPEN_END } from "./v3.mjs";
@@ -21,7 +21,7 @@ import { fileURLToPath } from "node:url";
 import { fareTag } from "./templates.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
-export const LIMITS = { minFacts: 3, durMin: 30, durMax: 40, rateMin: 7.5, rateMax: 9.0 };
+export const LIMITS = { minFacts: 3, durMin: 30, durMax: 40, rateMin: 5.5, rateMax: 7.0 };
 // 근거 없이는 못 쓰는 센 말 → 필요한 근거 종류
 export const HYPE = [
   [/역대\s?(급|최저)|최저가|제일\s?싸|가장\s?싸|지금이\s?제일|내렸어요|떨어졌어요|가격\s?하락/, "가격 기록"],
