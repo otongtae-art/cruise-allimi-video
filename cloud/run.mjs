@@ -1,5 +1,5 @@
 // 러너에서 편 만들기·릴리스 올리기·(연습 모드) 게시 기록 — cruise-video.yml 의 run 작업이 부른다(2026-12-09).
-//   node cloud/run.mjs make      보관함 오늘·내일 planned 편을 만든다. CRUISE_DATA_FILE 이 있으면 그 한 편만(수동 실행용)
+//   node cloud/run.mjs make      보관함 오늘·내일 planned 편을 만든다. 만든 뒤 kit/gate.mjs 최소 검사 — 걸리면 held. CRUISE_DATA_FILE 이 있으면 그 한 편만(수동 실행용)
 //   node cloud/run.mjs release   이번 실행에서 만든 편의 영상·표지·카드를 릴리스 cruise-<날짜>-<칸> 에 올린다
 //   node cloud/run.mjs publish   올릴 시간이 된 편을 처리한다. CRUISE_PUBLISH=1 이 아니면 기록만(연습 모드)
 // 규칙: 비밀값·목소리 파일은 찍지도 올리지도 않는다. 올릴 목록은 $RUNNER_TEMP/uploads.txt 에 적어 leakcheck 가 먼저 본다.
@@ -41,6 +41,14 @@ function outputsOf(ep) {
   return files;
 }
 
+// 보류: 영상·표지·카드를 episodes/<편>/held/ 로 옮긴다(올릴 목록에서 빠짐)
+function holdOutputs(ep) {
+  const out = path.join(ROOT, "episodes", ep, "out"), held = path.join(ROOT, "episodes", ep, "held");
+  fs.mkdirSync(held, { recursive: true });
+  for (const f of fs.readdirSync(out)) if (/\.mp4$/.test(f) || ["covers", "cards", "gate.json"].includes(f)) fs.renameSync(path.join(out, f), path.join(held, f));
+  log(`보류 폴더로 옮김: episodes/${ep}/held`);
+}
+
 // 검사기(크루즈봇 저장소 verifier) — CRUISE_VERIFIER 에 그 저장소 폴더가 있으면 최종 판정까지 본다
 function verify(dataFile, ep) {
   const dir = process.env.CRUISE_VERIFIER;
@@ -59,8 +67,11 @@ function makeOne(dataFile) {
   sh("node", ["kit/brief.mjs", dataFile]);           // 기획표 검사(빠짐·빈 장면)
   sh("node", ["kit/lint-ko.mjs", dataFile]);         // 말투 검사
   sh("node", ["kit/make.mjs", dataFile, ep]);        // 목소리·받아 적기 대조·조립·렌더·카드·표지·검사
+  // 최소 검사(kit/gate.mjs, 로컬과 같은 코드). 걸리면 결과물을 held/ 로 옮겨 올리기·게시 단계에 안 넘긴다
+  try { sh("node", ["kit/gate.mjs", dataFile, ep]); }
+  catch { holdOutputs(ep); throw new Error("최소 검사 보류(episodes/" + ep + "/out/gate.json)"); }
   const verdict = verify(dataFile, ep);
-  if (!["pass", "skipped"].includes(verdict)) throw new Error(`검사기 판정 ${verdict}`);
+  if (!["pass", "skipped"].includes(verdict)) { holdOutputs(ep); throw new Error(`검사기 판정 ${verdict}`); }
   log(`만들기 끝: ${ep} ${Math.round((Date.now() - t) / 1000)}초, 검사기 ${verdict}`);
   return { ep, id, verdict, files: outputsOf(ep) };
 }

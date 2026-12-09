@@ -192,6 +192,8 @@ function numbersOf(text) {
   const s = new Set();
   for (const m of String(text || "").match(/\d[\d,.]*/g) || []) { const v = m.replace(/,/g, "").replace(/\.$/, ""); s.add(String(+v)); v.split(".").forEach((x) => x && s.add(String(+x))); }
   for (const m of String(text || "").matchAll(/(한|하나|두|둘|세|셋|네|넷|다섯|여섯|일곱|여덟|아홉|열|스무|스물)\s*(시|척|대|개|명|편|가지|번|곳|박|살)/g)) s.add(String(NATIVE[m[1]]));
+  // 받아 적기 쪽과 같게 "181만 원"·"17만 1598" 은 한 수로도 넣는다(2026-12-09: "181만원" 을 1810000 으로 합쳐 맞는 목소리를 떨어뜨림)
+  for (const m of String(text || "").matchAll(/(\d[\d,]*)\s*만\s*(\d{1,4})?/g)) s.add(String(+m[1].replace(/,/g, "") * 10000 + (+m[2] || 0)));
   return s;
 }
 function numberMismatch(script, heard) {
@@ -212,7 +214,7 @@ function synth(ids) {
 const VOICE_AF = [
   "silenceremove=start_periods=1:start_threshold=-45dB:start_silence=0.05",
   "areverse", "silenceremove=start_periods=1:start_threshold=-45dB:start_silence=0.12", "areverse",
-  `atempo=${SPEED}`, "highpass=f=80", "equalizer=f=1800:t=q:w=0.9:g=-3", "equalizer=f=6000:t=q:w=1.4:g=-3", "loudnorm=I=-16:TP=-1.5:LRA=11",
+  `atempo=${data.video?.speed || SPEED}`, "highpass=f=80", "equalizer=f=1800:t=q:w=0.9:g=-3", "equalizer=f=6000:t=q:w=1.4:g=-3", "loudnorm=I=-16:TP=-1.5:LRA=11",
 ].join(",");
 function polish(ids) {
   for (const id of ids) {
