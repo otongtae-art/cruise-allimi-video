@@ -21,7 +21,7 @@ import { fileURLToPath } from "node:url";
 import { fareTag } from "./templates.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
-export const LIMITS = { minFacts: 3, durMin: 30, durMax: 40, rateMin: 5.5, rateMax: 7.0 };
+export const LIMITS = { minFacts: 3, durMin: 30, durMax: 40, rateMin: 5.5, rateMax: 7.0, gap: 0.35, voiceMin: 0.75 };
 // 근거 없이는 못 쓰는 센 말 → 필요한 근거 종류
 export const HYPE = [
   [/역대\s?(급|최저)|최저가|제일\s?싸|가장\s?싸|지금이\s?제일|내렸어요|떨어졌어요|가격\s?하락/, "가격 기록"],
@@ -124,10 +124,15 @@ export function gate(data, manifest, voDurations, frameFiles = {}, capTexts = []
   const dur = manifest?.duration_s;
   if (!(dur >= LIMITS.durMin && dur <= LIMITS.durMax)) fails.push(`길이 ${dur}초(${LIMITS.durMin}~${LIMITS.durMax}초)`);
   for (const [k, c] of Object.entries(manifest?.checks || {})) if (c?.duration_s != null && !(c.duration_s >= LIMITS.durMin && c.duration_s <= LIMITS.durMax)) fails.push(`${k} 판 길이 ${c.duration_s}초(${LIMITS.durMin}~${LIMITS.durMax}초)`);
-  const chars = (v.scenes || []).reduce((a, s) => a + (s.say || "").length, 0);
-  const voSec = (voDurations || []).reduce((a, b) => a + b, 0);
+  // 말 속도는 목소리 비교 때 기준값(A안 5.7)을 잰 방식과 같게: 띄어쓰기 뺀 글자 ÷ (줄 목소리 길이 합 + 줄 사이 쉼 0.35초)
+  // (2026-12-09 ep-f: 띄어쓰기 포함 ÷ 쉼 뺀 길이로 재서 8.14 가 나와 잘못 보류. 같은 방식으로 견본 A 장면 = 5.43, ep-f = 6.03)
+  const chars = (v.scenes || []).reduce((a, s) => a + (s.say || "").replace(/\s/g, "").length, 0);
+  const voList = (voDurations || []).filter((x) => x > 0);
+  const voSec = voList.reduce((a, b) => a + b, 0) + LIMITS.gap * Math.max(0, voList.length - 1);
   const rate = voSec ? +(chars / voSec).toFixed(2) : null;
-  if (!(rate >= LIMITS.rateMin && rate <= LIMITS.rateMax)) fails.push(`말 속도 ${rate}자/초(${LIMITS.rateMin}~${LIMITS.rateMax})`);
+  if (!(rate >= LIMITS.rateMin && rate <= LIMITS.rateMax)) fails.push(`말 속도 ${rate}자/초(띄어쓰기 뺀 글자 ÷ 쉼 포함 목소리, ${LIMITS.rateMin}~${LIMITS.rateMax})`);
+  // 6-1) 목소리가 대본과 다른 줄(받아 적기 유사도 0.75 밑 또는 숫자 틀림) — 자동 게시라 사람이 들어 볼 수 없으니 보류
+  for (const [id, r] of Object.entries(manifest?.voice || {})) if (r && (r.similarity < LIMITS.voiceMin || r.wrong_numbers?.length)) fails.push(`목소리가 대본과 다름(${id}, 유사도 ${r.similarity}${r.wrong_numbers?.length ? `, 숫자 ${r.wrong_numbers.join("/")}` : ""}): 들림 "${String(r.heard || "").slice(0, 40)}"`);
   // 7) 나라 검사: "일본 항구 5곳"처럼 나라+항구 수를 말하면 일정의 기항지(출발·도착 항구·바다 위 제외) 나라별 수와 맞아야 한다
   //    (2026-12-09 ep-f: 부산이 들어간 5곳을 "일본 항구 5곳"이라고 씀)
   const it = data.itinerary || [];

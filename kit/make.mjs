@@ -214,8 +214,9 @@ function voGroups(keys) {
   return out;
 }
 // 다시 만들 줄이 든 묶음을 통째로 합성한다. 같은 묶음의 다른 줄도 새로 생기므로 그 줄들까지 돌려준다(받아 적기도 다시)
-function synth(ids) {
-  const groups = voGroups(Object.keys(voScript)).filter((g) => g.some((id) => ids.includes(id)));
+// single: 마지막 재시도는 떨어진 줄만 한 줄씩 합성한다(묶음을 쉼에서 자를 때 문장 사이 쉼을 줄 경계로 잘못 고르는 일을 막음 — 2026-12-09 ep-f b4/b5)
+function synth(ids, single = false) {
+  const groups = single ? ids.map((id) => [id]) : voGroups(Object.keys(voScript)).filter((g) => g.some((id) => ids.includes(id)));
   const all = groups.flat();
   log(`묶음 합성: ${groups.map((g) => g.join("+")).join(" / ")}`);
   run(COSY_PY, [join(KIT, "voice.py"), EP, VOICE.wav, VOICE.txt, all.join(",")], { env: { ...process.env, CRUISE_VO_GROUPS: JSON.stringify(groups) } });
@@ -275,7 +276,7 @@ if (!flag("--no-voice")) {
   polish(Object.keys(voScript).filter((id) => !todo.includes(id))); // 이미 통과한 목소리도 지금 다듬기 설정으로 다시 다듬는다
   for (let attempt = 0; attempt <= RETRY && todo.length; attempt++) {
     log(`목소리 합성 ${attempt ? "(다시) " : ""}${todo.length}개`);
-    todo = synth(todo);
+    todo = synth(todo, attempt === RETRY && attempt > 0);
     const heard = transcribe(todo);
     const fail = [];
     for (const id of todo) {
