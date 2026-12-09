@@ -151,9 +151,9 @@ jobs:
         if: ${{ !cancelled() && steps.leak.outcome == 'success' && (needs.check.outputs.make == '1' || inputs.step == 'make' || inputs.step == 'all') }}
         env: { GH_TOKEN: "${{ github.token }}" }
         run: node cloud/run.mjs release
-      - name: 올리기(연습 모드 — CRUISE_PUBLISH 가 1 이 아니면 기록만)
+      - name: 올리기(CRUISE_PUBLISH=1 이면 인스타 릴스 실제 게시 — 하루 1편, 아니면 기록만)
         if: success() && (needs.check.outputs.publish == '1' || inputs.step == 'publish')
-        env: { CRUISE_PUBLISH: "${{ vars.CRUISE_PUBLISH }}" }
+        env: { CRUISE_PUBLISH: "${{ vars.CRUISE_PUBLISH }}", GH_TOKEN: "${{ github.token }}", INSTAGRAM_ACCESS_TOKEN: "${{ secrets.INSTAGRAM_ACCESS_TOKEN }}", INSTAGRAM_USER_ID: "${{ secrets.INSTAGRAM_USER_ID }}" }
         run: node cloud/run.mjs publish
       - name: 목소리 견본 지우기
         if: always()

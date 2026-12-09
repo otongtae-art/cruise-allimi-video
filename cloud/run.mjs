@@ -1,7 +1,7 @@
 // 러너에서 편 만들기·릴리스 올리기·(연습 모드) 게시 기록 — cruise-video.yml 의 run 작업이 부른다(2026-12-09).
 //   node cloud/run.mjs make      보관함 오늘·내일 planned 편을 만든다. 만든 뒤 kit/gate.mjs 최소 검사 — 걸리면 held. CRUISE_DATA_FILE 이 있으면 그 한 편만(수동 실행용)
 //   node cloud/run.mjs release   이번 실행에서 만든 편의 영상·표지·카드를 새 릴리스 cruise-<날짜>-<칸>-r<run_id>-<시도> 에 올리고, 자산 목록이 이번 파일과 같은지 확인한다
-//   node cloud/run.mjs publish   올릴 시간이 된 편을 처리한다. CRUISE_PUBLISH=1 이 아니면 기록만(연습 모드)
+//   node cloud/run.mjs publish   올릴 시간이 된 편을 처리한다. CRUISE_PUBLISH=1 이면 인스타 릴스 실제 게시(cloud/instagram.mjs), 아니면 기록만(연습 모드)
 // 규칙: 비밀값·목소리 파일은 찍지도 올리지도 않는다. 올릴 목록은 $RUNNER_TEMP/uploads.txt 에 적어 leakcheck 가 먼저 본다.
 // 실패하면 그 편을 held 로 적고 0 이 아닌 코드로 끝낸다(Actions 에서 빨간 실패 → 알림).
 import fs from "node:fs";
@@ -159,24 +159,94 @@ function release() {
   }
 }
 
-function publish() {
+// 올리기(2026-12-09 대표 승인, 인스타 세션). CRUISE_PUBLISH=1 이면 인스타 릴스 실제 게시, 아니면 기록만(연습 모드).
+// 안전장치: 하루 최대 1편 · gate 통과(made, 검사기 pass/skipped)만 · 같은 편 두 번 금지(ledger) · 실패하면 다음 실행에서 다시, 3번째 실패면 publish_failed 로 멈춤.
+// ledger 에는 게시물 id(우리 계정 게시물)만 남긴다. 사람 정보는 받지도 남기지도 않는다.
+const PUBLISH_MAX_PER_DAY = 1, PUBLISH_MAX_ATTEMPTS = 3;
+async function publish() {
   const now = seoulNow();
   const day = readDay(now.date) ?? [];
   const live = process.env.CRUISE_PUBLISH === "1";
-  if (live) { console.error("[run] 실제 게시 코드는 아직 없습니다. CRUISE_PUBLISH 를 비워 두세요."); process.exit(1); }
   const ledgerF = path.join(QUEUE, "ledger", "posts.json");
   const ledger = readJson(ledgerF, []);
-  for (const e of day.filter((x) => x.status === "made" && x.time <= now.time)) {
-    // 연습 모드: 게시하지 않고 기록만. 게시물 id·사람 정보는 없다
-    Object.assign(e, { status: "posted", practice: true, posted_at: new Date().toISOString() });
-    ledger.push({ date: now.date, slot: e.slot, data_file: e.data_file, release: e.release, practice: true });
-    log(`연습 모드 기록: ${e.data_file}`);
+  const save = () => {
+    writeDay(now.date, day);
+    fs.mkdirSync(path.dirname(ledgerF), { recursive: true });
+    fs.writeFileSync(ledgerF, JSON.stringify(ledger, null, 1) + "\n");
+  };
+  const due = day.filter((x) => x.status === "made" && x.time <= now.time);
+  if (!live) {
+    for (const e of due) {
+      // 연습 모드: 게시하지 않고 기록만. 게시물 id·사람 정보는 없다
+      Object.assign(e, { status: "posted", practice: true, posted_at: new Date().toISOString() });
+      ledger.push({ date: now.date, slot: e.slot, data_file: e.data_file, release: e.release, practice: true });
+      log(`연습 모드 기록: ${e.data_file}`);
+    }
+    return save();
   }
-  writeDay(now.date, day);
-  fs.mkdirSync(path.dirname(ledgerF), { recursive: true });
-  fs.writeFileSync(ledgerF, JSON.stringify(ledger, null, 1) + "\n");
+
+  const { buildCaption, publishReel, assetUrls } = await import("./instagram.mjs");
+  const token = process.env.INSTAGRAM_ACCESS_TOKEN, igUserId = process.env.INSTAGRAM_USER_ID;
+  if (!token || !igUserId) { console.error("[run] INSTAGRAM_ACCESS_TOKEN·INSTAGRAM_USER_ID 없음 — 게시하지 않음"); process.exit(1); }
+  const repo = process.env.GITHUB_REPOSITORY || "otongtae-art/cruise-allimi-video";
+  const realPost = (l) => !l.practice && (l.ig_media_id || l.ig_container);
+  let failed = 0;
+  for (const e of due) {
+    if (ledger.some((l) => realPost(l) && l.data_file === e.data_file)) {
+      Object.assign(e, { status: "posted", note: "이미 게시한 편(ledger) — 다시 올리지 않음" });
+      log(`건너뜀(이미 게시): ${e.data_file}`);
+      continue;
+    }
+    if (ledger.filter((l) => realPost(l) && l.date === now.date).length >= PUBLISH_MAX_PER_DAY && !e.ig_container) {
+      Object.assign(e, { status: "held", note: `하루 최대 ${PUBLISH_MAX_PER_DAY}편: 오늘 이미 게시함` });
+      log(`보류(하루 ${PUBLISH_MAX_PER_DAY}편): ${e.data_file}`);
+      continue;
+    }
+    if (!["pass", "skipped"].includes(e.verifier ?? "skipped")) {
+      Object.assign(e, { status: "held", note: `검사기 판정 ${e.verifier} — 게시 안 함` });
+      continue;
+    }
+    const data = readJson(path.join(ROOT, e.data_file), null);
+    const { caption, problems } = data ? buildCaption(data) : { problems: ["정보 파일을 읽을 수 없음"] };
+    if (problems.length) {
+      failed++;
+      Object.assign(e, { status: "held", note: `캡션 검사: ${problems.join("; ").slice(0, 200)}` });
+      console.error(`[run] 보류(캡션): ${e.data_file} — ${e.note}`);
+      save();
+      continue;
+    }
+    let names = [];
+    try { names = execFileSync("gh", ["release", "view", e.release, "--json", "assets", "--jq", ".assets[].name"], { cwd: ROOT, encoding: "utf8" }).split("\n").filter(Boolean); } catch {}
+    const { videoUrl, coverUrl } = assetUrls(repo, e.release, names);
+    if (!videoUrl) {
+      failed++;
+      Object.assign(e, { status: "held", note: `릴리스 ${e.release} 에 릴스 영상(-reels.mp4) 없음` });
+      save();
+      continue;
+    }
+    e.publish_attempts = (e.publish_attempts || 0) + 1;
+    try {
+      const r = await publishReel({ token, igUserId, videoUrl, coverUrl, caption, resume: { container: e.ig_container },
+        onContainer: (c) => { e.ig_container = c; save(); } });
+      const at = new Date().toISOString();
+      Object.assign(e, { status: "posted", practice: false, posted_at: at, ig_media_id: r.media_id });
+      delete e.note;
+      ledger.push({ date: now.date, slot: e.slot, data_file: e.data_file, release: e.release, practice: false,
+        ig_media_id: r.media_id, ...(r.media_id ? {} : { ig_container: r.container }), posted_at: at });
+      log(`게시함: ${e.data_file} → 게시물 ${r.media_id || "(지난 실행에서 게시됨)"}`);
+    } catch (err) {
+      failed++;
+      const msg = String(err.message).split("\n")[0].slice(0, 200);
+      if (e.publish_attempts >= PUBLISH_MAX_ATTEMPTS) Object.assign(e, { status: "publish_failed", note: `게시 실패 ${e.publish_attempts}번 — 멈춤: ${msg}` });
+      else e.note = `게시 실패 ${e.publish_attempts}번째(다음 실행에서 다시): ${msg}`;
+      console.error(`[run] ${e.note}`);
+    }
+    save();
+  }
+  save();
+  if (failed) process.exit(1);
 }
 
 const steps = { make, release, publish };
 if (!steps[step]) { console.error("사용: node cloud/run.mjs make|release|publish"); process.exit(2); }
-steps[step]();
+await steps[step]();

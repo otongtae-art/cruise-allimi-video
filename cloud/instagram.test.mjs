@@ -1,0 +1,103 @@
+// node --test cloud/instagram.test.mjs — 가짜 Meta 로만 돈다(실제 게시 없음)
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { apiBase, assetUrls, buildCaption, checkCaption, publishReel, BRAND_TAG, COMMENT_CTA } from "./instagram.mjs";
+
+const EP_F = JSON.parse(readFileSync(new URL("../data/pick-diamond-princess-japan-2027-07.json", import.meta.url), "utf8"));
+const base = () => ({
+  ship: "다이아몬드 프린세스",
+  posts: {
+    instagram_first_line: "다이아몬드 프린세스 2027년 7월 2일 요코하마 출발 9박, 1인 US$1,249부터",
+    instagram_caption: "하코다테·니가타·부산·나가사키·가고시마를 도는 9박. 2인 1실 1인 US$1,249부터(세금 포함, 팁 별도).",
+    instagram_hashtags: ["크루즈", "#크루즈여행", "일본크루즈", "프린세스크루즈", "가족여행", "#크루즈알리미"],
+  },
+});
+
+test("캡션: 사실 첫 줄 → 본문 → '정리본' 안내 → 해시태그 5개(마지막 #크루즈알리미)", () => {
+  const { caption, hashtags, problems } = buildCaption(base());
+  assert.deepEqual(problems, []);
+  const lines = caption.split("\n");
+  assert.match(lines[0], /^다이아몬드 프린세스 2027년/);
+  assert.ok(caption.includes(COMMENT_CTA));
+  assert.equal(hashtags.length, 5);
+  assert.equal(hashtags.at(-1), BRAND_TAG);
+  assert.equal(lines.at(-1), hashtags.join(" "));
+});
+
+test("ep-f 실제 정보 파일로 만든 캡션이 검사를 통과한다", () => {
+  const { problems, caption } = buildCaption(EP_F);
+  assert.deepEqual(problems, [], caption);
+});
+
+test("첫 줄에 사실이 없으면, 금지 문구가 있으면, 근거 없는 센 말이면 게시하지 않는다", () => {
+  const d = base();
+  d.posts.instagram_first_line = "부모님 모시고 첫 크루즈 알아보는 분";
+  assert.ok(buildCaption(d).problems.some((p) => p.includes("첫 줄")));
+  const d2 = base();
+  d2.posts.instagram_caption += " 요금은 방마다 달라요.";
+  assert.ok(buildCaption(d2).problems.some((p) => p.includes("금지 문구")));
+  assert.ok(checkCaption("이 일정, 역대급 최저가예요", {}).some((p) => p.includes("근거 없음")));
+  assert.ok(checkCaption("자세히는 https://x.com", {}).length);
+  assert.ok(checkCaption("DM으로 보내 드려요", {}).length);
+});
+
+test("제휴 편은 [광고] 줄이 맨 위", () => {
+  const d = { ...base(), affiliate: { url: "https://partner.example/x" } };
+  assert.match(buildCaption(d).caption, /^\[광고\]/);
+});
+
+test("토큰 앞글자로 주소를 고른다(EAA → facebook, IG → instagram)", () => {
+  assert.equal(apiBase("EAAxyz"), "https://graph.facebook.com/v27.0");
+  assert.equal(apiBase("IGAAxyz"), "https://graph.instagram.com/v27.0");
+});
+
+test("릴리스 자산 → 공개 주소(-reels.mp4, reels-cover.jpg)", () => {
+  const u = assetUrls("o/r", "cruise-2026-12-10-morning-r1-1", ["x.mp4", "x-reels.mp4", "reels-cover.jpg", "01.jpg"]);
+  assert.equal(u.videoUrl, "https://github.com/o/r/releases/download/cruise-2026-12-10-morning-r1-1/x-reels.mp4");
+  assert.ok(u.coverUrl.endsWith("/reels-cover.jpg"));
+  assert.equal(assetUrls("o/r", "t", ["x.mp4"]).videoUrl, null);
+});
+
+function fakeMeta(statuses) {
+  const calls = [];
+  let n = 0;
+  const fn = async (url, init = {}) => {
+    calls.push({ url, method: init.method, body: init.body ? Object.fromEntries(init.body) : null });
+    let body = {};
+    if (init.method === "POST" && url.endsWith("/media")) body = { id: "C1" };
+    else if (init.method === "POST" && url.endsWith("/media_publish")) body = { id: "M9" };
+    else if (init.method === "GET") body = { status_code: statuses[Math.min(n++, statuses.length - 1)] };
+    return { ok: true, status: 200, json: async () => body };
+  };
+  fn.calls = calls;
+  return fn;
+}
+
+test("게시: 컨테이너(REELS·share_to_feed) → FINISHED 기다림 → media_publish. 토큰은 POST 본문으로만", async () => {
+  const f = fakeMeta(["IN_PROGRESS", "FINISHED"]);
+  const seen = [];
+  const r = await publishReel({ fetchFn: f, token: "EAAtok", igUserId: "178", videoUrl: "https://v/x-reels.mp4", coverUrl: "https://v/c.jpg", caption: "캡션", onContainer: (c) => seen.push(c), sleepFn: async () => {} });
+  assert.deepEqual(r, { media_id: "M9", container: "C1" });
+  assert.deepEqual(seen, ["C1"]);
+  const create = f.calls[0];
+  assert.equal(create.url, "https://graph.facebook.com/v27.0/178/media");
+  assert.equal(create.body.media_type, "REELS");
+  assert.equal(create.body.share_to_feed, "true");
+  assert.equal(create.body.cover_url, "https://v/c.jpg");
+  assert.ok(f.calls.filter((c) => c.method === "POST").every((c) => !c.url.includes("access_token")));
+  assert.equal(f.calls.at(-1).url, "https://graph.facebook.com/v27.0/178/media_publish");
+});
+
+test("지난 실행의 컨테이너가 이미 PUBLISHED 면 다시 올리지 않는다", async () => {
+  const f = fakeMeta(["PUBLISHED"]);
+  const r = await publishReel({ fetchFn: f, token: "IGAAtok", igUserId: "178", videoUrl: "u", caption: "c", resume: { container: "C0" }, sleepFn: async () => {} });
+  assert.equal(r.already, true);
+  assert.equal(f.calls.filter((c) => c.method === "POST").length, 0);
+});
+
+test("컨테이너 ERROR 면 실패로 끝난다(오류 메시지에 토큰 없음)", async () => {
+  const f = fakeMeta(["ERROR"]);
+  await assert.rejects(publishReel({ fetchFn: f, token: "IGAAsecret", igUserId: "1", videoUrl: "u", caption: "c", sleepFn: async () => {} }),
+    (e) => /ERROR/.test(e.message) && !e.message.includes("IGAAsecret"));
+});

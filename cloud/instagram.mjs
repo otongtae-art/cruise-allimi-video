@@ -1,0 +1,135 @@
+// 인스타 릴스 실제 게시(2026-12-09, 대표 승인 — 인스타 세션 작성). cloud/run.mjs publish() 가 CRUISE_PUBLISH=1 일 때 부른다.
+// 순서: 캡션 만들기·검사 → POST /{ig}/media (REELS, video_url, caption, share_to_feed) → 상태 FINISHED 까지 기다림 → POST /{ig}/media_publish
+// 토큰 두 가지: EAA(페이스북 로그인) → graph.facebook.com, IG…(인스타 로그인) → graph.instagram.com. 토큰은 POST 본문으로만 보내고 찍지 않는다.
+// 안전장치(run.mjs publish 쪽): 하루 1편, gate 통과(made)만, 같은 편 두 번 금지(ledger), 실패 3번(처음 + 재시도 2) 뒤 멈춤.
+// 남기는 것: 게시물 id 만(queue ledger). 사람 정보는 받지도 남기지도 않는다.
+import { BANNED, HYPE, EVIDENCE } from "../kit/gate.mjs";
+
+export const API_VERSION = "v27.0";
+export const BRAND_TAG = "#크루즈알리미";
+// 영상 끝 안내와 같은 말. 자동 DM 이 켜지기 전이라 "메시지로 자동으로 가요" 같은 약속은 하지 않는다
+export const COMMENT_CTA = "정리본은 댓글에 '정리본'이라고 남겨 주세요.";
+export const AFFILIATE_LINE = "[광고] 제휴 링크가 있으며, 이를 통해 예약하면 크루즈알리미가 수수료를 받습니다.";
+const CAPTION_MAX = 2200;
+const TAG_MIN = 3, TAG_MAX = 5;
+
+export const apiBase = (token) => `https://graph.${String(token).startsWith("EAA") ? "facebook" : "instagram"}.com/${API_VERSION}`;
+
+// 첫 줄 구체적 사실: 숫자, 또는 이 편의 배·선사·항구 이름
+export function hasFact(line, data = {}) {
+  if (/\d/.test(line)) return true;
+  const names = [data.ship, data.line, data.embark_port, data.disembark_port].filter(Boolean).map(String);
+  return names.some((n) => n && line.includes(n));
+}
+
+const normTag = (t) => {
+  const s = String(t || "").trim().replace(/^#+/, "").replace(/\s+/g, "");
+  return s ? `#${s}` : null;
+};
+
+// 편 data → 캡션. 반환 { caption, problems[] } — problems 가 있으면 게시하지 않는다
+export function buildCaption(data) {
+  const p = data.posts || {};
+  const problems = [];
+  const first = String(p.instagram_first_line || "").trim();
+  const body = String(p.instagram_caption || "").trim();
+  if (!first) problems.push("posts.instagram_first_line 없음");
+  else if (!hasFact(first, data)) problems.push("첫 줄에 구체적 사실(배·날짜·항구·금액) 없음");
+  if (!body) problems.push("posts.instagram_caption 없음");
+
+  const tags = [];
+  for (const t of [].concat(p.instagram_hashtags || [])) {
+    const n = normTag(t);
+    if (n && n !== BRAND_TAG && !tags.includes(n)) tags.push(n);
+  }
+  const hashtags = [...tags.slice(0, TAG_MAX - 1), BRAND_TAG];
+  if (hashtags.length < TAG_MIN) problems.push(`해시태그 ${hashtags.length}개(${TAG_MIN}~${TAG_MAX}개 필요)`);
+
+  const lines = [];
+  if (data.affiliate?.url) lines.push(AFFILIATE_LINE);
+  lines.push(first, "", body, "", COMMENT_CTA, "", hashtags.join(" "));
+  const caption = lines.join("\n");
+
+  problems.push(...checkCaption(caption, data));
+  return { caption, hashtags, problems };
+}
+
+// gate 와 같은 금지 문구(4장)·센 훅(4-1장, 근거 없으면 금지)·링크·길이
+export function checkCaption(caption, data = {}) {
+  const problems = [];
+  for (const b of BANNED) if (caption.includes(b)) problems.push(`금지 문구 '${b}'`);
+  const ev = [].concat(data.video?.hook_evidence || []);
+  for (const [re, kind] of HYPE) {
+    if (!re.test(caption)) continue;
+    const ok = ev.some((e) => e && e.kind === kind && EVIDENCE[kind]?.(e));
+    if (!ok) problems.push(`센 말(${kind}) 근거 없음`);
+  }
+  if (/https?:\/\/|www\./i.test(caption)) problems.push("캡션에 링크(인스타 캡션 링크는 눌리지 않음)");
+  if (/DM\s*으로|보내\s*드(려|릴)/.test(caption)) problems.push("DM 약속 문구");
+  if (caption.length > CAPTION_MAX) problems.push(`캡션 ${caption.length}자(최대 ${CAPTION_MAX})`);
+  return problems;
+}
+
+// ─── Meta 호출 ───
+async function call(fetchFn, method, url, params) {
+  const body = new URLSearchParams(params);
+  const res = method === "GET"
+    ? await fetchFn(`${url}?${body}`, { method })
+    : await fetchFn(url, { method, body, headers: { "content-type": "application/x-www-form-urlencoded" } });
+  let j = {};
+  try { j = await res.json(); } catch {}
+  if (!res.ok || j.error) {
+    const e = j.error || {};
+    const err = new Error(`Meta 오류 ${e.code ?? res.status}: ${String(e.message || "응답 없음").replace(/access_token=[^&\s]+/g, "access_token=***").slice(0, 200)}`);
+    err.code = e.code;
+    throw err;
+  }
+  return j;
+}
+
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+// 컨테이너 상태: FINISHED 면 끝, ERROR/EXPIRED 면 실패, IN_PROGRESS 면 기다림
+export async function waitFinished({ fetchFn, base, token, container, tries = 40, everyMs = 10000, sleepFn = sleep }) {
+  for (let i = 0; i < tries; i++) {
+    const s = await call(fetchFn, "GET", `${base}/${container}`, { fields: "status_code,status", access_token: token });
+    if (s.status_code === "FINISHED" || s.status_code === "PUBLISHED") return s.status_code;
+    if (s.status_code === "ERROR" || s.status_code === "EXPIRED") throw new Error(`컨테이너 ${s.status_code}: ${String(s.status || "").slice(0, 120)}`);
+    await sleepFn(everyMs);
+  }
+  throw new Error("컨테이너 처리 시간 초과(다음 실행에서 이어 봄)");
+}
+
+// 릴스 1편 게시. resume.container 가 있으면(지난 실행이 만든 것) 그것부터 확인한다.
+// onContainer(id) 는 컨테이너 id 를 바로 기록하라고 부른다(재시도 때 같은 영상을 두 번 올리지 않게).
+// 반환 { media_id, container }
+export async function publishReel({ fetchFn = fetch, token, igUserId, videoUrl, coverUrl, caption, resume = {}, onContainer = () => {}, sleepFn }) {
+  if (!token || !igUserId) throw new Error("INSTAGRAM_ACCESS_TOKEN·INSTAGRAM_USER_ID 없음");
+  const base = apiBase(token);
+  let container = resume.container || null;
+  if (container) {
+    try {
+      const st = await waitFinished({ fetchFn, base, token, container, tries: 1, everyMs: 0, sleepFn });
+      if (st === "PUBLISHED") return { media_id: null, container, already: true };
+    } catch { container = null; } // 만료·오류·아직 처리 중 → 새로 만든다
+  }
+  if (!container) {
+    const params = { media_type: "REELS", video_url: videoUrl, caption, share_to_feed: "true", access_token: token };
+    if (coverUrl) params.cover_url = coverUrl;
+    container = (await call(fetchFn, "POST", `${base}/${igUserId}/media`, params)).id;
+    if (!container) throw new Error("컨테이너 id 없음");
+    onContainer(container);
+  }
+  await waitFinished({ fetchFn, base, token, container, sleepFn });
+  const pub = await call(fetchFn, "POST", `${base}/${igUserId}/media_publish`, { creation_id: container, access_token: token });
+  if (!pub.id) throw new Error("게시물 id 없음");
+  return { media_id: pub.id, container };
+}
+
+// 릴리스 자산 이름 → 공개 내려받기 주소(공개 저장소)
+export function assetUrls(repo, tag, names) {
+  const reel = names.find((n) => /-reels\.mp4$/.test(n));
+  const cover = names.find((n) => n === "reels-cover.jpg");
+  const u = (n) => `https://github.com/${repo}/releases/download/${encodeURIComponent(tag)}/${encodeURIComponent(n)}`;
+  return { videoUrl: reel ? u(reel) : null, coverUrl: cover ? u(cover) : null };
+}
