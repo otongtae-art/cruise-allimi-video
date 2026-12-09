@@ -5,6 +5,7 @@
 //  3) 요금 꼬리표 형식("US$…부터 · 2인 1실 1인 · 세금·팁 별도") + "최저가"가 어디에도 없음(요금 원문 칸 cabin·basis 는 제외)
 //  4) 원화 환산을 말하면 환율·기준일이 화면 글자에 있음
 //  5) 출처마다 https 주소·확인 날짜, 사실·장면이 가리키는 출처가 실제로 있음
+//  7) 나라별 항구 수 문구("일본 항구 5곳")가 일정과 맞음  8) 배 이름을 다루는 편에 다른 배가 알아보이는 자료화면 없음
 //  6) 길이 30~40초, 말 속도 7.5~9.0자/초(대본 글자 수, 띄어쓰기 포함 ÷ 목소리 길이. 2026-12-09 대장 결정 — 받아 적기 대조 통과가 속도보다 먼저)
 // 사용: node kit/gate.mjs <data.json> <편 폴더 이름>   → episodes/<편>/out/gate.json, 실패면 exit 1
 import { readFileSync, writeFileSync, existsSync } from "node:fs";
@@ -21,6 +22,20 @@ export const BANNED = [
   "마다 달라요", "다를 수 있어요", "상황에 따라", "참고하세요",
 ];
 
+// 기항지 나라(검사 7). 새 항구가 나오면 여기에 더한다
+export const PORT_COUNTRY = {
+  부산: "한국", 인천: "한국", 제주: "한국", 속초: "한국", 여수: "한국",
+  요코하마: "일본", 도쿄: "일본", 하코다테: "일본", 니가타: "일본", 나가사키: "일본", 가고시마: "일본", 오사카: "일본", 오타루: "일본",
+  사카이미나토: "일본", 가나자와: "일본", 후쿠오카: "일본", 고베: "일본", 시미즈: "일본", 오키나와: "일본", 나하: "일본", 아오모리: "일본", 마이즈루: "일본",
+  상하이: "중국", 톈진: "중국", 칭다오: "중국", 지룽: "대만", 블라디보스토크: "러시아",
+};
+// 배가 알아보이는 자료화면(검사 8). 값 = 그 배 이름(모르면 ""). 2026-12-09 화면을 직접 보고 정함.
+// 이 목록에 없는 클립(바다·항적·갑판·항구·도시)은 배가 특정되지 않는다.
+export const SHIP_CLIPS = {
+  "anthem-docked.mp4": "앤썸 오브 더 시즈", "msc-splendida-sea.mp4": "MSC 스플렌디다", "ship-blue-day.mp4": "유토피아 오브 더 시즈",
+  "ship-cloudy.mp4": "", "ship-open-sea.mp4": "", "ship-sunrise-harbor.mp4": "", "ship-dusk-lit.mp4": "",
+  "ship-aerial-dock.mp4": "", "ship-pool-mountain.mp4": "",
+};
 const flat = (v) => (v == null ? [] : Array.isArray(v) ? v.flatMap(flat) : typeof v === "object" ? Object.values(v).flatMap(flat) : [String(v)]);
 
 export function gate(data, manifest, voDurations) {
@@ -31,7 +46,7 @@ export function gate(data, manifest, voDurations) {
     ...(manifest?.beats || []).flatMap((b) => b.texts || []),
     ...flat(v.headline), v.end_line, card.cover_kicker, card.cover_title, card.cover_sub, card.last_line,
     ...(v.scenes || []).flatMap((s) => [s.title, s.sub, s.note, s.big, s.big_sub, s.q, s.a, s.alert?.line, s.alert?.sub]),
-    ...(data.allimi?.rows || []).flatMap((r) => [r.k, r.v, r.s]),
+    ...(data.allimi?.rows || []).flatMap((r) => [r.k, r.v, ...[].concat(r.s || [])]),
   ].filter(Boolean).map(String);
   const posts = flat(data.posts);
   const all = [...speech, ...screen, ...posts];
@@ -73,6 +88,24 @@ export function gate(data, manifest, voDurations) {
   const voSec = (voDurations || []).reduce((a, b) => a + b, 0);
   const rate = voSec ? +(chars / voSec).toFixed(2) : null;
   if (!(rate >= LIMITS.rateMin && rate <= LIMITS.rateMax)) fails.push(`말 속도 ${rate}자/초(${LIMITS.rateMin}~${LIMITS.rateMax})`);
+  // 7) 나라 검사: "일본 항구 5곳"처럼 나라+항구 수를 말하면 일정의 기항지(출발·도착 항구·바다 위 제외) 나라별 수와 맞아야 한다
+  //    (2026-12-09 ep-f: 부산이 들어간 5곳을 "일본 항구 5곳"이라고 씀)
+  const it = data.itinerary || [];
+  const ends = new Set([data.embark_port, data.disembark_port, it[0]?.port, it.at(-1)?.port].filter(Boolean));
+  const calls = [...new Set(it.map((x) => x.port).filter((p) => p && p !== "바다 위" && !ends.has(p)))];
+  const unknown = calls.filter((p) => !PORT_COUNTRY[p]);
+  if (unknown.length) fails.push(`나라를 모르는 항구(kit/gate.mjs PORT_COUNTRY 에 추가): ${unknown.join(", ")}`);
+  const byCountry = {};
+  for (const p of calls) if (PORT_COUNTRY[p]) byCountry[PORT_COUNTRY[p]] = (byCountry[PORT_COUNTRY[p]] || 0) + 1;
+  for (const t of all) for (const m of t.matchAll(/(일본|한국|중국|대만)\s*(?:항구|기항지)\s*(\d+)\s*곳/g)) {
+    if ((byCountry[m[1]] || 0) !== +m[2]) fails.push(`나라별 항구 수가 일정과 다름: '${m[0]}' (일정: ${JSON.stringify(byCountry)})`);
+  }
+  // 8) 배 이름을 다루는 편에 다른 배가 알아보이는 자료화면을 쓰지 않는다(그 배로 오해함, 콘텐츠 기준 1장 '사실').
+  //    그 배 자체의 영상이 아니면 바다·항적·항구처럼 배가 특정되지 않는 장면만 쓴다.
+  if (data.ship) {
+    const used = new Set([...(manifest?.stock?.clips || []), v.stock?.clip, ...(v.scenes || []).flatMap((s) => [s.clip, ...(s.broll || [])])].filter(Boolean).map((c) => c.split("/").pop()));
+    for (const c of used) if (c in SHIP_CLIPS && SHIP_CLIPS[c] !== data.ship) fails.push(`다른 배가 알아보이는 자료화면: ${c}${SHIP_CLIPS[c] ? `(${SHIP_CLIPS[c]})` : ""} — 이 편의 배는 ${data.ship}`);
+  }
   return { pass: !fails.length, fails, measured: { duration_s: dur, chars, voice_s: +voSec.toFixed(2), rate, facts: nFacts }, limits: LIMITS };
 }
 

@@ -128,7 +128,8 @@ export const GFX_CSS = `
 // 돌려주는 것: html, anim(차례로 나타날 요소 수와 종류) — kit 이 움직임을, cards 가 정지 화면을 만든다
 export function gfxHtml(g, id, base = 768) {
   let body = "", extra = {};
-  const note = g.note ? `<div class="g-note r">${hl(g.note)}</div>` : "";
+  // 메모는 " · " 마디마다 한 줄씩(환율 "1달러 1,317.3원" 같은 값이 줄 사이에서 갈리지 않게, 2026-12-09)
+  const note = g.note ? `<div class="g-note r">${String(g.note).split(" · ").map((x) => `<span style="display:block">${hl(x)}</span>`).join("")}</div>` : "";
   switch (g.type) {
     case "table": {
       const n = (g.columns || g.rows[0]).length;
@@ -187,7 +188,7 @@ export function gfxHtml(g, id, base = 768) {
     }
     case "allimi":
       // rows: [{k, v, s?, who?}] — 칸 이름은 데이터가 아니라 컨셉 고정(배·언제·어디서 출발·며칠·얼마부터·이런 분께)
-      body = `<div class="g-al"><div class="g-alh r">${bell(28)}<span>${esc(g.head || "크루즈알리미 카드")}</span>${g.kind ? `<span class="k">${esc(g.kind)}</span>` : ""}</div>${g.rows.map((r) => `<div class="g-alr r${r.who ? " who" : ""}"><div class="l">${esc(r.k)}</div><div class="v">${hl(r.v)}${r.s ? `<small>${esc(r.s)}</small>` : ""}</div></div>`).join("")}</div>`;
+      body = `<div class="g-al"><div class="g-alh r">${bell(28)}<span>${esc(g.head || "크루즈알리미 카드")}</span>${g.kind ? `<span class="k">${esc(g.kind)}</span>` : ""}</div>${g.rows.map((r) => `<div class="g-alr r${r.who ? " who" : ""}"><div class="l">${esc(r.k)}</div><div class="v">${hl(r.v)}${[].concat(r.s || []).map((t) => `<small>${String(t).split(" · ").map((x) => `<span style="white-space:nowrap">${esc(x)}</span>`).join(" · ")}</small>`).join("")}</div></div>`).join("")}</div>`;
       break;
     default:
       throw new Error(`모르는 그래픽 종류: ${g.type}`);

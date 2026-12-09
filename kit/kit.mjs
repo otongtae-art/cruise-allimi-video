@@ -275,7 +275,7 @@ function alertHookHtml(b) {
   #root{position:absolute;inset:0;background:#000;font-family:"Noto Sans KR",sans-serif;overflow:hidden;color:#fff}
   #${id}-frame{position:absolute;inset:0;overflow:hidden}
   #${id}-shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(4,20,28,.62) 0%,rgba(4,20,28,.3) 45%,rgba(4,20,28,.5) 100%)}
-  #${id}-nt{position:absolute;left:${SAFE.l}px;top:${SAFE.t + 20}px;width:${COL}px;background:rgba(248,250,252,.96);color:${C.ink};border-radius:36px;padding:22px 28px 26px;box-shadow:0 18px 50px rgba(0,0,0,.45);display:flex;flex-direction:column;gap:12px}
+  #${id}-nt{position:absolute;left:${SAFE.l}px;top:${SAFE.t + 104}px;width:${COL}px;background:rgba(248,250,252,.96);color:${C.ink};border-radius:36px;padding:22px 28px 26px;box-shadow:0 18px 50px rgba(0,0,0,.45);display:flex;flex-direction:column;gap:12px}
   #${id}-nt .top{display:flex;align-items:center;gap:14px;font-size:32px;font-weight:800;color:#3c4a52;background:rgba(248,250,252,.96)}
   #${id}-nt .ap{display:flex;width:56px;height:56px;border-radius:13px;overflow:hidden;flex:none}
   #${id}-nt .now{margin-left:auto;font-weight:600;color:#6b7a82}
@@ -283,7 +283,7 @@ function alertHookHtml(b) {
   #${id}-nt .kd .bell{width:34px;height:34px}
   #${id}-nt .ln{font-size:${lineSize}px;font-weight:900;letter-spacing:-1.5px;line-height:1.22;word-break:keep-all;text-wrap:balance;background:rgba(248,250,252,.96)}
   #${id}-nt .sb{font-size:36px;font-weight:700;color:#3c4a52;line-height:1.3;background:rgba(248,250,252,.96)}
-  #${id}-key{position:absolute;left:${SAFE.l}px;width:${COL}px;top:${SAFE.t + 520}px;display:flex;justify-content:center}
+  #${id}-key{position:absolute;left:${SAFE.l}px;width:${COL}px;top:${SAFE.t + 580}px;display:flex;justify-content:center}
   .${id}-kl{font-size:${keySize}px;font-weight:900;letter-spacing:-${Math.round(keySize * 0.045)}px;color:${b.keyColor || C.yellow};white-space:nowrap;line-height:1.06;
     -webkit-text-stroke:${Math.round(keySize * 0.075)}px #000;paint-order:stroke fill;text-shadow:0 ${Math.round(keySize * 0.06)}px 0 rgba(0,0,0,.4)}
   .${id}-kl .ch{display:inline-block}`;
@@ -293,8 +293,8 @@ function alertHookHtml(b) {
     <div id="${id}-nt">
       <div class="top"><span class="ap">${mark(56)}</span><span>${BRAND.name}</span><span class="now">지금</span></div>
       <div class="kd">${bell(34, C.ink)}<span>${esc(a.kind)}</span></div>
-      <div class="ln">${esc(a.line)}</div>${a.sub ? `
-      <div class="sb">${esc(a.sub)}</div>` : ""}
+      <div class="ln">${keepDot(a.line)}</div>${a.sub ? `
+      <div class="sb">${keepDot(a.sub)}</div>` : ""}
     </div>${b.key ? `
     <div id="${id}-key"><div class="${id}-kl">${chars(b.key)}</div></div>` : ""}`;
   const [s0, s1] = b.zoom || [1.14, 1.0];
@@ -382,6 +382,9 @@ const wrap = (id, css, body, js) => `<template>
 `;
 
 // ── 줄곧 떠 있는 브랜드 로고(왼쪽 위) + 마지막 마무리 카드
+// " · " 로 나뉜 마디는 한 줄 안에 둔다(이름·"2인 1실"이 줄 끝에서 갈리지 않게, 2026-12-09)
+// 알림 카드는 " · " 마디마다 한 줄씩 쓴다(줄 끝에 "·"가 남지 않게, 2026-12-09)
+const keepDot = (t) => String(t).split(" · ").map((x) => `<span style="display:block">${esc(x)}</span>`).join("");
 function brandHtml(total, endDur, endLine, ov = {}) {
   const endAt = +(total - endDur).toFixed(2);
   // 고정 제목(두 줄 띠): 훅 장면이 끝난 뒤부터 끝 화면 전까지. 크기는 각 줄이 본문 칸 폭(660)에 들어가는 만큼
