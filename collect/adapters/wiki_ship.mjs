@@ -20,7 +20,7 @@ export async function shipFacts(nameEn) {
   const url = `${API}?action=parse&page=${encodeURIComponent('MS_' + title)}&prop=wikitext&redirects=1&format=json&formatversion=2`;
   const tries = [url, url.replace('MS_', '')];
   for (const u of tries) {
-    const r = await get(u, { accept: 'application/json', minGapMs: 1000 });
+    const r = await get(u, { accept: 'application/json', minGapMs: 2000 });
     const j = JSON.parse(r.text);
     const wt = j.parse?.wikitext; if (!wt) continue;
     const page = 'https://en.wikipedia.org/wiki/' + encodeURIComponent(j.parse.title.replace(/ /g, '_'));

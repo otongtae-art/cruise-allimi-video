@@ -9,7 +9,7 @@
 #   Secrets: DATA_GO_KR_KEY   (선택) 공공데이터포털 인증키 — 부산시 크루즈 선석스케줄 API. 없으면 그 출처만 건너뜀
 name: cruise-collect
 on:
-  # 예약 실행은 대장 확인 뒤 켠다. 켤 때: 한국 시간 06:20 = UTC 21:20
+  # 하루 1회 예약 실행은 대표 확인 뒤 켠다(가격 기록이 날마다 쌓이려면 켜야 함). 켤 때: 한국 시간 06:20 = UTC 21:20
   # schedule:
   #   - cron: "20 21 * * *"
   workflow_dispatch:
@@ -31,12 +31,15 @@ jobs:
       TZ: Asia/Seoul
       # 공개 저장소·산출물: CruiseTMK·CruiseTimetables 등 복제 금지 약관 출처는 원문 인용 없이 주소·sha256 만
       COLLECT_PUBLIC: "1"
+      # 가격 기록(콘텐츠_기준 4-1 센 훅 근거). main 의 data/price-history 에 덧붙이기만 한다
+      COLLECT_HISTORY: ${{ github.workspace }}/data/price-history
     steps:
       - uses: actions/checkout@v5
         with:
           sparse-checkout: |
             collect
             cloud
+            data/price-history
       - uses: actions/setup-node@v5
         with: { node-version: 22 }
       - name: 지난 상태 가져오기(cruise-collect 브랜치)
@@ -77,3 +80,14 @@ jobs:
           git config user.name "cruise-allimi-bot" && git config user.email "noreply@github.com"
           git add -A && (git diff --cached --quiet || git commit -q -m "수집 상태 갱신 [skip ci]")
           for i in 1 2 3; do git pull --rebase -q origin cruise-collect 2>/dev/null || true; git push -q origin HEAD:cruise-collect && break; sleep 5; done
+      - name: 가격 기록 올리기(main data/price-history, 덧붙이기만)
+        if: success()
+        run: |
+          git add data/price-history
+          if git diff --cached --quiet; then echo "새 가격 기록 없음"; exit 0; fi
+          # append-only 검사: 지운 줄이 있으면 멈춘다
+          if git diff --cached --numstat | awk '$2 != 0 { bad=1 } END { exit !bad }'; then echo "지난 기록을 고친 흔적이 있어 멈춤"; exit 1; fi
+          node cloud/leakcheck.mjs data/price-history
+          git config user.name "cruise-allimi-bot" && git config user.email "noreply@github.com"
+          git commit -q -m "가격 기록 $(date +%F) [skip ci]"
+          for i in 1 2 3; do git pull --rebase -q origin main && git push -q origin HEAD:main && break; sleep 5; done

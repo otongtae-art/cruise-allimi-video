@@ -16,7 +16,7 @@ export async function run() {
   for (let page = 1; page <= 20; page++) {
     const url = `${API}?serviceKey=${encodeURIComponent(key)}&pageNo=${page}&numOfRows=100&resultType=json`;
     try {
-      const r = await get(url, { accept: 'application/json', minGapMs: 500 });
+      const r = await get(url, { accept: 'application/json', minGapMs: 2000 });
       const j = JSON.parse(r.text);
       const body = j.getCruiseBerthSchedule || j.response?.body || j.body || j;
       const raw = body.item || body.items?.item || body.items || [];

@@ -65,14 +65,14 @@ export async function robotsAllows(url) {
 
 /**
  * 페이지 하나 가져오기. 반환 {status, text, sha256, fetched_at, url}
- * opts.minGapMs: 같은 사이트 요청 간격(기본 1500ms, robots crawl-delay 가 더 크면 그것)
+ * opts.minGapMs: 같은 사이트 요청 간격(기본 2000ms, robots crawl-delay 가 더 크면 그것)
  * opts.rawDir: 원문 보관 폴더(없으면 보관 안 함)
  */
 export async function get(url, opts = {}) {
   const robots = await robotsAllows(url);
   if (!robots.ok) throw new Error('robots.txt 가 막은 주소: ' + redact(url));
   const host = new URL(url).host;
-  const gap = Math.max(opts.minGapMs ?? 1500, robots.delay * 1000);
+  const gap = Math.max(opts.minGapMs ?? 2000, robots.delay * 1000);
   const wait = (lastHit.get(host) || 0) + gap - Date.now();
   if (wait > 0) await sleep(wait);
   let lastErr;

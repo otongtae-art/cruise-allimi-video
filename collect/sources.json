@@ -87,6 +87,15 @@
       "robots": "-",
       "terms": "-",
       "use": "공식 일정·배 숫자. 확인일·recheck_due 를 그대로 둠"
+    },
+    {
+      "id": "korea-info",
+      "auto": true,
+      "name": "한국 사람 기준 정보: 인천 직항(위키백과 인천공항 취항지) + 환율(유럽중앙은행 기준, frankfurter.app)",
+      "method": "정적 HTML 1장 + 무료 JSON API 1번",
+      "robots": "위키 /wiki/ 일반 문서 허용, frankfurter robots.txt 없음(404)",
+      "terms": "위키 CC BY-SA 4.0(출처 표기), frankfurter 무료·키 없음",
+      "use": "추천 후보의 출발 항구 도시 직항 여부·시차·원화 대략 환산. 둘 다 \"참고\" 등급. 공식 대안(인천공항 운항정보 API·한국은행 ECOS)은 인증키 필요 → 대표 가입 뒤"
     }
   ]
 }

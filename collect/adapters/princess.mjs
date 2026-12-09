@@ -9,13 +9,23 @@
 //   → 1인, 2인 1실, 세금 포함, USD. 8칸이 다 찬다.
 // 필요한 것: playwright-core(설치형 패키지) + chromium. 없으면 이 출처를 건너뛴다(오류 아님, notes 에 남김).
 import { createRequire } from 'node:module';
+import crypto from 'node:crypto';
 import { robotsAllows } from '../lib/http.mjs';
 import { portKo, shipKo, KOREA_PORTS } from '../lib/names.mjs';
 
 const UA = process.env.COLLECT_UA || 'Mozilla/5.0 (compatible; cruise-info-collector/0.1; +robots-respecting)';
 const BASE = 'https://www.princess.com';
-// 한국 항구가 들어갈 만한 목록 페이지(여기 걸린 voyageCode 만 연다)
-export const LIST_PAGES = [BASE + '/en-us/cruise-destinations/japan-cruises', BASE + '/en-us/cruise-destinations/asia-cruises'];
+// 지역별 목록 페이지(여기 걸린 voyageCode 만 연다). 2026-12-07 대표 지시로 전 세계로 넓힘.
+// region 은 추천 후보를 지역별로 고를 때 쓴다. 주소는 2026-12-07 에 200 확인(northern-europe·southeast-asia 는 404 라 뺌)
+export const LIST_PAGES = [
+  { region: '일본', url: BASE + '/cruise-destinations/japan-cruises' },
+  { region: '동남아·아시아', url: BASE + '/cruise-destinations/asia-cruises' },
+  { region: '지중해', url: BASE + '/cruise-destinations/mediterranean-cruises' },
+  { region: '북유럽', url: BASE + '/cruise-destinations/scandinavia-cruises' },
+  { region: '알래스카', url: BASE + '/cruise-destinations/alaska-cruises' },
+  { region: '카리브', url: BASE + '/cruise-destinations/caribbean-cruises' },
+  { region: '호주', url: BASE + '/cruise-destinations/australia-cruises' },
+];
 export const SOURCE = {
   id: 'princess', name: 'Princess Cruises 공식(미국판) — 일정·요금', short: 'Princess Cruises 공식', url: BASE + '/en-us/cruise-destinations/japan-cruises',
   official_kind: 'cruise_line', tier: 'official',
@@ -64,11 +74,15 @@ export function parseDetail(txt, code, url) {
     itin.push({ day, date, port, port_en: m[2], arrive: a, depart: d });
   }
   const route = itin.map((x) => x.port).filter((p) => p !== '바다 위');
-  return { code, url, title, promo, depart_date: depart, arrive_date: arrive, nights, ship_en: shipEn, guests, cond_ok: condOk, fares, itinerary: itin, route };
+  // 매진 표시(공식 화면 "Oceanview Sold Out")와 프로모션 마감일(화면에 날짜가 적혀 있을 때만)
+  const soldOut = [...priceBlock.matchAll(/(Mini-Suite|Suite|Balcony|Oceanview|Interior) Sold Out/g)].map((m) => CABIN_KO[m[1]]);
+  const pe = t.match(/(?:offer ends|ends|book by|book now through|valid through|expires)s+(?:w+day,s*)?(w{3,9}) (d{1,2}),? (d{4})/i);
+  const promoEnds = pe && MON[pe[1].slice(0, 3)] ? `${pe[3]}-${pad(MON[pe[1].slice(0, 3)])}-${pad(pe[2])}` : null;
+  return { code, url, title, promo, sold_out: soldOut, promo_ends: promoEnds, depart_date: depart, arrive_date: arrive, nights, ship_en: shipEn, guests, cond_ok: condOk, fares, itinerary: itin, route };
 }
 
 /** 해석한 것 → 수집기 공통 일정 모양(ick 와 같은 칸) */
-export function toSailing(p, fetchedAt) {
+export function toSailing(p, fetchedAt, sha256 = null) {
   if (!p || !p.route.length) return null;
   const checked = fetchedAt.slice(0, 10);
   const complete = p.cond_ok && p.guests === 2;
@@ -80,20 +94,28 @@ export function toSailing(p, fetchedAt) {
     id: `princess-${p.code.toLowerCase()}-${p.depart_date}`, source_id: 'princess', src_id: 'princess', official_kind: 'cruise_line', page_url: p.url, official_url: p.url,
     line: 'Princess', ship, ship_en: p.ship_en, depart_date: p.depart_date, arrive_date: p.arrive_date, nights: p.nights,
     embark_port: p.route[0], disembark_port: p.route[p.route.length - 1], route: p.route,
-    itinerary: p.itinerary.map(({ date, port, arrive, depart }) => ({ date, port, arrive, depart })),
+    itinerary: p.itinerary.map(({ date, port, port_en, arrive, depart }) => ({ date, port, port_en, arrive, depart })),
     korea_ports: [...new Set(p.route.filter((x) => KOREA_PORTS.has(x)))], korea_departure: KOREA_PORTS.has(p.route[0]),
     fare: cheapest, fares, note: p.promo ? `선사 프로모션: ${p.promo}` : undefined,
-    quote: p.title, title: p.title, fetched_at: fetchedAt, voyage_code: p.code,
+    quote: p.title, title: p.title, fetched_at: fetchedAt, voyage_code: p.code, sha256,
+    promo: p.promo || null, promo_ends: p.promo_ends || null, sold_out_cabins: p.sold_out || [],
   };
 }
 
+/** 지난번에 저장한 일정에 바뀐 한국어 이름표를 다시 입힌다(배·항구) */
+export function renameStored(s) {
+  // 항구는 원래 영문(port_en)이 있을 때만 다시 바꾼다(없으면 그대로: 추측하지 않음)
+  const it = (s.itinerary || []).map((x) => (x.port_en ? { ...x, port: portName(x.port_en) } : x));
+  const route = it.some((x) => x.port_en) ? it.map((x) => x.port).filter((p) => p !== '바다 위') : s.route;
+  return { ...s, ship: shipKo(s.ship_en || s.ship), itinerary: it, route, embark_port: route[0], disembark_port: route[route.length - 1] };
+}
 async function loadChromium() {
   try { return (await import('playwright-core')).chromium; } catch { /* 저장소에 없으면 아래 */ }
   if (process.env.COLLECT_PLAYWRIGHT) { const req = createRequire(process.env.COLLECT_PLAYWRIGHT.replace(/[\\/]?$/, '/') + 'package.json'); return req('playwright-core').chromium; }
   return null;
 }
 
-export async function run({ today, horizonEnd, maxVoyages = 30, gapMs = 3000 }) {
+export async function run({ today, horizonEnd, perRegion = Number(process.env.PRINCESS_PER_REGION || 8), gapMs = 3000, watch = [] }) {
   const errors = []; const sailings = [];
   const chromium = await loadChromium();
   if (!chromium) return { sailings, errors, skipped: 'playwright-core 가 없어 건너뜀(npm i --no-save playwright-core && npx playwright-core install chromium)' };
@@ -115,24 +137,29 @@ export async function run({ today, horizonEnd, maxVoyages = 30, gapMs = 3000 }) 
     return txt;
   };
   try {
-    const codes = new Set();
-    for (const u of LIST_PAGES) {
+    const codes = new Map(); // voyageCode → 지역(처음 걸린 목록)
+    // 가격을 기록 중인 일정(추천 후보 등)은 목록에서 빠져도 날마다 다시 본다
+    for (const w of watch) if (w.code && !codes.has(w.code)) codes.set(w.code, w.region || null);
+    for (const { region, url: u } of LIST_PAGES) {
       if (blocked) break;
       try {
         await open(u, () => page.waitForTimeout(10000));
-        for (const h of await page.$$eval('a', (as) => as.map((a) => a.href))) { const m = h.match(/voyageCode=([A-Z0-9]+)/); if (m) codes.add(m[1]); }
+        let n = 0;
+        for (const h of await page.$$eval('a', (as) => as.map((a) => a.href))) {
+          const m = h.match(/voyageCode=([A-Z0-9]+)/); if (!m || codes.has(m[1]) || n >= perRegion) continue;
+          codes.set(m[1], region); n++;
+        }
       } catch (e) { errors.push(`${u}: ${e.message}`); }
     }
-    for (const code of [...codes].slice(0, maxVoyages)) {
+    for (const [code, region] of codes) {
       if (blocked) break;
       const url = `${BASE}/itinerary-details?voyageCode=${code}`;
       try {
         const txt = await open(url, async () => { await page.waitForSelector('text=Prices are an average', { timeout: 30000 }).catch(() => {}); await page.waitForTimeout(4000); });
-        const s = toSailing(parseDetail(txt, code, url), new Date().toISOString());
+        const s = toSailing(parseDetail(txt, code, url), new Date().toISOString(), crypto.createHash('sha256').update(txt).digest('hex'));
         if (!s) { unavailable.push(code); continue; } // 날짜·요금이 안 뜨는 일정(판매 끝 등)은 건너뜀
         if (s.depart_date < today || s.depart_date > horizonEnd) continue;
-        if (!s.korea_ports.length) continue; // 한국 항구가 없는 일정은 버린다
-        sailings.push(s);
+        sailings.push({ ...s, region }); // 한국 항구가 없어도 남긴다(전 세계 추천 후보). 한국 관련은 korea_ports·korea_departure 로 가린다
       } catch (e) { errors.push(`${code}: ${e.message}`); }
     }
     return { sailings, voyages: codes.size, unavailable, errors, blocked };

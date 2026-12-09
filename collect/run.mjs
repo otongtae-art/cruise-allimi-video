@@ -22,12 +22,17 @@ import * as repo from './adapters/repo_data.mjs';
 import * as ick from './adapters/ick.mjs';
 import { scrub, restricted } from './lib/scrub.mjs';
 import * as princess from './adapters/princess.mjs';
+import * as koreaInfo from './adapters/korea_info.mjs';
+import { buildRecs, recsMarkdown } from './lib/recs.mjs';
+import * as hist from './lib/history.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const args = process.argv.slice(2);
 const arg = (k, d) => { const i = args.indexOf(k); return i >= 0 ? args[i + 1] : d; };
 const OFFLINE = args.includes('--offline');
 const STATE = path.resolve(process.env.COLLECT_STATE || path.join(HERE, 'state'));
+// 가격 기록(append-only, 저장소 data/price-history). 클라우드에선 main 에 커밋
+const HIST = path.resolve(process.env.COLLECT_HISTORY || path.join(HERE, '..', 'data', 'price-history'));
 const OUT = path.resolve(process.env.COLLECT_OUT || path.join(HERE, 'out'));
 const TODAY = arg('--today', kToday());
 const HORIZON = arg('--horizon', `${Number(TODAY.slice(0, 4)) + 1}-12-31`); // 올해+내년 끝까지
@@ -46,7 +51,7 @@ const rawDir = process.env.COLLECT_RAW ? path.resolve(process.env.COLLECT_RAW, T
 // 상태 파일: sailings.json·deals.json = 어제 본 목록(비교 기준), auto-*.json = 마지막으로 자동 수집에 성공한 결과
 const prev = { sailings: rd('sailings.json', null), deals: rd('deals.json', []), news: rd('news-seen.json', []) };
 const errors = []; const notes = [];
-let autoSailings = rd('auto-sailings.json', []); let ickSailings = rd('auto-ick.json', []).map(ick.normalize); let princessSailings = rd('auto-princess.json', []); let autoDeals = rd('auto-deals.json', []); let calls = rd('calls.json', []); let news = [];
+let autoSailings = rd('auto-sailings.json', []); let ickSailings = rd('auto-ick.json', []).map(ick.normalize); let princessSailings = rd('auto-princess.json', []).map(princess.renameStored); let kInfo = rd('korea-info.json', null); let autoDeals = rd('auto-deals.json', []); let calls = rd('calls.json', []); let news = [];
 
 console.log(`[수집] ${TODAY} 시작 — 지평선 ${HORIZON}, 날짜 페이지 최대 ${MAX_PAGES}${OFFLINE ? ', 오프라인' : ''}`);
 if (!OFFLINE) {
@@ -69,7 +74,9 @@ if (!OFFLINE) {
   }
   if (on('princess')) {
     try {
-      const r = await princess.run({ today: TODAY, horizonEnd: HORIZON });
+      // 기록 중인 Princess 일정은 목록에서 빠져도 다시 본다(파일 이름: princess-<항차>-<출항일>.jsonl)
+      const watch = (fs.existsSync(HIST) ? fs.readdirSync(HIST) : []).map((f) => f.match(/^princess-([a-z0-9]+)-(\d{4}-\d{2}-\d{2})\.jsonl$/)).filter((m) => m && m[2] >= TODAY).map((m) => ({ code: m[1].toUpperCase(), region: princessSailings.find((x) => x.voyage_code === m[1].toUpperCase())?.region }));
+      const r = await princess.run({ today: TODAY, horizonEnd: HORIZON, watch });
       if (r.skipped) notes.push('Princess: ' + r.skipped);
       errors.push(...r.errors.map((e) => 'princess ' + e));
       if (r.blocked) notes.push('Princess 가 차단·봇 확인을 보여 이번 실행에서 뺌(우회 안 함). 지난 결과를 그대로 둠');
@@ -78,6 +85,13 @@ if (!OFFLINE) {
     } catch (e) { errors.push('princess ' + e.message); }
   }
   if (on('news')) { const r = await newsA.run({ rawDir }); news = r.news; errors.push(...r.errors.map((e) => 'news ' + e)); console.log(`[news] 관련 기사 ${news.length}`); }
+  if (on('korea-info')) {
+    const r = await koreaInfo.run({ rawDir }); errors.push(...r.errors.map((e) => 'korea-info ' + e));
+    // 둘 중 하나만 받아도 받은 것은 새로, 못 받은 것은 지난 값
+    kInfo = { direct: Object.keys(r.direct).length ? r.direct : kInfo?.direct || {}, wiki_checked_at: r.wiki_checked_at || kInfo?.wiki_checked_at || null, fx: r.fx || kInfo?.fx || null };
+    wr(STATE, 'korea-info.json', kInfo);
+    console.log(`[korea-info] 직항 확인 항구 ${Object.keys(kInfo.direct).length}, 환율 ${kInfo.fx ? kInfo.fx.date + ' 1달러 ' + kInfo.fx.per.USD + '원' : '없음'}`);
+  }
   if (on('busan-berth')) {
     const r = await busan.run(); if (r.skipped) notes.push('부산시 선석스케줄 API: ' + r.skipped);
     else { wr(STATE, 'busan-berth.json', r.berths); console.log(`[busan-berth] ${r.berths.length}`); }
@@ -125,7 +139,9 @@ for (const s of R.sailings) {
   const i = sailings.findIndex((x) => x.ship === s.ship && x.depart_date === s.depart_date && x.embark_port === s.embark_port);
   if (i < 0) { sailings.push(s); continue; }
   const agg = sailings[i];
-  sailings[i] = { ...s, nights: s.nights ?? agg.nights, arrive_date: s.arrive_date || agg.arrive_date, itinerary: agg.itinerary?.length ? agg.itinerary : s.itinerary, price: agg.price || null, fare_terms: agg.fare_terms, price_src: agg.price ? (agg.src_id || 'ctt') : undefined, also_seen: { src: 'ctt', url: agg.page_url } };
+  sailings[i] = { ...s, nights: s.nights ?? agg.nights, arrive_date: s.arrive_date || agg.arrive_date, itinerary: agg.itinerary?.length ? agg.itinerary : s.itinerary, price: agg.price || null, fare_terms: agg.fare_terms,
+    // 오늘 공식 화면에서 본 방 종류별 요금이 있으면 그것이 저장소 값보다 새것
+    fares: agg.fares?.length ? agg.fares : s.fares, fare: agg.fares?.length ? agg.fare : s.fare, voyage_code: agg.voyage_code || s.voyage_code, region: agg.region || s.region, price_src: agg.price ? (agg.src_id || 'ctt') : undefined, also_seen: { src: 'ctt', url: agg.page_url } };
 }
 
 // ---- 정보 파일 ------------------------------------------------------------------------
@@ -146,6 +162,16 @@ if (shipKo) {
 }
 for (const s of fresh.filter((x) => x.korea_departure).slice(0, 5)) save(B.buildNewSailing({ s, deal: deals.find((d) => d.depart_date === s.depart_date && d.embark_port === s.embark_port), checked: TODAY }));
 for (const d of newDeals.filter((x) => x.korea_departure).slice(0, 3)) save(B.buildNewSailing({ s: { ...d, ship_en: d.ship, korea_ports: [d.embark_port] }, deal: d, checked: TODAY }));
+
+// ---- 가격 기록: 공식·복제 허용 출처(Princess·ICK)의 오늘 시작가를 일정별로 덧붙인다 --------------------
+const H = hist.record({ sailings: official, dir: HIST, today: TODAY });
+console.log(`[가격 기록] 일정 ${H.keys.length}개, 새 줄 ${H.added} → ${path.relative(path.join(HERE, '..'), HIST)}`);
+const historyFor = (s) => { const raw = official.find((x) => x.ship === s.ship && x.depart_date === s.depart_date && x.nights === s.nights); return raw ? hist.evidenceFor(HIST, raw) : null; };
+
+// ---- 추천 후보(지역별, 가까운 시기, 사실이 다 찬 것) ----------------------------------------
+const recs = buildRecs({ sailings, repoShips: R.ships, info: kInfo, today: TODAY, historyFor });
+wr(OUT, `recs-${TODAY}.json`, recs); wr(OUT, `recs-${TODAY}.md`, recsMarkdown(recs));
+console.log(`[추천 후보] ${Object.entries(recs.regions).map(([k, v]) => k + ' ' + v.length).join(', ') || '없음'} (조건 맞는 일정 ${recs.total_candidates})`);
 
 // ---- 장부(ledger.csv): 정보 파일에 들어간 값 하나 = 한 줄 -------------------------------
 const ledgerRows = [['fact_id', 'data_file', 'field', 'value', 'unit', 'source_id', 'url', 'official_kind', 'quote', 'raw_sha256', 'fetched_at', 'checked_at', 'extractor', 'quote_found', 'prev_value', 'status', 'verifier']];
@@ -186,6 +212,7 @@ if (firstRun) L.push('> 첫 실행이라 "새 일정"은 비교 기준만 만들
 const sec = (title, arr) => { L.push(`## ${title} (${arr.length})`); arr.slice(0, 40).forEach((x) => L.push(`- ${x.text}${x.url ? ` — ${x.url}` : ''}`)); if (!arr.length) L.push('- 없음'); L.push(''); };
 sec('새 일정(한국 출발·기항)', today.new_sailings); sec('가격 변동(참고가)', today.price_changes); sec('새 특가', today.new_deals);
 sec('특가 가격 변동', today.deal_price_changes); sec('목록에서 사라진 일정', today.removed); sec('새 배·새 항로·한국 관련 뉴스', today.news);
+L.push('## 추천 후보'); for (const [k, v] of Object.entries(recs.regions)) for (const c of v) L.push(`- [${k}] ${c.alert_line} — ${c.ship} (${c.url})`); if (!Object.keys(recs.regions).length) L.push('- 없음'); L.push('');
 L.push('## 만든 정보 파일'); for (const f of today.info_files) L.push(`- ${f.type} ${f.title} — ${f.pass ? '기준 통과' : '기준 미달: ' + f.missing.join(', ')} (\`${f.file}\`)`); L.push('');
 if (errors.length) { L.push('## 오류'); errors.forEach((e) => L.push('- ' + e)); L.push(''); }
 if (notes.length) { L.push('## 참고'); notes.forEach((e) => L.push('- ' + e)); L.push(''); }
