@@ -10,9 +10,9 @@
 #            EXIM_KEY        (선택) 한국수출입은행 환율 오픈 API 인증키(무료 가입). 있으면 원화 환산을 수출입은행 매매기준율로 하고 data/price-history/_fx.jsonl 에 날마다 남김
 name: cruise-collect
 on:
-  # 하루 1회 예약 실행은 대표 확인 뒤 켠다(가격 기록이 날마다 쌓이려면 켜야 함). 켤 때: 한국 시간 06:20 = UTC 21:20
-  # schedule:
-  #   - cron: "20 21 * * *"
+  # 하루 1회 예약 실행 — 2026-12-09 대표 지시로 켬. 한국 시간 06:20 = UTC 21:20
+  schedule:
+    - cron: "20 21 * * *"
   workflow_dispatch:
     inputs:
       max_pages:
