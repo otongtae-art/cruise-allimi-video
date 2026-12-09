@@ -22,6 +22,15 @@ if os.environ.get("CRUISE_CPU_THREADS"):
 from cosyvoice.cli.cosyvoice import AutoModel  # noqa: E402
 
 
+def save_wav(path, wav, sr):
+    # 러너(ubuntu, torch 2.3.1 CPU)에서 torchaudio.save 가 시스템 libsox 와 맞지 않아 SIGSEGV 로 죽었다(2026-12-09) → soundfile 로 쓴다
+    try:
+        import soundfile as sf
+        sf.write(path, wav.squeeze(0).cpu().numpy(), sr, subtype="PCM_16")
+    except ImportError:
+        torchaudio.save(path, wav, sr)
+
+
 def main():
     ep, prompt_wav, prompt_txt = sys.argv[1], sys.argv[2], sys.argv[3]
     only = set(sys.argv[4].split(",")) if len(sys.argv) > 4 else None
@@ -41,7 +50,7 @@ def main():
         t1 = time.time()
         chunks = [j["tts_speech"] for j in model.inference_zero_shot(text, prompt, prompt_wav, stream=False)]
         wav = torch.cat(chunks, dim=1)
-        torchaudio.save(os.path.join(out, f"{sid}.wav"), wav, model.sample_rate)
+        save_wav(os.path.join(out, f"{sid}.wav"), wav, model.sample_rate)
         print(sid, round(wav.shape[1] / model.sample_rate, 2), "s", "gen_s", round(time.time() - t1, 1), text, flush=True)
 
 

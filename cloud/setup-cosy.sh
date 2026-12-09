@@ -21,7 +21,7 @@ PY="$DIR/venv/bin/python"
 "$PY" -m pip install -q torch==2.3.1 torchaudio==2.3.1 --index-url https://download.pytorch.org/whl/cpu  # 이 PC 와 같은 판(CUDA 대신 CPU)
 grep -viE '^(torch|torchaudio|deepspeed|tensorrt|onnxruntime-gpu|--extra-index-url)' "$DIR/CosyVoice/requirements.txt" > "$DIR/req-cpu.txt"
 "$PY" -m pip install -q --no-build-isolation openai-whisper==20231117
-"$PY" -m pip install -q -r "$DIR/req-cpu.txt" onnxruntime
+"$PY" -m pip install -q -r "$DIR/req-cpu.txt" onnxruntime soundfile
 "$PY" - <<EOF
 from huggingface_hub import snapshot_download
 snapshot_download("FunAudioLLM/Fun-CosyVoice3-0.5B-2512", local_dir="$DIR/CosyVoice/pretrained_models/Fun-CosyVoice3-0.5B")

@@ -472,7 +472,7 @@ ${parts.map((p) => `<style>${p.css.replace("#root{position:absolute;inset:0;", `
 ${parts.map((p) => `<div id="m-${p.id}" data-where="장면 ${p.id}">${p.body}</div>`).join("")}
 <div data-where="자막">${caps.map((c) => `<div class="a-cap" data-box>${esc(c.t)}</div>`).join("")}</div>
 <div data-where="위 제목">${hs.map((h) => `<div><div class="a-head" data-box style="font-size:${h.fs}px">${esc(h.t).replace(/\[|\]/g, "")}</div></div>`).join("")}</div>
-<div data-where="끝 화면">${ends.map((e) => `<div class="a-end" data-box style="font-size:${e.fs}px">${esc(e.t)}</div>`).join("")}</div>
+<div data-where="끝 화면">${ends.flatMap((e) => (/,\s/.test(e.t) && e.t.length > 16 ? e.t.split(/,\s*/) : [e.t]).map((t) => `<div class="a-end" data-box style="font-size:${e.fs}px">${esc(t)}</div>`)).join("")}</div>
 <pre id="wrap-out">wait</pre>
 <script>
 const NAMES = ${JSON.stringify(noBreakNames())};
