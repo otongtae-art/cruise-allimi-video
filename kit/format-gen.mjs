@@ -1,7 +1,7 @@
 // 새 포맷 후보 만들기(포맷실험_자동화.md 4장) — 주 1회
 //  Gemini 가 이번 성적 + 포맷 창고 + 콘텐츠 기준 요약을 읽고 후보 3개를 낸다 → formats/<id>.json(상태 "후보")
 //  → kit/formats.mjs checkCandidate(필요한 사실 칸이 지금 데이터에 있나·금지 문구·센 말 근거 종류·길이·알리미 카드) 통과하면 "시험중"
-//  키: GEMINI_API_KEY(환경변수, 값은 출력하지 않음). 모델: GEMINI_MODEL(기본 gemini-2.5-flash). 키가 없으면 아무것도 안 쓰고 끝낸다
+//  키: GEMINI_API_KEY(환경변수, 값은 출력하지 않음). 모델: GEMINI_MODEL(기본 gemini-3.5-flash-lite — 2.5-flash 는 새 사용자에게 막힘, 2026-12-09). 키가 없으면 아무것도 안 쓰고 끝낸다
 //  다른 채널 화면은 베끼지 않는다(구조만: 훅 위치·장면 수·비교 방식)
 //  node kit/format-gen.mjs [--date YYYY-MM-DD] [--metrics DIR] [--dry]
 import { writeFileSync, existsSync, readFileSync } from "node:fs";
@@ -59,7 +59,7 @@ ${NEEDS_HELP}
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const key = process.env.GEMINI_API_KEY;
   if (!key) { console.log("GEMINI_API_KEY 없음 — 새 후보를 만들지 않고 끝냄"); process.exit(0); }
-  const model = process.env.GEMINI_MODEL || "gemini-2.5-flash";
+  const model = process.env.GEMINI_MODEL || "gemini-3.5-flash-lite";
   const formats = loadFormats(), pool = factPool();
   const metricsDir = opt("--metrics") || process.env.CRUISE_METRICS_DIR || join(ROOT, "metrics");
   const stats = statsBy(percentiles(loadMetrics(metricsDir, { until: date })), (p) => p.format);
