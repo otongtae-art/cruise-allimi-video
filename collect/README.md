@@ -83,3 +83,10 @@ Node 22 이상이면 된다. 따로 설치할 패키지는 없다. Princess 출�
 
 ## 파일
 `run.mjs`(전체 흐름), `import-saved.mjs`(사람 확인 페이지), `lib/http.mjs`(robots·간격·해시), `lib/html.mjs`, `lib/names.mjs`(영문 → 한국어 이름. 지도 항구 이름과 같은 글자), `lib/build.mjs`(주제별 정보 파일), `lib/check.mjs`(콘텐츠_기준 2장 검사), `adapters/*.mjs`(출처별 해석기)
+
+## 꿀팁 사실(data/tips/, 2026-12-10)
+- `data/tips/<선사>.json`: 선사 공식 FAQ·정책 페이지에서 뽑은 숫자·규칙만. 항목마다 url·checked_at·sha256·15단어 이하 인용(quote_en)·verified.
+- `entry.json`: 한국 여권 입국 규정(미국 ESTA·일본·캐나다 eTA·유럽 ETIAS/EES·호주 ETA), 정부 사이트만.
+- `msc.json`: msccruises.com 은 robots.txt 401 → 자동 수집 안 함, 사람이 채울 목록만.
+- 확인: `node collect/tips.mjs` — 페이지를 robots 지키며 3초 간격으로 받아 인용 문구가 지금도 있는지 본다. 없으면 verified=false, 페이지가 바뀌면 page_changed_at.
+- **제작은 verified=true 인 항목만 쓴다.** why_manual 이 붙은 항목은 사람이 공식 페이지를 보고 확인한 뒤에 쓴다.
