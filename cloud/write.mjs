@@ -26,8 +26,8 @@ const flag = (k) => process.argv.includes(k);
 const log = (...a) => console.error("[write]", ...a);
 const TODAY = arg("--date", seoulNow().date);
 const MAX_TRIES = 3, REUSE_DAYS = 30, SAY_MIN = 165, SAY_MAX = 240;
-// 꿀팁(콘텐츠_기준.md ⑥ 처음 타는 사람 질문)은 주 1편 이하: 앞 6일 안에 꿀팁 편이 있으면 그날은 꿀팁 포맷을 건너뛴다
-const TIP_PER_WEEK = 1;
+// 꿀팁은 주 2편까지(2026-12-10 대장: 출처 있는 숫자가 필요한 꿀팁은 ⑥ 일반 설명과 다름). 앞 6일 안에 꿀팁 편이 2편이면 그날은 꿀팁 포맷을 건너뛴다
+const TIP_PER_WEEK = 2;
 const readJson = (f, d) => { try { return JSON.parse(fs.readFileSync(f, "utf8")); } catch { return d; } };
 
 // ── 입력 ──
