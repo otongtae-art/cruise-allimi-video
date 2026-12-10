@@ -164,7 +164,7 @@
       "checked_at": "2026-12-10",
       "sha256": "5bb67fe54d35bfc695dc2f2db17b5afc28ca0deb708f5c153cc381977ed57ff2",
       "page_changed_at": "2026-12-10",
-      "say": "CHEERS!로는 술을 24시간에 15잔까지 마실 수 있어요."
+      "say": "카니발 CHEERS!로는 술을 24시간에 15잔까지 마실 수 있어요."
     },
     {
       "id": "carnival-drink_package-11",
@@ -193,7 +193,7 @@
       "checked_at": "2026-12-10",
       "sha256": "926974a8e4558c71459f58b7c7acfb870ac91faa4a2b000f9fa4f380ce531e81",
       "page_changed_at": "2026-12-10",
-      "say": "CHEERS!에는 메뉴 가격 20달러 이하 음료가 들어가요."
+      "say": "카니발 CHEERS!에는 메뉴 가격 20달러 이하 음료가 들어가요."
     },
     {
       "id": "carnival-drink_package-13",
@@ -238,7 +238,7 @@
       "checked_at": "2026-12-10",
       "sha256": "926974a8e4558c71459f58b7c7acfb870ac91faa4a2b000f9fa4f380ce531e81",
       "page_changed_at": "2026-12-10",
-      "say": "어른 탄산음료 패키지는 하루 11.99달러부터예요."
+      "say": "카니발 어른 탄산음료 패키지는 하루 11.99달러부터예요."
     },
     {
       "id": "carnival-wifi-16",
@@ -313,7 +313,7 @@
       "checked_at": "2026-12-10",
       "sha256": "926974a8e4558c71459f58b7c7acfb870ac91faa4a2b000f9fa4f380ce531e81",
       "page_changed_at": "2026-12-10",
-      "say": "기기 4대 와이파이는 미리 사야 하고 하루 90달러예요."
+      "say": "카니발 기기 4대 와이파이는 미리 사야 하고 하루 90달러예요."
     },
     {
       "id": "carnival-embarkation-21",
@@ -371,7 +371,7 @@
       "checked_at": "2026-12-10",
       "sha256": "926974a8e4558c71459f58b7c7acfb870ac91faa4a2b000f9fa4f380ce531e81",
       "page_changed_at": "2026-12-10",
-      "say": "16세 이상은 사진이 있는 신분증을 들고 가야 해요."
+      "say": "카니발은 16세 이상이면 사진이 있는 신분증을 들고 가야 해요."
     },
     {
       "id": "carnival-documents-25",
@@ -386,7 +386,7 @@
       "checked_at": "2026-12-10",
       "sha256": "926974a8e4558c71459f58b7c7acfb870ac91faa4a2b000f9fa4f380ce531e81",
       "page_changed_at": "2026-12-10",
-      "say": "여권은 여행 끝난 날에서 6개월 넘게 남아 있어야 해요."
+      "say": "카니발은 여권이 여행 끝난 날에서 6개월 넘게 남아 있어야 해요."
     },
     {
       "id": "carnival-documents-26",
@@ -475,7 +475,7 @@
       "checked_at": "2026-12-10",
       "sha256": "a983dc5c307ab36ca0c25c5084b5df5fa504135a859a5f84ae9cad843c0519d0",
       "page_changed_at": "2026-12-10",
-      "say": "21세가 안 되면 25세 이상 보호자와 함께 가야 해요."
+      "say": "카니발은 21세가 안 되면 25세 이상 보호자와 함께 가야 해요."
     },
     {
       "id": "carnival-age-32",
@@ -490,7 +490,7 @@
       "checked_at": "2026-12-10",
       "sha256": "a983dc5c307ab36ca0c25c5084b5df5fa504135a859a5f84ae9cad843c0519d0",
       "page_changed_at": "2026-12-10",
-      "say": "아기는 배에 타는 날 생후 6개월이 넘어야 해요."
+      "say": "카니발은 아기가 배에 타는 날 생후 6개월이 넘어야 해요."
     },
     {
       "id": "carnival-luggage-33",
@@ -520,7 +520,7 @@
       "checked_at": "2026-12-10",
       "sha256": "926974a8e4558c71459f58b7c7acfb870ac91faa4a2b000f9fa4f380ce531e81",
       "page_changed_at": "2026-12-10",
-      "say": "카니발 6일 이상 일정도 가방은 한 사람 2개까지예요."
+      "say": "카니발 6일 이상 일정은 가방이 한 사람 2개까지예요."
     },
     {
       "id": "carnival-luggage-35",
@@ -535,7 +535,7 @@
       "checked_at": "2026-12-10",
       "sha256": "926974a8e4558c71459f58b7c7acfb870ac91faa4a2b000f9fa4f380ce531e81",
       "page_changed_at": "2026-12-10",
-      "say": "가방 하나는 50파운드, 약 23킬로까지예요."
+      "say": "카니발 가방은 하나에 50파운드, 약 23킬로까지예요."
     },
     {
       "id": "carnival-luggage-36",
@@ -579,7 +579,7 @@
       "checked_at": "2026-12-10",
       "sha256": "926974a8e4558c71459f58b7c7acfb870ac91faa4a2b000f9fa4f380ce531e81",
       "page_changed_at": "2026-12-10",
-      "say": "가져온 와인을 식당에서 마시면 1병에 15달러를 내요."
+      "say": "카니발에서 가져온 와인을 식당에서 마시면 1병에 15달러를 내요."
     },
     {
       "id": "carnival-wine-39",
@@ -594,7 +594,7 @@
       "checked_at": "2026-12-10",
       "sha256": "926974a8e4558c71459f58b7c7acfb870ac91faa4a2b000f9fa4f380ce531e81",
       "page_changed_at": "2026-12-10",
-      "say": "탄산음료 같은 캔은 한 사람 12개까지 가지고 탈 수 있어요."
+      "say": "카니발은 탄산음료 캔을 한 사람 12개까지 가지고 탈 수 있어요."
     }
   ],
   "checked_at": "2026-12-10",
