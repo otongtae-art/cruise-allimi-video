@@ -1,0 +1,636 @@
+[
+  {
+    "id": "ick-msc벨리시마-2027-01-26-4n",
+    "source_id": "ick",
+    "src_id": "ick",
+    "page_url": "https://cruisebooking.co.kr/bbs/board.php?bo_table=p1&wr_id=79",
+    "official_kind": "cruise_line_kr_agent",
+    "line": "MSC",
+    "ship": "MSC 벨리시마",
+    "ship_en": "MSC 벨리시마",
+    "depart_date": "2027-01-26",
+    "nights": 4,
+    "embark_port": "부산",
+    "disembark_port": "부산",
+    "route": [
+      "부산",
+      "상하이",
+      "제주",
+      "부산"
+    ],
+    "itinerary": [
+      {
+        "date": "2027-01-26",
+        "port": "부산"
+      },
+      {
+        "date": "2027-01-27",
+        "port": "바다 위"
+      },
+      {
+        "date": "2027-01-28",
+        "port": "상하이"
+      },
+      {
+        "date": "2027-01-29",
+        "port": "제주"
+      },
+      {
+        "date": "2027-01-30",
+        "port": "부산"
+      }
+    ],
+    "korea_ports": [
+      "부산",
+      "제주"
+    ],
+    "korea_departure": true,
+    "price": {
+      "amount": 369,
+      "currency": "USD",
+      "price_kind": "from",
+      "raw": "$369부터",
+      "per": "1인",
+      "occupancy": "2인 1실",
+      "cabin": "최저가 선실(등급 미표기)",
+      "tax_included": false,
+      "conditions_complete": true
+    },
+    "fare_terms": {
+      "per": "1인",
+      "occupancy": "2인 1실",
+      "cabin_note": "최저가 기준(선실 등급 표기 없음)",
+      "tax_included": false,
+      "tip_included": false,
+      "not_included": [
+        "세금",
+        "선상팁(1일 $18)",
+        "개인 경비"
+      ],
+      "quote": "상기 요금은 2인 1실 기준 1인 최저 비용이며, 세금, 선상팁(1일 $18), 개인 경비는 별도입니다.",
+      "cabin": "최저가 선실(등급 미표기)"
+    },
+    "quote": "상기 요금은 2인 1실 기준 1인 최저 비용이며, 세금, 선상팁(1일 $18), 개인 경비는 별도입니다.",
+    "title": "2027년 1월~2월 부산 출도착 MSC 벨리시마 크루즈",
+    "fetched_at": "2026-12-10T09:48:10.108Z",
+    "sha256": "3be1b1147ada8736e9fa664aba757e8ae03e9dd7697e5fc77525ce15498df0de",
+    "quote_found": true
+  },
+  {
+    "id": "ick-msc벨리시마-2027-02-13-4n",
+    "source_id": "ick",
+    "src_id": "ick",
+    "page_url": "https://cruisebooking.co.kr/bbs/board.php?bo_table=p1&wr_id=79",
+    "official_kind": "cruise_line_kr_agent",
+    "line": "MSC",
+    "ship": "MSC 벨리시마",
+    "ship_en": "MSC 벨리시마",
+    "depart_date": "2027-02-13",
+    "nights": 4,
+    "embark_port": "부산",
+    "disembark_port": "부산",
+    "route": [
+      "부산",
+      "상하이",
+      "제주",
+      "부산"
+    ],
+    "itinerary": [
+      {
+        "date": "2027-02-13",
+        "port": "부산"
+      },
+      {
+        "date": "2027-02-14",
+        "port": "바다 위"
+      },
+      {
+        "date": "2027-02-15",
+        "port": "상하이"
+      },
+      {
+        "date": "2027-02-16",
+        "port": "제주"
+      },
+      {
+        "date": "2027-02-17",
+        "port": "부산"
+      }
+    ],
+    "korea_ports": [
+      "부산",
+      "제주"
+    ],
+    "korea_departure": true,
+    "price": {
+      "amount": 369,
+      "currency": "USD",
+      "price_kind": "from",
+      "raw": "$369부터",
+      "per": "1인",
+      "occupancy": "2인 1실",
+      "cabin": "최저가 선실(등급 미표기)",
+      "tax_included": false,
+      "conditions_complete": true
+    },
+    "fare_terms": {
+      "per": "1인",
+      "occupancy": "2인 1실",
+      "cabin_note": "최저가 기준(선실 등급 표기 없음)",
+      "tax_included": false,
+      "tip_included": false,
+      "not_included": [
+        "세금",
+        "선상팁(1일 $18)",
+        "개인 경비"
+      ],
+      "quote": "상기 요금은 2인 1실 기준 1인 최저 비용이며, 세금, 선상팁(1일 $18), 개인 경비는 별도입니다.",
+      "cabin": "최저가 선실(등급 미표기)"
+    },
+    "quote": "상기 요금은 2인 1실 기준 1인 최저 비용이며, 세금, 선상팁(1일 $18), 개인 경비는 별도입니다.",
+    "title": "2027년 1월~2월 부산 출도착 MSC 벨리시마 크루즈",
+    "fetched_at": "2026-12-10T09:48:10.108Z",
+    "sha256": "3be1b1147ada8736e9fa664aba757e8ae03e9dd7697e5fc77525ce15498df0de",
+    "quote_found": true
+  },
+  {
+    "id": "ick-msc벨리시마-2027-02-22-4n",
+    "source_id": "ick",
+    "src_id": "ick",
+    "page_url": "https://cruisebooking.co.kr/bbs/board.php?bo_table=p1&wr_id=79",
+    "official_kind": "cruise_line_kr_agent",
+    "line": "MSC",
+    "ship": "MSC 벨리시마",
+    "ship_en": "MSC 벨리시마",
+    "depart_date": "2027-02-22",
+    "nights": 4,
+    "embark_port": "부산",
+    "disembark_port": "부산",
+    "route": [
+      "부산",
+      "상하이",
+      "제주",
+      "부산"
+    ],
+    "itinerary": [
+      {
+        "date": "2027-02-22",
+        "port": "부산"
+      },
+      {
+        "date": "2027-02-23",
+        "port": "바다 위"
+      },
+      {
+        "date": "2027-02-24",
+        "port": "상하이"
+      },
+      {
+        "date": "2027-02-25",
+        "port": "제주"
+      },
+      {
+        "date": "2027-02-26",
+        "port": "부산"
+      }
+    ],
+    "korea_ports": [
+      "부산",
+      "제주"
+    ],
+    "korea_departure": true,
+    "price": {
+      "amount": 369,
+      "currency": "USD",
+      "price_kind": "from",
+      "raw": "$369부터",
+      "per": "1인",
+      "occupancy": "2인 1실",
+      "cabin": "최저가 선실(등급 미표기)",
+      "tax_included": false,
+      "conditions_complete": true
+    },
+    "fare_terms": {
+      "per": "1인",
+      "occupancy": "2인 1실",
+      "cabin_note": "최저가 기준(선실 등급 표기 없음)",
+      "tax_included": false,
+      "tip_included": false,
+      "not_included": [
+        "세금",
+        "선상팁(1일 $18)",
+        "개인 경비"
+      ],
+      "quote": "상기 요금은 2인 1실 기준 1인 최저 비용이며, 세금, 선상팁(1일 $18), 개인 경비는 별도입니다.",
+      "cabin": "최저가 선실(등급 미표기)"
+    },
+    "quote": "상기 요금은 2인 1실 기준 1인 최저 비용이며, 세금, 선상팁(1일 $18), 개인 경비는 별도입니다.",
+    "title": "2027년 1월~2월 부산 출도착 MSC 벨리시마 크루즈",
+    "fetched_at": "2026-12-10T09:48:10.108Z",
+    "sha256": "3be1b1147ada8736e9fa664aba757e8ae03e9dd7697e5fc77525ce15498df0de",
+    "quote_found": true
+  },
+  {
+    "id": "ick-msc벨리시마-2027-02-04-4n",
+    "source_id": "ick",
+    "src_id": "ick",
+    "page_url": "https://cruisebooking.co.kr/bbs/board.php?bo_table=p1&wr_id=79",
+    "official_kind": "cruise_line_kr_agent",
+    "line": "MSC",
+    "ship": "MSC 벨리시마",
+    "ship_en": "MSC 벨리시마",
+    "depart_date": "2027-02-04",
+    "nights": 4,
+    "embark_port": "부산",
+    "disembark_port": "부산",
+    "route": [
+      "부산",
+      "상하이",
+      "부산"
+    ],
+    "itinerary": [
+      {
+        "date": "2027-02-04",
+        "port": "부산"
+      },
+      {
+        "date": "2027-02-05",
+        "port": "바다 위"
+      },
+      {
+        "date": "2027-02-06",
+        "port": "상하이"
+      },
+      {
+        "date": "2027-02-07",
+        "port": "바다 위"
+      },
+      {
+        "date": "2027-02-08",
+        "port": "부산"
+      }
+    ],
+    "korea_ports": [
+      "부산"
+    ],
+    "korea_departure": true,
+    "price": {
+      "amount": 419,
+      "currency": "USD",
+      "price_kind": "from",
+      "raw": "$419부터",
+      "per": "1인",
+      "occupancy": "2인 1실",
+      "cabin": "최저가 선실(등급 미표기)",
+      "tax_included": false,
+      "conditions_complete": true
+    },
+    "fare_terms": {
+      "per": "1인",
+      "occupancy": "2인 1실",
+      "cabin_note": "최저가 기준(선실 등급 표기 없음)",
+      "tax_included": false,
+      "tip_included": false,
+      "not_included": [
+        "세금",
+        "선상팁(1일 $18)",
+        "개인 경비"
+      ],
+      "quote": "상기 요금은 2인 1실 기준 1인 최저 비용이며, 세금, 선상팁(1일 $18), 개인 경비는 별도입니다.",
+      "cabin": "최저가 선실(등급 미표기)"
+    },
+    "quote": "상기 요금은 2인 1실 기준 1인 최저 비용이며, 세금, 선상팁(1일 $18), 개인 경비는 별도입니다.",
+    "title": "2027년 1월~2월 부산 출도착 MSC 벨리시마 크루즈",
+    "fetched_at": "2026-12-10T09:48:10.108Z",
+    "sha256": "3be1b1147ada8736e9fa664aba757e8ae03e9dd7697e5fc77525ce15498df0de",
+    "quote_found": true
+  },
+  {
+    "id": "ick-msc벨리시마-2027-01-30-5n",
+    "source_id": "ick",
+    "src_id": "ick",
+    "page_url": "https://cruisebooking.co.kr/bbs/board.php?bo_table=p1&wr_id=79",
+    "official_kind": "cruise_line_kr_agent",
+    "line": "MSC",
+    "ship": "MSC 벨리시마",
+    "ship_en": "MSC 벨리시마",
+    "depart_date": "2027-01-30",
+    "nights": 5,
+    "embark_port": "부산",
+    "disembark_port": "부산",
+    "route": [
+      "부산",
+      "후쿠오카",
+      "상하이",
+      "제주",
+      "부산"
+    ],
+    "itinerary": [
+      {
+        "date": "2027-01-30",
+        "port": "부산"
+      },
+      {
+        "date": "2027-01-31",
+        "port": "후쿠오카"
+      },
+      {
+        "date": "2027-02-01",
+        "port": "바다 위"
+      },
+      {
+        "date": "2027-02-02",
+        "port": "상하이"
+      },
+      {
+        "date": "2027-02-03",
+        "port": "제주"
+      },
+      {
+        "date": "2027-02-04",
+        "port": "부산"
+      }
+    ],
+    "korea_ports": [
+      "부산",
+      "제주"
+    ],
+    "korea_departure": true,
+    "price": {
+      "amount": 539,
+      "currency": "USD",
+      "price_kind": "from",
+      "raw": "$539부터",
+      "per": "1인",
+      "occupancy": "2인 1실",
+      "cabin": "최저가 선실(등급 미표기)",
+      "tax_included": false,
+      "conditions_complete": true
+    },
+    "fare_terms": {
+      "per": "1인",
+      "occupancy": "2인 1실",
+      "cabin_note": "최저가 기준(선실 등급 표기 없음)",
+      "tax_included": false,
+      "tip_included": false,
+      "not_included": [
+        "세금",
+        "선상팁(1일 $18)",
+        "개인 경비"
+      ],
+      "quote": "상기 요금은 2인 1실 기준 1인 최저 비용이며, 세금, 선상팁(1일 $18), 개인 경비는 별도입니다.",
+      "cabin": "최저가 선실(등급 미표기)"
+    },
+    "quote": "상기 요금은 2인 1실 기준 1인 최저 비용이며, 세금, 선상팁(1일 $18), 개인 경비는 별도입니다.",
+    "title": "2027년 1월~2월 부산 출도착 MSC 벨리시마 크루즈",
+    "fetched_at": "2026-12-10T09:48:10.108Z",
+    "sha256": "3be1b1147ada8736e9fa664aba757e8ae03e9dd7697e5fc77525ce15498df0de",
+    "quote_found": true
+  },
+  {
+    "id": "ick-msc벨리시마-2027-02-08-5n",
+    "source_id": "ick",
+    "src_id": "ick",
+    "page_url": "https://cruisebooking.co.kr/bbs/board.php?bo_table=p1&wr_id=79",
+    "official_kind": "cruise_line_kr_agent",
+    "line": "MSC",
+    "ship": "MSC 벨리시마",
+    "ship_en": "MSC 벨리시마",
+    "depart_date": "2027-02-08",
+    "nights": 5,
+    "embark_port": "부산",
+    "disembark_port": "부산",
+    "route": [
+      "부산",
+      "후쿠오카",
+      "상하이",
+      "제주",
+      "부산"
+    ],
+    "itinerary": [
+      {
+        "date": "2027-02-08",
+        "port": "부산"
+      },
+      {
+        "date": "2027-02-09",
+        "port": "후쿠오카"
+      },
+      {
+        "date": "2027-02-10",
+        "port": "바다 위"
+      },
+      {
+        "date": "2027-02-11",
+        "port": "상하이"
+      },
+      {
+        "date": "2027-02-12",
+        "port": "제주"
+      },
+      {
+        "date": "2027-02-13",
+        "port": "부산"
+      }
+    ],
+    "korea_ports": [
+      "부산",
+      "제주"
+    ],
+    "korea_departure": true,
+    "price": {
+      "amount": 539,
+      "currency": "USD",
+      "price_kind": "from",
+      "raw": "$539부터",
+      "per": "1인",
+      "occupancy": "2인 1실",
+      "cabin": "최저가 선실(등급 미표기)",
+      "tax_included": false,
+      "conditions_complete": true
+    },
+    "fare_terms": {
+      "per": "1인",
+      "occupancy": "2인 1실",
+      "cabin_note": "최저가 기준(선실 등급 표기 없음)",
+      "tax_included": false,
+      "tip_included": false,
+      "not_included": [
+        "세금",
+        "선상팁(1일 $18)",
+        "개인 경비"
+      ],
+      "quote": "상기 요금은 2인 1실 기준 1인 최저 비용이며, 세금, 선상팁(1일 $18), 개인 경비는 별도입니다.",
+      "cabin": "최저가 선실(등급 미표기)"
+    },
+    "quote": "상기 요금은 2인 1실 기준 1인 최저 비용이며, 세금, 선상팁(1일 $18), 개인 경비는 별도입니다.",
+    "title": "2027년 1월~2월 부산 출도착 MSC 벨리시마 크루즈",
+    "fetched_at": "2026-12-10T09:48:10.108Z",
+    "sha256": "3be1b1147ada8736e9fa664aba757e8ae03e9dd7697e5fc77525ce15498df0de",
+    "quote_found": true
+  },
+  {
+    "id": "ick-msc벨리시마-2027-02-17-5n",
+    "source_id": "ick",
+    "src_id": "ick",
+    "page_url": "https://cruisebooking.co.kr/bbs/board.php?bo_table=p1&wr_id=79",
+    "official_kind": "cruise_line_kr_agent",
+    "line": "MSC",
+    "ship": "MSC 벨리시마",
+    "ship_en": "MSC 벨리시마",
+    "depart_date": "2027-02-17",
+    "nights": 5,
+    "embark_port": "부산",
+    "disembark_port": "부산",
+    "route": [
+      "부산",
+      "사세보",
+      "상하이",
+      "제주",
+      "부산"
+    ],
+    "itinerary": [
+      {
+        "date": "2027-02-17",
+        "port": "부산"
+      },
+      {
+        "date": "2027-02-18",
+        "port": "사세보"
+      },
+      {
+        "date": "2027-02-19",
+        "port": "바다 위"
+      },
+      {
+        "date": "2027-02-20",
+        "port": "상하이"
+      },
+      {
+        "date": "2027-02-21",
+        "port": "제주"
+      },
+      {
+        "date": "2027-02-22",
+        "port": "부산"
+      }
+    ],
+    "korea_ports": [
+      "부산",
+      "제주"
+    ],
+    "korea_departure": true,
+    "price": {
+      "amount": 539,
+      "currency": "USD",
+      "price_kind": "from",
+      "raw": "$539부터",
+      "per": "1인",
+      "occupancy": "2인 1실",
+      "cabin": "최저가 선실(등급 미표기)",
+      "tax_included": false,
+      "conditions_complete": true
+    },
+    "fare_terms": {
+      "per": "1인",
+      "occupancy": "2인 1실",
+      "cabin_note": "최저가 기준(선실 등급 표기 없음)",
+      "tax_included": false,
+      "tip_included": false,
+      "not_included": [
+        "세금",
+        "선상팁(1일 $18)",
+        "개인 경비"
+      ],
+      "quote": "상기 요금은 2인 1실 기준 1인 최저 비용이며, 세금, 선상팁(1일 $18), 개인 경비는 별도입니다.",
+      "cabin": "최저가 선실(등급 미표기)"
+    },
+    "quote": "상기 요금은 2인 1실 기준 1인 최저 비용이며, 세금, 선상팁(1일 $18), 개인 경비는 별도입니다.",
+    "title": "2027년 1월~2월 부산 출도착 MSC 벨리시마 크루즈",
+    "fetched_at": "2026-12-10T09:48:10.108Z",
+    "sha256": "3be1b1147ada8736e9fa664aba757e8ae03e9dd7697e5fc77525ce15498df0de",
+    "quote_found": true
+  },
+  {
+    "id": "ick-msc벨리시마-2027-02-26-5n",
+    "source_id": "ick",
+    "src_id": "ick",
+    "page_url": "https://cruisebooking.co.kr/bbs/board.php?bo_table=p1&wr_id=79",
+    "official_kind": "cruise_line_kr_agent",
+    "line": "MSC",
+    "ship": "MSC 벨리시마",
+    "ship_en": "MSC 벨리시마",
+    "depart_date": "2027-02-26",
+    "nights": 5,
+    "embark_port": "부산",
+    "disembark_port": "부산",
+    "route": [
+      "부산",
+      "사세보",
+      "상하이",
+      "제주",
+      "부산"
+    ],
+    "itinerary": [
+      {
+        "date": "2027-02-26",
+        "port": "부산"
+      },
+      {
+        "date": "2027-02-27",
+        "port": "사세보"
+      },
+      {
+        "date": "2027-02-28",
+        "port": "바다 위"
+      },
+      {
+        "date": "2027-03-01",
+        "port": "상하이"
+      },
+      {
+        "date": "2027-03-02",
+        "port": "제주"
+      },
+      {
+        "date": "2027-03-03",
+        "port": "부산"
+      }
+    ],
+    "korea_ports": [
+      "부산",
+      "제주"
+    ],
+    "korea_departure": true,
+    "price": {
+      "amount": 539,
+      "currency": "USD",
+      "price_kind": "from",
+      "raw": "$539부터",
+      "per": "1인",
+      "occupancy": "2인 1실",
+      "cabin": "최저가 선실(등급 미표기)",
+      "tax_included": false,
+      "conditions_complete": true
+    },
+    "fare_terms": {
+      "per": "1인",
+      "occupancy": "2인 1실",
+      "cabin_note": "최저가 기준(선실 등급 표기 없음)",
+      "tax_included": false,
+      "tip_included": false,
+      "not_included": [
+        "세금",
+        "선상팁(1일 $18)",
+        "개인 경비"
+      ],
+      "quote": "상기 요금은 2인 1실 기준 1인 최저 비용이며, 세금, 선상팁(1일 $18), 개인 경비는 별도입니다.",
+      "cabin": "최저가 선실(등급 미표기)"
+    },
+    "quote": "상기 요금은 2인 1실 기준 1인 최저 비용이며, 세금, 선상팁(1일 $18), 개인 경비는 별도입니다.",
+    "title": "2027년 1월~2월 부산 출도착 MSC 벨리시마 크루즈",
+    "fetched_at": "2026-12-10T09:48:10.108Z",
+    "sha256": "3be1b1147ada8736e9fa664aba757e8ae03e9dd7697e5fc77525ce15498df0de",
+    "quote_found": true
+  }
+]

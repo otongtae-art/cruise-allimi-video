@@ -1,0 +1,116 @@
+{
+  "date": "2026-12-10",
+  "first_run": true,
+  "new_sailings": [],
+  "price_changes": [],
+  "removed": [],
+  "new_deals": [],
+  "deal_price_changes": [],
+  "news": [
+    {
+      "text": "Costa Smeralda begins Canary Islands homeport season",
+      "topics": [
+        "새 항로·배치"
+      ],
+      "url": "https://www.seatrade-cruise.com/ports-destinations/costa-smeralda-begins-canary-islands-homeport-season",
+      "published": "2026-12-04",
+      "feed": "Seatrade Cruise News"
+    },
+    {
+      "text": "Hapag-Lloyd to redesign Europa 2 Atrium in Singapore dry-dock",
+      "topics": [],
+      "url": "https://www.seatrade-cruise.com/refurb-design-interiors/hapag-lloyd-to-redesign-europa-2-atrium-in-singapore-dry-dock",
+      "published": "2026-12-02",
+      "feed": "Seatrade Cruise News"
+    },
+    {
+      "text": "Terra Nova Expeditions starts inaugural Antarctic season",
+      "topics": [
+        "새 항로·배치"
+      ],
+      "url": "https://www.seatrade-cruise.com/expedition-cruising/terra-nova-expeditions-starts-inaugural-antarctic-season",
+      "published": "2026-12-02",
+      "feed": "Seatrade Cruise News"
+    },
+    {
+      "text": "MSC World Asia named in Le Havre ahead of Mediterranean debut",
+      "topics": [
+        "새 배"
+      ],
+      "url": "https://www.seatrade-cruise.com/shipbuilding-equipment/msc-world-asia-named-in-le-havre-ahead-of-mediterranean-debut",
+      "published": "2026-11-29",
+      "feed": "Seatrade Cruise News"
+    },
+    {
+      "text": "Navigator of the Seas showcases onboard attractions in Singapore",
+      "topics": [],
+      "url": "https://www.seatrade-cruise.com/ports-destinations/navigator-of-the-seas-showcases-onboard-attractions-in-singapore",
+      "published": "2026-11-27",
+      "feed": "Seatrade Cruise News"
+    }
+  ],
+  "info_files": [
+    {
+      "file": "info/sch-korea-departures-2026-2027.json",
+      "type": 3,
+      "title": "2026~27년 한국에서 출발하는 크루즈 10개",
+      "pass": true,
+      "missing": []
+    },
+    {
+      "file": "info/sch-deals-2026-12.json",
+      "type": 4,
+      "title": "이번 달 한국인 대상 크루즈 특가",
+      "pass": false,
+      "missing": [
+        "금액",
+        "조건(1인/객실·기준 인원·선실·세금)",
+        "포함 항목",
+        "불포함 항목",
+        "해당 날짜",
+        "알려 줄 사실 3개 이상"
+      ]
+    },
+    {
+      "file": "info/sch-picks-2026-12.json",
+      "type": 2,
+      "title": "앞으로 3달, 한국에서 짧게 타는 크루즈 3개",
+      "pass": true,
+      "missing": []
+    },
+    {
+      "file": "info/shp-msc-bellissima-2026-12.json",
+      "type": 5,
+      "title": "MSC 벨리시마, 숫자로 보고 한국에서 타는 날까지",
+      "pass": true,
+      "missing": []
+    }
+  ],
+  "errors": [],
+  "notes": [
+    "부산시 선석스케줄 API: 인증키(DATA_GO_KR_KEY) 없음 — 건너뜀"
+  ],
+  "names_missing": {
+    "port": [
+      "Akureyri",
+      "Isafjordur",
+      "Grundarfjordur",
+      "Reykjavik",
+      "Honningsvag (For North Cape)",
+      "Wrangell",
+      "Kauai (Nawiliwili)",
+      "Riga",
+      "Klaipeda",
+      "Gdansk (Gdynia)",
+      "Runavik",
+      "Seydisfjordur",
+      "Boston",
+      "Tortola",
+      "Ravenna",
+      "Prince Rupert, British Columbia",
+      "Manzanillo",
+      "Astoria"
+    ],
+    "ship": []
+  }
+}
