@@ -39,7 +39,8 @@ export const SCENE_VOCAB = [
   ["allimi", /^알리미 카드/],                  // 끝 앞 알리미 카드
   // 꿀팁 포맷(kind "tip", 2026-12-10): data/tips 의 공식 출처 사실만 쓴다
   ["cost", /^숨은 비용 [1-5]$/],               // 1박 단가 × 박수(팁·음료·와이파이)
-  ["compare", /^선사별 비교 [1-5]$/],          // 같은 항목을 선사 3곳으로
+  ["compare", /^선사별 비교 [1-5]$/],          // 같은 항목을 사실이 있는 선사 2~3곳으로
+  ["compare_total", /^선사별 합계 \d+박$/],     // 비교 1 의 항목을 N박으로 곱한 선사별 합계
   ["entry", /^입국 준비 [1-5]$/],              // 기항국 하나: 필요한 것·비용·신청처
   ["check", /^체크 [1-5]$/],                   // 숫자가 있는 탑승 전 사실 하나
 ];
@@ -56,13 +57,15 @@ export const HOOK_VOCAB = [
   ["entry", /입국 비용/],
   ["check", /탑승 전 3가지/],
 ];
-export const sceneKind = (s) => SCENE_VOCAB.find(([, re]) => re.test(String(s || "").trim()))?.[0] || null;
+// 장면 말 끝의 "?" 는 있으면 넣고 없으면 빼는 장면(사실 칸이 모자라거나 대본이 길면 뺌, 2026-12-10)
+export const optionalScene = (s) => /\?$/.test(String(s || "").trim());
+export const sceneKind = (s) => SCENE_VOCAB.find(([, re]) => re.test(String(s || "").trim().replace(/\?$/, "")))?.[0] || null;
 export const hookKind = (s) => HOOK_VOCAB.find(([, re]) => re.test(String(s || "")))?.[0] || null;
 export function drawable(f) {
   const bad = [];
   for (const s of f.scenes || []) { const k = sceneKind(s); if (!k) bad.push(`엔진이 못 그리는 장면: ${s}`); else if (k === "hook" && !hookKind(s)) bad.push(`엔진이 모르는 훅: ${s}`); }
   // 꿀팁(kind "tip") 장면·훅과 일정 장면·훅은 서로 다른 엔진이 그린다. 섞으면 못 그림
-  const TIP_SCENES = ["cost", "compare", "entry", "check"], TIP_ONLY_OK = ["hook", "example", "allimi", ...TIP_SCENES];
+  const TIP_SCENES = ["cost", "compare", "compare_total", "entry", "check"], TIP_ONLY_OK = ["hook", "example", "allimi", ...TIP_SCENES];
   const tip = f.kind === "tip", hk = hookKind(f.scenes?.[0]);
   for (const s of f.scenes || []) { const k = sceneKind(s); if (!k) continue; if (!tip && TIP_SCENES.includes(k)) bad.push(`꿀팁 장면은 kind "tip" 포맷에만: ${s}`); if (tip && !TIP_ONLY_OK.includes(k)) bad.push(`꿀팁 포맷이 못 그리는 장면: ${s}`); }
   if (hk && tip !== TIP_SCENES.includes(hk)) bad.push(`훅 '${f.scenes[0]}' 은 ${tip ? "꿀팁 포맷에서 못 씀" : "꿀팁 포맷 전용"}`);

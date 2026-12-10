@@ -17,7 +17,7 @@ import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { seoulNow, addDays } from "./due.mjs";
 import { fareTag, cabinLabeled } from "../kit/templates.mjs";
-import { loadFormats, loadMetrics, percentiles, statsBy, pickFormat, rng, sceneKind, hookKind, drawable, loadTipItems, tipCosts, tipChecks, tipEntries } from "../kit/formats.mjs";
+import { loadFormats, loadMetrics, percentiles, statsBy, pickFormat, rng, sceneKind, hookKind, drawable, optionalScene, loadTipItems, tipCosts, tipChecks, tipEntries } from "../kit/formats.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const QUEUE = process.env.CRUISE_QUEUE || path.join(ROOT, "cloud", "queue");
@@ -372,6 +372,14 @@ const TB = {
       const g = s.groups[0], hi = [...g.rows].sort((a, b) => b.amount - a.amount)[0], lo = [...g.rows].sort((a, b) => a.amount - b.amount)[0], gap = +(hi.amount - lo.amount).toFixed(2);
       if (!(gap > 0)) throw new Error(`${g.label}: 선사 사이 차이가 없음`);
       ctx.ev.push({ kind: "반전", claim: `${g.label} 하루 ${hi.line_ko} US$${num2(hi.amount)} · ${lo.line_ko} US$${num2(lo.amount)}`, fact: g.rows.map((r) => `${r.line_ko} ${g.label} 1인 1박 US$${num2(r.amount)}(${r.basis})`).join(", "), src: g.rows.map((r) => r.src.id) });
+      // '선사별 합계 N박' 장면이 있으면 훅도 N박 합계 차이로(하루 1달러보다 7박 7달러가 셈)
+      const N = +((ctx.f.scenes.find((x) => sceneKind(x) === "compare_total") || "").match(/(\d+)박/) || [])[1] || 0;
+      if (N) {
+        const gT = +(gap * N).toFixed(2);
+        ctx.ev.push({ kind: "숫자 충격", claim: `${N}박이면 ${g.label} 차이 US$${num2(gT)}`, calc: { op: "sumprod", terms: [[hi.amount, N], [lo.amount, -N]], claim: gT, unit: "USD" }, src: [hi.src.id, lo.src.id] });
+        return { ...base, alert: alert(`${g.label} 선사 ${g.rows.length}곳`, `1인 · ${N}박 기준`), num_title: `${g.label}, 선사마다 다른 값`, num: `US$${num2(gT)}`, num_badge: `${N}박 차이`, num_sub: [`하루 ${hi.line_ko} US$${num2(hi.amount)} · ${lo.line_ko} US$${num2(lo.amount)}`, "1인 기준"],
+          say: `${money(gT)}, ${N}박이면 ${g.label}만 선사에 따라 이만큼 달라져요. 한 사람 기준이에요.` };
+      }
       return { ...base, alert: alert(`${g.label} 선사 ${g.rows.length}곳`, "1인 하루 기준"), num_title: `${g.label}, 선사마다 다른 값`, num: `US$${num2(gap)}`, num_badge: "하루 차이", num_sub: [`${hi.line_ko} US$${num2(hi.amount)} · ${lo.line_ko} US$${num2(lo.amount)}`, "1인 1박 기준"],
         say: `${money(gap)}, ${g.label}만 봐도 선사에 따라 하루 이만큼 차이 나요.` };
     }
@@ -438,7 +446,7 @@ const TB = {
       ctx.ev.push({ kind: "숫자 충격", claim: `${p.c.ship} ${p.n}박 ${s.costs.map((c) => c.label).join("·")} 1인 US$${num2(sum)}`, calc: { op: "sumprod", terms: s.costs.map((c) => [c.amount, p.n]), claim: sum, unit: "USD" }, src: [...s.costs.map((c) => c.src.id), p.src.id] });
       ctx.facts.push({ id: "f-sum", label: `${p.c.ship} ${p.n}박 따로 내는 돈(1인)`, text: `${s.costs.map((c) => c.label).join("·")} 합계 US$${num2(sum)}`, value: sum, src: s.costs[0].src.id });
       say += ` 이 일정이면 ${KO_N[s.costs.length]} 가지만 더해도 한 명에 ${money(sum)}예요.`;
-      second = { big: `합계 US$${num2(sum)}`, mark: true, max: 96, sub: [`${s.costs.map((c) => c.label).join(" · ")} · 1인`] };
+      second = { big: `합계 US$${num2(sum)}`, mark: true, max: 96, sub: [`${s.costs.map((c) => c.label).join("+")} 기준 · 1인`] }; // 대장 12-10: 더한 항목을 화면에
     } else {
       if (p.calls.length) say += ` ${list}에 들러요.`;
       second = { big: s.entries.map((e) => e.need).join(" + "), mark: true, max: 96, sub: [s.entries.map((e) => e.country).join(" · ")] };
@@ -446,8 +454,22 @@ const TB = {
     return { use: "v3", src: p.src.id, enter: ["stamp", "rise"], broll: BROLL[0], say,
       chunks: [{ label: "실제 일정", big: p.c.ship.replace(/ /, "\n"), max: 120, sub: `${p.y}.${p.m}.${p.d} ${p.c.embark_port} 출발 · ${p.n}박` }, second] };
   },
+  compare_total(ctx, line) {
+    const N = +line.match(/(\d+)박/)[1], g = ctx.s.groups[0];
+    const r = g.rows.map((x) => ({ ...x, tot: +(x.amount * N).toFixed(2) })), hi = [...r].sort((a, b) => b.tot - a.tot)[0], lo = [...r].sort((a, b) => a.tot - b.tot)[0];
+    for (const x of r) ctx.ev.push({ kind: "숫자 충격", claim: `${x.line_ko} ${N}박 ${g.label} US$${num2(x.tot)}`, calc: { op: "sumprod", terms: [[x.amount, N]], claim: x.tot, unit: "USD" }, src: x.src.id });
+    const say = `${N}박이면 ${g.label}만 ${eun(r[0].line_ko)} ${money(r[0].tot)}예요. ` + r.slice(1).map((x) => `${eun(x.line_ko)} ${money(x.tot)}예요.`).join(" ");
+    // 둘이 가면(한 방 2인) 차이도 같이: 계산은 sumprod 로 gate 가 다시 확인
+    const d1 = +(hi.tot - lo.tot).toFixed(2), d2 = +(d1 * 2).toFixed(2);
+    for (const x of r) ctx.facts.push({ id: `f-tot-${x.line}`, label: `${x.line_ko} ${g.label} ${N}박(1인)`, text: `US${num2(x.tot)}`, value: x.tot, src: x.src.id });
+    ctx.ev.push({ kind: "숫자 충격", claim: `둘이 가면 ${N}박 ${g.label} 차이 US${num2(d2)}`, calc: { op: "sumprod", terms: [[hi.amount, N * 2], [lo.amount, -N * 2]], claim: d2, unit: "USD" }, src: [hi.src.id, lo.src.id] });
+    const say2 = d1 > 0 ? ` 둘이 가면 차이가 ${money(d2)}로 커져요.` : "";
+    return { use: "v3", src: hi.src.id, enter: ["stamp"], broll: BROLL[3], say: say + say2,
+      chunks: [{ label: `${g.label} · 1인 ${N}박`, big: `차이 US$${num2(+(hi.tot - lo.tot).toFixed(2))}`, max: 110 }],
+      route: { plain: true, stops: r.map((x) => ({ name: x.line_ko, tag: `US$${num2(x.tot)}`, ...(x === hi ? { hi: true } : {}) })) } };
+  },
   allimi(ctx) {
-    const s = ctx.s, what = s.costs ? `${s.line_ko} 비용 ${s.costs.length}가지` : s.groups ? `선사 ${s.groups[0].rows.length}곳 비교` : s.entries ? `나라 ${s.entries.length}곳 준비물` : `숫자 ${s.checks.length}개`;
+    const s = ctx.s, what = s.costs ? `${s.line_ko} 비용 ${s.costs.length}가지` : s.groups ? `${s.groups[0].rows.map((x) => x.line_ko).join("·")} ${s.groups.map((x) => x.label).join("·")} 비교` : s.entries ? `나라 ${s.entries.length}곳 준비물` : `숫자 ${s.checks.length}개`;
     return { use: "allimi", src: ctx.tipItems[0].src.id, broll: ["deck-view-sea.mp4", "sunset-sea.mp4"], dur: 4.2, say: `${what}, 카드에 모아 뒀어요.` };
   },
 };
@@ -461,28 +483,31 @@ function tipSubjects(f, T, S) {
   const lines = [...new Set([...costs, ...checks].map((t) => t.line))];
   const sailsOf = (L) => S.filter((p) => !L || sameLine(L, p)).sort((a, b) => Math.abs(a.n - 7) - Math.abs(b.n - 7) || a.c.depart_date.localeCompare(b.c.depart_date)).slice(0, 5);
   let subjects = [];
+  // 꼭 있어야 하는 장면 수(끝에 "?" 가 없는 것)와 넣을 수 있는 장면 수
+  const req = (k) => f.scenes.filter((x) => sceneKind(x) === k && !optionalScene(x)).length;
   if (need("tip_cost")) {
-    const n = Math.max(need("tip_cost").n, cnt("cost") + 1);
+    const n = Math.max(need("tip_cost").n, req("cost") + 1), most = cnt("cost") + 1; // 훅이 첫 비용
     for (const L of lines) {
       const cs = costs.filter((t) => t.line === L).sort((a, b) => (b.id === "gratuity") - (a.id === "gratuity"));
       if (cs.length < n) { why.push(`${L}: 1박 비용 ${cs.length}개(${n}개 필요)`); continue; }
       const sails = needSail ? sailsOf(L) : [null];
       if (!sails.length) { why.push(`${L}: 예로 들 ${L} 일정이 수집 결과에 없음`); continue; }
-      for (const p of sails) subjects.push({ tip: true, line: L, line_ko: cs[0].line_ko, costs: cs.slice(0, n), items: p ? [p] : [], key: `${f.id}|${L}|${p?.key || ""}` });
+      for (const p of sails) subjects.push({ tip: true, line: L, line_ko: cs[0].line_ko, costs: cs.slice(0, most), items: p ? [p] : [], key: `${f.id}|${L}|${p?.key || ""}` });
     }
   }
   if (need("tip_compare")) {
-    const n = need("tip_compare").n, g = cnt("compare") || 1, m = {};
+    // 열 수 = 그 항목의 사실이 있는 선사 수(n~3곳). 항목은 꼭 필요한 수(req)부터 넣을 수 있는 수(cnt)까지, 같은 선사들에 다 있는 것만
+    const n = need("tip_compare").n, g = Math.max(1, req("compare")), gMax = Math.max(g, cnt("compare")), m = {};
     for (const c of costs) ((m[c.id] ||= {})[c.line] ||= c);
-    const ids = Object.keys(m).filter((id) => Object.keys(m[id]).length >= n).sort((a, b) => (b === "gratuity") - (a === "gratuity"));
-    for (let a = 0; a < ids.length; a++) {
-      const pick = [ids[a]];
-      for (const b of ids) if (!pick.includes(b) && pick.length < g) { const common = Object.keys(m[ids[a]]).filter((L) => pick.every((x) => m[x][L]) && m[b][L]); if (common.length >= n) pick.push(b); }
+    const linesOf = (id) => Object.keys(m[id]);
+    const ids = Object.keys(m).filter((id) => linesOf(id).length >= n).sort((a, b) => (b === "gratuity") - (a === "gratuity") || linesOf(b).length - linesOf(a).length);
+    for (const a of ids) {
+      const pick = [a]; let Ls = linesOf(a).slice(0, 3);
+      for (const b of ids) if (!pick.includes(b) && pick.length < gMax) { const common = Ls.filter((L) => m[b][L]); if (common.length >= n && (common.length === Ls.length || pick.length < g)) { pick.push(b); Ls = common; } }
       if (pick.length < g) continue;
-      const Ls = Object.keys(m[pick[0]]).filter((L) => pick.every((x) => m[x][L])).slice(0, n);
       subjects.push({ tip: true, line: null, line_ko: null, groups: pick.map((id) => ({ id, label: m[id][Ls[0]].label, rows: Ls.map((L) => m[id][L]) })), items: [], key: `${f.id}|${pick.join("+")}|${Ls.join("+")}` });
     }
-    if (!subjects.length) why.push(`선사 ${n}곳에 같이 있는 1박 비용 항목 ${g}개가 없음`);
+    if (!subjects.length) why.push(`선사 ${n}곳 이상에 같이 있는 1박 비용 항목 ${g}개가 없음`);
   }
   if (need("entry")) {
     const n = Math.max(need("entry").n, cnt("entry"));
@@ -521,8 +546,22 @@ function tipSubjects(f, T, S) {
 function buildTip(f, s) {
   const kinds = f.scenes.map((x) => sceneKind(x)), p = s.items[0] || null;
   const tipItems = [...(s.costs || []), ...(s.groups || []).flatMap((g) => g.rows), ...(s.entries || []), ...(s.checks || [])];
-  const ctx = { f, s, lead: p, ev: [], facts: [], extraSrc: [], alertKind: "꿀팁 알림", hookKind: hookKind(f.scenes[0]), tipItems };
-  const scenes = f.scenes.map((line, i) => { const fn = TB[kinds[i]]; if (!fn) throw new Error(`꿀팁 엔진이 못 그리는 장면: ${line}`); return fn(ctx, line); });
+  // "?" 장면: 사실 칸이 없어 못 그리면 빼고, 대본이 SAY_MAX 를 넘으면 뒤에서부터 뺀다(뺄 때마다 근거·사실을 처음부터 다시 만든다)
+  const drop = new Set();
+  let ctx, scenes;
+  for (;;) {
+    ctx = { f, s, lead: p, ev: [], facts: [], extraSrc: [], alertKind: "꿀팁 알림", hookKind: hookKind(f.scenes[0]), tipItems };
+    scenes = [];
+    for (const [i, line] of f.scenes.entries()) {
+      if (drop.has(i)) continue;
+      const fn = TB[kinds[i]]; if (!fn) throw new Error(`꿀팁 엔진이 못 그리는 장면: ${line}`);
+      try { scenes.push(fn(ctx, line)); } catch (e) { if (!optionalScene(line)) throw e; drop.add(i); }
+    }
+    const len = scenes.reduce((a, x) => a + x.say.length, 0);
+    const opt = f.scenes.map((x, i) => i).filter((i) => optionalScene(f.scenes[i]) && !drop.has(i));
+    if (len <= SAY_MAX || !opt.length) break;
+    drop.add(opt.at(-1));
+  }
   const val = (t) => (t.topic === "check" ? `${num2(t.value)}${t.unit}` : t.topic === "entry" ? `${t.need} · ${t.amount > 0 ? `1인 ${curSym(t)}${num2(t.amount)}` : "비용 없음"}` : `1인 하루 US$${num2(t.amount)}`);
   const name = (t) => (t.topic === "entry" ? t.country : s.groups ? `${t.line_ko} ${t.label}` : t.label);
   const facts = [...tipItems.map((t) => ({ id: `f-${t.file}-${t.id}`, label: `${name(t)}(${t.basis})`, text: t.topic === "check" ? t.say : val(t), ...(t.amount != null ? { value: t.amount } : { value: t.value }), src: t.src.id })), ...ctx.facts];
