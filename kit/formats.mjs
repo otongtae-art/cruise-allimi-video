@@ -37,6 +37,11 @@ export const SCENE_VOCAB = [
   ["answer", /^짧은 답/],                      // 질문형의 숫자 답
   ["example", /^실제 일정 예시/],              // 질문형의 실제 배·일정
   ["allimi", /^알리미 카드/],                  // 끝 앞 알리미 카드
+  // 꿀팁 포맷(kind "tip", 2026-12-10): data/tips 의 공식 출처 사실만 쓴다
+  ["cost", /^숨은 비용 [1-5]$/],               // 1박 단가 × 박수(팁·음료·와이파이)
+  ["compare", /^선사별 비교 [1-5]$/],          // 같은 항목을 선사 3곳으로
+  ["entry", /^입국 준비 [1-5]$/],              // 기항국 하나: 필요한 것·비용·신청처
+  ["check", /^체크 [1-5]$/],                   // 숫자가 있는 탑승 전 사실 하나
 ];
 // 훅 줄의 말 → 훅 종류
 export const HOOK_VOCAB = [
@@ -46,17 +51,26 @@ export const HOOK_VOCAB = [
   ["ports", /항구 N곳/],
   ["question", /질문/],
   ["best", /가장 센 숫자/],
+  ["cost", /숨은 비용 합계/],
+  ["compare", /선사 차이/],
+  ["entry", /입국 비용/],
+  ["check", /탑승 전 3가지/],
 ];
 export const sceneKind = (s) => SCENE_VOCAB.find(([, re]) => re.test(String(s || "").trim()))?.[0] || null;
 export const hookKind = (s) => HOOK_VOCAB.find(([, re]) => re.test(String(s || "")))?.[0] || null;
 export function drawable(f) {
   const bad = [];
   for (const s of f.scenes || []) { const k = sceneKind(s); if (!k) bad.push(`엔진이 못 그리는 장면: ${s}`); else if (k === "hook" && !hookKind(s)) bad.push(`엔진이 모르는 훅: ${s}`); }
+  // 꿀팁(kind "tip") 장면·훅과 일정 장면·훅은 서로 다른 엔진이 그린다. 섞으면 못 그림
+  const TIP_SCENES = ["cost", "compare", "entry", "check"], TIP_ONLY_OK = ["hook", "example", "allimi", ...TIP_SCENES];
+  const tip = f.kind === "tip", hk = hookKind(f.scenes?.[0]);
+  for (const s of f.scenes || []) { const k = sceneKind(s); if (!k) continue; if (!tip && TIP_SCENES.includes(k)) bad.push(`꿀팁 장면은 kind "tip" 포맷에만: ${s}`); if (tip && !TIP_ONLY_OK.includes(k)) bad.push(`꿀팁 포맷이 못 그리는 장면: ${s}`); }
+  if (hk && tip !== TIP_SCENES.includes(hk)) bad.push(`훅 '${f.scenes[0]}' 은 ${tip ? "꿀팁 포맷에서 못 씀" : "꿀팁 포맷 전용"}`);
   if (sceneKind(f.scenes?.[0]) !== "hook") bad.push("첫 장면이 훅이 아님");
   if (sceneKind(f.scenes?.at(-1)) !== "allimi") bad.push("끝 장면이 알리미 카드가 아님");
   return bad;
 }
-const NEED_RE = /^(schedule|fare_nights|price_drop|compare_source|faq|new_ship|(itinerary_ports|price_history|compare_budget|month_departures):\d+)$/;
+const NEED_RE = /^(schedule|fare_nights|price_drop|compare_source|faq|new_ship|tip_sailing|(itinerary_ports|price_history|compare_budget|month_departures|tip_cost|tip_compare|entry|checklist):\d+)$/;
 
 const readJson = (f) => JSON.parse(readFileSync(f, "utf8"));
 const addDays = (d, n) => { const x = new Date(`${d}T00:00:00Z`); x.setUTCDate(x.getUTCDate() + n); return x.toISOString().slice(0, 10); };
@@ -109,6 +123,24 @@ export function statsBy(posts, keyOf, since = {}) {
   return out;
 }
 
+// ── 꿀팁 사실(data/tips/<선사>.json, 정보수집이 쌓음. 칸 설명은 data/tips/README.md)
+//    verified(공식 페이지에서 근거 문구를 다시 찾음) 또는 manual(사람이 확인) 이고, 주소·확인일이 있는 것만 쓴다
+export function loadTipItems(dir = process.env.CRUISE_TIPS_DIR || join(ROOT, "data", "tips")) {
+  if (!existsSync(dir)) return [];
+  return readdirSync(dir).filter((f) => f.endsWith(".json") && !f.startsWith("_")).flatMap((file) => {
+    let d; try { d = readJson(join(dir, file)); } catch { return []; }
+    const base = file.replace(/\.json$/, "");
+    return (d.items || []).filter((it) => (it.verified === true || it.manual === true) && it.id && /^https:\/\//.test(it.url || "") && /^\d{4}-\d{2}-\d{2}$/.test(it.checked_at || "")).map((it) => {
+      const line = it.line || d.line || null, line_ko = it.line_ko || d.line_ko || line;
+      return { ...it, file: base, line, line_ko, src: { id: `tip-${base}-${it.id}`, name: `${it.source_name || line_ko || "공식"} — ${it.label || it.country || it.id}`, short: it.source_short || (line_ko ? `${line_ko} 공식` : it.source_name || "공식"), url: it.url, checked_at: it.checked_at, official_kind: it.official_kind || (line ? "cruise_line" : "government"), quote: it.quote_en || it.say || "" } };
+    });
+  });
+}
+export const tipCosts = (T) => T.filter((t) => t.topic === "cost" && t.line && t.per === "person_night" && t.currency === "USD" && t.amount > 0 && t.label);
+export const tipChecks = (T) => T.filter((t) => t.topic === "check" && t.line && typeof t.value === "number" && t.unit && t.label && /\d/.test(t.say || ""));
+export const tipEntries = (T) => T.filter((t) => t.topic === "entry" && t.country && t.need && typeof t.amount === "number" && t.currency && t.apply_name && (t.ports || []).length);
+const byLine = (A) => { const m = {}; for (const a of A) (m[a.line] ||= []).push(a); return m; };
+
 // ── 지금 데이터로 그 포맷을 만들 수 있나(필요한 사실 칸이 실제로 있나)
 export function factPool(root = ROOT) {
   const data = readdirSync(join(root, "data")).filter((f) => f.endsWith(".json")).map((f) => { try { return readJson(join(root, "data", f)); } catch { return null; } }).filter(Boolean);
@@ -117,7 +149,7 @@ export function factPool(root = ROOT) {
     file: f,
     rows: readFileSync(join(phDir, f), "utf8").split(/\r?\n/).filter(Boolean).map((l) => { try { return JSON.parse(l); } catch { return null; } }).filter(Boolean),
   })) : [];
-  return { data, hist };
+  return { data, hist, tips: loadTipItems(join(root, "data", "tips")) };
 }
 export function needMet(need, pool) {
   const [k, nRaw] = need.split(":"), n = +nRaw || 0;
@@ -145,6 +177,12 @@ export function needMet(need, pool) {
     case "compare_source": return pool.data.some((d) => (d.compare || []).some((c) => c.amount != null && c.src && (d.sources || []).some((s) => s.id === c.src)));
     case "faq": return pool.data.some((d) => d.kind === "guide" && d.question);
     case "new_ship": return pool.data.some((d) => d.kind === "ship" && (d.maiden_voyage || d.first_sailing));
+    // 꿀팁(data/tips): 선사 한 곳의 1박 비용 n개 / 같은 항목이 선사 n곳 / 입국 n개 나라 / 선사 한 곳의 숫자 사실 n개
+    case "tip_cost": return Object.values(byLine(tipCosts(pool.tips || []))).some((a) => a.length >= n);
+    case "tip_compare": { const m = {}; for (const c of tipCosts(pool.tips || [])) (m[c.id] ||= new Set()).add(c.line); return Object.values(m).some((s) => s.size >= n); }
+    case "entry": return new Set(tipEntries(pool.tips || []).map((e) => e.country)).size >= n;
+    case "checklist": return Object.values(byLine(tipChecks(pool.tips || []))).some((a) => a.length >= n);
+    case "tip_sailing": return sched.length > 0 || sailings.length > 0;
     default: return false;
   }
 }

@@ -17,7 +17,7 @@ import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { seoulNow, addDays } from "./due.mjs";
 import { fareTag, cabinLabeled } from "../kit/templates.mjs";
-import { loadFormats, loadMetrics, percentiles, statsBy, pickFormat, rng, sceneKind, hookKind, drawable } from "../kit/formats.mjs";
+import { loadFormats, loadMetrics, percentiles, statsBy, pickFormat, rng, sceneKind, hookKind, drawable, loadTipItems, tipCosts, tipChecks, tipEntries } from "../kit/formats.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const QUEUE = process.env.CRUISE_QUEUE || path.join(ROOT, "cloud", "queue");
@@ -26,6 +26,8 @@ const flag = (k) => process.argv.includes(k);
 const log = (...a) => console.error("[write]", ...a);
 const TODAY = arg("--date", seoulNow().date);
 const MAX_TRIES = 3, REUSE_DAYS = 30, SAY_MIN = 165, SAY_MAX = 240;
+// 꿀팁(콘텐츠_기준.md ⑥ 처음 타는 사람 질문)은 주 1편 이하: 앞 6일 안에 꿀팁 편이 있으면 그날은 꿀팁 포맷을 건너뛴다
+const TIP_PER_WEEK = 1;
 const readJson = (f, d) => { try { return JSON.parse(fs.readFileSync(f, "utf8")); } catch { return d; } };
 
 // ── 입력 ──
@@ -337,6 +339,225 @@ const B = {
   },
 };
 
+// ── 꿀팁 포맷(사양 kind "tip", 2026-12-10) ──
+// 사실은 data/tips(kit/formats.mjs loadTipItems)의 공식 출처 칸만 쓴다. 사실 칸이 모자라면 그 포맷은 건너뛴다(일반론으로 채우지 않음)
+const num2 = (x) => (Number.isInteger(+x) ? comma(+x) : String(+(+x).toFixed(2)));
+const money = (x) => `${num2(x)}달러`;
+const eun = (w) => `${w}${hasBatchim(w) ? "은" : "는"}`;
+const iga = (w) => `${w}${hasBatchim(w) ? "이" : "가"}`;
+const KO_N = ["", "한", "두", "세", "네", "다섯"];
+const KOREA_PORTS = /^(부산|인천|제주|속초|여수|포항|동해|울산)$/; // 한국 여권으로 입국 준비가 필요 없는 곳
+const CUR = { USD: ["달러", "US$"], CAD: ["캐나다 달러", "CA$"], GBP: ["파운드", "£"], EUR: ["유로", "€"], AUD: ["호주 달러", "A$"], JPY: ["엔", "¥"] };
+const curWord = (e) => CUR[e.currency]?.[0] || e.currency, curSym = (e) => CUR[e.currency]?.[1] || `${e.currency} `;
+const sameLine = (line, p) => !!line && `${p.c.line} ${p.c.ship} ${p.line}`.toLowerCase().includes(String(line).toLowerCase());
+// 요금이 없어도 되는 일정 모양(꿀팁의 '실제 일정 예시')
+function lite(c, k) {
+  const ends = new Set([c.embark_port, c.disembark_port]);
+  return { c, k, ...ymd(c.depart_date), n: c.nights, calls: [...new Set(c.route.filter((x) => !ends.has(x)))], line: lineOf(c), region: regionOf(c), key: `${c.ship}|${c.depart_date}`,
+    src: { ...mainSource({ ...c, fare: { basis: c.fare?.basis || `${c.ship} ${c.depart_date} ${c.nights}박 일정` } }, k) } };
+}
+const TB = {
+  hook(ctx, line) {
+    const s = ctx.s, hk = hookKind(line), p = s.items[0];
+    const base = { use: "hook", clip: "deck-horizon.mp4", dur: 3.4 };
+    const alert = (l, sub) => ({ kind: ctx.alertKind, line: l, sub });
+    if (hk === "cost") {
+      const c = s.costs[0]; if (!p) throw new Error("예로 들 일정 없음");
+      const tot = +(c.amount * p.n).toFixed(2);
+      ctx.ev.push({ kind: "숫자 충격", claim: `${s.line_ko} ${p.n}박이면 ${c.label} 1인 US$${num2(tot)}`, calc: { op: "sumprod", terms: [[c.amount, p.n]], claim: tot, unit: "USD" }, src: [c.src.id, p.src.id], note: `US$${num2(c.amount)} × ${p.n}박(${c.basis})` });
+      return { ...base, alert: alert(`${s.line_ko} ${p.n}박`, `${c.label} · 1인 기준`), num_title: `${s.line_ko} ${p.n}박, ${c.label}만`, num: `US$${num2(tot)}`, num_badge: "따로 내요", num_sub: [`하루 US$${num2(c.amount)} × ${p.n}박`, c.basis],
+        say: `${money(tot)}, ${s.line_ko} ${p.n}박이면 ${c.label}만 이만큼 따로 내요. 한 명이 하루 ${money(c.amount)}씩이에요.` };
+    }
+    if (hk === "compare") {
+      const g = s.groups[0], hi = [...g.rows].sort((a, b) => b.amount - a.amount)[0], lo = [...g.rows].sort((a, b) => a.amount - b.amount)[0], gap = +(hi.amount - lo.amount).toFixed(2);
+      if (!(gap > 0)) throw new Error(`${g.label}: 선사 사이 차이가 없음`);
+      ctx.ev.push({ kind: "반전", claim: `${g.label} 하루 ${hi.line_ko} US$${num2(hi.amount)} · ${lo.line_ko} US$${num2(lo.amount)}`, fact: g.rows.map((r) => `${r.line_ko} ${g.label} 1인 1박 US$${num2(r.amount)}(${r.basis})`).join(", "), src: g.rows.map((r) => r.src.id) });
+      return { ...base, alert: alert(`${g.label} 선사 ${g.rows.length}곳`, "1인 하루 기준"), num_title: `${g.label}, 선사마다 다른 값`, num: `US$${num2(gap)}`, num_badge: "하루 차이", num_sub: [`${hi.line_ko} US$${num2(hi.amount)} · ${lo.line_ko} US$${num2(lo.amount)}`, "1인 1박 기준"],
+        say: `${money(gap)}, ${g.label}만 봐도 선사에 따라 하루 이만큼 차이 나요.` };
+    }
+    if (hk === "entry") {
+      if (!p) throw new Error("예로 들 일정 없음");
+      const es = s.entries, allUsd = es.every((e) => e.currency === "USD"), tot = allUsd ? +es.reduce((a, e) => a + e.amount, 0).toFixed(2) : 0;
+      if (tot > 0) {
+        ctx.ev.push({ kind: "숫자 충격", claim: `${p.c.ship} 일정 입국 준비 1인 US$${num2(tot)}`, calc: { op: "sumprod", terms: es.map((e) => [e.amount, 1]), claim: tot, unit: "USD" }, src: es.map((e) => e.src.id), note: es.map((e) => `${e.country} ${e.need} US$${num2(e.amount)}`).join(" + ") });
+        return { ...base, alert: alert(`${p.c.ship} · ${p.n}박`, "한국 여권 · 1인 기준"), num_title: `${p.c.ship} 일정, 입국 준비`, num: `US$${num2(tot)}`, num_badge: "미리 내요", num_sub: [es.map((e) => e.need).join(" + "), `${p.y}.${p.m}.${p.d} ${p.c.embark_port} 출발`],
+          say: `${money(tot)}, ${p.c.ship} 일정에 한국 여권으로 미리 내는 돈이에요.` };
+      }
+      ctx.ev.push({ kind: "반전", claim: `${p.c.ship} 일정 기항국 ${es.length}곳`, fact: es.map((e) => `${e.country}: ${e.need}(${e.basis})`).join(", "), src: es.map((e) => e.src.id) });
+      return { ...base, alert: alert(`${p.c.ship} · ${p.n}박`, "한국 여권 기준"), num_title: `${p.c.ship} 일정, 입국 준비`, num: `${es.length}개 나라`, num_badge: "들러요", num_sub: [es.map((e) => e.country).join(" · "), `${p.y}.${p.m}.${p.d} ${p.c.embark_port} 출발`],
+        say: `${es.length}개 나라, ${p.c.ship} 일정에서 한국 여권으로 들르는 곳이에요.` };
+    }
+    if (hk === "check") {
+      const c = s.checks[0];
+      ctx.ev.push({ kind: "반전", claim: `${c.label} ${num2(c.value)}${c.unit}`, fact: c.say, src: c.src.id });
+      return { ...base, alert: alert(`${s.line_ko} 탑승 전`, `숫자 ${KO_N[s.checks.length]} 가지`), num_title: `${s.line_ko} 탑승 전 ${s.checks.length}가지`, num: `${num2(c.value)}${c.unit}`, num_badge: c.label, num_sub: [c.basis, `${s.line_ko} 공식`],
+        say: `${num2(c.value)}${c.unit}, ${s.line_ko} 배를 타기 전에 알아 둘 숫자예요. ${KO_N[s.checks.length]} 가지만 볼게요.` };
+    }
+    throw new Error(`꿀팁 훅 종류를 모름: ${line}`);
+  },
+  cost(ctx, line) {
+    const i = +line.match(/\d/)[0], c = ctx.s.costs[i - 1], p = ctx.s.items[0];
+    if (!c) throw new Error(`${line}: ${i}번째 비용 칸이 없음`);
+    const tot = p ? +(c.amount * p.n).toFixed(2) : null;
+    return { use: "v3", src: c.src.id, enter: ["stamp", "rise"], broll: BROLL[i % 4],
+      say: `${eun(c.label)} 하루 ${money(c.amount)}예요.${p ? ` ${p.n}박이면 ${money(tot)}예요.` : ""}`,
+      chunks: [{ label: c.label, big: `하루 US$${num2(c.amount)}`, max: 110, sub: c.basis }, ...(p ? [{ big: `${p.n}박 US$${num2(tot)}`, mark: true, max: 96, sub: [`1인 · ${c.src.short} ${dot(c.checked_at)}`] }] : [])] };
+  },
+  compare(ctx, line) {
+    const i = +line.match(/\d/)[0], g = ctx.s.groups[i - 1];
+    if (!g) throw new Error(`${line}: ${i}번째 비교 항목이 없음`);
+    const r = g.rows, hi = [...r].sort((a, b) => b.amount - a.amount)[0], lo = [...r].sort((a, b) => a.amount - b.amount)[0];
+    const pairs = []; for (let k = 0; k < r.length; k += 2) pairs.push(r.slice(k, k + 2));
+    const gap = +(hi.amount - lo.amount).toFixed(2);
+    const say = pairs.map((pr, k) => `${k ? eun(pr[0].line_ko) : `${eun(g.label)} 하루 ${pr[0].line_ko}`} ${money(pr[0].amount)}${pr[1] ? `, ${pr[1].line_ko} ${money(pr[1].amount)}` : ""}예요.`).join(" ") + (gap > 0 ? ` ${eun(hi.line_ko)} ${lo.line_ko}보다 하루 ${money(gap)} 비싸요.` : "");
+    return { use: "v3", src: hi.src.id, enter: ["stamp"], broll: BROLL[(i + 1) % 4], say,
+      chunks: [{ label: `${g.label} · 1인 하루`, big: `차이 US$${num2(+(hi.amount - lo.amount).toFixed(2))}`, max: 110 }],
+      route: { plain: true, stops: r.map((x) => ({ name: x.line_ko, tag: `US$${num2(x.amount)}`, ...(x === hi ? { hi: true } : {}) })) } };
+  },
+  entry(ctx, line) {
+    const i = +line.match(/\d/)[0], e = ctx.s.entries[i - 1];
+    if (!e) throw new Error(`${line}: ${i}번째 나라가 없음`);
+    const say = e.amount > 0 ? `${eun(e.country)} ${iga(e.need)} 있어야 해요. 비용은 ${num2(e.amount)}${curWord(e)}이고 ${e.apply_name}에서 신청해요.`
+      : `${eun(e.country)} ${ieyo(e.need)}. 돈은 안 들어요.${/없이/.test(e.apply_name) ? "" : ` ${e.apply_name}에서 신청해요.`}`;
+    return { use: "v3", src: e.src.id, enter: ["stamp", "rise"], broll: BROLL[i % 4], say,
+      chunks: [{ label: e.country, big: e.need, max: 120, sub: [e.amount > 0 ? `1인 ${curSym(e)}${num2(e.amount)}` : "비용 없음", e.apply_url || e.apply_name] }] };
+  },
+  check(ctx, line) {
+    const i = +line.match(/\d/)[0], c = ctx.s.checks[i - 1], N = ctx.s.checks.length;
+    if (!c) throw new Error(`${line}: ${i}번째 숫자 사실이 없음`);
+    // 말: 몇째인지 + 항목 이름 + 정보수집이 쓴 숫자 문장(say, 있으면 say2 한 문장 더)
+    return { use: "v3", src: c.src.id, enter: ["stamp", "rise"], broll: BROLL[i % 4], say: `${i === 1 ? "먼저" : i === N ? "끝으로" : "다음은"} ${ieyo(c.label)}. ${c.say}${c.say2 ? ` ${c.say2}` : ""}`,
+      chunks: [{ label: c.label, big: `${num2(c.value)}${c.unit}`, max: 130, sub: c.basis }] };
+  },
+  example(ctx) {
+    const s = ctx.s, p = s.items[0]; if (!p) throw new Error("예로 들 일정 없음");
+    const list = p.calls.length <= 3 ? p.calls.join(", ") : `${p.calls.slice(0, 2).join(", ")} 등`;
+    let say = `예를 들면 ${p.c.ship}, ${p.m}월 ${p.d}일 ${p.c.embark_port}에서 떠나는 ${p.n}박이에요.`, second;
+    if (s.costs) {
+      const sum = +s.costs.reduce((a, c) => a + c.amount * p.n, 0).toFixed(2);
+      ctx.ev.push({ kind: "숫자 충격", claim: `${p.c.ship} ${p.n}박 ${s.costs.map((c) => c.label).join("·")} 1인 US$${num2(sum)}`, calc: { op: "sumprod", terms: s.costs.map((c) => [c.amount, p.n]), claim: sum, unit: "USD" }, src: [...s.costs.map((c) => c.src.id), p.src.id] });
+      ctx.facts.push({ id: "f-sum", label: `${p.c.ship} ${p.n}박 따로 내는 돈(1인)`, text: `${s.costs.map((c) => c.label).join("·")} 합계 US$${num2(sum)}`, value: sum, src: s.costs[0].src.id });
+      say += ` 이 일정이면 ${KO_N[s.costs.length]} 가지만 더해도 한 명에 ${money(sum)}예요.`;
+      second = { big: `합계 US$${num2(sum)}`, mark: true, max: 96, sub: [`${s.costs.map((c) => c.label).join(" · ")} · 1인`] };
+    } else {
+      if (p.calls.length) say += ` ${list}에 들러요.`;
+      second = { big: s.entries.map((e) => e.need).join(" + "), mark: true, max: 96, sub: [s.entries.map((e) => e.country).join(" · ")] };
+    }
+    return { use: "v3", src: p.src.id, enter: ["stamp", "rise"], broll: BROLL[0], say,
+      chunks: [{ label: "실제 일정", big: p.c.ship.replace(/ /, "\n"), max: 120, sub: `${p.y}.${p.m}.${p.d} ${p.c.embark_port} 출발 · ${p.n}박` }, second] };
+  },
+  allimi(ctx) {
+    const s = ctx.s, what = s.costs ? `${s.line_ko} 비용 ${s.costs.length}가지` : s.groups ? `선사 ${s.groups[0].rows.length}곳 비교` : s.entries ? `나라 ${s.entries.length}곳 준비물` : `숫자 ${s.checks.length}개`;
+    return { use: "allimi", src: ctx.tipItems[0].src.id, broll: ["deck-view-sea.mp4", "sunset-sea.mp4"], dur: 4.2, say: `${what}, 카드에 모아 뒀어요.` };
+  },
+};
+// 포맷 사실 칸 → 꿀팁 주제
+const TIP_NEEDS = ["tip_cost", "tip_compare", "entry", "checklist", "tip_sailing"];
+function tipSubjects(f, T, S) {
+  const na = needArgs(f), why = [], kinds = f.scenes.map(sceneKind), cnt = (k) => kinds.filter((x) => x === k).length;
+  for (const { k } of na) if (!TIP_NEEDS.includes(k)) return { subjects: [], why: [`꿀팁 포맷이 모르는 사실 칸: ${k}`] };
+  const need = (k) => na.find((x) => x.k === k), needSail = !!need("tip_sailing") || kinds.includes("example");
+  const costs = tipCosts(T), checks = tipChecks(T), entries = tipEntries(T);
+  const lines = [...new Set([...costs, ...checks].map((t) => t.line))];
+  const sailsOf = (L) => S.filter((p) => !L || sameLine(L, p)).sort((a, b) => Math.abs(a.n - 7) - Math.abs(b.n - 7) || a.c.depart_date.localeCompare(b.c.depart_date)).slice(0, 5);
+  let subjects = [];
+  if (need("tip_cost")) {
+    const n = Math.max(need("tip_cost").n, cnt("cost") + 1);
+    for (const L of lines) {
+      const cs = costs.filter((t) => t.line === L).sort((a, b) => (b.id === "gratuity") - (a.id === "gratuity"));
+      if (cs.length < n) { why.push(`${L}: 1박 비용 ${cs.length}개(${n}개 필요)`); continue; }
+      const sails = needSail ? sailsOf(L) : [null];
+      if (!sails.length) { why.push(`${L}: 예로 들 ${L} 일정이 수집 결과에 없음`); continue; }
+      for (const p of sails) subjects.push({ tip: true, line: L, line_ko: cs[0].line_ko, costs: cs.slice(0, n), items: p ? [p] : [], key: `${f.id}|${L}|${p?.key || ""}` });
+    }
+  }
+  if (need("tip_compare")) {
+    const n = need("tip_compare").n, g = cnt("compare") || 1, m = {};
+    for (const c of costs) ((m[c.id] ||= {})[c.line] ||= c);
+    const ids = Object.keys(m).filter((id) => Object.keys(m[id]).length >= n).sort((a, b) => (b === "gratuity") - (a === "gratuity"));
+    for (let a = 0; a < ids.length; a++) {
+      const pick = [ids[a]];
+      for (const b of ids) if (!pick.includes(b) && pick.length < g) { const common = Object.keys(m[ids[a]]).filter((L) => pick.every((x) => m[x][L]) && m[b][L]); if (common.length >= n) pick.push(b); }
+      if (pick.length < g) continue;
+      const Ls = Object.keys(m[pick[0]]).filter((L) => pick.every((x) => m[x][L])).slice(0, n);
+      subjects.push({ tip: true, line: null, line_ko: null, groups: pick.map((id) => ({ id, label: m[id][Ls[0]].label, rows: Ls.map((L) => m[id][L]) })), items: [], key: `${f.id}|${pick.join("+")}|${Ls.join("+")}` });
+    }
+    if (!subjects.length) why.push(`선사 ${n}곳에 같이 있는 1박 비용 항목 ${g}개가 없음`);
+  }
+  if (need("entry")) {
+    const n = Math.max(need("entry").n, cnt("entry"));
+    // 그 일정의 항구(타는 곳·내리는 곳 포함, 한국 제외)가 모두 어느 나라 입국 사실에 들어 있어야 한다. 모르는 항구가 하나라도 있으면 그 일정은 쓰지 않음(빠진 나라를 숨기지 않기)
+    const abroad = entries.filter((e) => e.country !== "한국");
+    for (const p of S) {
+      const ports = [...new Set(p.c.route)].filter((x) => !KOREA_PORTS.test(x) && x !== "바다 위");
+      const unknown = ports.filter((x) => !abroad.some((e) => e.ports.includes(x)));
+      if (unknown.length) continue;
+      const es = []; for (const x of ports) { const e = abroad.find((y) => y.ports.includes(x)); if (e && !es.includes(e)) es.push(e); }
+      if (es.length >= n && es.length <= cnt("entry")) subjects.push({ tip: true, line: p.line, line_ko: null, entries: es, items: [p], key: `${f.id}|${p.key}` });
+    }
+    if (!subjects.length) why.push(`기항국 ${n}곳의 입국 사실이 모두 있는 일정이 없음`);
+  }
+  if (need("checklist")) {
+    const n = Math.max(need("checklist").n, cnt("check"));
+    for (const L of lines) { const cs = checks.filter((t) => t.line === L); if (cs.length >= n) subjects.push({ tip: true, line: L, line_ko: cs[0].line_ko, checks: cs.slice(0, n), items: [], key: `${f.id}|${L}|${cs.slice(0, n).map((x) => x.id).join("+")}` }); else why.push(`${L}: 숫자 사실 ${cs.length}개(${n}개 필요)`); }
+  }
+  if (!subjects.length && !why.length) why.push(`사실 칸 ${f.needs.join(", ")} 을 채운 꿀팁 자료(data/tips)가 없음`);
+  const n0 = subjects.length;
+  if (!flag("--allow-used")) subjects = subjects.filter((s) => !ledger.some((e) => e.date >= addDays(TODAY, -REUSE_DAYS) && e.format === f.id && (e.ships || []).includes(s.key)));
+  if (n0 && !subjects.length) why.push("쓸 만한 꿀팁 주제를 이미 30일 안에 다뤘음");
+  return { subjects, why };
+}
+function buildTip(f, s) {
+  const kinds = f.scenes.map((x) => sceneKind(x)), p = s.items[0] || null;
+  const tipItems = [...(s.costs || []), ...(s.groups || []).flatMap((g) => g.rows), ...(s.entries || []), ...(s.checks || [])];
+  const ctx = { f, s, lead: p, ev: [], facts: [], extraSrc: [], alertKind: "꿀팁 알림", hookKind: hookKind(f.scenes[0]), tipItems };
+  const scenes = f.scenes.map((line, i) => { const fn = TB[kinds[i]]; if (!fn) throw new Error(`꿀팁 엔진이 못 그리는 장면: ${line}`); return fn(ctx, line); });
+  const val = (t) => (t.topic === "check" ? `${num2(t.value)}${t.unit}` : t.topic === "entry" ? `${t.need} · ${t.amount > 0 ? `1인 ${curSym(t)}${num2(t.amount)}` : "비용 없음"}` : `1인 하루 US$${num2(t.amount)}`);
+  const name = (t) => (t.topic === "entry" ? t.country : s.groups ? `${t.line_ko} ${t.label}` : t.label);
+  const facts = [...tipItems.map((t) => ({ id: `f-${t.file}-${t.id}`, label: `${name(t)}(${t.basis})`, text: t.topic === "check" ? t.say : val(t), ...(t.amount != null ? { value: t.amount } : { value: t.value }), src: t.src.id })), ...ctx.facts];
+  if (p) facts.push({ id: "f-ship", label: "배", text: p.c.ship, src: p.src.id }, { id: "f-date", label: "출발", text: `${p.y}.${p.m}.${p.d} ${p.c.embark_port} · ${p.n}박`, src: p.src.id });
+  const srcMap = new Map(); for (const x of [...tipItems.map((t) => t.src), ...(p ? [p.src] : [])]) srcMap.set(x.id, x);
+  const sources = [...srcMap.values()];
+  const checked = tipItems.map((t) => t.checked_at).sort().at(-1);
+  const shorts = [...new Set(tipItems.map((t) => t.src.short))].join("·");
+  const titleKey = scenes[0].num_title;
+  const rows = s.groups
+    ? s.groups[0].rows.map((r, k) => ({ k: r.line_ko, v: s.groups.map((g) => `${g.label} US$${num2(g.rows[k].amount)}`).join(" · "), s: [`1인 1박 · ${r.basis}`, `${dot(r.checked_at)} ${r.src.short}`], v3: s.groups.map((g) => `${g.label} [US$${num2(g.rows[k].amount)}]`) }))
+    : tipItems.map((t) => ({ k: name(t), v: val(t), s: [t.basis, `${dot(t.checked_at)} ${t.src.short}`], v3: `[${val(t)}]` }));
+  const slug = `tip-${f.id.replace(/^tip-/, "")}-${s.line || (s.groups ? "lines" : "")}-${p ? p.c.depart_date : TODAY}`.replace(/[^\w가-힣-]/g, "").toLowerCase();
+  const body = scenes.filter((x) => x.use !== "hook").map((x) => [x.say, ...(x.chunks || []).flatMap((c) => [c.big, c.sub].flat())].join(" ")).join(" ").replace(/\[|\]|\n/g, " ");
+  const promise_keys = [s.line_ko, ...tipItems.map((t) => (t.topic === "entry" ? t.country : t.label)), p?.c.ship].filter((k) => k && body.includes(k));
+  const lineEx = tipItems.map((t) => `${name(t)} ${val(t)}(${t.basis})`).join(", ");
+  const data = {
+    schema_version: 1, id: slug, kind: "tip", format: f.id, slug,
+    auto: { written_at: new Date().toISOString(), by: "cloud/write.mjs", format_scenes: f.scenes, region: p?.region || "꿀팁", line: s.line || "여러 선사", tip_key: s.key },
+    title: titleKey, summary: lineEx, status: "확인됨", checked_at: checked, recheck_due: addDays(TODAY, 7), scope_note: `${shorts} 기준(확인 ${dot(checked)})`, korea_departure: !!p?.c.korea_departure,
+    sources, ...(p ? { line: p.c.line, ship: p.c.ship, depart_date: p.c.depart_date, nights: p.n, embark_port: p.c.embark_port, disembark_port: p.c.disembark_port,
+      sailings: [{ line: p.c.line, ship: p.c.ship, depart_date: p.c.depart_date, nights: p.n, embark_port: p.c.embark_port, disembark_port: p.c.disembark_port, route: p.c.route, src: p.src.id }] } : {}),
+    fares: [], tip_items: tipItems.map((t) => ({ id: t.id, topic: t.topic, line: t.line, label: t.label, country: t.country, need: t.need, amount: t.amount, value: t.value, unit: t.unit, currency: t.currency, per: t.per, basis: t.basis, src: t.src.id, checked_at: t.checked_at })),
+    facts,
+    allimi: { kind: "꿀팁 알림", columns: ["항목", "금액", "기준", "출처일"], rows },
+    video: { template: "schedule", badge: "꿀팁 알림", design: "v3", font: "blackhan", body_font: "pretendard", speed: 1, stock: { clip: "deck-horizon.mp4" }, headline: ["", titleKey],
+      end_line: "이런 꿀팁 받으려면 구독, 정리본은 설명란", end_say: "이런 꿀팁 받으려면 구독하세요. 정리본은 설명란에 있어요.", hook_evidence: ctx.ev, scenes },
+    card: { dm: true, cover_kicker: `꿀팁 알림 · ${s.line_ko || "선사 비교"}`, cover_title: titleKey, cover_sub: `${shorts} 기준 · ${dot(checked)}`,
+      last_line: "이런 꿀팁 받으려면 팔로우, 정리본은 댓글에 '정리본'", last_say: "이런 꿀팁 받으려면 팔로우하세요. 정리본은 댓글에 '정리본'이라고 남겨 주세요." },
+    posts: {
+      youtube_title: `${titleKey} #크루즈꿀팁`,
+      youtube_description: `꿀팁 알림 · ${shorts} 기준(확인 ${dot(checked)}).\n${tipItems.map((t) => `${name(t)}: ${t.topic === "check" ? t.say : val(t)}(${t.basis})`).join("\n")}${p ? `\n예시 일정: ${p.c.ship} ${p.y}년 ${p.m}월 ${p.d}일 ${p.c.embark_port} 출발 ${p.n}박` : ""}\n출처: ${[...new Set(sources.map((x) => new URL(x.url).hostname))].join(", ")}`,
+      instagram_first_line: `${titleKey}, ${shorts} 기준`,
+      instagram_caption: `${lineEx}. ${shorts} 기준(확인 ${dot(checked)}).`,
+      instagram_hashtags: ["크루즈", "크루즈여행", "크루즈꿀팁"],
+    },
+    brief: {
+      type: 6, type_name: `처음 타는 사람 질문 / 포맷 ${f.name}`, promise: `${titleKey}, 항목·금액·기준까지`, promise_keys,
+      facts: facts.map((x) => ({ text: `${x.label}: ${x.text}`, src: x.src })),
+      example: p ? `${p.c.ship} ${p.y}년 ${p.m}월 ${p.d}일 ${p.c.embark_port} 출발 ${p.n}박` : lineEx,
+      empty: [], end: "정리본(알리미 카드: 항목·금액·기준·출처일) — 댓글 '정리본' → DM",
+    },
+  };
+  return { data, names: [...new Set([s.line_ko, p?.c.ship, ...(p?.c.route || []), ...tipItems.flatMap((t) => [t.line_ko, t.country, t.need, t.label])].filter(Boolean))] };
+}
+
 // 카드 '이런 분께' 두 줄(가운데 가까운 띄어쓰기)
 function splitTwo(t) {
   if (t.replace(/\s/g, "").length <= 8 || !t.includes(" ")) return t;
@@ -467,7 +688,11 @@ const P = Object.values(recs.regions || {}).flat()
   .filter((c) => c.fare?.currency === "USD" && c.fare?.amount && c.krw_basis?.rate && c.nights > 0 && c.route?.length)
   .map((c, i) => prep(c, i + 1));
 const blk = blocked();
-log(`수집 결과 ${path.basename(recsFile)} · 후보 ${P.length}개 · 이미 다룬 일정 ${used.size}개 · 3일 연속 막기 ${JSON.stringify(blk)}`);
+// 꿀팁용: 요금이 없어도 되는 일정(예로 들 실제 일정)과 data/tips 사실
+const S = Object.values(recs.regions || {}).flat().filter((c) => c.ship && c.depart_date && c.nights > 0 && c.route?.length && c.url).map((c, i) => lite(c, i + 1));
+const TIPS = loadTipItems();
+const tipRecent = ledger.filter((e) => e.kind === "tip" && e.date >= addDays(TODAY, -6)).length;
+log(`수집 결과 ${path.basename(recsFile)} · 후보 ${P.length}개 · 이미 다룬 일정 ${used.size}개 · 꿀팁 사실 ${TIPS.length}개 · 3일 연속 막기 ${JSON.stringify(blk)}`);
 
 const only = arg("--format");
 const formats = loadFormats().filter((f) => ["주력", "시험중"].includes(f.status));
@@ -477,13 +702,16 @@ for (const f of formats) {
   const bad = drawable(f);
   if (bad.length) { log(`건너뜀 ${f.id}: ${bad.join(" / ")}`); continue; }
   if (blk.format === f.id && !only) { log(`건너뜀 ${f.id}: 앞 2편이 같은 포맷`); continue; }
-  const { subjects, why } = subjectsFor(f, P, used);
+  const tip = f.kind === "tip";
+  if (tip && !only && tipRecent >= TIP_PER_WEEK) { log(`건너뜀 ${f.id}: 꿀팁은 주 ${TIP_PER_WEEK}편(앞 6일 안에 ${tipRecent}편)`); continue; }
+  const { subjects, why } = tip ? tipSubjects(f, TIPS, S) : subjectsFor(f, P, used);
   // 3일 연속 막기(선사·지역): 주인공 기준
-  const kept = subjects.filter((s) => only || ((!blk.line || s.items[0].line !== blk.line) && (!blk.region || s.items[0].region !== blk.region)));
+  const lineOfS = (s) => s.line ?? s.items[0]?.line, regionOfS = (s) => s.items[0]?.region || (tip ? "꿀팁" : null);
+  const kept = subjects.filter((s) => only || ((!blk.line || lineOfS(s) !== blk.line) && (!blk.region || regionOfS(s) !== blk.region)));
   if (subjects.length && !kept.length) why.push(`앞 2편과 같은 선사(${blk.line})·지역(${blk.region})만 남음`);
   if (!kept.length) { log(`건너뜀 ${f.id}: ${why.join(" / ")}`); continue; }
   // 주제 순서: 가격 내림 → 한국 출발 → 1박 가격 낮은 것
-  kept.sort((a, b) => (!!b.items[0].drop - !!a.items[0].drop) || (!!b.items[0].c.korea_departure - !!a.items[0].c.korea_departure) || (pn(a.items[0]) - pn(b.items[0])));
+  if (!tip) kept.sort((a, b) => (!!b.items[0].drop - !!a.items[0].drop) || (!!b.items[0].c.korea_departure - !!a.items[0].c.korea_departure) || (pn(a.items[0]) - pn(b.items[0])));
   live.push({ f, subjects: kept });
 }
 if (!live.length) { log("쓸 수 있는 포맷이 없어 오늘은 보류"); process.exit(3); }
@@ -500,9 +728,9 @@ for (let t = 0; t < MAX_TRIES && live.length; t++) {
   const slot = live.find((x) => x.f.id === pick?.id) || live[0];
   const s = slot.subjects.shift();
   if (!slot.subjects.length) live.splice(live.indexOf(slot), 1);
-  const who = s.items.map((q) => `${q.c.ship} ${q.c.depart_date}`).join(" + ") + (s.question ? ` [질문 ${s.question.id}]` : "");
+  const who = s.tip ? s.key : s.items.map((q) => `${q.c.ship} ${q.c.depart_date}`).join(" + ") + (s.question ? ` [질문 ${s.question.id}]` : "");
   try {
-    const { data, names } = build(slot.f, s);
+    const { data, names } = s.tip ? buildTip(slot.f, s) : build(slot.f, s);
     const tpl = data.video.scenes.map((x) => x.say);
     let p = await polish(tpl, names);
     const len = (a) => a.reduce((n, x) => n + x.length, 0);

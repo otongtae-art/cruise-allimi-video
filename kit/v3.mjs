@@ -87,11 +87,11 @@ function chunkHtml(id, k, c, width) {
   return { px, html: `<div id="${id}-c${k}" class="pl" data-box>${c.label ? `<div class="lb" data-label>${esc(c.label)}</div>` : ""}<div class="bg" style="font-size:${px}px${c.color ? `;color:${c.color}` : ""}${c.wheel ? ";letter-spacing:0" : ""}">${inner}</div>${subHtml(c.sub)}</div>` };
 }
 
-// 세로 경로(지도 대신 항로 순서를 선으로 그린다): 정류장마다 점, 강조할 곳은 빨간 점과 노란 글자
+// 세로 경로(지도 대신 항로 순서를 선으로 그린다): 정류장마다 점, 강조할 곳은 빨간 점과 노란 글자. plain 이면 선 없이 목록만(꿀팁 선사 비교 3칸)
 function routeHtml(id, r) {
   const stops = r.stops, rowH = Math.round(TOK.body * TOK.lh + 14);
   const h = rowH * stops.length;
-  const svg = `<svg id="${id}-rt" width="56" height="${h}" viewBox="0 0 56 ${h}" style="flex:none"><path id="${id}-rl" d="M 28 ${rowH / 2} L 28 ${h - rowH / 2}" stroke="${C.yellow}" stroke-width="8" stroke-linecap="round" fill="none" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1"/>${stops.map((s, k) => `<circle class="rd" cx="28" cy="${rowH / 2 + k * rowH}" r="${s.hi ? 17 : 12}" fill="${s.hi ? "#ff6b57" : "#fff"}" stroke="#0b0b0d" stroke-width="4"/>`).join("")}</svg>`;
+  const svg = `<svg id="${id}-rt" width="56" height="${h}" viewBox="0 0 56 ${h}" style="flex:none"><path id="${id}-rl" d="M 28 ${rowH / 2} L 28 ${h - rowH / 2}" stroke="${r.plain ? "transparent" : C.yellow}" stroke-width="8" stroke-linecap="round" fill="none" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1"/>${stops.map((s, k) => `<circle class="rd" cx="28" cy="${rowH / 2 + k * rowH}" r="${s.hi ? 17 : 12}" fill="${s.hi ? "#ff6b57" : "#fff"}" stroke="#0b0b0d" stroke-width="4"/>`).join("")}</svg>`;
   const names = `<div style="display:flex;flex-direction:column">${stops.map((s) => `<div class="rn" style="height:${rowH}px;display:flex;align-items:center;font-size:${TOK.body}px;font-weight:${s.hi ? 900 : 700};color:${s.hi ? C.yellow : "#fff"};white-space:nowrap">${esc(s.name)}${s.tag ? `<span data-label style="font-size:${TOK.label}px;font-weight:800;color:#0b0b0d;background:${C.yellow};border-radius:12px;padding:0 14px;margin-left:18px;line-height:${TOK.lh}">${esc(s.tag)}</span>` : ""}</div>`).join("")}</div>`;
   return `<div id="${id}-route" class="pl" data-box style="flex-direction:row;align-items:flex-start;gap:${TOK.gap}px">${svg}${names}</div>`;
 }

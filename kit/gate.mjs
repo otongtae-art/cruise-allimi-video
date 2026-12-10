@@ -11,6 +11,7 @@
 //  4) 원화 환산을 말하면 환율·기준일이 화면 글자에 있음
 //  5) 출처마다 https 주소·확인 날짜, 사실·장면이 가리키는 출처가 실제로 있음
 //  7) 나라별 항구 수 문구("일본 항구 5곳")가 일정과 맞음  8) 배 이름을 다루는 편에 다른 배가 알아보이는 자료화면 없음
+//  12) 정보 없는 장면: 알리미 카드 말고 모든 장면의 말에 숫자나 이 편의 고유 이름(배·항구·선사·나라·서류)이 있어야 함(2026-12-10)
 //  6) 길이 30~40초(쇼츠·릴스 두 판 모두), 말 속도 5.5~7.0자/초(대본 글자 수, 띄어쓰기 포함 ÷ 목소리 길이. 2026-12-09 대장: 배속 없는 1.0 묶음 합성 A안 기준)
 // 사용: node kit/gate.mjs <data.json> <편 폴더 이름>   → episodes/<편>/out/gate.json, 실패면 exit 1
 import { readFileSync, writeFileSync, existsSync, readdirSync } from "node:fs";
@@ -19,6 +20,7 @@ import { join, dirname, resolve } from "node:path";
 import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { fareTag } from "./templates.mjs";
+import { KNOWN_PLACES } from "./brief.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 export const LIMITS = { minFacts: 3, durMin: 30, durMax: 40, rateMin: 5.5, rateMax: 7.0, gap: 0.35, voiceMin: 0.75 };
@@ -92,7 +94,11 @@ export function gate(data, manifest, voDurations, frameFiles = {}, capTexts = []
     if (!chk(e)) fails.push(`hook_evidence '${e.kind}' 근거 칸이 모자람: ${e.claim || ""}`);
     for (const s of [].concat(e.src || [], e.compare?.src || [])) if (s && !srcIds.has(s)) fails.push(`hook_evidence 가 없는 출처를 가리킴: ${s}`);
     // 숫자 충격: calc = { usd, rate, divide_by, claim_krw } → usd×rate÷divide_by 가 claim_krw 와 5% 안
-    if (e.calc) { // 계산이 붙은 근거는 모두 다시 계산(숫자 충격·가격 기록의 원화 환산)
+    if (e.calc?.op === "sumprod") { // 꿀팁: Σ(단가 × 횟수) = claim, 단가는 tip_items 의 금액이어야 한다(2026-12-10)
+      const c = e.calc, got = (c.terms || []).reduce((a, [x, y]) => a + x * y, 0);
+      if (!(c.terms || []).length || Math.abs(got - c.claim) > Math.max(0.01, got * 0.005)) fails.push(`숫자 충격 계산이 안 맞음: ${(c.terms || []).map(([x, y]) => `${x}×${y}`).join("+")}=${+got.toFixed(2)} vs ${c.claim}`);
+      for (const [x] of c.terms || []) if (!(data.tip_items || []).some((t) => t.amount === x)) fails.push(`숫자 충격의 단가 ${x} 가 꿀팁 사실(tip_items)에 없음`);
+    } else if (e.calc) { // 계산이 붙은 근거는 모두 다시 계산(숫자 충격·가격 기록의 원화 환산)
       const c = e.calc, got = (c.usd * c.rate) / (c.divide_by || 1);
       if (!(c.claim_krw > 0) || Math.abs(got - c.claim_krw) / got > 0.05) fails.push(`숫자 충격 계산이 안 맞음: ${c.usd}×${c.rate}÷${c.divide_by || 1}=${Math.round(got)} vs ${c.claim_krw}`);
       const fare = (data.fares || []).find((f) => f.amount === c.usd);
@@ -150,6 +156,17 @@ export function gate(data, manifest, voDurations, frameFiles = {}, capTexts = []
   if (data.ship) {
     const used = new Set([...(manifest?.stock?.clips || []), v.stock?.clip, ...(v.scenes || []).flatMap((s) => [s.clip, ...(s.broll || [])])].filter(Boolean).map((c) => c.split("/").pop()));
     for (const c of used) if (c in SHIP_CLIPS && SHIP_CLIPS[c] !== data.ship) fails.push(`다른 배가 알아보이는 자료화면: ${c}${SHIP_CLIPS[c] ? `(${SHIP_CLIPS[c]})` : ""} — 이 편의 배는 ${data.ship}`);
+  }
+  // 12) 정보 없는 장면(2026-12-10 대장: 일반론 문장은 걸리게). 알리미 카드를 뺀 모든 장면의 말에
+  //     숫자, 또는 이 편 데이터의 고유 이름(배·항구·선사·나라·필요한 서류)이 하나 이상 있어야 한다. "팁은 미리 알아 두세요" 같은 말은 보류
+  const NAMES = [data.ship, data.embark_port, data.disembark_port, data.line, ...(data.sailings || []).flatMap((s) => [s.ship, s.line, s.embark_port, s.disembark_port, ...(s.route || [])]),
+    ...(data.itinerary || []).map((x) => x.port), ...(data.tip_items || []).flatMap((t) => [t.line, t.country, t.need]), ...Object.keys(PORT_COUNTRY), ...KNOWN_PLACES, "카니발", "프린세스", "MSC", "엠에스씨", "로열캐리비안", "로얄캐리비안", "셀러브리티", "노르웨이지안", "코스타"]
+    .filter((x) => typeof x === "string" && x.trim().length >= 2);
+  const KO_COUNT = /(한|두|세|네|다섯|여섯|일곱|여덟|아홉|열)\s?(가지|곳|척|번|개|명|박|일|시간)/; // "네 가지"처럼 말로 쓴 수
+  for (const [i, s] of (v.scenes || []).entries()) {
+    if (s.use === "allimi") continue;
+    const t = String(s.say || "");
+    if (!/\d/.test(t) && !KO_COUNT.test(t) && !NAMES.some((n) => t.includes(n))) fails.push(`정보 없는 장면 ${i + 1}(숫자·배·항구·선사·나라 이름이 없음): ${t.slice(0, 40)}`);
   }
   // 11) 자막 끊김(2026-12-09): 자막 마디가 연결어미·조사로 끝나면 실패(문장·구 단위로만 나눈다)
   for (const [i, t] of (capTexts || []).entries()) if (CAP_OPEN_END.test(t.replace(/[,.]$/, "").trim())) fails.push(`자막 ${i + 1}번이 문장 중간에서 끊김: "${t}"`);

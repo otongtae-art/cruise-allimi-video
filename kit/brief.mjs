@@ -7,7 +7,7 @@
 import { plan } from "./templates.mjs";
 import { beatTexts } from "./kit.mjs";
 
-const KNOWN_PLACES = ["부산", "인천", "제주", "상하이", "도쿄", "지룽", "톈진", "나가사키", "오사카", "가고시마", "속초", "여수", "김포", "하네다", "나리타", "요코하마"];
+export const KNOWN_PLACES = ["부산", "인천", "제주", "상하이", "도쿄", "지룽", "톈진", "나가사키", "오사카", "가고시마", "속초", "여수", "김포", "하네다", "나리타", "요코하마"];
 
 // 이 편 데이터에 나오는 이름들(배·선사·항구·포함 항목)
 function namesOf(data) {
@@ -17,6 +17,7 @@ function namesOf(data) {
   for (const s of data.sailings || []) { add(s.ship); add(s.embark_port); add(s.disembark_port); (s.route || []).forEach(add); }
   for (const x of data.itinerary || []) add(x.port);
   for (const x of [...(data.included || []), ...(data.not_included || [])]) add(x.text || x);
+  for (const t of data.tip_items || []) { add(t.line); add(t.country); add(t.need); } // 꿀팁: 선사·나라·필요한 것(항목 이름은 일반 낱말이라 넣지 않음)
   return [...out];
 }
 
@@ -42,13 +43,16 @@ export function checkBrief(data) {
   // 장면마다 구체적 사실
   const names = namesOf(data);
   const concrete = (t) => /\d/.test(t) || names.some((n) => t.includes(n));
+  // v3 장면(bt.v3: 말 + chunks·경로 화면 글자)도 본문으로 본다(2026-12-10: 전에는 v3 장면이 이 검사와 훅 약속 검사에서 빠져 있었음)
+  const v3Texts = (bt) => (bt.v3 ? [...(bt.v3.chunks || []).flatMap((c) => [c.label, c.big, c.sub].flat()), ...(bt.v3.route?.stops || []).flatMap((s) => [s.name, s.tag])].filter(Boolean).map((x) => String(x).replace(/\n/g, " ")) : []);
+  const isBody = (bt) => bt.gfx || bt.v3;
   p.beats.forEach((bt, i) => {
-    if (!bt.gfx) return; // 훅(자료화면 장면)은 약속을 거는 자리라 따로 보지 않는다
-    const all = [bt.say || "", ...beatTexts(bt)].join(" ");
+    if (!isBody(bt)) return; // 훅(자료화면 장면)은 약속을 거는 자리라 따로 보지 않는다
+    const all = [bt.say || "", ...beatTexts(bt), ...v3Texts(bt)].join(" ");
     if (!concrete(all)) out.push(`장면${i + 1}에 구체적인 사실(숫자·배·항구·항목)이 없음: ${String(bt.say || "").slice(0, 40)}`);
   });
   // 훅 약속
-  const body = p.beats.filter((bt) => bt.gfx).map((bt) => [bt.say || "", ...beatTexts(bt)].join(" ")).join(" ").replace(/\[|\]/g, "");
+  const body = p.beats.filter(isBody).map((bt) => [bt.say || "", ...beatTexts(bt), ...v3Texts(bt)].join(" ")).join(" ").replace(/\[|\]/g, "");
   for (const k of b.promise_keys || []) if (!body.includes(k)) out.push(`훅 약속 '${k}' 이 영상 본문에 안 나옴`);
   return out;
 }
