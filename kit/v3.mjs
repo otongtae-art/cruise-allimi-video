@@ -234,16 +234,18 @@ export function allimiV3(b, i) {
   #${id}-card .hd{display:flex;align-items:center;gap:12px;font-size:${TOK.label}px;font-weight:900;color:${C.yellow};line-height:${TOK.lh};white-space:nowrap}
   #${id}-card .hd svg{width:40px;height:40px}
   #${id}-card .row{display:grid;grid-template-columns:${Math.round(TOK.label * 4.4)}px 1fr;column-gap:${TOK.gap}px;align-items:center;border-top:2px solid rgba(255,255,255,.14);padding-top:${TOK.gap - 8}px}
-  #${id}-card .k{font-size:${TOK.label}px;font-weight:800;color:${C.peach};line-height:${TOK.lh};white-space:nowrap}
+  #${id}-card .k{font-size:${TOK.labelMin}px;font-weight:800;color:${C.peach};line-height:${TOK.lh};letter-spacing:-1px;word-break:keep-all;overflow-wrap:normal} /* 긴 칸 이름(짐 부치기 마감·음료 패키지)은 두 줄로, 표지 최소 40px */
   #${id}-card .v{font-size:${TOK.body}px;font-weight:900;color:#fff;line-height:${TOK.lh};letter-spacing:-1.5px;white-space:nowrap}
   #${id}-card .v .y{color:${C.yellow}}
   #${id}-card .row.who{background:${C.yellow};border-radius:18px;padding:8px 16px;border-top:none;margin-top:6px}
-  #${id}-card .row.who .k,#${id}-card .row.who .v{color:${C.ink}}`;
+  #${id}-card .row.who .k,#${id}-card .row.who .v{color:${C.ink}}
+  #${id}-card .ft{font-size:${TOK.label}px;font-weight:700;color:rgba(255,255,255,.78);line-height:${TOK.lh};border-top:2px solid rgba(255,255,255,.14);padding-top:${TOK.gap - 8}px}
+  #${id}-card .ft span{display:block;white-space:nowrap}`;
   const rows = (g.rows || []).map((r) => `<div class="row${r.who ? " who" : ""}"><div class="k" data-label>${esc(r.k)}</div><div class="v">${Array.isArray(r.v3) ? r.v3.map((x) => `<span style="display:block">${hlY(x)}</span>`).join("") : hlY(r.v3 ?? r.v)}</div></div>`).join("");
   const inner = `
     ${bg.html}
     <div id="${id}-shade" data-layout-ignore></div>
-    <div id="${id}-card" data-box data-fade="${id}"><div class="hd" data-label>${bell(40, C.yellow)}<span>크루즈알리미 카드</span></div>${rows}</div>`;
+    <div id="${id}-card" data-box data-fade="${id}"><div class="hd" data-label>${bell(40, C.yellow)}<span>크루즈알리미 카드</span></div>${rows}${g.foot ? `<div class="ft" data-label>${[].concat(g.foot).map((x) => `<span>${esc(x)}</span>`).join("")}</div>` : ""}</div>`; // 출처 줄(2026-12-10 대장: 카드 칸 규칙 항목·금액·기준·출처일)
   const body = trWrap(id, inner, i > 0);
   const T = i > 0 ? 0.3 : 0;
   const js = `

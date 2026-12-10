@@ -40,7 +40,8 @@ export const SCENE_VOCAB = [
   // 꿀팁 포맷(kind "tip", 2026-12-10): data/tips 의 공식 출처 사실만 쓴다
   ["cost", /^숨은 비용 [1-5]$/],               // 1박 단가 × 박수(팁·음료·와이파이)
   ["compare", /^선사별 비교 [1-5]$/],          // 같은 항목을 사실이 있는 선사 2~3곳으로
-  ["compare_total", /^선사별 합계 \d+박$/],     // 비교 1 의 항목을 N박으로 곱한 선사별 합계
+  ["compare_total", /^선사별 합계 \d+박$/],
+  ["pair", /^둘이면 합계$/],                    // 훅의 1인 원화 합계를 둘이면으로(훅 바로 뒤, 2026-12-10)     // 비교 1 의 항목을 N박으로 곱한 선사별 합계
   ["entry", /^입국 준비 [1-5]$/],              // 기항국 하나: 필요한 것·비용·신청처
   ["check", /^체크 [1-5]$/],                   // 숫자가 있는 탑승 전 사실 하나
 ];
@@ -65,7 +66,7 @@ export function drawable(f) {
   const bad = [];
   for (const s of f.scenes || []) { const k = sceneKind(s); if (!k) bad.push(`엔진이 못 그리는 장면: ${s}`); else if (k === "hook" && !hookKind(s)) bad.push(`엔진이 모르는 훅: ${s}`); }
   // 꿀팁(kind "tip") 장면·훅과 일정 장면·훅은 서로 다른 엔진이 그린다. 섞으면 못 그림
-  const TIP_SCENES = ["cost", "compare", "compare_total", "entry", "check"], TIP_ONLY_OK = ["hook", "example", "allimi", ...TIP_SCENES];
+  const TIP_SCENES = ["cost", "compare", "compare_total", "pair", "entry", "check"], TIP_ONLY_OK = ["hook", "example", "allimi", ...TIP_SCENES];
   const tip = f.kind === "tip", hk = hookKind(f.scenes?.[0]);
   for (const s of f.scenes || []) { const k = sceneKind(s); if (!k) continue; if (!tip && TIP_SCENES.includes(k)) bad.push(`꿀팁 장면은 kind "tip" 포맷에만: ${s}`); if (tip && !TIP_ONLY_OK.includes(k)) bad.push(`꿀팁 포맷이 못 그리는 장면: ${s}`); }
   if (hk && tip !== TIP_SCENES.includes(hk)) bad.push(`훅 '${f.scenes[0]}' 은 ${tip ? "꿀팁 포맷에서 못 씀" : "꿀팁 포맷 전용"}`);
@@ -162,6 +163,14 @@ export function daysOf(text) {
   return null;
 }
 export const fitsNights = (t, n) => !t.days || (n + 1 >= t.days.min && n + 1 <= t.days.max);
+// 같은 topic 안에서도 무엇의 숫자인지 다른 사실은 표제·앞말을 따로 둔다(2026-12-10 대장: '탑승 2시간 전'은 틀림, 짐 부치기 마감임).
+// 정보수집이 label_ko·value_pre 를 주면 그것을 쓴다
+const CHECK_WORDS = [[/짐\s*부치기/, { label: "짐 부치기 마감", pre: "배 떠나기 " }], [/온라인\s*체크인/, { label: "온라인 체크인 마감" }]];
+function checkWords(it) {
+  if (it.label_ko) return { label: it.label_ko, ...(it.value_pre ? { pre: it.value_pre } : {}) };
+  const hit = CHECK_WORDS.find(([re]) => re.test(`${it.fact_ko || ""} ${it.say || ""}`));
+  return hit ? hit[1] : {};
+}
 const TIP_UNIT = { "회": "번", "개/인": "개", "개": "개", "분": "분", "세": "세", "kg": "kg", "잔/24시간": "잔" };
 const COUNTRY_KO = { US: "미국", CA: "캐나다", JP: "일본", CN: "중국", TW: "대만", AU: "호주", NZ: "뉴질랜드", GB: "영국", UK: "영국", EU: "유럽(솅겐)", MX: "멕시코", KR: "한국" };
 function normTip(it) {
@@ -173,7 +182,7 @@ function normTip(it) {
   if (it.need && Array.isArray(it.ports) && it.ports.length && it.apply_name)
     return { ...it, topic: "entry", key: it.country || it.topic, country: it.country_ko || COUNTRY_KO[it.country] || it.country, amount: typeof it.fee === "number" ? it.fee : 0, currency: it.fee_currency || "USD", basis: it.basis || it.fact_ko };
   if (typeof it.value === "number" && /\d/.test(it.say || ""))
-    return { ...it, topic: "check", key: it.topic, label, unit: TIP_UNIT[it.unit] ?? it.unit, basis: it.basis || it.fact_ko };
+    return { ...it, topic: "check", key: it.topic, label, unit: TIP_UNIT[it.unit] ?? it.unit, basis: it.basis || it.fact_ko, ...checkWords(it) };
   return null;
 }
 export const tipCosts = (T) => T.filter((t) => t.topic === "cost" && t.line && t.per === "person_night" && t.currency === "USD" && t.amount > 0 && t.label);

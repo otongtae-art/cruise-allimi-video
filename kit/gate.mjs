@@ -11,6 +11,7 @@
 //  4) 원화 환산을 말하면 환율·기준일이 화면 글자에 있음
 //  5) 출처마다 https 주소·확인 날짜, 사실·장면이 가리키는 출처가 실제로 있음
 //  7) 나라별 항구 수 문구("일본 항구 5곳")가 일정과 맞음  8) 배 이름을 다루는 편에 다른 배가 알아보이는 자료화면 없음
+//  14) 끝 화면 2.5초 이하(판마다, manifest.checks.<판>.end_s)
 //  13) 조건부 사실: 꿀팁의 '5일 이하/6일 이상' 같은 일정 길이 조건이 이 편의 박수와 맞음(2026-12-10)
 //  12) 정보 없는 장면: 알리미 카드 말고 모든 장면의 말에 숫자나 이 편의 고유 이름(배·항구·선사·나라·서류)이 있어야 함(2026-12-10)
 //  6) 길이 30~40초(쇼츠·릴스 두 판 모두), 말 속도 5.5~7.0자/초(대본 글자 수, 띄어쓰기 포함 ÷ 목소리 길이. 2026-12-09 대장: 배속 없는 1.0 묶음 합성 A안 기준)
@@ -143,6 +144,8 @@ export function gate(data, manifest, voDurations, frameFiles = {}, capTexts = []
   // 6) 길이·말 속도
   const dur = manifest?.duration_s;
   if (!(dur >= LIMITS.durMin && dur <= LIMITS.durMax)) fails.push(`길이 ${dur}초(${LIMITS.durMin}~${LIMITS.durMax}초)`);
+  // 14) 끝 화면(2026-12-10 대장): 멈춘 끝 화면이 2.5초를 넘으면 보류(v3 는 kit 가 2초로 만든다)
+  for (const [k, c] of Object.entries(manifest?.checks || {})) if (c?.end_s != null && c.end_s > 2.5) fails.push(`${k} 판 끝 화면 ${c.end_s}초(2.5초 이하)`);
   for (const [k, c] of Object.entries(manifest?.checks || {})) if (c?.duration_s != null && !(c.duration_s >= LIMITS.durMin && c.duration_s <= LIMITS.durMax)) fails.push(`${k} 판 길이 ${c.duration_s}초(${LIMITS.durMin}~${LIMITS.durMax}초)`);
   // 말 속도는 목소리 비교 때 기준값(A안 5.7)을 잰 방식과 같게: 띄어쓰기 뺀 글자 ÷ (줄 목소리 길이 합 + 줄 사이 쉼 0.35초)
   // (2026-12-09 ep-f: 띄어쓰기 포함 ÷ 쉼 뺀 길이로 재서 8.14 가 나와 잘못 보류. 같은 방식으로 견본 A 장면 = 5.43, ep-f = 6.03)

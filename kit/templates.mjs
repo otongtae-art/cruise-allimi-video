@@ -94,7 +94,7 @@ function resolve(sc, data) {
       // 알리미 카드: data.allimi = { kind, rows:[{k,v,s?,who?}] }(없으면 장면을 뺀다 — 콘텐츠 기준 1장)
       const a = data.allimi;
       if (!a?.rows?.length) return null;
-      return { type: "allimi", kind: a.kind || data.video?.badge, head: a.head, rows: a.rows, note: sc.note };
+      return { type: "allimi", kind: a.kind || data.video?.badge, head: a.head, rows: a.rows, foot: a.foot, note: sc.note };
     }
     default:
       throw new Error(`모르는 장면 종류: ${t}`);

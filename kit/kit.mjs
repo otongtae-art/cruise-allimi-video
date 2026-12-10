@@ -608,6 +608,11 @@ export function buildReel({ beats, style = "neon", endDur, endLine = "자세한 
   const endVoFile = endVo ? join(out, "assets/vo", endVo + ".wav") : null;
   const endVoDur = endVoFile && existsSync(endVoFile) ? +parseFloat(execFileSync("ffprobe", ["-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", endVoFile]).toString()).toFixed(3) : 0;
   if (endVoDur) endDur = +Math.max(endDur, 0.35 + endVoDur + 1.1).toFixed(2);
+  // 2026-12-10 대장: 끝 화면은 2초 이하(v3). 끝 안내 목소리가 그보다 길면 마지막 장면(알리미 카드) 끝에서 먼저 읽기 시작하고,
+  // 그만큼 카드 장면을 늘린다(대본은 그대로, 멈춘 끝 화면만 줄어든다). gate 14 가 끝 화면 2.5초 초과를 보류
+  const END_MAX = v3 ? 2.0 : 0;
+  let endVoLead = 0;
+  if (END_MAX) { endVoLead = endVoDur ? Math.max(0, +(0.2 + endVoDur + 0.3 - END_MAX).toFixed(2)) : 0; endDur = END_MAX; }
   mkdirSync(join(out, "compositions"), { recursive: true });
   mkdirSync(join(out, "assets/fonts"), { recursive: true });
   mkdirSync(join(out, "assets/vendor"), { recursive: true });
@@ -632,6 +637,8 @@ export function buildReel({ beats, style = "neon", endDur, endLine = "자세한 
   const hasVo = beats.some((b) => b.vo);
   // 내레이션 대본(장면 id → 읽을 문장) — kit/voice.py 가 읽는다. sayTts(숫자를 한글로 푼 것)가 있으면 그것을 쓴다
   writeFileSync(join(out, "vo-script.json"), JSON.stringify({ ...Object.fromEntries(beats.filter((b) => b.say).map((b) => [b.id, b.sayTts || b.say])), ...extraVo }, null, 1));
+  // 끝 안내 목소리를 앞당겨 읽는 만큼 마지막 장면을 늘린다(마지막 장면 목소리가 끝난 뒤 0.3초 쉬고 시작)
+  if (endVoLead) { const lb = beats[beats.length - 1]; lb.dur = +Math.max(lb.dur, 0.12 + (lb.vo?.dur || 0) + 0.3 + endVoLead - 0.2).toFixed(2); }
   let acc = 0;
   beats.forEach((b) => { b.start = +acc.toFixed(2); acc += b.dur; });
   const total = +(acc + endDur).toFixed(2);
@@ -689,7 +696,7 @@ export function buildReel({ beats, style = "neon", endDur, endLine = "자세한 
   sfx.push({ src: "thump.wav", at: total - endDur + 0.05 + 0.2 - 0.18 + F, dur: LEN["thump.wav"], vol: 0.6, track: 3 });
   // 끝 화면을 3.8초 이상으로 늘린 뒤(문구 읽을 시간) 마지막 몇 초가 음악 꼬리뿐이라 earshot 이 "끝이 본문보다 10 LU 작다"고 짚었다(2026-12-02).
   // 끝나기 직전에 한 번 더 쿵을 넣어 '끝맺는 소리'로 닫는다
-  const endVoAt = +(total - endDur + 0.35).toFixed(3);
+  const endVoAt = END_MAX ? +(total - endDur + 0.2 - endVoLead).toFixed(3) : +(total - endDur + 0.35).toFixed(3);
   if (endDur >= 3) sfx.push({ src: "thump.wav", at: endVoDur ? Math.min(endVoAt + endVoDur + 0.05, total - 0.6) : Math.max(total - endDur + 1.5, total - Math.min(LEN["thump.wav"], 1.1)), dur: LEN["thump.wav"], vol: 0.7, track: 4 });
   const voAudio = beats.filter((b) => b.vo).map((b) => `      <audio id="vo-${b.id}" class="clip" src="${b.vo.src}" data-start="${(b.start + 0.12).toFixed(3)}" data-duration="${b.vo.dur}" data-track-index="5" data-volume="1"></audio>`).join("\n")
     + (endVoDur ? `\n      <audio id="vo-end" class="clip" src="assets/vo/${endVo}.wav" data-start="${endVoAt}" data-duration="${endVoDur}" data-track-index="5" data-volume="1"></audio>` : "");

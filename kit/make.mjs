@@ -328,7 +328,7 @@ for (const v of variants) {
   const errs = JSON.stringify(checkJson || {}).match(/"severity": ?"error"/g)?.length || 0;
   const warns = {};
   for (const m of JSON.stringify(checkJson || {}).match(/"code": ?"[^"]+"/g) || []) { const k = m.replace(/"code": ?"/, "").slice(0, -1); warns[k] = (warns[k] || 0) + 1; }
-  checks[v.key] = { errors: errs, codes: warns, duration_s: r.total, end_line: r.endLine };
+  checks[v.key] = { errors: errs, codes: warns, duration_s: r.total, end_s: r.endDur, end_line: r.endLine };
   checkErrors += errs;
   if (errs) problems.push(`hyperframes check 오류 ${errs}건(out/${v.check})`);
   if (flag("--no-render")) continue;

@@ -376,13 +376,14 @@ const TB = {
       // 화면·목소리에 나온 계산 숫자는 기획표 사실로도 남긴다(make 최종 검사: 화면 숫자가 data 에 있어야 함)
       ctx.facts.push({ id: `f-krw1-${ctx.facts.length}`, label: `${who} ${n}박 1인(1달러 ${comma(fxb.rate)}원, ${fxb.date})`, text: `US$${num2(t1)} · 약 ${w1.text}`, value: w1.claim / 1e4, src: [].concat(src)[0] },
         { id: `f-krw2-${ctx.facts.length}`, label: `${who} ${n}박 둘이면`, text: `US$${num2(t2)} · 약 ${w2.text}`, value: w2.claim / 1e4, src: [].concat(src)[0] });
+      ctx.pair = { t1, t2, w1, w2, n, items, src: [].concat(src)[0] };
       return { t1, t2, w1, w2 };
     };
     if (hk === "cost") {
       const c = s.costs[0]; if (!p) throw new Error("예로 들 일정 없음");
       const labels = s.costs.map((x) => x.label), T = totalHook(s.costs, p.n, [...s.costs.map((x) => x.src.id), p.src.id], `${s.line_ko} ${labels.join("+")}`);
-      return { ...base, alert: alert(`${s.line_ko} ${p.n}박`, "1인 기준"), num_title: `${s.line_ko} ${p.n}박 숨은 비용`, num: `약 ${T.w1.text}`, num_badge: "1인 따로", num_sub: [labels.join(" + "), `둘이면 약 ${T.w2.text}`, fxSub],
-        say: `약 ${T.w1.text}, ${s.line_ko} ${p.n}박이면 요금에 안 들어 있는 ${andList(labels)}만 한 사람 이만큼 내요. 둘이면 약 ${T.w2.text}이에요. ${c.label}만 해도 하루 ${money(c.amount)}씩이에요.` };
+      return { ...base, alert: alert(`${s.line_ko} ${p.n}박`, "1인 기준"), num_title: `${s.line_ko} ${p.n}박 숨은 비용`, num: `약 ${T.w1.text}`, num_badge: "1인 따로", num_sub: [labels.join(" + "), fxSub],
+        say: `약 ${T.w1.text}, ${s.line_ko} ${p.n}박이면 ${andList(labels)}만 한 사람 이만큼 따로 내요.` };
       const tot = +(c.amount * p.n).toFixed(2);
       ctx.ev.push({ kind: "숫자 충격", claim: `${s.line_ko} ${p.n}박이면 ${c.label} 1인 US$${num2(tot)}`, calc: { op: "sumprod", terms: [[c.amount, p.n]], claim: tot, unit: "USD" }, src: [c.src.id, p.src.id], note: `US$${num2(c.amount)} × ${p.n}박(${c.basis})` });
       return { ...base, alert: alert(`${s.line_ko} ${p.n}박`, `${c.label} · 1인 기준`), num_title: `${s.line_ko} ${p.n}박, ${c.label}만`, num: `US$${num2(tot)}`, num_badge: "따로 내요", num_sub: [`하루 US$${num2(c.amount)} × ${p.n}박`, ...srcLines(c)],
@@ -397,8 +398,8 @@ const TB = {
       const NN = N || 7, gapN = +(gap * NN).toFixed(2), bigGap = gapN * fxb.rate >= 2e4 || gapN / (hi.amount * NN) >= 0.1;
       if (!bigGap) {
         const T = totalHook([hi], NN, [hi.src.id], `${hi.line_ko} ${g.label}`);
-        return { ...base, alert: alert(`${g.label} 선사 ${g.rows.length}곳`, `1인 · ${NN}박 기준`), num_title: `${NN}박이면 ${g.label}만`, num: `약 ${T.w1.text}`, num_badge: `${hi.line_ko} 1인`, num_sub: [`US$${num2(hi.amount)} × ${NN}박 · 둘이면 약 ${T.w2.text}`, fxSub],
-          say: `약 ${T.w1.text}, ${NN}박이면 ${hi.line_ko} ${g.label}만 한 사람 이만큼 따로 내요. 요금에 안 들어 있어요. 둘이면 약 ${T.w2.text}이에요.` };
+        return { ...base, alert: alert(`${g.label} 선사 ${g.rows.length}곳`, `1인 · ${NN}박 기준`), num_title: `${NN}박이면 ${g.label}만`, num: `약 ${T.w1.text}`, num_badge: `${hi.line_ko} 1인`, num_sub: [`US$${num2(hi.amount)} × ${NN}박`, fxSub],
+          say: `약 ${T.w1.text}, ${NN}박이면 ${hi.line_ko} ${g.label}만 한 사람 이만큼 따로 내요.` };
       }
       if (N) {
         const gT = +(gap * N).toFixed(2);
@@ -426,8 +427,8 @@ const TB = {
       if (s.tipCost) {
         const NN = s.nights || 7, t = s.tipCost, T = totalHook([t], NN, [t.src.id], `${s.line_ko} ${t.label}`);
         ctx.ev.push({ kind: "반전", claim: `${c.label} ${num2(c.value)}${c.unit}`, fact: c.say, src: c.src.id });
-        return { ...base, alert: alert(`${s.line_ko} 탑승 전`, `${t.label} ${NN}박 · 1인 기준`), num_title: `${s.line_ko} 탑승 전 ${s.checks.length}가지`, num: `약 ${T.w1.text}`, num_badge: `${NN}박 ${t.label}`, num_sub: [`US$${num2(t.amount)} × ${NN}박 · 둘이면 약 ${T.w2.text}`, fxSub],
-          say: `약 ${T.w1.text}, ${s.line_ko} 7박이면 ${t.label}만 한 사람 이만큼 따로 내요. 배를 타기 전에 알아 둘 숫자 ${KO_N[s.checks.length]} 가지도 볼게요.` };
+        return { ...base, alert: alert(`${s.line_ko} 탑승 전`, `${t.label} ${NN}박 · 1인 기준`), num_title: `${s.line_ko} 탑승 전 ${s.checks.length}가지`, num: `약 ${T.w1.text}`, num_badge: `${NN}박 ${t.label}`, num_sub: [`US$${num2(t.amount)} × ${NN}박`, fxSub],
+          say: `약 ${T.w1.text}, ${s.line_ko} ${NN}박이면 ${t.label}만 한 사람 이만큼 따로 내요.` };
       }
       ctx.ev.push({ kind: "반전", claim: `${c.label} ${num2(c.value)}${c.unit}`, fact: c.say, src: c.src.id });
       return { ...base, alert: alert(`${s.line_ko} 탑승 전`, `숫자 ${KO_N[s.checks.length]} 가지`), num_title: `${s.line_ko} 탑승 전 ${s.checks.length}가지`, num: `${num2(c.value)}${c.unit}`, num_badge: c.label, num_sub: srcLines(c),
@@ -464,12 +465,21 @@ const TB = {
     return { use: "v3", src: e.src.id, enter: ["stamp", "rise"], broll: BROLL[i % 4], say,
       chunks: [{ label: e.country, big: e.need, max: 120, sub: [e.amount > 0 ? `1인 ${curSym(e)}${num2(e.amount)}` : "비용 없음", e.by || e.apply_url || e.apply_name].filter(Boolean) }] };
   },
+  // 훅 바로 뒤 '둘이면 합계' 장면(대장 12-10): 둘이 가면 원화 + 포맷마다 한 문장
+  pair(ctx) {
+    const P = ctx.pair; if (!P) throw new Error("둘이면 장면: 훅에 원화 합계가 없음");
+    const s = ctx.s, fxb = ctx.fxb, fxSub = `1달러 ${comma(fxb.rate)}원 · ${dot(fxb.date)} 기준`;
+    const more = s.checks ? `이제 배를 타기 전에 알아 둘 숫자 ${KO_N[s.checks.length]} 가지를 볼게요.`
+      : s.costs ? `${s.costs[0].label}만 해도 하루 ${money(s.costs[0].amount)}씩이에요.` : "요금에 안 들어 있는 돈이에요.";
+    return { use: "v3", src: P.src, enter: ["stamp", "rise"], broll: BROLL[1], say: `둘이 가면 약 ${P.w2.text}이에요. ${more}`,
+      chunks: [{ label: "둘이면", big: `약 ${P.w2.text}`, max: 120, sub: [`US$${num2(P.t2)} · ${P.n}박`, fxSub] }] };
+  },
   check(ctx, line) {
     const i = +line.match(/\d/)[0], c = ctx.s.checks[i - 1], N = ctx.s.checks.length;
     if (!c) throw new Error(`${line}: ${i}번째 숫자 사실이 없음`);
     // 말: 몇째인지 + 항목 이름 + 정보수집이 쓴 숫자 문장(say, 있으면 say2 한 문장 더)
     return { use: "v3", src: c.src.id, enter: ["stamp", "rise"], broll: BROLL[i % 4], say: `${i === 1 ? "먼저" : i === N ? "끝으로" : "다음은"} ${ieyo(c.label)}. ${c.say}${c.say2 ? ` ${c.say2}` : ""}`,
-      chunks: [{ label: c.label, big: `${num2(c.value)}${c.unit}`, max: 130, sub: srcLines(c) }] };
+      chunks: [{ label: c.label, big: `${num2(c.value)}${c.unit}`, max: 130, sub: c.pre ? [`${c.pre.trim()} 기준`, ...srcLines(c)] : srcLines(c) }] };
   },
   example(ctx) {
     const s = ctx.s, p = s.items[0]; if (!p) throw new Error("예로 들 일정 없음");
@@ -602,7 +612,7 @@ function buildTip(f, s) {
     if (len <= SAY_MAX || !opt.length) break;
     drop.add(opt.at(-1));
   }
-  const val = (t) => (t.topic === "check" ? `${num2(t.value)}${t.unit}` : t.topic === "entry" ? `${t.need} · ${t.amount > 0 ? `1인 ${curSym(t)}${num2(t.amount)}` : "비용 없음"}` : `1인 하루 US$${num2(t.amount)}`);
+  const val = (t) => (t.topic === "check" ? `${t.pre || ""}${num2(t.value)}${t.unit}` : t.topic === "entry" ? `${t.need} · ${t.amount > 0 ? `1인 ${curSym(t)}${num2(t.amount)}` : "비용 없음"}` : `1인 하루 US$${num2(t.amount)}`);
   const name = (t) => (t.topic === "entry" ? t.country : s.groups ? `${t.line_ko} ${t.label}` : t.label);
   const facts = [...tipItems.map((t) => ({ id: `f-${t.file}-${t.id}`, label: `${name(t)}(${t.basis})`, text: t.topic === "check" ? t.say : val(t), ...(t.amount != null ? { value: t.amount } : { value: t.value }), src: t.src.id })), ...ctx.facts];
   if (p) facts.push({ id: "f-ship", label: "배", text: p.c.ship, src: p.src.id }, { id: "f-date", label: "출발", text: `${p.y}.${p.m}.${p.d} ${p.c.embark_port} · ${p.n}박`, src: p.src.id });
@@ -614,8 +624,8 @@ function buildTip(f, s) {
   const titleKey = scenes[0].num_title;
   const rows = s.groups
     ? s.groups[0].rows.map((r, k) => ({ k: r.line_ko, v: s.groups.map((g) => `${g.label} US$${num2(g.rows[k].amount)}`).join(" · "), s: [`1인 1박 · ${r.basis}`, `${dot(r.checked_at)} ${r.src.short}`], v3: s.groups.map((g) => `${g.label} [US$${num2(g.rows[k].amount)}]`) }))
-    // 카드 왼쪽 칸은 폭이 좁다(약 194px): 4글자 넘는 이름은 첫 낱말만('음료 패키지' → '음료'). 전체 이름은 기준(s) 칸 원문에 남는다
-    : tipItems.map((t) => { const k = name(t); return { k: k.replace(/\s/g, "").length <= 4 ? k : k.split(/\s/)[0], v: val(t), s: [t.basis, `${dot(t.checked_at)} ${t.src.short}`], v3: `[${val(t)}]` }; });
+    // 카드 왼쪽 칸은 폭이 좁다(약 194px): 긴 이름은 v3 카드에서 두 줄로 접힌다(kit/v3.mjs .k)
+    : tipItems.map((t) => { const k = name(t); return { k, v: val(t), s: [t.basis, `${dot(t.checked_at)} ${t.src.short}`], v3: `[${val(t)}]` }; });
   const slug = `tip-${f.id.replace(/^tip-/, "")}-${s.line || (s.groups ? "lines" : "")}-${p ? p.c.depart_date : TODAY}`.replace(/[^\w가-힣-]/g, "").toLowerCase();
   const body = scenes.filter((x) => x.use !== "hook").map((x) => [x.say, ...(x.chunks || []).flatMap((c) => [c.big, c.sub].flat())].join(" ")).join(" ").replace(/\[|\]|\n/g, " ");
   const promise_keys = [s.line_ko, ...tipItems.map((t) => (t.topic === "entry" ? t.country : t.label)), p?.c.ship].filter((k) => k && body.includes(k));
@@ -629,7 +639,7 @@ function buildTip(f, s) {
     fares: [], ...(ctx.fxUsed ? { krw_basis: { rate: fxb.rate, rate_date: fxb.date, src: fx.id } } : {}), ...(!p && s.nights ? { tip_nights: s.nights } : {}),
     tip_items: tipItems.map((t) => ({ id: t.id, topic: t.topic, ...(t.days ? { days: t.days } : {}), line: t.line, label: t.label, country: t.country, need: t.need, amount: t.amount, value: t.value, unit: t.unit, currency: t.currency, per: t.per, basis: t.basis, src: t.src.id, checked_at: t.checked_at })),
     facts,
-    allimi: { kind: "꿀팁 알림", columns: ["항목", "금액", "기준", "출처일"], rows },
+    allimi: { kind: "꿀팁 알림", columns: ["항목", "금액", "기준", "출처일"], rows, foot: [shorts, `${dot(checked)} 확인`] }, // 출처 줄(대장 12-10)
     video: { template: "schedule", badge: "꿀팁 알림", design: "v3", font: "blackhan", body_font: "pretendard", speed: 1, stock: { clip: "deck-horizon.mp4" }, headline: ["", titleKey],
       end_line: "이런 꿀팁 받으려면 구독, 정리본은 설명란", end_say: "이런 꿀팁 받으려면 구독하세요. 정리본은 설명란에 있어요.", hook_evidence: ctx.ev, scenes },
     card: { dm: true, cover_kicker: `꿀팁 알림 · ${s.line_ko || "선사 비교"}`, cover_title: titleKey, cover_sub: `${shorts} 기준 · ${dot(checked)}`,
