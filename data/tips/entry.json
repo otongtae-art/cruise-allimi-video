@@ -349,7 +349,9 @@
       "note_summary": "from 의 근거가 모두 verified(또는 manual)일 때만 verified=true(collect/tips.mjs 가 매번 다시 계산)",
       "waiting_on": [
         "entry-esta-3"
-      ]
+      ],
+      "need_ship": "ESTA",
+      "fee_ship": 40.62
     },
     {
       "id": "entry-summary-CA",
@@ -357,7 +359,7 @@
       "topic_ko": "나라별 입국 요약",
       "country": "CA",
       "country_ko": "캐나다",
-      "need": "eTA(비행기로 들어갈 때)",
+      "need": "eTA",
       "fee": 7,
       "fee_currency": "CAD",
       "apply_name": "캐나다 정부 eTA 사이트",
@@ -379,7 +381,10 @@
       "url": "https://www.canada.ca/en/immigration-refugees-citizenship/services/visit-canada/eta/facts.html",
       "verified": true,
       "checked_at": "2026-12-10",
-      "note_summary": "from 의 근거가 모두 verified(또는 manual)일 때만 verified=true(collect/tips.mjs 가 매번 다시 계산)"
+      "note_summary": "from 의 근거가 모두 verified(또는 manual)일 때만 verified=true(collect/tips.mjs 가 매번 다시 계산)",
+      "need_ship": "여권만",
+      "fee_ship": 0,
+      "apply_name_ship": "신청 없이"
     },
     {
       "id": "entry-summary-EU",
@@ -387,7 +392,7 @@
       "topic_ko": "나라별 입국 요약",
       "country": "EU",
       "country_ko": "유럽(솅겐)",
-      "need": "아직 신청 없음(ETIAS 시작 전)",
+      "need": "아직 신청 없음",
       "fee": 0,
       "fee_currency": "EUR",
       "apply_name": "신청 없이",
@@ -473,7 +478,9 @@
       "url": "https://travel-europe.europa.eu/en/etias/about-etias/what-is-etias",
       "verified": true,
       "checked_at": "2026-12-10",
-      "note_summary": "from 의 근거가 모두 verified(또는 manual)일 때만 verified=true(collect/tips.mjs 가 매번 다시 계산)"
+      "note_summary": "from 의 근거가 모두 verified(또는 manual)일 때만 verified=true(collect/tips.mjs 가 매번 다시 계산)",
+      "need_ship": "아직 신청 없음",
+      "fee_ship": 0
     },
     {
       "id": "entry-summary-JP",
@@ -531,7 +538,9 @@
       "note_summary": "from 의 근거가 모두 verified(또는 manual)일 때만 verified=true(collect/tips.mjs 가 매번 다시 계산)",
       "waiting_on": [
         "entry-japan-6"
-      ]
+      ],
+      "need_ship": "무비자 90일",
+      "fee_ship": 0
     },
     {
       "id": "entry-summary-AU",
@@ -575,7 +584,9 @@
       "waiting_on": [
         "entry-eta_au-16",
         "entry-eta_au-18"
-      ]
+      ],
+      "need_ship": "호주 ETA",
+      "fee_ship": 20
     }
   ],
   "checked_at": "2026-12-10",
