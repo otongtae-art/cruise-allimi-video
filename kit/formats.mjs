@@ -130,11 +130,34 @@ export function loadTipItems(dir = process.env.CRUISE_TIPS_DIR || join(ROOT, "da
   return readdirSync(dir).filter((f) => f.endsWith(".json") && !f.startsWith("_")).flatMap((file) => {
     let d; try { d = readJson(join(dir, file)); } catch { return []; }
     const base = file.replace(/\.json$/, "");
-    return (d.items || []).filter((it) => (it.verified === true || it.manual === true) && it.id && /^https:\/\//.test(it.url || "") && /^\d{4}-\d{2}-\d{2}$/.test(it.checked_at || "")).map((it) => {
-      const line = it.line || d.line || null, line_ko = it.line_ko || d.line_ko || line;
-      return { ...it, file: base, line, line_ko, src: { id: `tip-${base}-${it.id}`, name: `${it.source_name || line_ko || "공식"} — ${it.label || it.country || it.id}`, short: it.source_short || (line_ko ? `${line_ko} 공식` : it.source_name || "공식"), url: it.url, checked_at: it.checked_at, official_kind: it.official_kind || (line ? "cruise_line" : "government"), quote: it.quote_en || it.say || "" } };
+    // 선사: 파일의 id(carnival·princess·msc)로 수집 일정과 맞춘다. 입국 파일(entry)은 선사 없음
+    const lineKey = base === "entry" ? null : d.id || base, lineKo = lineKey ? (d.line_ko || String(d.line || lineKey).replace(/\s*크루즈$/, "")) : null;
+    const seen = new Set();
+    return (d.items || []).filter((it) => (it.verified === true || it.manual === true) && it.id && /^https:\/\//.test(it.url || "") && /^\d{4}-\d{2}-\d{2}$/.test(it.checked_at || "")).flatMap((it) => {
+      const t = normTip(it); if (!t) return [];
+      const k = `${t.topic}|${t.key}`; if (seen.has(k)) return []; seen.add(k); // 같은 항목이 여럿이면 앞(일반 방 등 기본) 하나
+      const line = lineKey, line_ko = lineKo;
+      return [{ ...t, orig_id: it.id, id: t.key, file: base, line, line_ko, src: { id: `tip-${it.id}`, name: `${it.source_name || line_ko || "공식"} — ${t.label || t.country || it.topic_ko || it.id}`, short: it.source_short || (line_ko ? `${line_ko} 공식` : it.source_name || "공식"), url: it.url, checked_at: it.checked_at, official_kind: it.official_kind || (line ? "cruise_line" : "government"), quote: it.quote_en || it.fact_ko || "" } }];
     });
   });
+}
+// 정보수집 칸(topic=분류, topic_ko, fact_ko, value, unit) → 쓰기 엔진 칸(cost / check / entry)
+//  - cost : value 숫자 + unit "USD/인/일"·"USD/일" → 1인 1일 단가
+//  - check: value 숫자 + say(~요체 한 문장, 숫자 포함, 업계 용어 없이) 가 있을 때만
+//  - entry: country + need + ports(그 나라 항구 한국어 이름) + fee(숫자, 없으면 0) + apply_name 이 있는 요약 칸만
+const TIP_LABEL = { gratuity: "팁", drink_package: "음료 패키지", wifi: "와이파이", dress_code: "정장의 밤", luggage: "짐", embarkation: "탑승", age: "나이" };
+const TIP_UNIT = { "회": "번", "개/인": "개", "개": "개", "분": "분", "세": "세", "kg": "kg", "잔/24시간": "잔" };
+const COUNTRY_KO = { US: "미국", CA: "캐나다", JP: "일본", CN: "중국", TW: "대만", AU: "호주", NZ: "뉴질랜드", GB: "영국", UK: "영국", EU: "유럽(솅겐)", MX: "멕시코", KR: "한국" };
+function normTip(it) {
+  const label = it.label || TIP_LABEL[it.topic] || String(it.topic_ko || "").replace(/\(.*?\)/g, "").trim();
+  if (["cost", "check", "entry"].includes(it.topic)) return { ...it, key: it.key || it.id }; // 엔진 칸으로 바로 쓴 것
+  if (typeof it.value === "number" && /^USD\/(인\/)?일$/.test(it.unit || "") && it.value > 0)
+    return { ...it, topic: "cost", key: it.topic, label, amount: it.value, currency: "USD", per: "person_night", basis: it.basis || it.fact_ko };
+  if (it.need && Array.isArray(it.ports) && it.ports.length && it.apply_name)
+    return { ...it, topic: "entry", key: it.topic, country: COUNTRY_KO[it.country] || it.country, amount: typeof it.fee === "number" ? it.fee : 0, currency: it.fee_currency || "USD", basis: it.basis || it.fact_ko };
+  if (typeof it.value === "number" && /\d/.test(it.say || ""))
+    return { ...it, topic: "check", key: it.topic, label, unit: TIP_UNIT[it.unit] ?? it.unit, basis: it.basis || it.fact_ko };
+  return null;
 }
 export const tipCosts = (T) => T.filter((t) => t.topic === "cost" && t.line && t.per === "person_night" && t.currency === "USD" && t.amount > 0 && t.label);
 export const tipChecks = (T) => T.filter((t) => t.topic === "check" && t.line && typeof t.value === "number" && t.unit && t.label && /\d/.test(t.say || ""));
