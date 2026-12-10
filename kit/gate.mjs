@@ -11,6 +11,7 @@
 //  4) 원화 환산을 말하면 환율·기준일이 화면 글자에 있음
 //  5) 출처마다 https 주소·확인 날짜, 사실·장면이 가리키는 출처가 실제로 있음
 //  7) 나라별 항구 수 문구("일본 항구 5곳")가 일정과 맞음  8) 배 이름을 다루는 편에 다른 배가 알아보이는 자료화면 없음
+//  15) 경고(보류 아님): 화면 변화 없는 구간 4.5초 초과
 //  14) 끝 화면 2.5초 이하(판마다, manifest.checks.<판>.end_s)
 //  13) 조건부 사실: 꿀팁의 '5일 이하/6일 이상' 같은 일정 길이 조건이 이 편의 박수와 맞음(2026-12-10)
 //  12) 정보 없는 장면: 알리미 카드 말고 모든 장면의 말에 숫자나 이 편의 고유 이름(배·항구·선사·나라·서류)이 있어야 함(2026-12-10)
@@ -203,7 +204,13 @@ export function gate(data, manifest, voDurations, frameFiles = {}, capTexts = []
     const digits = (t) => String(t || "").replace(/[^\d]/g, "");
     if (h.num && !digits(String(h.say || "").slice(0, 14)).includes(digits(h.num).slice(0, 2))) fails.push(`첫 목소리가 훅 숫자(${h.num})로 시작하지 않음: ${String(h.say || "").slice(0, 20)}`);
   }
-  return { pass: !fails.length, fails, measured: { duration_s: dur, chars, voice_s: +voSec.toFixed(2), rate, facts: nFacts, frames }, limits: LIMITS };
+  // 15) 경고만(보류 아님, 2026-12-10 대장): 화면 변화 없는 구간이 4.5초를 넘는 장면. 장면 안 변화는 manifest.beats[].reveal(보조 줄 등장 시각)
+  const warns = [];
+  for (const b of manifest?.beats || []) {
+    const still = b.reveal ? Math.max(b.reveal, b.dur - b.reveal) : b.dur;
+    if (still > 4.5) warns.push(`화면 변화 없는 구간 ${still.toFixed(1)}초(${b.id}, 4.5초 넘음): ${String(b.say || "").slice(0, 40)}`);
+  }
+  return { pass: !fails.length, fails, warns, measured: { duration_s: dur, chars, voice_s: +voSec.toFixed(2), rate, facts: nFacts, frames }, limits: LIMITS };
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
@@ -227,5 +234,6 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
   if (manifest) writeFileSync(join(EP, "out", "gate.json"), JSON.stringify({ checked_at: new Date().toISOString(), ...r }, null, 1));
   console.log(`최소 검사 ${r.pass ? "통과" : "보류"} — ${JSON.stringify(r.measured)}`);
   for (const f of r.fails) console.log("  - " + f);
+  for (const w of r.warns || []) console.log("  ! 경고: " + w);
   if (!r.pass) process.exit(1);
 }

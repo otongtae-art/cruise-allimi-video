@@ -189,6 +189,10 @@ export function hookV3(b) {
 // ── 정보 장면: 덩어리 1~2개(또는 경로 + 덩어리 1개). 뒤에는 자료화면
 export function infoV3(b, i) {
   const id = b.id, md = (b.mdur || b.dur) + (b.tail || 0), v = b.v3;
+  // 2026-12-10 대장: 말이 4초를 넘는 장면은 같은 장면 안에서 화면이 바뀐다 → 둘째 문장이 시작될 때(글자 비율로 어림) 보조 줄(.sb)이 나온다.
+  // b.reveal 은 manifest 로 가서 gate 의 '화면 변화 없는 구간' 경고에 쓰인다
+  const sents = String(b.say || "").split(/(?<=[.?!])\s+/).filter(Boolean), voD = b.vo?.dur || 0;
+  b.reveal = voD > 4 && sents.length >= 2 ? +(0.12 + (voD * sents[0].length) / sents.join(" ").length).toFixed(2) : 0;
   const chunks = (v.chunks || []).slice(0, v.route ? 1 : 2);
   const parts = chunks.map((c, k) => chunkHtml(id, k, c, COL));
   const bg = bgVideos(id, b, md);
@@ -218,6 +222,7 @@ export function infoV3(b, i) {
   const rdur = Math.min(${(b.dur * 0.55).toFixed(2)}, 2.4), rat = ${(T + (v.routeFirst ? 0.3 : 0.65)).toFixed(2)};
   tl.fromTo("#${id}-rl", { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: rdur, ease: "none" }, rat);
   gsap.utils.toArray("#${id}-route .rd").forEach((d, k, all) => tl.fromTo(d, { scale: 0, transformOrigin: "50% 50%" }, { scale: 1, duration: .24, ease: "back.out(2.6)" }, rat + rdur * k / Math.max(1, all.length - 1)));` : ""}
+  ${b.reveal ? `tl.fromTo("#${id}-stack .sb", { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: .3, ease: "power3.out" }, ${b.reveal}); // 둘째 문장에 보조 줄` : ""}
   ${b.tail ? whipOut(id, b.dur) : ""}
   ${b.mdur && b.mdur > b.dur ? `tl.to('[data-fade="${id}"]', { opacity: 0, duration: .2 }, ${(b.dur - 0.05).toFixed(2)});` : ""}
   window.__timelines["${id}"] = tl;`;
@@ -234,7 +239,7 @@ export function allimiV3(b, i) {
   #${id}-card .hd{display:flex;align-items:center;gap:12px;font-size:${TOK.label}px;font-weight:900;color:${C.yellow};line-height:${TOK.lh};white-space:nowrap}
   #${id}-card .hd svg{width:40px;height:40px}
   #${id}-card .row{display:grid;grid-template-columns:${Math.round(TOK.label * 4.4)}px 1fr;column-gap:${TOK.gap}px;align-items:center;border-top:2px solid rgba(255,255,255,.14);padding-top:${TOK.gap - 8}px}
-  #${id}-card .k{font-size:${TOK.labelMin}px;font-weight:800;color:${C.peach};line-height:${TOK.lh};letter-spacing:-1px;word-break:keep-all;overflow-wrap:normal} /* 긴 칸 이름(짐 부치기 마감·음료 패키지)은 두 줄로, 표지 최소 40px */
+  #${id}-card .k{font-size:${TOK.labelMin}px;font-weight:800;color:${C.peach};line-height:${TOK.lh};letter-spacing:-1px;word-break:keep-all;overflow-wrap:normal;text-wrap:balance} /* 긴 칸 이름은 낱말 경계에서만, 두 줄 길이를 맞춰 접는다(짐 부치기 / 마감), 표지 최소 40px */
   #${id}-card .v{font-size:${TOK.body}px;font-weight:900;color:#fff;line-height:${TOK.lh};letter-spacing:-1.5px;white-space:nowrap}
   #${id}-card .v .y{color:${C.yellow}}
   #${id}-card .row.who{background:${C.yellow};border-radius:18px;padding:8px 16px;border-top:none;margin-top:6px}

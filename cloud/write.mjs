@@ -469,9 +469,7 @@ const TB = {
   pair(ctx) {
     const P = ctx.pair; if (!P) throw new Error("둘이면 장면: 훅에 원화 합계가 없음");
     const s = ctx.s, fxb = ctx.fxb, fxSub = `1달러 ${comma(fxb.rate)}원 · ${dot(fxb.date)} 기준`;
-    const more = s.checks ? `이제 배를 타기 전에 알아 둘 숫자 ${KO_N[s.checks.length]} 가지를 볼게요.`
-      : s.costs ? `${s.costs[0].label}만 해도 하루 ${money(s.costs[0].amount)}씩이에요.` : "요금에 안 들어 있는 돈이에요.";
-    return { use: "v3", src: P.src, enter: ["stamp", "rise"], broll: BROLL[1], say: `둘이 가면 약 ${P.w2.text}이에요. ${more}`,
+    return { use: "v3", src: P.src, enter: ["stamp", "rise"], broll: BROLL[1], say: `둘이 가면 약 ${P.w2.text}이에요.`,
       chunks: [{ label: "둘이면", big: `약 ${P.w2.text}`, max: 120, sub: [`US$${num2(P.t2)} · ${P.n}박`, fxSub] }] };
   },
   check(ctx, line) {
@@ -641,9 +639,9 @@ function buildTip(f, s) {
     facts,
     allimi: { kind: "꿀팁 알림", columns: ["항목", "금액", "기준", "출처일"], rows, foot: [shorts, `${dot(checked)} 확인`] }, // 출처 줄(대장 12-10)
     video: { template: "schedule", badge: "꿀팁 알림", design: "v3", font: "blackhan", body_font: "pretendard", speed: 1, stock: { clip: "deck-horizon.mp4" }, headline: ["", titleKey],
-      end_line: "이런 꿀팁 받으려면 구독, 정리본은 설명란", end_say: "이런 꿀팁 받으려면 구독하세요. 정리본은 설명란에 있어요.", hook_evidence: ctx.ev, scenes },
+      end_line: "이런 꿀팁 받으려면 구독, 정리본은 설명란", end_say: "정리본은 설명란에 있어요.", hook_evidence: ctx.ev, scenes },
     card: { dm: true, cover_kicker: `꿀팁 알림 · ${s.line_ko || "선사 비교"}`, cover_title: titleKey, cover_sub: `${shorts} 기준 · ${dot(checked)}`,
-      last_line: "이런 꿀팁 받으려면 팔로우, 정리본은 댓글에 '정리본'", last_say: "이런 꿀팁 받으려면 팔로우하세요. 정리본은 댓글에 '정리본'이라고 남겨 주세요." },
+      last_line: "이런 꿀팁 받으려면 팔로우, 정리본은 댓글에 '정리본'", last_say: "정리본은 댓글에 '정리본'이라고 남겨 주세요." },
     posts: {
       youtube_title: `${titleKey} #크루즈꿀팁`,
       youtube_description: `꿀팁 알림 · ${shorts} 기준(확인 ${dot(checked)}).\n${tipItems.map((t) => `${name(t)}: ${t.topic === "check" ? t.say : val(t)}(${t.basis})`).join("\n")}${p ? `\n예시 일정: ${p.c.ship} ${p.y}년 ${p.m}월 ${p.d}일 ${p.c.embark_port} 출발 ${p.n}박` : ""}\n출처: ${[...new Set(sources.map((x) => new URL(x.url).hostname))].join(", ")}`,
@@ -727,11 +725,11 @@ function build(f, s) {
     video: {
       template: "schedule", badge: ctx.alertKind, design: "v3", font: "blackhan", body_font: "pretendard", speed: 1,
       stock: { clip: "deck-horizon.mp4" }, headline: ["", titleKey],
-      end_line: "이런 알림 받으려면 구독, 정리본은 설명란", end_say: "이런 알림 받으려면 구독하세요. 정리본은 설명란에 있어요.",
+      end_line: "이런 알림 받으려면 구독, 정리본은 설명란", end_say: "정리본은 설명란에 있어요.",
       hook_evidence: ctx.ev, scenes,
     },
     card: { dm: true, cover_kicker: `${ctx.alertKind} · ${p.y}년 ${p.m}월`, cover_title: multi || s.question ? titleKey : `${p.c.embark_port} 출발 [${p.n}박]`, cover_sub: `${p.c.ship} · 1인 ${usd(p.fare.amount)}부터(${p.fare.occupancy}, ${p.taxWord})`,
-      last_line: "이런 알림 받으려면 팔로우, 정리본은 댓글에 '정리본'", last_say: "이런 알림 받으려면 팔로우하세요. 정리본은 댓글에 '정리본'이라고 남겨 주세요." },
+      last_line: "이런 알림 받으려면 팔로우, 정리본은 댓글에 '정리본'", last_say: "정리본은 댓글에 '정리본'이라고 남겨 주세요." },
     posts: {
       youtube_title: `${multi || s.question ? titleKey : `${titleKey} ${p.c.ship}`}, 1인 ${usd(p.fare.amount)}부터 #크루즈`,
       youtube_description: `${ctx.alertKind} · ${shorts} 기준(확인 ${dot(p.c.checked_at)}).\n${s.items.map((q) => `${q.c.ship} ${q.y}년 ${q.m}월 ${q.d}일 ${q.c.embark_port} 출발 ${q.n}박, ${q.cabinWord} ${q.fare.occupancy} 1인 ${usd(q.fare.amount)}부터(${q.taxWord})`).join("\n")}\n${scenes.some((x) => /만 원/.test(x.say)) ? `원화는 1달러 ${comma(fxb.rate)}원(${fx.short} ${fxb.date}) 기준.\n` : ""}출처: ${[...new Set(sources.map((x) => new URL(x.url).hostname))].join(", ")}`,
