@@ -69,6 +69,8 @@ export function gate(data, manifest, voDurations, frameFiles = {}, capTexts = []
     ...(manifest?.beats || []).flatMap((b) => b.texts || []),
     ...flat(v.headline), v.end_line, card.cover_kicker, card.cover_title, card.cover_sub, card.last_line,
     ...(v.scenes || []).flatMap((s) => [s.title, s.sub, s.note, s.big, s.big_sub, s.q, s.a, s.alert?.line, s.alert?.sub]),
+    // 훅 숫자 판·v3 글자 칸도 화면 글자(manifest 없이 data 만 볼 때도 원화 환율 표기를 찾게, 2026-12-10)
+    ...(v.scenes || []).flatMap((s) => [s.num_title, s.num, s.num_badge, ...[].concat(s.num_sub || []), ...(s.chunks || []).flatMap((c) => [c.label, c.big, ...[].concat(c.sub || [])])]),
     ...(data.allimi?.rows || []).flatMap((r) => [r.k, r.v, ...[].concat(r.s || [])]),
   ].filter(Boolean).map(String);
   const posts = flat(data.posts);
@@ -102,8 +104,10 @@ export function gate(data, manifest, voDurations, frameFiles = {}, capTexts = []
       const c = e.calc, got = (c.usd * c.rate) / (c.divide_by || 1);
       if (!(c.claim_krw > 0) || Math.abs(got - c.claim_krw) / got > 0.05) fails.push(`숫자 충격 계산이 안 맞음: ${c.usd}×${c.rate}÷${c.divide_by || 1}=${Math.round(got)} vs ${c.claim_krw}`);
       const fare = (data.fares || []).find((f) => f.amount === c.usd);
-      if (e.kind === "숫자 충격" && !fare) fails.push(`숫자 충격의 금액 ${c.usd} 가 요금 칸에 없음`);
-      const kr = (data.fares || []).find((f) => f.krw_approx)?.krw_approx;
+      // 꿀팁: 원화로 바꾼 금액은 같은 편의 sumprod 합계(gate 가 위에서 다시 계산)이거나 tip_items 의 금액이어야 한다
+      const tipOk = data.kind === "tip" && (ev.some((x) => x.calc?.op === "sumprod" && x.calc.claim === c.usd) || (data.tip_items || []).some((t) => t.amount === c.usd));
+      if (e.kind === "숫자 충격" && !fare && !tipOk) fails.push(`숫자 충격의 금액 ${c.usd} 가 요금 칸에 없음`);
+      const kr = (data.fares || []).find((f) => f.krw_approx)?.krw_approx || data.krw_basis;
       if (kr && kr.rate !== c.rate) fails.push(`숫자 충격 환율 ${c.rate} 이 요금 칸 환율 ${kr.rate} 과 다름`);
     }
   }
@@ -112,7 +116,7 @@ export function gate(data, manifest, voDurations, frameFiles = {}, capTexts = []
   const saysKrw = all.some((t) => /원화|약 ?[\d,.]+ ?만 ?원/.test(t));
   if (saysKrw) {
     const hasRate = screen.some((t) => /1달러 [\d,.]+원/.test(t)), hasDate = screen.some((t) => /20\d\d\.\d{1,2}\.\d{1,2}/.test(t) && /1달러/.test(t));
-    const k = (data.fares || []).find((f) => f.krw_approx)?.krw_approx;
+    const k = (data.fares || []).find((f) => f.krw_approx)?.krw_approx || data.krw_basis; // 꿀팁은 요금 칸이 없어 krw_basis
     if (!hasRate || !hasDate) fails.push("원화 환산이 있는데 화면에 '1달러 ○원(기준일)'이 없음");
     if (!k?.rate || !k?.rate_date) fails.push("요금의 krw_approx 에 환율·기준일이 없음");
   }

@@ -5,7 +5,7 @@
   "format": "tip-checklist",
   "slug": "tip-checklist-carnival-2026-12-10",
   "auto": {
-    "written_at": "2026-12-10T02:17:28.727Z",
+    "written_at": "2026-12-10T02:23:31.751Z",
     "by": "cloud/write.mjs",
     "format_scenes": [
       "훅: 탑승 전 3가지",
@@ -18,7 +18,7 @@
     "line": "carnival",
     "tip_key": "tip-checklist|carnival|embarkation+luggage+dress_code",
     "gemini": {
-      "skipped": "모양이 다름(503)"
+      "skipped": "키 없음"
     },
     "pick": {
       "why": "새 포맷 3편 채우기",
@@ -27,13 +27,22 @@
     }
   },
   "title": "카니발 탑승 전 3가지",
-  "summary": "탑승 2시간 전(짐 부치기는 배가 떠나기 2시간 전까지만), 짐 1개(3~5일 항해는 1인 가방 1개까지 권장), 정장의 밤 1번(5일 이하 일부 항해는 정장의 밤(Cruise Elegant) 1번)",
+  "summary": "팁 1인 하루 US$17(일반 방 팁(권장) 1인 1일 17달러), 탑승 2시간 전(짐 부치기는 배가 떠나기 2시간 전까지만), 짐 1개(3~5일 항해는 1인 가방 1개까지 권장), 정장의 밤 1번(5일 이하 일부 항해는 정장의 밤(Cruise Elegant) 1번)",
   "status": "확인됨",
   "checked_at": "2026-12-10",
   "recheck_due": "2026-12-17",
   "scope_note": "카니발 공식 기준(확인 2026.12.10)",
   "korea_departure": false,
   "sources": [
+    {
+      "id": "tip-carnival-gratuity-1",
+      "name": "카니발 — 팁",
+      "short": "카니발 공식",
+      "url": "https://www.carnival.com/help/gratuities",
+      "checked_at": "2026-12-10",
+      "official_kind": "cruise_line",
+      "quote": "Standard Staterooms: $17.00 USD per day"
+    },
     {
       "id": "tip-carnival-embarkation-22",
       "name": "카니발 — 탑승",
@@ -60,10 +69,38 @@
       "checked_at": "2026-12-10",
       "official_kind": "cruise_line",
       "quote": "Select 5 days or shorter cruises will have one Cruise Elegant evening"
+    },
+    {
+      "id": "fx-ecb",
+      "name": "유럽중앙은행(ECB) 기준환율 — 원화·달러 교차 계산",
+      "short": "유럽중앙은행 기준환율",
+      "url": "https://www.ecb.europa.eu/stats/policy_and_exchange_rates/euro_reference_exchange_rates/html/index.en.html",
+      "checked_at": "2026-12-08",
+      "official_kind": "government",
+      "quote": "1달러 1,318.96원(2026-12-08, EUR 기준 교차)"
     }
   ],
   "fares": [],
+  "krw_basis": {
+    "rate": 1318.96,
+    "rate_date": "2026-12-08",
+    "src": "fx-ecb"
+  },
   "tip_items": [
+    {
+      "id": "gratuity",
+      "topic": "cost",
+      "line": "carnival",
+      "label": "팁",
+      "amount": 17,
+      "value": 17,
+      "unit": "USD/인/일",
+      "currency": "USD",
+      "per": "person_night",
+      "basis": "일반 방 팁(권장) 1인 1일 17달러",
+      "src": "tip-carnival-gratuity-1",
+      "checked_at": "2026-12-10"
+    },
     {
       "id": "embarkation",
       "topic": "check",
@@ -100,6 +137,13 @@
   ],
   "facts": [
     {
+      "id": "f-carnival-gratuity",
+      "label": "팁(일반 방 팁(권장) 1인 1일 17달러)",
+      "text": "1인 하루 US$17",
+      "value": 17,
+      "src": "tip-carnival-gratuity-1"
+    },
+    {
       "id": "f-carnival-embarkation",
       "label": "탑승(짐 부치기는 배가 떠나기 2시간 전까지만)",
       "text": "카니발은 짐 부치기가 배가 떠나기 2시간 전에 끝나요.",
@@ -130,6 +174,15 @@
       "출처일"
     ],
     "rows": [
+      {
+        "k": "팁",
+        "v": "1인 하루 US$17",
+        "s": [
+          "일반 방 팁(권장) 1인 1일 17달러",
+          "2026.12.10 카니발 공식"
+        ],
+        "v3": "[1인 하루 US$17]"
+      },
       {
         "k": "탑승",
         "v": "2시간 전",
@@ -177,6 +230,72 @@
     "end_say": "이런 꿀팁 받으려면 구독하세요. 정리본은 설명란에 있어요.",
     "hook_evidence": [
       {
+        "kind": "숫자 충격",
+        "claim": "카니발 팁 7박 1인 US119",
+        "calc": {
+          "op": "sumprod",
+          "terms": [
+            [
+              17,
+              7
+            ]
+          ],
+          "claim": 119,
+          "unit": "USD"
+        },
+        "src": [
+          "tip-carnival-gratuity-1"
+        ]
+      },
+      {
+        "kind": "숫자 충격",
+        "claim": "카니발 팁 7박 2인 US238",
+        "calc": {
+          "op": "sumprod",
+          "terms": [
+            [
+              17,
+              14
+            ]
+          ],
+          "claim": 238,
+          "unit": "USD"
+        },
+        "src": [
+          "tip-carnival-gratuity-1"
+        ]
+      },
+      {
+        "kind": "숫자 충격",
+        "claim": "카니발 팁 7박 1인 약 16만 원",
+        "calc": {
+          "usd": 119,
+          "rate": 1318.96,
+          "divide_by": 1,
+          "claim_krw": 160000
+        },
+        "src": [
+          "tip-carnival-gratuity-1",
+          "fx-ecb"
+        ],
+        "note": "US119 × 1318.96원(2026-12-08)"
+      },
+      {
+        "kind": "숫자 충격",
+        "claim": "카니발 팁 7박 2인 약 31만 원",
+        "calc": {
+          "usd": 238,
+          "rate": 1318.96,
+          "divide_by": 1,
+          "claim_krw": 310000
+        },
+        "src": [
+          "tip-carnival-gratuity-1",
+          "fx-ecb"
+        ],
+        "note": "US238 × 1318.96원(2026-12-08)"
+      },
+      {
         "kind": "반전",
         "claim": "탑승 2시간 전",
         "fact": "카니발은 짐 부치기가 배가 떠나기 2시간 전에 끝나요.",
@@ -191,16 +310,16 @@
         "alert": {
           "kind": "꿀팁 알림",
           "line": "카니발 탑승 전",
-          "sub": "숫자 세 가지"
+          "sub": "팁 7박 · 1인 기준"
         },
         "num_title": "카니발 탑승 전 3가지",
-        "num": "2시간 전",
-        "num_badge": "탑승",
+        "num": "약 16만 원",
+        "num_badge": "7박 팁",
         "num_sub": [
-          "짐 부치기는 배가 떠나기 2시간 전까지만",
-          "카니발 공식"
+          "US$17 × 7박 · 둘이면 약 31만 원",
+          "1달러 1,318.96원 · 2026.12.08 기준"
         ],
-        "say": "2시간 전, 카니발 배를 타기 전에 알아 둘 숫자예요. 세 가지만 볼게요."
+        "say": "약 16만 원, 카니발 7박이면 팁만 한 사람 이만큼 따로 내요. 배를 타기 전에 알아 둘 숫자 세 가지도 볼게요."
       },
       {
         "use": "v3",
@@ -267,13 +386,13 @@
       },
       {
         "use": "allimi",
-        "src": "tip-carnival-embarkation-22",
+        "src": "tip-carnival-gratuity-1",
         "broll": [
           "deck-view-sea.mp4",
           "sunset-sea.mp4"
         ],
         "dur": 4.2,
-        "say": "숫자 3개, 카드에 모아 뒀어요."
+        "say": "숫자 4개, 카드에 모아 뒀어요."
       }
     ]
   },
@@ -287,9 +406,9 @@
   },
   "posts": {
     "youtube_title": "카니발 탑승 전 3가지 #크루즈꿀팁",
-    "youtube_description": "꿀팁 알림 · 카니발 공식 기준(확인 2026.12.10).\n탑승: 카니발은 짐 부치기가 배가 떠나기 2시간 전에 끝나요.(짐 부치기는 배가 떠나기 2시간 전까지만)\n짐: 카니발 5일 이하 일정은 가방을 한 사람 1개로 줄여 달라고 해요.(3~5일 항해는 1인 가방 1개까지 권장)\n정장의 밤: 카니발 5일 이하 일정 중 일부는 정장 입는 밤이 1번 있어요.(5일 이하 일부 항해는 정장의 밤(Cruise Elegant) 1번)\n출처: www.carnival.com",
+    "youtube_description": "꿀팁 알림 · 카니발 공식 기준(확인 2026.12.10).\n팁: 1인 하루 US$17(일반 방 팁(권장) 1인 1일 17달러)\n탑승: 카니발은 짐 부치기가 배가 떠나기 2시간 전에 끝나요.(짐 부치기는 배가 떠나기 2시간 전까지만)\n짐: 카니발 5일 이하 일정은 가방을 한 사람 1개로 줄여 달라고 해요.(3~5일 항해는 1인 가방 1개까지 권장)\n정장의 밤: 카니발 5일 이하 일정 중 일부는 정장 입는 밤이 1번 있어요.(5일 이하 일부 항해는 정장의 밤(Cruise Elegant) 1번)\n출처: www.carnival.com, www.ecb.europa.eu",
     "instagram_first_line": "카니발 탑승 전 3가지, 카니발 공식 기준",
-    "instagram_caption": "탑승 2시간 전(짐 부치기는 배가 떠나기 2시간 전까지만), 짐 1개(3~5일 항해는 1인 가방 1개까지 권장), 정장의 밤 1번(5일 이하 일부 항해는 정장의 밤(Cruise Elegant) 1번). 카니발 공식 기준(확인 2026.12.10).",
+    "instagram_caption": "팁 1인 하루 US$17(일반 방 팁(권장) 1인 1일 17달러), 탑승 2시간 전(짐 부치기는 배가 떠나기 2시간 전까지만), 짐 1개(3~5일 항해는 1인 가방 1개까지 권장), 정장의 밤 1번(5일 이하 일부 항해는 정장의 밤(Cruise Elegant) 1번). 카니발 공식 기준(확인 2026.12.10).",
     "instagram_hashtags": [
       "크루즈",
       "크루즈여행",
@@ -308,6 +427,10 @@
     ],
     "facts": [
       {
+        "text": "팁(일반 방 팁(권장) 1인 1일 17달러): 1인 하루 US$17",
+        "src": "tip-carnival-gratuity-1"
+      },
+      {
         "text": "탑승(짐 부치기는 배가 떠나기 2시간 전까지만): 카니발은 짐 부치기가 배가 떠나기 2시간 전에 끝나요.",
         "src": "tip-carnival-embarkation-22"
       },
@@ -320,7 +443,7 @@
         "src": "tip-carnival-dress_code-27"
       }
     ],
-    "example": "탑승 2시간 전(짐 부치기는 배가 떠나기 2시간 전까지만), 짐 1개(3~5일 항해는 1인 가방 1개까지 권장), 정장의 밤 1번(5일 이하 일부 항해는 정장의 밤(Cruise Elegant) 1번)",
+    "example": "팁 1인 하루 US$17(일반 방 팁(권장) 1인 1일 17달러), 탑승 2시간 전(짐 부치기는 배가 떠나기 2시간 전까지만), 짐 1개(3~5일 항해는 1인 가방 1개까지 권장), 정장의 밤 1번(5일 이하 일부 항해는 정장의 밤(Cruise Elegant) 1번)",
     "empty": [],
     "end": "정리본(알리미 카드: 항목·금액·기준·출처일) — 댓글 '정리본' → DM"
   }
