@@ -175,10 +175,9 @@
       "unit": "분기",
       "url": "https://travel-europe.europa.eu/etias/about-etias/news-corner",
       "quote_en": "expected to become operational in the last quarter of 2026",
-      "verified": false,
+      "verified": true,
       "checked_at": "2026-12-10",
-      "sha256": "233f2f51fb4b49692b92888aa600d547d3ab779137e49e10c891c486f64692b9",
-      "note": "이번에 못 봄(브라우저 없음·막힘), 지난 결과 유지",
+      "sha256": "c03f3f36bbca998a6565ef610babae09648ba957692045ff9e277bbaa7c8e24f",
       "why_manual": "쿠키 동의 창 뒤에 본문이 있어 자동으로 못 봄(동의를 대신 누르지 않음) → 사람이 확인",
       "page_changed_at": "2026-12-10"
     },
@@ -224,7 +223,7 @@
       "quote_en": "From 10 April 2026, the EES is fully operational",
       "verified": false,
       "checked_at": "2026-12-10",
-      "sha256": "233f2f51fb4b49692b92888aa600d547d3ab779137e49e10c891c486f64692b9",
+      "sha256": "c03f3f36bbca998a6565ef610babae09648ba957692045ff9e277bbaa7c8e24f",
       "note": "근거 문구가 지금 페이지에 없음(값이 바뀌었을 수 있음, 사람이 다시 봄)",
       "why_manual": "쿠키 동의 창 뒤에 본문이 있어 자동으로 못 봄(동의를 대신 누르지 않음) → 사람이 확인",
       "page_changed_at": "2026-12-10"
@@ -239,10 +238,9 @@
       "unit": "일/180일",
       "url": "https://travel-europe.europa.eu/ees/what-is-the-ees",
       "quote_en": "up to 90 days within any 180-day period",
-      "verified": false,
+      "verified": true,
       "checked_at": "2026-12-10",
-      "sha256": "233f2f51fb4b49692b92888aa600d547d3ab779137e49e10c891c486f64692b9",
-      "note": "이번에 못 봄(브라우저 없음·막힘), 지난 결과 유지",
+      "sha256": "c03f3f36bbca998a6565ef610babae09648ba957692045ff9e277bbaa7c8e24f",
       "why_manual": "쿠키 동의 창 뒤에 본문이 있어 자동으로 못 봄(동의를 대신 누르지 않음) → 사람이 확인",
       "page_changed_at": "2026-12-10"
     },
@@ -582,7 +580,7 @@
   ],
   "checked_at": "2026-12-10",
   "fill": {
-    "verified": 10,
+    "verified": 12,
     "total": 23
   }
 }
