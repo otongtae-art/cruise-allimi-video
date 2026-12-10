@@ -420,7 +420,7 @@ const TB = {
     const say = e.amount > 0 ? `${eun(e.country)} ${iga(e.need)} 있어야 해요. 비용은 ${num2(e.amount)}${curWord(e)}이고 ${e.apply_name}에서 신청해요.`
       : `${eun(e.country)} ${ieyo(e.need)}. 돈은 안 들어요.${/없이/.test(e.apply_name) ? "" : ` ${e.apply_name}에서 신청해요.`}`;
     return { use: "v3", src: e.src.id, enter: ["stamp", "rise"], broll: BROLL[i % 4], say,
-      chunks: [{ label: e.country, big: e.need, max: 120, sub: [e.amount > 0 ? `1인 ${curSym(e)}${num2(e.amount)}` : "비용 없음", e.apply_url || e.apply_name] }] };
+      chunks: [{ label: e.country, big: e.need, max: 120, sub: [e.amount > 0 ? `1인 ${curSym(e)}${num2(e.amount)}` : "비용 없음", e.by || e.apply_url || e.apply_name].filter(Boolean) }] };
   },
   check(ctx, line) {
     const i = +line.match(/\d/)[0], c = ctx.s.checks[i - 1], N = ctx.s.checks.length;
@@ -492,14 +492,25 @@ function tipSubjects(f, T, S) {
       const ports = [...new Set(p.c.route)].filter((x) => !KOREA_PORTS.test(x) && x !== "바다 위");
       const unknown = ports.filter((x) => !abroad.some((e) => e.ports.includes(x)));
       if (unknown.length) continue;
-      const es = []; for (const x of ports) { const e = abroad.find((y) => y.ports.includes(x)); if (e && !es.includes(e)) es.push(e); }
-      if (es.length >= n && es.length <= cnt("entry")) subjects.push({ tip: true, line: p.line, line_ko: null, entries: es, items: [p], key: `${f.id}|${p.key}` });
+      // 비행기로 들어가는 나라(타는 곳·내리는 곳이 그 나라)와 배로만 들르는 나라를 나눈다.
+      // 배로만 들르면 need_ship·fee_ship 칸을 쓰고, 그 칸이 없는데 need 에 조건(괄호)이 붙어 있으면 그 일정은 쓰지 않는다(예: 캐나다 eTA 는 비행기로 들어갈 때만)
+      const es = []; let bad = false;
+      for (const x of ports) {
+        const e = abroad.find((y) => y.ports.includes(x)); if (!e || es.some((y) => y.key === e.key)) continue;
+        const fly = e.ports.includes(p.c.embark_port) || e.ports.includes(p.c.disembark_port);
+        if (!fly && e.need_ship) es.push({ ...e, need: e.need_ship, amount: typeof e.fee_ship === "number" ? e.fee_ship : 0, apply_name: e.apply_name_ship || (e.fee_ship ? e.apply_name : "신청 없이"), by: "배로 들를 때" });
+        else if (!fly && /\(/.test(e.need)) bad = true;
+        else es.push({ ...e, need: e.need.replace(/\s*\(.*?\)\s*/g, ""), by: fly ? "비행기로 들어갈 때" : "" });
+      }
+      if (!bad && es.length >= n && es.length <= cnt("entry")) subjects.push({ tip: true, line: p.line, line_ko: null, entries: es, items: [p], key: `${f.id}|${p.key}` });
     }
     if (!subjects.length) why.push(`기항국 ${n}곳의 입국 사실이 모두 있는 일정이 없음`);
   }
   if (need("checklist")) {
     const n = Math.max(need("checklist").n, cnt("check"));
-    for (const L of lines) { const cs = checks.filter((t) => t.line === L); if (cs.length >= n) subjects.push({ tip: true, line: L, line_ko: cs[0].line_ko, checks: cs.slice(0, n), items: [], key: `${f.id}|${L}|${cs.slice(0, n).map((x) => x.id).join("+")}` }); else why.push(`${L}: 숫자 사실 ${cs.length}개(${n}개 필요)`); }
+    // 대장 12-10: 탑승 마감 시각, 짐 규정 수치, 드레스코드 횟수를 먼저. 나머지는 파일 순서
+    const PRI = ["embarkation", "luggage", "dress_code"], pri = (t) => (PRI.includes(t.id) ? PRI.indexOf(t.id) : 9);
+    for (const L of lines) { const cs = checks.filter((t) => t.line === L).sort((a, b) => pri(a) - pri(b)); if (cs.length >= n) subjects.push({ tip: true, line: L, line_ko: cs[0].line_ko, checks: cs.slice(0, n), items: [], key: `${f.id}|${L}|${cs.slice(0, n).map((x) => x.id).join("+")}` }); else why.push(`${L}: 숫자 사실 ${cs.length}개(${n}개 필요)`); }
   }
   if (!subjects.length && !why.length) why.push(`사실 칸 ${f.needs.join(", ")} 을 채운 꿀팁 자료(data/tips)가 없음`);
   const n0 = subjects.length;

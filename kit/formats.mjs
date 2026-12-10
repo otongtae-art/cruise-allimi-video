@@ -151,10 +151,11 @@ const COUNTRY_KO = { US: "미국", CA: "캐나다", JP: "일본", CN: "중국", 
 function normTip(it) {
   const label = it.label || TIP_LABEL[it.topic] || String(it.topic_ko || "").replace(/\(.*?\)/g, "").trim();
   if (["cost", "check", "entry"].includes(it.topic)) return { ...it, key: it.key || it.id }; // 엔진 칸으로 바로 쓴 것
-  if (typeof it.value === "number" && /^USD\/(인\/)?일$/.test(it.unit || "") && it.value > 0)
+  // "그 밖의 ○○"(topic …_other)는 대표 항목 대신 쓰이지 않게 비용 칸으로 쓰지 않는다(정보수집 12-10)
+  if (!/_other$/.test(it.topic) && typeof it.value === "number" && /^USD\/(인\/)?일$/.test(it.unit || "") && it.value > 0)
     return { ...it, topic: "cost", key: it.topic, label, amount: it.value, currency: "USD", per: "person_night", basis: it.basis || it.fact_ko };
   if (it.need && Array.isArray(it.ports) && it.ports.length && it.apply_name)
-    return { ...it, topic: "entry", key: it.topic, country: COUNTRY_KO[it.country] || it.country, amount: typeof it.fee === "number" ? it.fee : 0, currency: it.fee_currency || "USD", basis: it.basis || it.fact_ko };
+    return { ...it, topic: "entry", key: it.country || it.topic, country: it.country_ko || COUNTRY_KO[it.country] || it.country, amount: typeof it.fee === "number" ? it.fee : 0, currency: it.fee_currency || "USD", basis: it.basis || it.fact_ko };
   if (typeof it.value === "number" && /\d/.test(it.say || ""))
     return { ...it, topic: "check", key: it.topic, label, unit: TIP_UNIT[it.unit] ?? it.unit, basis: it.basis || it.fact_ko };
   return null;

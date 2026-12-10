@@ -1,0 +1,327 @@
+{
+  "schema_version": 1,
+  "id": "tip-checklist-carnival-2026-12-10",
+  "kind": "tip",
+  "format": "tip-checklist",
+  "slug": "tip-checklist-carnival-2026-12-10",
+  "auto": {
+    "written_at": "2026-12-10T02:17:28.727Z",
+    "by": "cloud/write.mjs",
+    "format_scenes": [
+      "훅: 탑승 전 3가지",
+      "체크 1",
+      "체크 2",
+      "체크 3",
+      "알리미 카드"
+    ],
+    "region": "꿀팁",
+    "line": "carnival",
+    "tip_key": "tip-checklist|carnival|embarkation+luggage+dress_code",
+    "gemini": {
+      "skipped": "모양이 다름(503)"
+    },
+    "pick": {
+      "why": "새 포맷 3편 채우기",
+      "side": "시험중",
+      "draw": 0.883
+    }
+  },
+  "title": "카니발 탑승 전 3가지",
+  "summary": "탑승 2시간 전(짐 부치기는 배가 떠나기 2시간 전까지만), 짐 1개(3~5일 항해는 1인 가방 1개까지 권장), 정장의 밤 1번(5일 이하 일부 항해는 정장의 밤(Cruise Elegant) 1번)",
+  "status": "확인됨",
+  "checked_at": "2026-12-10",
+  "recheck_due": "2026-12-17",
+  "scope_note": "카니발 공식 기준(확인 2026.12.10)",
+  "korea_departure": false,
+  "sources": [
+    {
+      "id": "tip-carnival-embarkation-22",
+      "name": "카니발 — 탑승",
+      "short": "카니발 공식",
+      "url": "https://www.carnival.com/help/gratuities",
+      "checked_at": "2026-12-10",
+      "official_kind": "cruise_line",
+      "quote": "only available until 2 hours before the ship's published departure time"
+    },
+    {
+      "id": "tip-carnival-luggage-33",
+      "name": "카니발 — 짐",
+      "short": "카니발 공식",
+      "url": "https://www.carnival.com/help/gratuities",
+      "checked_at": "2026-12-10",
+      "official_kind": "cruise_line",
+      "quote": "on cruises of 3-5 days, please limit your luggage to a maximum of one bag"
+    },
+    {
+      "id": "tip-carnival-dress_code-27",
+      "name": "카니발 — 정장의 밤",
+      "short": "카니발 공식",
+      "url": "https://www.carnival.com/help/gratuities",
+      "checked_at": "2026-12-10",
+      "official_kind": "cruise_line",
+      "quote": "Select 5 days or shorter cruises will have one Cruise Elegant evening"
+    }
+  ],
+  "fares": [],
+  "tip_items": [
+    {
+      "id": "embarkation",
+      "topic": "check",
+      "line": "carnival",
+      "label": "탑승",
+      "value": 2,
+      "unit": "시간 전",
+      "basis": "짐 부치기는 배가 떠나기 2시간 전까지만",
+      "src": "tip-carnival-embarkation-22",
+      "checked_at": "2026-12-10"
+    },
+    {
+      "id": "luggage",
+      "topic": "check",
+      "line": "carnival",
+      "label": "짐",
+      "value": 1,
+      "unit": "개",
+      "basis": "3~5일 항해는 1인 가방 1개까지 권장",
+      "src": "tip-carnival-luggage-33",
+      "checked_at": "2026-12-10"
+    },
+    {
+      "id": "dress_code",
+      "topic": "check",
+      "line": "carnival",
+      "label": "정장의 밤",
+      "value": 1,
+      "unit": "번",
+      "basis": "5일 이하 일부 항해는 정장의 밤(Cruise Elegant) 1번",
+      "src": "tip-carnival-dress_code-27",
+      "checked_at": "2026-12-10"
+    }
+  ],
+  "facts": [
+    {
+      "id": "f-carnival-embarkation",
+      "label": "탑승(짐 부치기는 배가 떠나기 2시간 전까지만)",
+      "text": "카니발은 짐 부치기가 배가 떠나기 2시간 전에 끝나요.",
+      "value": 2,
+      "src": "tip-carnival-embarkation-22"
+    },
+    {
+      "id": "f-carnival-luggage",
+      "label": "짐(3~5일 항해는 1인 가방 1개까지 권장)",
+      "text": "카니발 5일 이하 일정은 가방을 한 사람 1개로 줄여 달라고 해요.",
+      "value": 1,
+      "src": "tip-carnival-luggage-33"
+    },
+    {
+      "id": "f-carnival-dress_code",
+      "label": "정장의 밤(5일 이하 일부 항해는 정장의 밤(Cruise Elegant) 1번)",
+      "text": "카니발 5일 이하 일정 중 일부는 정장 입는 밤이 1번 있어요.",
+      "value": 1,
+      "src": "tip-carnival-dress_code-27"
+    }
+  ],
+  "allimi": {
+    "kind": "꿀팁 알림",
+    "columns": [
+      "항목",
+      "금액",
+      "기준",
+      "출처일"
+    ],
+    "rows": [
+      {
+        "k": "탑승",
+        "v": "2시간 전",
+        "s": [
+          "짐 부치기는 배가 떠나기 2시간 전까지만",
+          "2026.12.10 카니발 공식"
+        ],
+        "v3": "[2시간 전]"
+      },
+      {
+        "k": "짐",
+        "v": "1개",
+        "s": [
+          "3~5일 항해는 1인 가방 1개까지 권장",
+          "2026.12.10 카니발 공식"
+        ],
+        "v3": "[1개]"
+      },
+      {
+        "k": "정장의 밤",
+        "v": "1번",
+        "s": [
+          "5일 이하 일부 항해는 정장의 밤(Cruise Elegant) 1번",
+          "2026.12.10 카니발 공식"
+        ],
+        "v3": "[1번]"
+      }
+    ]
+  },
+  "video": {
+    "template": "schedule",
+    "badge": "꿀팁 알림",
+    "design": "v3",
+    "font": "blackhan",
+    "body_font": "pretendard",
+    "speed": 1,
+    "stock": {
+      "clip": "deck-horizon.mp4"
+    },
+    "headline": [
+      "",
+      "카니발 탑승 전 3가지"
+    ],
+    "end_line": "이런 꿀팁 받으려면 구독, 정리본은 설명란",
+    "end_say": "이런 꿀팁 받으려면 구독하세요. 정리본은 설명란에 있어요.",
+    "hook_evidence": [
+      {
+        "kind": "반전",
+        "claim": "탑승 2시간 전",
+        "fact": "카니발은 짐 부치기가 배가 떠나기 2시간 전에 끝나요.",
+        "src": "tip-carnival-embarkation-22"
+      }
+    ],
+    "scenes": [
+      {
+        "use": "hook",
+        "clip": "deck-horizon.mp4",
+        "dur": 3.4,
+        "alert": {
+          "kind": "꿀팁 알림",
+          "line": "카니발 탑승 전",
+          "sub": "숫자 세 가지"
+        },
+        "num_title": "카니발 탑승 전 3가지",
+        "num": "2시간 전",
+        "num_badge": "탑승",
+        "num_sub": [
+          "짐 부치기는 배가 떠나기 2시간 전까지만",
+          "카니발 공식"
+        ],
+        "say": "2시간 전, 카니발 배를 타기 전에 알아 둘 숫자예요. 세 가지만 볼게요."
+      },
+      {
+        "use": "v3",
+        "src": "tip-carnival-embarkation-22",
+        "enter": [
+          "stamp",
+          "rise"
+        ],
+        "broll": [
+          "deck-aerial-wake.mp4",
+          "ship-night-calm.mp4"
+        ],
+        "say": "먼저 탑승이에요. 카니발은 짐 부치기가 배가 떠나기 2시간 전에 끝나요.",
+        "chunks": [
+          {
+            "label": "탑승",
+            "big": "2시간 전",
+            "max": 130,
+            "sub": "짐 부치기는 배가 떠나기 2시간 전까지만"
+          }
+        ]
+      },
+      {
+        "use": "v3",
+        "src": "tip-carnival-luggage-33",
+        "enter": [
+          "stamp",
+          "rise"
+        ],
+        "broll": [
+          "sunset-sea.mp4",
+          "wake-blue.mp4"
+        ],
+        "say": "다음은 짐이에요. 카니발 5일 이하 일정은 가방을 한 사람 1개로 줄여 달라고 해요.",
+        "chunks": [
+          {
+            "label": "짐",
+            "big": "1개",
+            "max": 130,
+            "sub": "3~5일 항해는 1인 가방 1개까지 권장"
+          }
+        ]
+      },
+      {
+        "use": "v3",
+        "src": "tip-carnival-dress_code-27",
+        "enter": [
+          "stamp",
+          "rise"
+        ],
+        "broll": [
+          "deck-view-sea.mp4",
+          "sea-travel-ship.mp4"
+        ],
+        "say": "끝으로 정장의 밤이에요. 카니발 5일 이하 일정 중 일부는 정장 입는 밤이 1번 있어요.",
+        "chunks": [
+          {
+            "label": "정장의 밤",
+            "big": "1번",
+            "max": 130,
+            "sub": "5일 이하 일부 항해는 정장의 밤(Cruise Elegant) 1번"
+          }
+        ]
+      },
+      {
+        "use": "allimi",
+        "src": "tip-carnival-embarkation-22",
+        "broll": [
+          "deck-view-sea.mp4",
+          "sunset-sea.mp4"
+        ],
+        "dur": 4.2,
+        "say": "숫자 3개, 카드에 모아 뒀어요."
+      }
+    ]
+  },
+  "card": {
+    "dm": true,
+    "cover_kicker": "꿀팁 알림 · 카니발",
+    "cover_title": "카니발 탑승 전 3가지",
+    "cover_sub": "카니발 공식 기준 · 2026.12.10",
+    "last_line": "이런 꿀팁 받으려면 팔로우, 정리본은 댓글에 '정리본'",
+    "last_say": "이런 꿀팁 받으려면 팔로우하세요. 정리본은 댓글에 '정리본'이라고 남겨 주세요."
+  },
+  "posts": {
+    "youtube_title": "카니발 탑승 전 3가지 #크루즈꿀팁",
+    "youtube_description": "꿀팁 알림 · 카니발 공식 기준(확인 2026.12.10).\n탑승: 카니발은 짐 부치기가 배가 떠나기 2시간 전에 끝나요.(짐 부치기는 배가 떠나기 2시간 전까지만)\n짐: 카니발 5일 이하 일정은 가방을 한 사람 1개로 줄여 달라고 해요.(3~5일 항해는 1인 가방 1개까지 권장)\n정장의 밤: 카니발 5일 이하 일정 중 일부는 정장 입는 밤이 1번 있어요.(5일 이하 일부 항해는 정장의 밤(Cruise Elegant) 1번)\n출처: www.carnival.com",
+    "instagram_first_line": "카니발 탑승 전 3가지, 카니발 공식 기준",
+    "instagram_caption": "탑승 2시간 전(짐 부치기는 배가 떠나기 2시간 전까지만), 짐 1개(3~5일 항해는 1인 가방 1개까지 권장), 정장의 밤 1번(5일 이하 일부 항해는 정장의 밤(Cruise Elegant) 1번). 카니발 공식 기준(확인 2026.12.10).",
+    "instagram_hashtags": [
+      "크루즈",
+      "크루즈여행",
+      "크루즈꿀팁"
+    ]
+  },
+  "brief": {
+    "type": 6,
+    "type_name": "처음 타는 사람 질문 / 포맷 탑승 전 3가지",
+    "promise": "카니발 탑승 전 3가지, 항목·금액·기준까지",
+    "promise_keys": [
+      "카니발",
+      "탑승",
+      "짐",
+      "정장의 밤"
+    ],
+    "facts": [
+      {
+        "text": "탑승(짐 부치기는 배가 떠나기 2시간 전까지만): 카니발은 짐 부치기가 배가 떠나기 2시간 전에 끝나요.",
+        "src": "tip-carnival-embarkation-22"
+      },
+      {
+        "text": "짐(3~5일 항해는 1인 가방 1개까지 권장): 카니발 5일 이하 일정은 가방을 한 사람 1개로 줄여 달라고 해요.",
+        "src": "tip-carnival-luggage-33"
+      },
+      {
+        "text": "정장의 밤(5일 이하 일부 항해는 정장의 밤(Cruise Elegant) 1번): 카니발 5일 이하 일정 중 일부는 정장 입는 밤이 1번 있어요.",
+        "src": "tip-carnival-dress_code-27"
+      }
+    ],
+    "example": "탑승 2시간 전(짐 부치기는 배가 떠나기 2시간 전까지만), 짐 1개(3~5일 항해는 1인 가방 1개까지 권장), 정장의 밤 1번(5일 이하 일부 항해는 정장의 밤(Cruise Elegant) 1번)",
+    "empty": [],
+    "end": "정리본(알리미 카드: 항목·금액·기준·출처일) — 댓글 '정리본' → DM"
+  }
+}
