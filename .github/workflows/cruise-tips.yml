@@ -1,0 +1,48 @@
+# 꿀팁 사실 다시 확인 — 주 1회(2026-12-10 대장 지시, 정보수집 세션)
+# 하는 일: collect/tips.mjs 가 data/tips/*.json 의 공식 페이지를 robots 를 지키며 3초 간격으로 다시 받아
+#          근거 문구(15단어 이하)가 지금도 있는지 본다. 없어지면 verified=false + changed_at, 목록은 data/tips/_changes.jsonl.
+#          페이지를 못 받거나 브라우저가 막히면 지난 결과를 그대로 둔다(일시적인 실패로 사실을 지우지 않음).
+# 비용 0원: 공개 저장소 러너, 헤드리스 브라우저는 러너 임시 폴더에만 깐다. 페이지 원문은 저장하지 않는다(주소·sha256 만).
+name: cruise-tips
+on:
+  # 월요일 06:40 KST = 일요일 UTC 21:40
+  schedule:
+    - cron: "40 21 * * 0"
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: cruise-tips
+jobs:
+  tips:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      TZ: Asia/Seoul
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          sparse-checkout: |
+            collect
+            cloud
+            data/tips
+      - uses: actions/setup-node@v5
+        with: { node-version: 22 }
+      - name: 헤드리스 브라우저 준비(무료, 러너 임시 폴더)
+        continue-on-error: true
+        run: |
+          npm i --no-save --prefix "$RUNNER_TEMP/pw" playwright-core@1
+          "$RUNNER_TEMP/pw/node_modules/.bin/playwright-core" install --with-deps chromium
+          echo "COLLECT_PLAYWRIGHT=$RUNNER_TEMP/pw/node_modules/playwright-core" >> "$GITHUB_ENV"
+      - name: 꿀팁 사실 확인
+        run: node collect/tips.mjs | tee tips-out.txt
+      - name: 실행 요약에 바뀐 항목 표시
+        if: always()
+        run: cat tips-out.txt >> "$GITHUB_STEP_SUMMARY" || true
+      - name: main 에 올리기(새는 것 검사 통과할 때만)
+        run: |
+          git add data/tips
+          if git diff --cached --quiet; then echo "바뀐 것 없음"; exit 0; fi
+          node cloud/leakcheck.mjs data/tips
+          git config user.name "cruise-allimi-bot" && git config user.email "noreply@github.com"
+          git commit -q -m "꿀팁 사실 확인 $(date +%F) [skip ci]"
+          for i in 1 2 3; do git pull --rebase -q origin main && git push -q origin HEAD:main && break; sleep 5; done

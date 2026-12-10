@@ -9,6 +9,21 @@
   "note": "사실만. 공식 문장 인용은 15단어 이하. verified=true 는 collect/tips.mjs 가 그 날 페이지에서 인용 문구를 직접 찾은 것",
   "items": [
     {
+      "id": "princess-gratuity-3",
+      "topic": "gratuity",
+      "topic_ko": "팁(봉사료)",
+      "fact_ko": "인테리어·오션뷰·발코니 등 그 밖의 방 팁 1인 1일 18달러",
+      "value": 18,
+      "unit": "USD/인/일",
+      "url": "https://www.princess.com/html/global/disclaimers/crew-appreciation/",
+      "quote_en": "All other stateroom types $18.00 USD per person per day",
+      "verified": true,
+      "checked_at": "2026-12-10",
+      "sha256": "6f1e835450a450e3e34f0a8bb8b6eb8d8f35a4137f0e8125e7ed9627be1073b7",
+      "page_changed_at": "2026-12-10",
+      "say": "프린세스 팁은 보통 방이면 한 사람 하루 18달러예요."
+    },
+    {
       "id": "princess-gratuity-1",
       "topic": "gratuity",
       "topic_ko": "팁(봉사료)",
@@ -19,8 +34,9 @@
       "quote_en": "$20.00 USD per person per day",
       "verified": true,
       "checked_at": "2026-12-10",
-      "sha256": "f476f329152ce544497cef125c27d52f152c87df867ab7aa523bc310fc876143",
-      "page_changed_at": "2026-12-10"
+      "sha256": "6f1e835450a450e3e34f0a8bb8b6eb8d8f35a4137f0e8125e7ed9627be1073b7",
+      "page_changed_at": "2026-12-10",
+      "say": "프린세스 스위트는 팁이 한 사람 하루 20달러예요."
     },
     {
       "id": "princess-gratuity-2",
@@ -33,22 +49,9 @@
       "quote_en": "$19.00 USD per person per day",
       "verified": true,
       "checked_at": "2026-12-10",
-      "sha256": "f476f329152ce544497cef125c27d52f152c87df867ab7aa523bc310fc876143",
-      "page_changed_at": "2026-12-10"
-    },
-    {
-      "id": "princess-gratuity-3",
-      "topic": "gratuity",
-      "topic_ko": "팁(봉사료)",
-      "fact_ko": "인테리어·오션뷰·발코니 등 그 밖의 방 팁 1인 1일 18달러",
-      "value": 18,
-      "unit": "USD/인/일",
-      "url": "https://www.princess.com/html/global/disclaimers/crew-appreciation/",
-      "quote_en": "All other stateroom types $18.00 USD per person per day",
-      "verified": true,
-      "checked_at": "2026-12-10",
-      "sha256": "f476f329152ce544497cef125c27d52f152c87df867ab7aa523bc310fc876143",
-      "page_changed_at": "2026-12-10"
+      "sha256": "6f1e835450a450e3e34f0a8bb8b6eb8d8f35a4137f0e8125e7ed9627be1073b7",
+      "page_changed_at": "2026-12-10",
+      "say": "프린세스 미니 스위트는 팁이 한 사람 하루 19달러예요."
     },
     {
       "id": "princess-gratuity-4",
@@ -61,7 +64,7 @@
       "quote_en": "will be automatically added to your onboard account",
       "verified": true,
       "checked_at": "2026-12-10",
-      "sha256": "f476f329152ce544497cef125c27d52f152c87df867ab7aa523bc310fc876143",
+      "sha256": "6f1e835450a450e3e34f0a8bb8b6eb8d8f35a4137f0e8125e7ed9627be1073b7",
       "page_changed_at": "2026-12-10"
     },
     {
@@ -75,7 +78,7 @@
       "quote_en": "complete discretion to adjust these crew appreciation while onboard",
       "verified": true,
       "checked_at": "2026-12-10",
-      "sha256": "f476f329152ce544497cef125c27d52f152c87df867ab7aa523bc310fc876143",
+      "sha256": "6f1e835450a450e3e34f0a8bb8b6eb8d8f35a4137f0e8125e7ed9627be1073b7",
       "page_changed_at": "2026-12-10"
     },
     {
@@ -89,8 +92,9 @@
       "quote_en": "Pre-cruise: $70 per person/day",
       "verified": true,
       "checked_at": "2026-12-10",
-      "sha256": "04beb2af80a5a48778a4f22dabff5270f61b8cae5a891f90630de015a8af048e",
-      "page_changed_at": "2026-12-10"
+      "sha256": "676535a53f9c620e8683c17f19a2ca537781604fa03aa76175742b48272e5d82",
+      "page_changed_at": "2026-12-10",
+      "say": "프린세스 플러스는 미리 사면 한 사람 하루 70달러예요."
     },
     {
       "id": "princess-drink_package-7",
@@ -103,8 +107,9 @@
       "quote_en": "Onboard: $75 per person/day",
       "verified": true,
       "checked_at": "2026-12-10",
-      "sha256": "04beb2af80a5a48778a4f22dabff5270f61b8cae5a891f90630de015a8af048e",
-      "page_changed_at": "2026-12-10"
+      "sha256": "676535a53f9c620e8683c17f19a2ca537781604fa03aa76175742b48272e5d82",
+      "page_changed_at": "2026-12-10",
+      "say": "프린세스 플러스를 배에서 사면 하루 75달러예요."
     },
     {
       "id": "princess-drink_package-8",
@@ -117,8 +122,9 @@
       "quote_en": "Pre-cruise: $105 per person/day",
       "verified": true,
       "checked_at": "2026-12-10",
-      "sha256": "04beb2af80a5a48778a4f22dabff5270f61b8cae5a891f90630de015a8af048e",
-      "page_changed_at": "2026-12-10"
+      "sha256": "676535a53f9c620e8683c17f19a2ca537781604fa03aa76175742b48272e5d82",
+      "page_changed_at": "2026-12-10",
+      "say": "프린세스 프리미어는 미리 사면 한 사람 하루 105달러예요."
     },
     {
       "id": "princess-drink_package-9",
@@ -131,8 +137,9 @@
       "quote_en": "Onboard: $110 per person/day",
       "verified": true,
       "checked_at": "2026-12-10",
-      "sha256": "04beb2af80a5a48778a4f22dabff5270f61b8cae5a891f90630de015a8af048e",
-      "page_changed_at": "2026-12-10"
+      "sha256": "676535a53f9c620e8683c17f19a2ca537781604fa03aa76175742b48272e5d82",
+      "page_changed_at": "2026-12-10",
+      "say": "프린세스 프리미어를 배에서 사면 하루 110달러예요."
     },
     {
       "id": "princess-drink_package-10",
@@ -145,7 +152,7 @@
       "quote_en": "Third and fourth guests are not required to purchase the same package",
       "verified": true,
       "checked_at": "2026-12-10",
-      "sha256": "04beb2af80a5a48778a4f22dabff5270f61b8cae5a891f90630de015a8af048e",
+      "sha256": "676535a53f9c620e8683c17f19a2ca537781604fa03aa76175742b48272e5d82",
       "page_changed_at": "2026-12-10"
     },
     {
@@ -159,8 +166,9 @@
       "quote_en": "Wi-Fi included for one device per guest.",
       "verified": true,
       "checked_at": "2026-12-10",
-      "sha256": "0a2cdc2a16cf65d2d64588574c6f2a42bbecc7653a719b805aa41b7d21ff63b8",
-      "page_changed_at": "2026-12-10"
+      "sha256": "2e7f795fdc80ad4aec39f5f00c668de42919ef9b413fca38529acbb1654ab055",
+      "page_changed_at": "2026-12-10",
+      "say": "프린세스 플러스에는 한 사람당 기기 1대 와이파이가 들어 있어요."
     },
     {
       "id": "princess-wifi-12",
@@ -173,50 +181,54 @@
       "quote_en": "Wi-Fi included for four devices per guest.",
       "verified": true,
       "checked_at": "2026-12-10",
-      "sha256": "0a2cdc2a16cf65d2d64588574c6f2a42bbecc7653a719b805aa41b7d21ff63b8",
-      "page_changed_at": "2026-12-10"
+      "sha256": "2e7f795fdc80ad4aec39f5f00c668de42919ef9b413fca38529acbb1654ab055",
+      "page_changed_at": "2026-12-10",
+      "say": "프린세스 프리미어에는 한 사람당 기기 4대 와이파이가 들어 있어요."
     },
     {
       "id": "princess-wifi-13",
       "topic": "wifi",
       "topic_ko": "와이파이",
-      "fact_ko": "와이파이만 따로 사면 출항 전 기기 1대 27.99달러부터",
+      "fact_ko": "와이파이만 따로 사면 배 타기 전 기기 1대 27.99달러부터",
       "value": 27.99,
       "unit": "USD/기기",
       "url": "https://www.princess.com/faq/onboard-experience",
       "quote_en": "starting at $27.99 USD pre-cruise for a single device",
       "verified": true,
       "checked_at": "2026-12-10",
-      "sha256": "a08ac716f3f9b94e419b36cca24427c7f12056e68ee211c054e238113979b624",
-      "page_changed_at": "2026-12-10"
+      "sha256": "73a04f9e3199edc13ccfccc157a2bc6135bee3abf57f4c316efffe3ca9a8b40e",
+      "page_changed_at": "2026-12-10",
+      "say": "프린세스 와이파이만 따로 사면 기기 1대에 27.99달러부터예요."
     },
     {
       "id": "princess-embarkation-14",
       "topic": "embarkation",
       "topic_ko": "탑승",
-      "fact_ko": "도착 그룹(승선 시간대) 고르기는 승선 30일 전부터 열림",
+      "fact_ko": "배에 타는 시간대(도착 그룹) 고르기는 30일 전부터 열림",
       "value": 30,
       "unit": "일 전",
       "url": "https://www.princess.com/plan/oceanready/arrival-groups",
       "quote_en": "Arrival Group selection typically opens 30 days before your embarkation date.",
       "verified": true,
       "checked_at": "2026-12-10",
-      "sha256": "d2a892efff3c8aa3a90d8159ee6ea7f49dbc005990168d8f9793062534e0a7df",
-      "page_changed_at": "2026-12-10"
+      "sha256": "74c8e05860a554035a0564b4267776d36959c6c08cd8f6db989b9b1d42837d82",
+      "page_changed_at": "2026-12-10",
+      "say": "프린세스는 배에 타는 시간대를 30일 전부터 고를 수 있어요."
     },
     {
       "id": "princess-embarkation-15",
       "topic": "embarkation",
       "topic_ko": "탑승",
-      "fact_ko": "도착 그룹을 안 고르면 승선 24시간 전에 자동 배정",
+      "fact_ko": "도착 그룹을 안 고르면 배 타기 24시간 전에 자동 배정",
       "value": 24,
       "unit": "시간 전",
       "url": "https://www.princess.com/plan/oceanready/arrival-groups",
       "quote_en": "automatically assigned to you 24 hours before embarkation",
       "verified": true,
       "checked_at": "2026-12-10",
-      "sha256": "d2a892efff3c8aa3a90d8159ee6ea7f49dbc005990168d8f9793062534e0a7df",
-      "page_changed_at": "2026-12-10"
+      "sha256": "74c8e05860a554035a0564b4267776d36959c6c08cd8f6db989b9b1d42837d82",
+      "page_changed_at": "2026-12-10",
+      "say": "시간대를 안 고르면 배에 타기 24시간 전에 자동으로 정해져요."
     },
     {
       "id": "princess-payment-16",
@@ -229,7 +241,7 @@
       "quote_en": "Onboard charges are in United States Dollars (USD)",
       "verified": true,
       "checked_at": "2026-12-10",
-      "sha256": "a26330b5697e861a9dc7a1953d34224f15b20f41a008b1dad98f4452e95b6fa9",
+      "sha256": "ee72e973a6c483bf221212bac1a6191b5a17625821396dee51f6bba94382f02f",
       "page_changed_at": "2026-12-10"
     },
     {
@@ -243,21 +255,21 @@
       "quote_en": "MasterCard® and Visa® are also accepted.",
       "verified": true,
       "checked_at": "2026-12-10",
-      "sha256": "a08ac716f3f9b94e419b36cca24427c7f12056e68ee211c054e238113979b624",
+      "sha256": "73a04f9e3199edc13ccfccc157a2bc6135bee3abf57f4c316efffe3ca9a8b40e",
       "page_changed_at": "2026-12-10"
     },
     {
       "id": "princess-outlet-18",
       "topic": "outlet",
       "topic_ko": "콘센트",
-      "fact_ko": "객실에 110V와 220V 콘센트가 둘 다 있음",
+      "fact_ko": "방에 110V와 220V 콘센트가 둘 다 있음",
       "value": "110V/220V",
       "unit": "V",
       "url": "https://www.princess.com/faq/pre-cruise",
       "quote_en": "Staterooms have both 110V and 220V outlets.",
       "verified": true,
       "checked_at": "2026-12-10",
-      "sha256": "a26330b5697e861a9dc7a1953d34224f15b20f41a008b1dad98f4452e95b6fa9",
+      "sha256": "ee72e973a6c483bf221212bac1a6191b5a17625821396dee51f6bba94382f02f",
       "page_changed_at": "2026-12-10"
     },
     {
@@ -271,8 +283,9 @@
       "quote_en": "with standard U.S. plug fittings",
       "verified": true,
       "checked_at": "2026-12-10",
-      "sha256": "a08ac716f3f9b94e419b36cca24427c7f12056e68ee211c054e238113979b624",
-      "page_changed_at": "2026-12-10"
+      "sha256": "73a04f9e3199edc13ccfccc157a2bc6135bee3abf57f4c316efffe3ca9a8b40e",
+      "page_changed_at": "2026-12-10",
+      "say": "프린세스 방에는 110볼트 미국식 콘센트가 있어요."
     },
     {
       "id": "princess-dress_code-20",
@@ -285,8 +298,9 @@
       "quote_en": "1 - 4 Days",
       "verified": true,
       "checked_at": "2026-12-10",
-      "sha256": "a08ac716f3f9b94e419b36cca24427c7f12056e68ee211c054e238113979b624",
-      "page_changed_at": "2026-12-10"
+      "sha256": "73a04f9e3199edc13ccfccc157a2bc6135bee3abf57f4c316efffe3ca9a8b40e",
+      "page_changed_at": "2026-12-10",
+      "say": "프린세스 1~4일 일정에는 정장 입는 밤이 없어요."
     },
     {
       "id": "princess-dress_code-21",
@@ -299,8 +313,9 @@
       "quote_en": "7 - 13 Days",
       "verified": true,
       "checked_at": "2026-12-10",
-      "sha256": "a08ac716f3f9b94e419b36cca24427c7f12056e68ee211c054e238113979b624",
-      "page_changed_at": "2026-12-10"
+      "sha256": "73a04f9e3199edc13ccfccc157a2bc6135bee3abf57f4c316efffe3ca9a8b40e",
+      "page_changed_at": "2026-12-10",
+      "say": "프린세스 일주일 일정에는 정장 입는 밤이 2번 있어요."
     },
     {
       "id": "princess-dress_code-22",
@@ -313,8 +328,9 @@
       "quote_en": "14 - 20 Days",
       "verified": true,
       "checked_at": "2026-12-10",
-      "sha256": "a08ac716f3f9b94e419b36cca24427c7f12056e68ee211c054e238113979b624",
-      "page_changed_at": "2026-12-10"
+      "sha256": "73a04f9e3199edc13ccfccc157a2bc6135bee3abf57f4c316efffe3ca9a8b40e",
+      "page_changed_at": "2026-12-10",
+      "say": "프린세스 2주 일정에는 정장 입는 밤이 3번 있어요."
     },
     {
       "id": "princess-age-23",
@@ -327,8 +343,9 @@
       "quote_en": "the legal drinking age on Princess Cruises is 21",
       "verified": true,
       "checked_at": "2026-12-10",
-      "sha256": "0a2cdc2a16cf65d2d64588574c6f2a42bbecc7653a719b805aa41b7d21ff63b8",
-      "page_changed_at": "2026-12-10"
+      "sha256": "2e7f795fdc80ad4aec39f5f00c668de42919ef9b413fca38529acbb1654ab055",
+      "page_changed_at": "2026-12-10",
+      "say": "북미에서 떠나는 프린세스 배는 술을 21세부터 마실 수 있어요."
     },
     {
       "id": "princess-age-24",
@@ -341,8 +358,9 @@
       "quote_en": "when sailing from Japan the legal drinking age is 20",
       "verified": true,
       "checked_at": "2026-12-10",
-      "sha256": "0a2cdc2a16cf65d2d64588574c6f2a42bbecc7653a719b805aa41b7d21ff63b8",
-      "page_changed_at": "2026-12-10"
+      "sha256": "2e7f795fdc80ad4aec39f5f00c668de42919ef9b413fca38529acbb1654ab055",
+      "page_changed_at": "2026-12-10",
+      "say": "일본에서 떠나는 프린세스 배는 술을 20세부터 마실 수 있어요."
     },
     {
       "id": "princess-age-25",
@@ -355,8 +373,9 @@
       "quote_en": "The minimum age for gambling on board is 18 years old.",
       "verified": true,
       "checked_at": "2026-12-10",
-      "sha256": "a26330b5697e861a9dc7a1953d34224f15b20f41a008b1dad98f4452e95b6fa9",
-      "page_changed_at": "2026-12-10"
+      "sha256": "ee72e973a6c483bf221212bac1a6191b5a17625821396dee51f6bba94382f02f",
+      "page_changed_at": "2026-12-10",
+      "say": "프린세스 카지노는 18세부터 들어갈 수 있어요."
     },
     {
       "id": "princess-age-26",
@@ -369,22 +388,24 @@
       "quote_en": "must travel in a stateroom with a guest 21 years or older",
       "verified": true,
       "checked_at": "2026-12-10",
-      "sha256": "a26330b5697e861a9dc7a1953d34224f15b20f41a008b1dad98f4452e95b6fa9",
-      "page_changed_at": "2026-12-10"
+      "sha256": "ee72e973a6c483bf221212bac1a6191b5a17625821396dee51f6bba94382f02f",
+      "page_changed_at": "2026-12-10",
+      "say": "21세가 안 되면 21세 이상 어른과 같은 방을 써야 해요."
     },
     {
       "id": "princess-age-27",
       "topic": "age",
       "topic_ko": "나이 제한",
-      "fact_ko": "아기는 승선일에 생후 6개월 이상",
+      "fact_ko": "아기는 배 타는 날 생후 6개월 이상",
       "value": 6,
       "unit": "개월",
       "url": "https://www.princess.com/faq/pre-cruise",
       "quote_en": "Infants must be at least 6 months of age at the time of embarkation",
       "verified": true,
       "checked_at": "2026-12-10",
-      "sha256": "a26330b5697e861a9dc7a1953d34224f15b20f41a008b1dad98f4452e95b6fa9",
-      "page_changed_at": "2026-12-10"
+      "sha256": "ee72e973a6c483bf221212bac1a6191b5a17625821396dee51f6bba94382f02f",
+      "page_changed_at": "2026-12-10",
+      "say": "아기는 배에 타는 날 생후 6개월이 넘어야 해요."
     },
     {
       "id": "princess-luggage-28",
@@ -397,7 +418,7 @@
       "quote_en": "Liquor, spirits, or beers are not permitted.",
       "verified": true,
       "checked_at": "2026-12-10",
-      "sha256": "a26330b5697e861a9dc7a1953d34224f15b20f41a008b1dad98f4452e95b6fa9",
+      "sha256": "ee72e973a6c483bf221212bac1a6191b5a17625821396dee51f6bba94382f02f",
       "page_changed_at": "2026-12-10"
     },
     {
@@ -411,8 +432,9 @@
       "quote_en": "one 750ml bottle of wine or champagne on board per voyage",
       "verified": true,
       "checked_at": "2026-12-10",
-      "sha256": "a08ac716f3f9b94e419b36cca24427c7f12056e68ee211c054e238113979b624",
-      "page_changed_at": "2026-12-10"
+      "sha256": "73a04f9e3199edc13ccfccc157a2bc6135bee3abf57f4c316efffe3ca9a8b40e",
+      "page_changed_at": "2026-12-10",
+      "say": "프린세스는 와인 750ml 1병을 가지고 탈 수 있어요."
     },
     {
       "id": "princess-wine-30",
@@ -425,8 +447,9 @@
       "quote_en": "US$20/AU$30 (depending on shipboard currency) corkage fee each",
       "verified": true,
       "checked_at": "2026-12-10",
-      "sha256": "a08ac716f3f9b94e419b36cca24427c7f12056e68ee211c054e238113979b624",
-      "page_changed_at": "2026-12-10"
+      "sha256": "73a04f9e3199edc13ccfccc157a2bc6135bee3abf57f4c316efffe3ca9a8b40e",
+      "page_changed_at": "2026-12-10",
+      "say": "더 가져온 와인은 1병에 20달러를 따로 내요."
     }
   ],
   "checked_at": "2026-12-10",

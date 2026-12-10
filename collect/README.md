@@ -90,3 +90,7 @@ Node 22 이상이면 된다. 따로 설치할 패키지는 없다. Princess 출�
 - `msc.json`: msccruises.com 은 robots.txt 401 → 자동 수집 안 함, 사람이 채울 목록만.
 - 확인: `node collect/tips.mjs` — 페이지를 robots 지키며 3초 간격으로 받아 인용 문구가 지금도 있는지 본다. 없으면 verified=false, 페이지가 바뀌면 page_changed_at.
 - **제작은 verified=true 인 항목만 쓴다.** why_manual 이 붙은 항목은 사람이 공식 페이지를 보고 확인한 뒤에 쓴다.
+- 주 1회(월 06:40 KST) `.github/workflows/cruise-tips.yml` 이 클라우드에서 헤드리스 브라우저까지 써서 다시 확인한다. 인용이 사라지면 verified=false + changed_at, 목록은 `data/tips/_changes.jsonl`(실행 요약에도 표시). 페이지를 못 받거나 쿠키 창만 보이면 지난 결과를 유지한다.
+- `conflict`: 같은 값을 공식 페이지 두 곳이 다르게 적으면(예: CHEERS! 59.99/59.95) 둘 다 보류, 같아지면 자동으로 풀림.
+- `topic: "summary"`(입국 요약): `from` 근거가 모두 verified·manual 일 때만 verified. `ports` 는 수집 일정 항구 이름에서 나라별로 나눈 것.
+- 사람이 볼 목록: 바탕화면 `크루즈봇/대표_직접확인.md`. 대표가 확인하면 그 칸에 `manual: true`·값·checked_at 을 넣는다.

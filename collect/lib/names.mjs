@@ -80,7 +80,16 @@ export const LINE_KO = {
 
 export const missing = { port: new Set(), ship: new Set() };
 
+// 이름이 같아 헷갈리는 항구(나라가 다름)와 쉼표가 괄호 안에 든 이름은 통째로 먼저 본다(2026-12-10)
+const PORT_FULL = {
+  'sydney, ns': '시드니(캐나다 노바스코샤)',
+  'falmouth, jamaica': '팰머스(자메이카)',
+  'portland, england': '포틀랜드(영국)',
+  'salerno, italy (for amalfi coast, capri & pompeii)': '살레르노(아말피)',
+};
 export function portKo(en) {
+  const full = String(en).replace(/[™®]/g, '').trim().toLowerCase();
+  if (PORT_FULL[full]) return PORT_FULL[full];
   const base = String(en).replace(/[™®]/g, '').replace(/,\s*[^,]*$/, '').trim(); // "Busan, South Korea" → "Busan"
   const k = base.toLowerCase();
   if (PORT_KO[k]) return PORT_KO[k];

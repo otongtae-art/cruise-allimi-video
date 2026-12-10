@@ -42,14 +42,16 @@ const files = fs.existsSync(DIR) ? fs.readdirSync(DIR).filter((f) => f.endsWith(
 const pages = new Map(); // url → { text, sha256, status }
 const lastHost = new Map();
 const report = [];
-for (const f of files) {
+const changes = []; // 이번에 verified 가 true → false 로 바뀐 항목(주간보고 목록)
+const CHANGES = path.join(DIR, '_changes.jsonl');
+for (const f of files.filter((x) => !x.startsWith('_'))) {
   const P = path.join(DIR, f); const doc = JSON.parse(fs.readFileSync(P, 'utf8'));
-  let ok = 0; let total = 0;
+  const before = new Map((doc.items || []).map((x) => [x.id, !!x.verified]));
   for (const it of doc.items || []) {
-    total++;
+    if (it.topic === 'summary') continue; // 요약은 아래에서 근거로 다시 계산
     if (it.quote_en && words(it.quote_en) > 15) { it.verified = false; it.note = '인용이 15단어를 넘음'; continue; }
-    if (it.manual) continue; // 자동 수집이 막힌 출처(사람이 확인한 값)
-    if (OFFLINE || !it.url) { if (it.verified) ok++; continue; }
+    if (it.manual) continue; // 사람이 공식 페이지를 보고 확인한 값
+    if (OFFLINE || !it.url) continue;
     if (!pages.has(it.url)) {
       let rec = { text: '', sha256: null, status: 'error' };
       try {
@@ -58,28 +60,64 @@ for (const f of files) {
         else {
           const host = new URL(it.url).host; const wait = 3000 - (Date.now() - (lastHost.get(host) || 0)); if (wait > 0) await new Promise((r) => setTimeout(r, wait));
           const r = await get(it.url, { minGapMs: 3000 }); lastHost.set(host, Date.now());
-          // 페이지 글자 + 스크립트 안 JSON 에 든 글자(도움말 페이지가 본문을 JSON 으로 싣는 경우)
-          const BS = String.fromCharCode(92);
-          const inScript = String(r.text).split(BS + 'u003c').join('<').split(BS + 'u003e').join('>').split(BS + 'u0026').join('&').split(BS + '"').join('"').split(BS + 'n').join(' ');
-          rec = { text: norm(r.text) + ' ' + norm(inScript.replace(/<\/?script[^>]*>/gi, ' ')), status: 'ok' };
+          if (r.status >= 400) rec.status = 'HTTP ' + r.status;
+          else {
+            // 페이지 글자 + 스크립트 안 JSON 에 든 글자(도움말 페이지가 본문을 JSON 으로 싣는 경우)
+            const BS = String.fromCharCode(92);
+            const inScript = String(r.text).split(BS + 'u003c').join('<').split(BS + 'u003e').join('>').split(BS + 'u0026').join('&').split(BS + '"').join('"').split(BS + 'n').join(' ');
+            const text = norm(r.text) + ' ' + norm(inScript.replace(/<\/?script[^>]*>/gi, ' '));
+            rec = { text, status: 'ok', sha256: crypto.createHash('sha256').update(norm(r.text)).digest('hex') };
+          }
         }
       } catch (e) { rec.status = e.message.slice(0, 80); }
       pages.set(it.url, rec);
     }
     const rec = pages.get(it.url);
-    let found = rec.text && it.quote_en && key(rec.text).includes(key(it.quote_en));
-    if (!found && rec.status === 'ok' && it.quote_en && !rec.browser) {
-      try { const t = await browserText(it.url); rec.browser = true; if (t) { rec.text = rec.text + ' ' + t; found = key(rec.text).includes(key(it.quote_en)); } } catch { /* 브라우저 없음 */ }
+    let found = !!(rec.text && it.quote_en && key(rec.text).includes(key(it.quote_en)));
+    let unknown = rec.status !== 'ok' && rec.status !== 'robots 금지'; // 받기 실패(일시적일 수 있음) → 지난 결과 유지
+    if (!found && rec.status === 'ok' && it.quote_en) {
+      if (!rec.browser) {
+        rec.browser = 'none';
+        try { const t = await browserText(it.url); /* 쿠키 창만 보인 짧은 화면은 못 봄 */ if (t && t.length > 1500) { rec.text = rec.text + ' ' + t; rec.browser = 'ok'; } } catch { /* 브라우저 없음·막힘 */ }
+      }
+      found = key(rec.text).includes(key(it.quote_en));
+      if (!found && rec.browser !== 'ok') unknown = true; // 브라우저로 못 봤으면 판단 보류
     }
-    if (rec.text && !rec.sha256) rec.sha256 = crypto.createHash('sha256').update(rec.text).digest('hex');
+    if (unknown) { it.note = `이번에 못 봄(${rec.status === 'ok' ? '브라우저 없음·막힘' : rec.status}), 지난 결과 유지`; continue; }
     const prevSha = it.sha256;
-    it.checked_at = TODAY; it.sha256 = rec.sha256 || it.sha256 || null; it.verified = !!found;
-    if (found) { delete it.note; ok++; } else it.note = rec.status !== 'ok' ? `페이지 못 받음: ${rec.status}` : '근거 문구가 지금 페이지에 없음(값이 바뀌었을 수 있음, 사람이 다시 봄)';
+    it.checked_at = TODAY; it.sha256 = rec.sha256 || it.sha256 || null; it.verified = found;
+    if (found) delete it.note; else it.note = rec.status !== 'ok' ? `페이지 못 받음: ${rec.status}` : '근거 문구가 지금 페이지에 없음(값이 바뀌었을 수 있음, 사람이 다시 봄)';
     if (prevSha && rec.sha256 && prevSha !== rec.sha256) it.page_changed_at = TODAY;
   }
-  doc.checked_at = OFFLINE ? doc.checked_at : TODAY;
-  doc.fill = { verified: ok, total };
+  // 같은 conflict 무리 안에서 공식 페이지끼리 값이 다르면 모두 보류(같아지면 다음 확인 때 풀림)
+  const groups = {};
+  for (const it of doc.items || []) if (it.conflict) (groups[it.conflict] ||= []).push(it);
+  for (const [g, list] of Object.entries(groups)) {
+    const vals = new Set(list.map((x) => String(x.value)));
+    for (const it of list) {
+      if (vals.size > 1) { if (it.verified) it.note = `공식 페이지끼리 값이 다름(${[...vals].join(' / ')}) → 같아질 때까지 안 씀`; it.verified = false; it.held = g; }
+      else delete it.held;
+    }
+  }
+  // 요약(입국 등): from 근거가 모두 verified 또는 manual 일 때만 verified
+  const byId = new Map((doc.items || []).map((x) => [x.id, x]));
+  for (const it of doc.items || []) {
+    if (it.topic !== 'summary' || !Array.isArray(it.from)) continue;
+    const src = it.from.map((id) => byId.get(id));
+    it.verified = src.every((x) => x && (x.verified || x.manual));
+    it.checked_at = src.map((x) => x?.checked_at).filter(Boolean).sort()[0] || it.checked_at || null;
+    if (!it.verified) it.waiting_on = src.filter((x) => !x || !(x.verified || x.manual)).map((x) => x?.id); else delete it.waiting_on;
+  }
+  let ok = 0;
+  for (const it of doc.items || []) {
+    if (it.verified || it.manual) ok++;
+    if (before.get(it.id) && !it.verified && !it.manual) { it.changed_at = TODAY; changes.push({ file: f, id: it.id, fact_ko: it.fact_ko, url: it.url, why: it.note || (it.waiting_on ? '근거 미확인: ' + it.waiting_on.join(',') : '') }); }
+  }
+  if (!OFFLINE) doc.checked_at = TODAY;
+  doc.fill = { verified: ok, total: (doc.items || []).length };
   fs.writeFileSync(P, JSON.stringify(doc, null, 2) + '\n');
-  report.push(`${f}: 확인 ${ok}/${total}`);
+  report.push(`${f}: 확인 ${ok}/${doc.fill.total}`);
 }
+if (!OFFLINE) fs.appendFileSync(CHANGES, JSON.stringify({ date: TODAY, changed: changes }) + '\n');
 console.log('[꿀팁 확인] ' + (report.join(', ') || '파일 없음'));
+console.log(changes.length ? `[바뀐 항목 ${changes.length}개]\n` + changes.map((c) => `- ${c.file} ${c.id}: ${c.fact_ko} — ${c.why}`).join('\n') : '[바뀐 항목 없음]');
