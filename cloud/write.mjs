@@ -343,6 +343,7 @@ const B = {
 // 사실은 data/tips(kit/formats.mjs loadTipItems)의 공식 출처 칸만 쓴다. 사실 칸이 모자라면 그 포맷은 건너뛴다(일반론으로 채우지 않음)
 const num2 = (x) => (Number.isInteger(+x) ? comma(+x) : String(+(+x).toFixed(2)));
 const money = (x) => `${num2(x)}달러`;
+const srcLines = (t) => [t.src.short, dot(t.checked_at)]; // '카니발 공식' / '2026.12.10'
 const gwa = (w) => { const ch = String(w).trim().at(-1).charCodeAt(0) - 0xac00; return ch >= 0 && ch < 11172 && ch % 28 ? "과" : "와"; };
 const andList = (xs) => (xs.length < 2 ? xs.join("") : `${xs.slice(0, -1).join(", ")}${gwa(xs.at(-2))} ${xs.at(-1)}`);
 const eun = (w) => `${w}${hasBatchim(w) ? "은" : "는"}`;
@@ -365,23 +366,26 @@ const TB = {
     const alert = (l, sub) => ({ kind: ctx.alertKind, line: l, sub });
     // 대장 12-10: 꿀팁 훅의 첫 숫자는 '요금에 안 들어 있는데 내야 하는 돈'의 총액을 원화로(1인, 둘이면). 환율·기준일은 화면에
     const fxb = ctx.fxb, won = (usd) => krwWords(usd * fxb.rate), fxSub = `1달러 ${comma(fxb.rate)}원 · ${dot(fxb.date)} 기준`;
-    const krwEv = (usd, w, claim, src) => ctx.ev.push({ kind: "숫자 충격", claim, calc: { usd, rate: fxb.rate, divide_by: 1, claim_krw: w.claim }, src: [...[].concat(src), ctx.fx.id], note: `US${num2(usd)} × ${fxb.rate}원(${fxb.date})` });
+    const krwEv = (usd, w, claim, src) => ctx.ev.push({ kind: "숫자 충격", claim, calc: { usd, rate: fxb.rate, divide_by: 1, claim_krw: w.claim }, src: [...[].concat(src), ctx.fx.id], note: `US$${num2(usd)} × ${fxb.rate}원(${fxb.date})` });
     const totalHook = (items, n, src, who) => { // items: [{amount}] 를 n박, 1인·2인
       const t1 = +items.reduce((a, c) => a + c.amount * n, 0).toFixed(2), t2 = +(t1 * 2).toFixed(2), w1 = won(t1), w2 = won(t2);
-      ctx.ev.push({ kind: "숫자 충격", claim: `${who} ${n}박 1인 US${num2(t1)}`, calc: { op: "sumprod", terms: items.map((c) => [c.amount, n]), claim: t1, unit: "USD" }, src });
-      ctx.ev.push({ kind: "숫자 충격", claim: `${who} ${n}박 2인 US${num2(t2)}`, calc: { op: "sumprod", terms: items.map((c) => [c.amount, n * 2]), claim: t2, unit: "USD" }, src });
+      ctx.ev.push({ kind: "숫자 충격", claim: `${who} ${n}박 1인 US$${num2(t1)}`, calc: { op: "sumprod", terms: items.map((c) => [c.amount, n]), claim: t1, unit: "USD" }, src });
+      ctx.ev.push({ kind: "숫자 충격", claim: `${who} ${n}박 2인 US$${num2(t2)}`, calc: { op: "sumprod", terms: items.map((c) => [c.amount, n * 2]), claim: t2, unit: "USD" }, src });
       krwEv(t1, w1, `${who} ${n}박 1인 약 ${w1.text}`, src); krwEv(t2, w2, `${who} ${n}박 2인 약 ${w2.text}`, src);
       ctx.fxUsed = true;
+      // 화면·목소리에 나온 계산 숫자는 기획표 사실로도 남긴다(make 최종 검사: 화면 숫자가 data 에 있어야 함)
+      ctx.facts.push({ id: `f-krw1-${ctx.facts.length}`, label: `${who} ${n}박 1인(1달러 ${comma(fxb.rate)}원, ${fxb.date})`, text: `US$${num2(t1)} · 약 ${w1.text}`, value: w1.claim / 1e4, src: [].concat(src)[0] },
+        { id: `f-krw2-${ctx.facts.length}`, label: `${who} ${n}박 둘이면`, text: `US$${num2(t2)} · 약 ${w2.text}`, value: w2.claim / 1e4, src: [].concat(src)[0] });
       return { t1, t2, w1, w2 };
     };
     if (hk === "cost") {
       const c = s.costs[0]; if (!p) throw new Error("예로 들 일정 없음");
       const labels = s.costs.map((x) => x.label), T = totalHook(s.costs, p.n, [...s.costs.map((x) => x.src.id), p.src.id], `${s.line_ko} ${labels.join("+")}`);
-      return { ...base, alert: alert(`${s.line_ko} ${p.n}박`, `${labels.join("+")} · 1인 기준`), num_title: `${s.line_ko} ${p.n}박, 요금 밖에 내는 돈`, num: `약 ${T.w1.text}`, num_badge: "1인 따로", num_sub: [`${labels.join("+")} US$${num2(T.t1)} · 둘이면 약 ${T.w2.text}`, fxSub],
+      return { ...base, alert: alert(`${s.line_ko} ${p.n}박`, "1인 기준"), num_title: `${s.line_ko} ${p.n}박 숨은 비용`, num: `약 ${T.w1.text}`, num_badge: "1인 따로", num_sub: [labels.join(" + "), `둘이면 약 ${T.w2.text}`, fxSub],
         say: `약 ${T.w1.text}, ${s.line_ko} ${p.n}박이면 요금에 안 들어 있는 ${andList(labels)}만 한 사람 이만큼 내요. 둘이면 약 ${T.w2.text}이에요. ${c.label}만 해도 하루 ${money(c.amount)}씩이에요.` };
       const tot = +(c.amount * p.n).toFixed(2);
       ctx.ev.push({ kind: "숫자 충격", claim: `${s.line_ko} ${p.n}박이면 ${c.label} 1인 US$${num2(tot)}`, calc: { op: "sumprod", terms: [[c.amount, p.n]], claim: tot, unit: "USD" }, src: [c.src.id, p.src.id], note: `US$${num2(c.amount)} × ${p.n}박(${c.basis})` });
-      return { ...base, alert: alert(`${s.line_ko} ${p.n}박`, `${c.label} · 1인 기준`), num_title: `${s.line_ko} ${p.n}박, ${c.label}만`, num: `US$${num2(tot)}`, num_badge: "따로 내요", num_sub: [`하루 US$${num2(c.amount)} × ${p.n}박`, c.basis],
+      return { ...base, alert: alert(`${s.line_ko} ${p.n}박`, `${c.label} · 1인 기준`), num_title: `${s.line_ko} ${p.n}박, ${c.label}만`, num: `US$${num2(tot)}`, num_badge: "따로 내요", num_sub: [`하루 US$${num2(c.amount)} × ${p.n}박`, ...srcLines(c)],
         say: `${money(tot)}, ${s.line_ko} ${p.n}박이면 ${c.label}만 이만큼 따로 내요. 한 명이 하루 ${money(c.amount)}씩이에요.` };
     }
     if (hk === "compare") {
@@ -426,7 +430,7 @@ const TB = {
           say: `약 ${T.w1.text}, ${s.line_ko} 7박이면 ${t.label}만 한 사람 이만큼 따로 내요. 배를 타기 전에 알아 둘 숫자 ${KO_N[s.checks.length]} 가지도 볼게요.` };
       }
       ctx.ev.push({ kind: "반전", claim: `${c.label} ${num2(c.value)}${c.unit}`, fact: c.say, src: c.src.id });
-      return { ...base, alert: alert(`${s.line_ko} 탑승 전`, `숫자 ${KO_N[s.checks.length]} 가지`), num_title: `${s.line_ko} 탑승 전 ${s.checks.length}가지`, num: `${num2(c.value)}${c.unit}`, num_badge: c.label, num_sub: [c.basis, `${s.line_ko} 공식`],
+      return { ...base, alert: alert(`${s.line_ko} 탑승 전`, `숫자 ${KO_N[s.checks.length]} 가지`), num_title: `${s.line_ko} 탑승 전 ${s.checks.length}가지`, num: `${num2(c.value)}${c.unit}`, num_badge: c.label, num_sub: srcLines(c),
         say: `${num2(c.value)}${c.unit}, ${s.line_ko} 배를 타기 전에 알아 둘 숫자예요. ${KO_N[s.checks.length]} 가지만 볼게요.` };
     }
     throw new Error(`꿀팁 훅 종류를 모름: ${line}`);
@@ -435,9 +439,11 @@ const TB = {
     const i = +line.match(/\d/)[0], c = ctx.s.costs[i - 1], p = ctx.s.items[0];
     if (!c) throw new Error(`${line}: ${i}번째 비용 칸이 없음`);
     const tot = p ? +(c.amount * p.n).toFixed(2) : null;
+    if (p) ctx.facts.push({ id: `f-cost-${c.id}`, label: `${c.label} ${p.n}박(1인)`, text: `US$${num2(tot)}`, value: tot, src: c.src.id });
     return { use: "v3", src: c.src.id, enter: ["stamp", "rise"], broll: BROLL[i % 4],
       say: `${eun(c.label)} 하루 ${money(c.amount)}예요.${p ? ` ${p.n}박이면 ${money(tot)}예요.` : ""}`,
-      chunks: [{ label: c.label, big: `하루 US$${num2(c.amount)}`, max: 110, sub: c.basis }, ...(p ? [{ big: `${p.n}박 US$${num2(tot)}`, mark: true, max: 96, sub: [`1인 · ${c.src.short} ${dot(c.checked_at)}`] }] : [])] };
+      // 노란 작은 표지(.lb)는 줄바꿈이 안 돼 판 너비를 넘을 수 있다 → 4글자 넘는 이름은 아래 설명 줄로(frames box 검사)
+      chunks: [{ ...(c.label.replace(/\s/g, "").length <= 4 ? { label: c.label } : {}), big: `하루 US$${num2(c.amount)}`, max: 110, sub: c.label.replace(/\s/g, "").length <= 4 ? ["1인 1박 기준", ...srcLines(c)] : [c.label, "1인 1박 기준"] }, ...(p ? [{ big: `${p.n}박 US$${num2(tot)}`, mark: true, max: 96, sub: [`1인 · ${p.n}박 기준`] }] : [])] };
   },
   compare(ctx, line) {
     const i = +line.match(/\d/)[0], g = ctx.s.groups[i - 1];
@@ -463,7 +469,7 @@ const TB = {
     if (!c) throw new Error(`${line}: ${i}번째 숫자 사실이 없음`);
     // 말: 몇째인지 + 항목 이름 + 정보수집이 쓴 숫자 문장(say, 있으면 say2 한 문장 더)
     return { use: "v3", src: c.src.id, enter: ["stamp", "rise"], broll: BROLL[i % 4], say: `${i === 1 ? "먼저" : i === N ? "끝으로" : "다음은"} ${ieyo(c.label)}. ${c.say}${c.say2 ? ` ${c.say2}` : ""}`,
-      chunks: [{ label: c.label, big: `${num2(c.value)}${c.unit}`, max: 130, sub: c.basis }] };
+      chunks: [{ label: c.label, big: `${num2(c.value)}${c.unit}`, max: 130, sub: srcLines(c) }] };
   },
   example(ctx) {
     const s = ctx.s, p = s.items[0]; if (!p) throw new Error("예로 들 일정 없음");
@@ -474,7 +480,7 @@ const TB = {
       ctx.ev.push({ kind: "숫자 충격", claim: `${p.c.ship} ${p.n}박 ${s.costs.map((c) => c.label).join("·")} 1인 US$${num2(sum)}`, calc: { op: "sumprod", terms: s.costs.map((c) => [c.amount, p.n]), claim: sum, unit: "USD" }, src: [...s.costs.map((c) => c.src.id), p.src.id] });
       ctx.facts.push({ id: "f-sum", label: `${p.c.ship} ${p.n}박 따로 내는 돈(1인)`, text: `${s.costs.map((c) => c.label).join("·")} 합계 US$${num2(sum)}`, value: sum, src: s.costs[0].src.id });
       say += ` 이 일정이면 ${KO_N[s.costs.length]} 가지만 더해도 한 명에 ${money(sum)}예요.`;
-      second = { big: `합계 US$${num2(sum)}`, mark: true, max: 96, sub: [`${s.costs.map((c) => c.label).join("+")} 기준 · 1인`] }; // 대장 12-10: 더한 항목을 화면에
+      second = { big: `합계 US$${num2(sum)}`, mark: true, max: 96, sub: [`${s.costs.map((c) => c.label).join(" + ")}`, "기준 · 1인"] }; // 대장 12-10: 더한 항목을 화면에(줄바꿈 되게 띄어 씀)
     } else {
       if (p.calls.length) say += ` ${list}에 들러요.`;
       second = { big: s.entries.map((e) => e.need).join(" + "), mark: true, max: 96, sub: [s.entries.map((e) => e.country).join(" · ")] };
@@ -489,15 +495,16 @@ const TB = {
     const say = `${N}박이면 ${g.label}만 ${eun(r[0].line_ko)} ${money(r[0].tot)}예요. ` + r.slice(1).map((x) => `${eun(x.line_ko)} ${money(x.tot)}예요.`).join(" ");
     // 둘이 가면(한 방 2인) 차이도 같이: 계산은 sumprod 로 gate 가 다시 확인
     const d1 = +(hi.tot - lo.tot).toFixed(2), d2 = +(d1 * 2).toFixed(2);
-    for (const x of r) ctx.facts.push({ id: `f-tot-${x.line}`, label: `${x.line_ko} ${g.label} ${N}박(1인)`, text: `US${num2(x.tot)}`, value: x.tot, src: x.src.id });
-    ctx.ev.push({ kind: "숫자 충격", claim: `둘이 가면 ${N}박 ${g.label} 차이 US${num2(d2)}`, calc: { op: "sumprod", terms: [[hi.amount, N * 2], [lo.amount, -N * 2]], claim: d2, unit: "USD" }, src: [hi.src.id, lo.src.id] });
+    for (const x of r) ctx.facts.push({ id: `f-tot-${x.line}`, label: `${x.line_ko} ${g.label} ${N}박(1인)`, text: `US$${num2(x.tot)}`, value: x.tot, src: x.src.id });
+    ctx.ev.push({ kind: "숫자 충격", claim: `둘이 가면 ${N}박 ${g.label} 차이 US$${num2(d2)}`, calc: { op: "sumprod", terms: [[hi.amount, N * 2], [lo.amount, -N * 2]], claim: d2, unit: "USD" }, src: [hi.src.id, lo.src.id] });
+    if (d1 > 0) ctx.facts.push({ id: "f-gap2", label: `둘이 가면 ${N}박 ${g.label} 차이`, text: `US$${num2(d2)}`, value: d2, src: hi.src.id });
     const say2 = d1 > 0 ? ` 둘이 가면 차이가 ${money(d2)}로 커져요.` : "";
     return { use: "v3", src: hi.src.id, enter: ["stamp"], broll: BROLL[3], say: say + say2,
       chunks: [{ label: `${g.label} · 1인 ${N}박`, big: `차이 US$${num2(+(hi.tot - lo.tot).toFixed(2))}`, max: 110 }],
       route: { plain: true, stops: r.map((x) => ({ name: x.line_ko, tag: `US$${num2(x.tot)}`, ...(x === hi ? { hi: true } : {}) })) } };
   },
   allimi(ctx) {
-    const s = ctx.s, what = s.costs ? `${s.line_ko} 비용 ${s.costs.length}가지` : s.groups ? `${s.groups[0].rows.map((x) => x.line_ko).join("·")} ${s.groups.map((x) => x.label).join("·")} 비교` : s.entries ? `나라 ${s.entries.length}곳 준비물` : `숫자 ${s.checks.length + (s.tipCost ? 1 : 0)}개`;
+    const s = ctx.s, what = s.costs ? `${s.line_ko} 비용 ${s.costs.length}가지` : s.groups ? `${s.groups[0].rows.map((x) => x.line_ko).join("·")} ${s.groups.map((x) => x.label).join("·")} 비교` : s.entries ? `나라 ${s.entries.length}곳 준비물` : `숫자 ${KO_N[s.checks.length + (s.tipCost ? 1 : 0)]} 개`;
     return { use: "allimi", src: ctx.tipItems[0].src.id, broll: ["deck-view-sea.mp4", "sunset-sea.mp4"], dur: 4.2, say: `${what}, 카드에 모아 뒀어요.` };
   },
 };
@@ -604,7 +611,8 @@ function buildTip(f, s) {
   const titleKey = scenes[0].num_title;
   const rows = s.groups
     ? s.groups[0].rows.map((r, k) => ({ k: r.line_ko, v: s.groups.map((g) => `${g.label} US$${num2(g.rows[k].amount)}`).join(" · "), s: [`1인 1박 · ${r.basis}`, `${dot(r.checked_at)} ${r.src.short}`], v3: s.groups.map((g) => `${g.label} [US$${num2(g.rows[k].amount)}]`) }))
-    : tipItems.map((t) => ({ k: name(t), v: val(t), s: [t.basis, `${dot(t.checked_at)} ${t.src.short}`], v3: `[${val(t)}]` }));
+    // 카드 왼쪽 칸은 폭이 좁다(약 194px): 4글자 넘는 이름은 첫 낱말만('음료 패키지' → '음료'). 전체 이름은 기준(s) 칸 원문에 남는다
+    : tipItems.map((t) => { const k = name(t); return { k: k.replace(/\s/g, "").length <= 4 ? k : k.split(/\s/)[0], v: val(t), s: [t.basis, `${dot(t.checked_at)} ${t.src.short}`], v3: `[${val(t)}]` }; });
   const slug = `tip-${f.id.replace(/^tip-/, "")}-${s.line || (s.groups ? "lines" : "")}-${p ? p.c.depart_date : TODAY}`.replace(/[^\w가-힣-]/g, "").toLowerCase();
   const body = scenes.filter((x) => x.use !== "hook").map((x) => [x.say, ...(x.chunks || []).flatMap((c) => [c.big, c.sub].flat())].join(" ")).join(" ").replace(/\[|\]|\n/g, " ");
   const promise_keys = [s.line_ko, ...tipItems.map((t) => (t.topic === "entry" ? t.country : t.label)), p?.c.ship].filter((k) => k && body.includes(k));
