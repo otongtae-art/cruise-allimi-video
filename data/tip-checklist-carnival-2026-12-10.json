@@ -5,7 +5,7 @@
   "format": "tip-checklist",
   "slug": "tip-checklist-carnival-2026-12-10",
   "auto": {
-    "written_at": "2026-12-10T03:02:01.659Z",
+    "written_at": "2026-12-10T03:06:04.188Z",
     "by": "cloud/write.mjs",
     "format_scenes": [
       "훅: 탑승 전 3가지",
@@ -27,7 +27,7 @@
     }
   },
   "title": "카니발 탑승 전 3가지",
-  "summary": "팁 1인 하루 US$17(일반 방 팁(권장) 1인 1일 17달러), 탑승 2시간 전(짐 부치기는 배가 떠나기 2시간 전까지만), 짐 1개(3~5일 항해는 1인 가방 1개까지 권장), 정장의 밤 1번(5일 이하 일부 항해는 정장의 밤(Cruise Elegant) 1번)",
+  "summary": "팁 1인 하루 US$17(일반 방 팁(권장) 1인 1일 17달러), 탑승 2시간 전(짐 부치기는 배가 떠나기 2시간 전까지만), 가방 2개(6일 이상 항해는 1인 가방 2개까지), 정장의 밤 2번(6일 이상 항해는 정장의 밤 2번)",
   "status": "확인됨",
   "checked_at": "2026-12-10",
   "recheck_due": "2026-12-17",
@@ -53,22 +53,22 @@
       "quote": "only available until 2 hours before the ship's published departure time"
     },
     {
-      "id": "tip-carnival-luggage-33",
-      "name": "카니발 — 짐",
+      "id": "tip-carnival-luggage-34",
+      "name": "카니발 — 가방",
       "short": "카니발 공식",
       "url": "https://www.carnival.com/help/gratuities",
       "checked_at": "2026-12-10",
       "official_kind": "cruise_line",
-      "quote": "on cruises of 3-5 days, please limit your luggage to a maximum of one bag"
+      "quote": "On cruises of 6 days or longer, no more than two bags, per person."
     },
     {
-      "id": "tip-carnival-dress_code-27",
+      "id": "tip-carnival-dress_code-28",
       "name": "카니발 — 정장의 밤",
       "short": "카니발 공식",
       "url": "https://www.carnival.com/help/gratuities",
       "checked_at": "2026-12-10",
       "official_kind": "cruise_line",
-      "quote": "Select 5 days or shorter cruises will have one Cruise Elegant evening"
+      "quote": "6 days or longer cruises will have two Cruise Elegant evenings"
     },
     {
       "id": "fx-ecb",
@@ -86,6 +86,7 @@
     "rate_date": "2026-12-08",
     "src": "fx-ecb"
   },
+  "tip_nights": 7,
   "tip_items": [
     {
       "id": "gratuity",
@@ -115,23 +116,31 @@
     {
       "id": "luggage",
       "topic": "check",
+      "days": {
+        "min": 6,
+        "max": 999
+      },
       "line": "carnival",
-      "label": "짐",
-      "value": 1,
+      "label": "가방",
+      "value": 2,
       "unit": "개",
-      "basis": "3~5일 항해는 1인 가방 1개까지 권장",
-      "src": "tip-carnival-luggage-33",
+      "basis": "6일 이상 항해는 1인 가방 2개까지",
+      "src": "tip-carnival-luggage-34",
       "checked_at": "2026-12-10"
     },
     {
       "id": "dress_code",
       "topic": "check",
+      "days": {
+        "min": 6,
+        "max": 999
+      },
       "line": "carnival",
       "label": "정장의 밤",
-      "value": 1,
+      "value": 2,
       "unit": "번",
-      "basis": "5일 이하 일부 항해는 정장의 밤(Cruise Elegant) 1번",
-      "src": "tip-carnival-dress_code-27",
+      "basis": "6일 이상 항해는 정장의 밤 2번",
+      "src": "tip-carnival-dress_code-28",
       "checked_at": "2026-12-10"
     }
   ],
@@ -152,17 +161,17 @@
     },
     {
       "id": "f-carnival-luggage",
-      "label": "짐(3~5일 항해는 1인 가방 1개까지 권장)",
-      "text": "카니발 5일 이하 일정은 가방을 한 사람 1개로 줄여 달라고 해요.",
-      "value": 1,
-      "src": "tip-carnival-luggage-33"
+      "label": "가방(6일 이상 항해는 1인 가방 2개까지)",
+      "text": "카니발 6일 이상 일정도 가방은 한 사람 2개까지예요.",
+      "value": 2,
+      "src": "tip-carnival-luggage-34"
     },
     {
       "id": "f-carnival-dress_code",
-      "label": "정장의 밤(5일 이하 일부 항해는 정장의 밤(Cruise Elegant) 1번)",
-      "text": "카니발 5일 이하 일정 중 일부는 정장 입는 밤이 1번 있어요.",
-      "value": 1,
-      "src": "tip-carnival-dress_code-27"
+      "label": "정장의 밤(6일 이상 항해는 정장의 밤 2번)",
+      "text": "카니발 6일 이상 일정에는 정장 입는 밤이 2번 있어요.",
+      "value": 2,
+      "src": "tip-carnival-dress_code-28"
     },
     {
       "id": "f-krw1-0",
@@ -207,22 +216,22 @@
         "v3": "[2시간 전]"
       },
       {
-        "k": "짐",
-        "v": "1개",
+        "k": "가방",
+        "v": "2개",
         "s": [
-          "3~5일 항해는 1인 가방 1개까지 권장",
+          "6일 이상 항해는 1인 가방 2개까지",
           "2026.12.10 카니발 공식"
         ],
-        "v3": "[1개]"
+        "v3": "[2개]"
       },
       {
         "k": "정장의 밤",
-        "v": "1번",
+        "v": "2번",
         "s": [
-          "5일 이하 일부 항해는 정장의 밤(Cruise Elegant) 1번",
+          "6일 이상 항해는 정장의 밤 2번",
           "2026.12.10 카니발 공식"
         ],
-        "v3": "[1번]"
+        "v3": "[2번]"
       }
     ]
   },
@@ -361,7 +370,7 @@
       },
       {
         "use": "v3",
-        "src": "tip-carnival-luggage-33",
+        "src": "tip-carnival-luggage-34",
         "enter": [
           "stamp",
           "rise"
@@ -370,11 +379,11 @@
           "sunset-sea.mp4",
           "wake-blue.mp4"
         ],
-        "say": "다음은 짐이에요. 카니발 5일 이하 일정은 가방을 한 사람 1개로 줄여 달라고 해요.",
+        "say": "다음은 가방이에요. 카니발 6일 이상 일정도 가방은 한 사람 2개까지예요.",
         "chunks": [
           {
-            "label": "짐",
-            "big": "1개",
+            "label": "가방",
+            "big": "2개",
             "max": 130,
             "sub": [
               "카니발 공식",
@@ -385,7 +394,7 @@
       },
       {
         "use": "v3",
-        "src": "tip-carnival-dress_code-27",
+        "src": "tip-carnival-dress_code-28",
         "enter": [
           "stamp",
           "rise"
@@ -394,11 +403,11 @@
           "deck-view-sea.mp4",
           "sea-travel-ship.mp4"
         ],
-        "say": "끝으로 정장의 밤이에요. 카니발 5일 이하 일정 중 일부는 정장 입는 밤이 1번 있어요.",
+        "say": "끝으로 정장의 밤이에요. 카니발 6일 이상 일정에는 정장 입는 밤이 2번 있어요.",
         "chunks": [
           {
             "label": "정장의 밤",
-            "big": "1번",
+            "big": "2번",
             "max": 130,
             "sub": [
               "카니발 공식",
@@ -429,9 +438,9 @@
   },
   "posts": {
     "youtube_title": "카니발 탑승 전 3가지 #크루즈꿀팁",
-    "youtube_description": "꿀팁 알림 · 카니발 공식 기준(확인 2026.12.10).\n팁: 1인 하루 US$17(일반 방 팁(권장) 1인 1일 17달러)\n탑승: 카니발은 짐 부치기가 배가 떠나기 2시간 전에 끝나요.(짐 부치기는 배가 떠나기 2시간 전까지만)\n짐: 카니발 5일 이하 일정은 가방을 한 사람 1개로 줄여 달라고 해요.(3~5일 항해는 1인 가방 1개까지 권장)\n정장의 밤: 카니발 5일 이하 일정 중 일부는 정장 입는 밤이 1번 있어요.(5일 이하 일부 항해는 정장의 밤(Cruise Elegant) 1번)\n출처: www.carnival.com, www.ecb.europa.eu",
+    "youtube_description": "꿀팁 알림 · 카니발 공식 기준(확인 2026.12.10).\n팁: 1인 하루 US$17(일반 방 팁(권장) 1인 1일 17달러)\n탑승: 카니발은 짐 부치기가 배가 떠나기 2시간 전에 끝나요.(짐 부치기는 배가 떠나기 2시간 전까지만)\n가방: 카니발 6일 이상 일정도 가방은 한 사람 2개까지예요.(6일 이상 항해는 1인 가방 2개까지)\n정장의 밤: 카니발 6일 이상 일정에는 정장 입는 밤이 2번 있어요.(6일 이상 항해는 정장의 밤 2번)\n출처: www.carnival.com, www.ecb.europa.eu",
     "instagram_first_line": "카니발 탑승 전 3가지, 카니발 공식 기준",
-    "instagram_caption": "팁 1인 하루 US$17(일반 방 팁(권장) 1인 1일 17달러), 탑승 2시간 전(짐 부치기는 배가 떠나기 2시간 전까지만), 짐 1개(3~5일 항해는 1인 가방 1개까지 권장), 정장의 밤 1번(5일 이하 일부 항해는 정장의 밤(Cruise Elegant) 1번). 카니발 공식 기준(확인 2026.12.10).",
+    "instagram_caption": "팁 1인 하루 US$17(일반 방 팁(권장) 1인 1일 17달러), 탑승 2시간 전(짐 부치기는 배가 떠나기 2시간 전까지만), 가방 2개(6일 이상 항해는 1인 가방 2개까지), 정장의 밤 2번(6일 이상 항해는 정장의 밤 2번). 카니발 공식 기준(확인 2026.12.10).",
     "instagram_hashtags": [
       "크루즈",
       "크루즈여행",
@@ -445,7 +454,7 @@
     "promise_keys": [
       "카니발",
       "탑승",
-      "짐",
+      "가방",
       "정장의 밤"
     ],
     "facts": [
@@ -458,12 +467,12 @@
         "src": "tip-carnival-embarkation-22"
       },
       {
-        "text": "짐(3~5일 항해는 1인 가방 1개까지 권장): 카니발 5일 이하 일정은 가방을 한 사람 1개로 줄여 달라고 해요.",
-        "src": "tip-carnival-luggage-33"
+        "text": "가방(6일 이상 항해는 1인 가방 2개까지): 카니발 6일 이상 일정도 가방은 한 사람 2개까지예요.",
+        "src": "tip-carnival-luggage-34"
       },
       {
-        "text": "정장의 밤(5일 이하 일부 항해는 정장의 밤(Cruise Elegant) 1번): 카니발 5일 이하 일정 중 일부는 정장 입는 밤이 1번 있어요.",
-        "src": "tip-carnival-dress_code-27"
+        "text": "정장의 밤(6일 이상 항해는 정장의 밤 2번): 카니발 6일 이상 일정에는 정장 입는 밤이 2번 있어요.",
+        "src": "tip-carnival-dress_code-28"
       },
       {
         "text": "카니발 팁 7박 1인(1달러 1,318.96원, 2026-12-08): US$119 · 약 16만 원",
@@ -474,7 +483,7 @@
         "src": "tip-carnival-gratuity-1"
       }
     ],
-    "example": "팁 1인 하루 US$17(일반 방 팁(권장) 1인 1일 17달러), 탑승 2시간 전(짐 부치기는 배가 떠나기 2시간 전까지만), 짐 1개(3~5일 항해는 1인 가방 1개까지 권장), 정장의 밤 1번(5일 이하 일부 항해는 정장의 밤(Cruise Elegant) 1번)",
+    "example": "팁 1인 하루 US$17(일반 방 팁(권장) 1인 1일 17달러), 탑승 2시간 전(짐 부치기는 배가 떠나기 2시간 전까지만), 가방 2개(6일 이상 항해는 1인 가방 2개까지), 정장의 밤 2번(6일 이상 항해는 정장의 밤 2번)",
     "empty": [],
     "end": "정리본(알리미 카드: 항목·금액·기준·출처일) — 댓글 '정리본' → DM"
   }

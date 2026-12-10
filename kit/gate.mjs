@@ -11,6 +11,7 @@
 //  4) 원화 환산을 말하면 환율·기준일이 화면 글자에 있음
 //  5) 출처마다 https 주소·확인 날짜, 사실·장면이 가리키는 출처가 실제로 있음
 //  7) 나라별 항구 수 문구("일본 항구 5곳")가 일정과 맞음  8) 배 이름을 다루는 편에 다른 배가 알아보이는 자료화면 없음
+//  13) 조건부 사실: 꿀팁의 '5일 이하/6일 이상' 같은 일정 길이 조건이 이 편의 박수와 맞음(2026-12-10)
 //  12) 정보 없는 장면: 알리미 카드 말고 모든 장면의 말에 숫자나 이 편의 고유 이름(배·항구·선사·나라·서류)이 있어야 함(2026-12-10)
 //  6) 길이 30~40초(쇼츠·릴스 두 판 모두), 말 속도 5.5~7.0자/초(대본 글자 수, 띄어쓰기 포함 ÷ 목소리 길이. 2026-12-09 대장: 배속 없는 1.0 묶음 합성 A안 기준)
 // 사용: node kit/gate.mjs <data.json> <편 폴더 이름>   → episodes/<편>/out/gate.json, 실패면 exit 1
@@ -21,6 +22,7 @@ import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { fareTag } from "./templates.mjs";
 import { KNOWN_PLACES } from "./brief.mjs";
+import { daysOf } from "./formats.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 export const LIMITS = { minFacts: 3, durMin: 30, durMax: 40, rateMin: 5.5, rateMax: 7.0, gap: 0.35, voiceMin: 0.75 };
@@ -81,6 +83,14 @@ export function gate(data, manifest, voDurations, frameFiles = {}, capTexts = []
   // 2) 기획표 사실
   const nFacts = (data.brief?.facts || []).length;
   if (nFacts < LIMITS.minFacts) fails.push(`기획표 사실 ${nFacts}개(${LIMITS.minFacts}개 이상 필요)`);
+  // 13) 조건부 사실(2026-12-10 대장): '5일 이하'·'6일 이상'처럼 일정 길이 조건이 붙은 꿀팁 사실은 이 편의 박수(N박 = N+1일)에 맞아야 한다.
+  //     tip_items 의 days 칸과, 목소리에 나온 'N일 이하/이상' 말을 둘 다 본다
+  if (data.kind === "tip") {
+    const n = data.nights ?? data.tip_nights;
+    const fit = (d) => n != null && n + 1 >= d.min && n + 1 <= d.max;
+    for (const t of data.tip_items || []) if (t.days && !fit(t.days)) fails.push(`조건부 사실이 편의 박수와 안 맞음: ${t.label || t.id} ${t.days.min}~${t.days.max}일 vs ${n ?? "박수 없음"}박`);
+    for (const sc of v.scenes || []) { const d = daysOf(sc.say); if (d && !fit(d)) fails.push(`목소리의 일정 길이 조건이 편의 박수와 안 맞음(${n ?? "박수 없음"}박): ${String(sc.say).slice(0, 60)}`); }
+  }
   // 3) 요금 형식 + 최저가
   for (const f of data.fares || []) {
     const tag = fareTag(f);

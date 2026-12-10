@@ -138,7 +138,9 @@ export function loadTipItems(dir = process.env.CRUISE_TIPS_DIR || join(ROOT, "da
     const seen = new Set();
     return (d.items || []).filter((it) => (it.verified === true || it.manual === true) && it.id && /^https:\/\//.test(it.url || "") && /^\d{4}-\d{2}-\d{2}$/.test(it.checked_at || "")).flatMap((it) => {
       const t = normTip(it); if (!t) return [];
-      const k = `${t.topic}|${t.key}`; if (seen.has(k)) return []; seen.add(k); // 같은 항목이 여럿이면 앞(일반 방 등 기본) 하나
+      // 일정 길이 조건(예: '5일 이하', '6일 이상', '3~5일')이 붙은 사실은 조건마다 따로 둔다. 고를 때 편의 박수에 맞는 것만(fitsNights)
+      t.days = t.days || daysOf(it.fact_ko) || daysOf(it.say);
+      const k = `${t.topic}|${t.key}|${t.days ? `${t.days.min}-${t.days.max}` : ""}`; if (seen.has(k)) return []; seen.add(k); // 같은 항목·같은 조건이 여럿이면 앞(일반 방 등 기본) 하나
       const line = lineKey, line_ko = lineKo;
       return [{ ...t, orig_id: it.id, id: t.key, file: base, line, line_ko, src: { id: `tip-${it.id}`, name: `${it.source_name || line_ko || "공식"} — ${t.label || t.country || it.topic_ko || it.id}`, short: it.source_short || (line_ko ? `${line_ko} 공식` : it.source_name || "공식"), url: it.url, checked_at: it.checked_at, official_kind: it.official_kind || (line ? "cruise_line" : "government"), quote: it.quote_en || it.fact_ko || "" } }];
     });
@@ -148,7 +150,18 @@ export function loadTipItems(dir = process.env.CRUISE_TIPS_DIR || join(ROOT, "da
 //  - cost : value 숫자 + unit "USD/인/일"·"USD/일" → 1인 1일 단가
 //  - check: value 숫자 + say(~요체 한 문장, 숫자 포함, 업계 용어 없이) 가 있을 때만
 //  - entry: country + need + ports(그 나라 항구 한국어 이름) + fee(숫자, 없으면 0) + apply_name 이 있는 요약 칸만
-const TIP_LABEL = { gratuity: "팁", drink_package: "음료 패키지", wifi: "와이파이", dress_code: "정장의 밤", luggage: "짐", embarkation: "탑승", age: "나이" };
+const TIP_LABEL = { gratuity: "팁", drink_package: "음료 패키지", wifi: "와이파이", dress_code: "정장의 밤", luggage: "가방", embarkation: "탑승", age: "나이" };
+// 일정 길이 조건 읽기(항해 '일' 기준. N박 일정은 N+1일). 없으면 null
+export function daysOf(text) {
+  const s = String(text || "");
+  let m = s.match(/(\d+)\s*~\s*(\d+)\s*일/); if (m) return { min: +m[1], max: +m[2] };
+  m = s.match(/(\d+)\s*일\s*이하/); if (m) return { min: 1, max: +m[1] };
+  m = s.match(/(\d+)\s*일\s*이상/); if (m) return { min: +m[1], max: 999 };
+  m = s.match(/(\d+)\s*박\s*이하/); if (m) return { min: 1, max: +m[1] + 1 };
+  m = s.match(/(\d+)\s*박\s*이상/); if (m) return { min: +m[1] + 1, max: 999 };
+  return null;
+}
+export const fitsNights = (t, n) => !t.days || (n + 1 >= t.days.min && n + 1 <= t.days.max);
 const TIP_UNIT = { "회": "번", "개/인": "개", "개": "개", "분": "분", "세": "세", "kg": "kg", "잔/24시간": "잔" };
 const COUNTRY_KO = { US: "미국", CA: "캐나다", JP: "일본", CN: "중국", TW: "대만", AU: "호주", NZ: "뉴질랜드", GB: "영국", UK: "영국", EU: "유럽(솅겐)", MX: "멕시코", KR: "한국" };
 function normTip(it) {

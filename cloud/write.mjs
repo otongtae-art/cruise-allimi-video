@@ -17,7 +17,7 @@ import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { seoulNow, addDays } from "./due.mjs";
 import { fareTag, cabinLabeled } from "../kit/templates.mjs";
-import { loadFormats, loadMetrics, percentiles, statsBy, pickFormat, rng, sceneKind, hookKind, drawable, optionalScene, loadTipItems, tipCosts, tipChecks, tipEntries } from "../kit/formats.mjs";
+import { loadFormats, loadMetrics, percentiles, statsBy, pickFormat, rng, sceneKind, hookKind, drawable, optionalScene, fitsNights, loadTipItems, tipCosts, tipChecks, tipEntries } from "../kit/formats.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const QUEUE = process.env.CRUISE_QUEUE || path.join(ROOT, "cloud", "queue");
@@ -424,9 +424,9 @@ const TB = {
     if (hk === "check") {
       const c = s.checks[0];
       if (s.tipCost) {
-        const t = s.tipCost, T = totalHook([t], 7, [t.src.id], `${s.line_ko} ${t.label}`);
+        const NN = s.nights || 7, t = s.tipCost, T = totalHook([t], NN, [t.src.id], `${s.line_ko} ${t.label}`);
         ctx.ev.push({ kind: "반전", claim: `${c.label} ${num2(c.value)}${c.unit}`, fact: c.say, src: c.src.id });
-        return { ...base, alert: alert(`${s.line_ko} 탑승 전`, `${t.label} 7박 · 1인 기준`), num_title: `${s.line_ko} 탑승 전 ${s.checks.length}가지`, num: `약 ${T.w1.text}`, num_badge: `7박 ${t.label}`, num_sub: [`US$${num2(t.amount)} × 7박 · 둘이면 약 ${T.w2.text}`, fxSub],
+        return { ...base, alert: alert(`${s.line_ko} 탑승 전`, `${t.label} ${NN}박 · 1인 기준`), num_title: `${s.line_ko} 탑승 전 ${s.checks.length}가지`, num: `약 ${T.w1.text}`, num_badge: `${NN}박 ${t.label}`, num_sub: [`US$${num2(t.amount)} × ${NN}박 · 둘이면 약 ${T.w2.text}`, fxSub],
           say: `약 ${T.w1.text}, ${s.line_ko} 7박이면 ${t.label}만 한 사람 이만큼 따로 내요. 배를 타기 전에 알아 둘 숫자 ${KO_N[s.checks.length]} 가지도 볼게요.` };
       }
       ctx.ev.push({ kind: "반전", claim: `${c.label} ${num2(c.value)}${c.unit}`, fact: c.say, src: c.src.id });
@@ -570,7 +570,10 @@ function tipSubjects(f, T, S) {
     const n = Math.max(need("checklist").n, cnt("check"));
     // 대장 12-10: 탑승 마감 시각, 짐 규정 수치, 드레스코드 횟수를 먼저. 나머지는 파일 순서
     const PRI = ["embarkation", "luggage", "dress_code"], pri = (t) => (PRI.includes(t.id) ? PRI.indexOf(t.id) : 9);
-    for (const L of lines) { const cs = checks.filter((t) => t.line === L).sort((a, b) => pri(a) - pri(b)); if (cs.length >= n) subjects.push({ tip: true, line: L, line_ko: cs[0].line_ko, checks: cs.slice(0, n), tipCost: costs.find((t) => t.line === L && t.id === "gratuity") || null, items: [], key: `${f.id}|${L}|${cs.slice(0, n).map((x) => x.id).join("+")}` }); else why.push(`${L}: 숫자 사실 ${cs.length}개(${n}개 필요)`); }
+    // 대장 12-10: 체크 숫자는 훅과 같은 일정 길이(7박) 기준. 일정 길이 조건이 붙은 사실은 7박에 맞는 것만, 한 항목에 하나(조건이 맞는 것 먼저)
+    const NN = 7;
+    const pickFit = (A) => { const m = new Map(); for (const t of A.filter((x) => fitsNights(x, NN)).sort((a, b) => !!b.days - !!a.days)) if (!m.has(t.id)) m.set(t.id, t); return [...m.values()]; };
+    for (const L of lines) { const cs = pickFit(checks.filter((t) => t.line === L)).sort((a, b) => pri(a) - pri(b)); if (cs.length >= n) subjects.push({ tip: true, line: L, line_ko: cs[0].line_ko, nights: NN, checks: cs.slice(0, n), tipCost: costs.find((t) => t.line === L && t.id === "gratuity" && fitsNights(t, NN)) || null, items: [], key: `${f.id}|${L}|${cs.slice(0, n).map((x) => x.id).join("+")}` }); else why.push(`${L}: 숫자 사실 ${cs.length}개(${n}개 필요)`); }
   }
   if (!subjects.length && !why.length) why.push(`사실 칸 ${f.needs.join(", ")} 을 채운 꿀팁 자료(data/tips)가 없음`);
   const n0 = subjects.length;
@@ -623,7 +626,8 @@ function buildTip(f, s) {
     title: titleKey, summary: lineEx, status: "확인됨", checked_at: checked, recheck_due: addDays(TODAY, 7), scope_note: `${shorts} 기준(확인 ${dot(checked)})`, korea_departure: !!p?.c.korea_departure,
     sources, ...(p ? { line: p.c.line, ship: p.c.ship, depart_date: p.c.depart_date, nights: p.n, embark_port: p.c.embark_port, disembark_port: p.c.disembark_port,
       sailings: [{ line: p.c.line, ship: p.c.ship, depart_date: p.c.depart_date, nights: p.n, embark_port: p.c.embark_port, disembark_port: p.c.disembark_port, route: p.c.route, src: p.src.id }] } : {}),
-    fares: [], ...(ctx.fxUsed ? { krw_basis: { rate: fxb.rate, rate_date: fxb.date, src: fx.id } } : {}), tip_items: tipItems.map((t) => ({ id: t.id, topic: t.topic, line: t.line, label: t.label, country: t.country, need: t.need, amount: t.amount, value: t.value, unit: t.unit, currency: t.currency, per: t.per, basis: t.basis, src: t.src.id, checked_at: t.checked_at })),
+    fares: [], ...(ctx.fxUsed ? { krw_basis: { rate: fxb.rate, rate_date: fxb.date, src: fx.id } } : {}), ...(!p && s.nights ? { tip_nights: s.nights } : {}),
+    tip_items: tipItems.map((t) => ({ id: t.id, topic: t.topic, ...(t.days ? { days: t.days } : {}), line: t.line, label: t.label, country: t.country, need: t.need, amount: t.amount, value: t.value, unit: t.unit, currency: t.currency, per: t.per, basis: t.basis, src: t.src.id, checked_at: t.checked_at })),
     facts,
     allimi: { kind: "꿀팁 알림", columns: ["항목", "금액", "기준", "출처일"], rows },
     video: { template: "schedule", badge: "꿀팁 알림", design: "v3", font: "blackhan", body_font: "pretendard", speed: 1, stock: { clip: "deck-horizon.mp4" }, headline: ["", titleKey],
