@@ -198,7 +198,7 @@ export function gate(data, manifest, voDurations, frameFiles = {}, capTexts = []
     if (!f.pass) fails.push(`프레임 검사 실패(${k}): ${JSON.stringify(f.count || f.error)}`);
   }
   // 10) v3 훅
-  if (v.design === "v3") {
+  if (v.design === "v3" || v.design === "v4") {
     const h = (v.scenes || [])[0] || {};
     if (!h.num) fails.push("v3 첫 장면에 숫자(num)가 없음");
     if (!ev.length) fails.push("v3: hook_evidence 가 없음(콘텐츠_기준.md 4-1)");

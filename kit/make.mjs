@@ -161,7 +161,7 @@ function assemble(endLine) {
   // 끝 안내 목소리: 두 판의 문장을 다 vo-script 에 넣어 한 번에 합성하고, 판마다 맞는 것을 깐다(2026-12-03)
   const reels = !!endLine && endLine === p.lastLine;
   const r = buildReel({ beats: p.beats, style: data.video?.style || "neon", endLine: endLine || p.endLine, out: EP, meta: `크루즈알리미 ${data.id}`, headline: p.headline,
-    extraVo: endVoScript(p), endVo: reels ? "end-reels" : "end-yt", noBreak: rawNames(data), badge: p.badge, design: p.design, font: p.font, bodyFont: p.bodyFont });
+    extraVo: endVoScript(p), endVo: reels ? "end-reels" : "end-yt", noBreak: rawNames(data), badge: p.badge, design: p.design, font: p.font, bodyFont: p.bodyFont, layout: p.layout });
   return { p, r };
 }
 

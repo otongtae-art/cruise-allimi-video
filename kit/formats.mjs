@@ -44,6 +44,11 @@ export const SCENE_VOCAB = [
   ["pair", /^둘이면 합계$/],                    // 훅의 1인 원화 합계를 둘이면으로(훅 바로 뒤, 2026-12-10)     // 비교 1 의 항목을 N박으로 곱한 선사별 합계
   ["entry", /^입국 준비 [1-5]$/],              // 기항국 하나: 필요한 것·비용·신청처
   ["check", /^체크 [1-5]$/],                   // 숫자가 있는 탑승 전 사실 하나
+  // 2026-12-12 새 포맷(화면 v4)
+  ["warn", /^경고 [1-5]$/],                    // 꿀팁 경고형: 하면 안 되는 것 한 줄 + 근거 사실
+  ["qa", /^답 1$|^질문 [2-5]$/],               // 꿀팁 질문형: 훅 질문의 답 / 묻고 바로 답
+  ["table", /^표 한 장$/],                     // 꿀팁 표 한 장: 선사 × 항목
+  ["size", /^크기 [1-5]$/],                    // 배 크기 비교: 승객·총톤수 + 막대
 ];
 // 훅 줄의 말 → 훅 종류
 export const HOOK_VOCAB = [
@@ -51,6 +56,11 @@ export const HOOK_VOCAB = [
   ["budget", /같은 돈/],
   ["month", /이번 달|1박 최저/],
   ["ports", /항구 N곳/],
+  ["warn", /절대 하면 안 되는/],
+  ["qa", /질문 하나/],
+  ["cheap", /싼 순/],
+  ["wow", /놀라운 숫자/],
+  ["size", /배 크기/],
   ["question", /질문/],
   ["best", /가장 센 숫자/],
   ["cost", /숨은 비용 합계/],
@@ -66,7 +76,7 @@ export function drawable(f) {
   const bad = [];
   for (const s of f.scenes || []) { const k = sceneKind(s); if (!k) bad.push(`엔진이 못 그리는 장면: ${s}`); else if (k === "hook" && !hookKind(s)) bad.push(`엔진이 모르는 훅: ${s}`); }
   // 꿀팁(kind "tip") 장면·훅과 일정 장면·훅은 서로 다른 엔진이 그린다. 섞으면 못 그림
-  const TIP_SCENES = ["cost", "compare", "compare_total", "pair", "entry", "check"], TIP_ONLY_OK = ["hook", "example", "allimi", ...TIP_SCENES];
+  const TIP_SCENES = ["cost", "compare", "compare_total", "pair", "entry", "check", "warn", "qa", "table"], TIP_ONLY_OK = ["hook", "example", "allimi", ...TIP_SCENES];
   const tip = f.kind === "tip", hk = hookKind(f.scenes?.[0]);
   for (const s of f.scenes || []) { const k = sceneKind(s); if (!k) continue; if (!tip && TIP_SCENES.includes(k)) bad.push(`꿀팁 장면은 kind "tip" 포맷에만: ${s}`); if (tip && !TIP_ONLY_OK.includes(k)) bad.push(`꿀팁 포맷이 못 그리는 장면: ${s}`); }
   if (hk && tip !== TIP_SCENES.includes(hk)) bad.push(`훅 '${f.scenes[0]}' 은 ${tip ? "꿀팁 포맷에서 못 씀" : "꿀팁 포맷 전용"}`);
@@ -74,7 +84,7 @@ export function drawable(f) {
   if (sceneKind(f.scenes?.at(-1)) !== "allimi") bad.push("끝 장면이 알리미 카드가 아님");
   return bad;
 }
-const NEED_RE = /^(schedule|fare_nights|price_drop|compare_source|faq|new_ship|tip_sailing|(itinerary_ports|price_history|compare_budget|month_departures|tip_cost|tip_compare|entry|checklist):\d+)$/;
+const NEED_RE = /^(schedule|fare_nights|price_drop|compare_source|faq|new_ship|tip_sailing|cheapest_per_day|(itinerary_ports|price_history|compare_budget|month_departures|tip_cost|tip_compare|entry|checklist|warn|qa|cheap_departures|ship_size):\d+)$/;
 
 const readJson = (f) => JSON.parse(readFileSync(f, "utf8"));
 const addDays = (d, n) => { const x = new Date(`${d}T00:00:00Z`); x.setUTCDate(x.getUTCDate() + n); return x.toISOString().slice(0, 10); };
@@ -232,6 +242,11 @@ export function needMet(need, pool) {
     case "entry": return new Set(tipEntries(pool.tips || []).map((e) => e.country)).size >= n;
     case "checklist": return Object.values(byLine(tipChecks(pool.tips || []))).some((a) => a.length >= n);
     case "tip_sailing": return sched.length > 0 || sailings.length > 0;
+    // 2026-12-12 새 포맷: 쓰기 엔진(cloud/write.mjs)이 수집 결과로 다시 정확히 본다. 여기서는 창고에 재료가 있는지만
+    case "warn": case "qa": return Object.values(byLine(tipChecks(pool.tips || []))).some((a) => a.length >= n);
+    case "cheap_departures": return sailings.length >= n;
+    case "cheapest_per_day": return sailings.some((s) => s.nights);
+    case "ship_size": return new Set(pool.data.filter((d) => d.kind === "ship" && d.gross_tonnage && d.passengers).map((d) => d.name_ko || d.id)).size >= n;
     default: return false;
   }
 }

@@ -10,7 +10,7 @@ import { execFileSync } from "node:child_process";
 import { dirname, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { GFX_CSS, gfxHtml, gfxTexts, C, esc, shape, setNoBreak, noBreakNames, bell } from "./gfx.mjs";
-import { hookV3, infoV3, allimiV3, brandV3, capsV3, ALERT_LAND3, setDisplay, displayFile, BODY } from "./v3.mjs";
+import { hookV3, infoV3, allimiV3, brandV3, capsV3, ALERT_LAND3, setDisplay, displayFile, BODY, setStyle, isV4, titleLines, hookNote } from "./v3.mjs";
 
 const KIT = dirname(fileURLToPath(import.meta.url));
 const W = 1080, H = 1920;
@@ -553,7 +553,8 @@ document.fonts.ready.then(() => {
 // 장면에 보이는 글자 목록(최종 검사용)
 export function beatTexts(b) {
   const clean = (t) => String(t).replace(/\[|\]/g, "").replace(/\n/g, " ");
-  if (b.v3) return [...(b.v3.chunks || []).flatMap((c) => [c.label, c.big, ...[].concat(c.sub || [])]), ...(b.v3.route?.stops || []).flatMap((s) => [s.name, s.tag])].filter(Boolean).map(clean);
+  if (b.v3) return [...(b.v3.chunks || []).flatMap((c) => [c.label, c.big, ...[].concat(c.sub || [])]), ...(b.v3.route?.stops || []).flatMap((s) => [s.name, s.tag]), ...(b.v3.table ? [...b.v3.table.head, ...b.v3.table.rows.flat()] : [])].filter(Boolean).map(clean);
+  if (b.num && isV4()) return [...titleLines(b.numTitle), b.num, hookNote(b)].filter(Boolean).map(clean); // v4 첫 화면: 제목 두 줄 + 숫자 + 작은 한 줄만 그린다
   if (b.num) return [b.numTitle, b.num, b.numBadge, b.numLabel, ...[].concat(b.numSub || []), ...(b.alert ? [b.alert.kind, b.alert.line, b.alert.sub, "지금"] : [])].filter(Boolean).map(clean);
   if (b.gfx) return [b.kicker, b.title, b.big, b.bigSub, ...gfxTexts(b.gfx)].filter(Boolean).map((t) => String(t).replace(/\[|\]/g, ""));
   return [b.log, b.strip, b.key, ...(b.lines || []), b.pill, b.note, ...(b.alert ? [b.alert.kind, b.alert.line, b.alert.sub, "지금"] : [])].filter(Boolean).map((t) => String(t).replace(/\[|\]/g, ""));
@@ -597,9 +598,11 @@ export function capChunks(text) {
   }
   return merged.map((t) => t.replace(/[,.]$/, "").replace(/ /g, " "));
 }
-export function buildReel({ beats, style = "neon", endDur, endLine = "자세한 내용은 설명란 링크", out = ".", meta = "", headline = null, endVo = null, extraVo = {}, noBreak = null, badge = "", design = "", font = "", bodyFont = "" }) {
+export function buildReel({ beats, style = "neon", endDur, endLine = "자세한 내용은 설명란 링크", out = ".", meta = "", headline = null, endVo = null, extraVo = {}, noBreak = null, badge = "", design = "", font = "", bodyFont = "", layout = "" }) {
   if (noBreak) setNoBreak(noBreak);
-  const v3 = design === "v3";
+  // v4(2026-12-12)는 v3 합성·검사를 그대로 쓰고 모양만 바꾼다(kit/v3.mjs setStyle)
+  const v3 = design === "v3" || design === "v4";
+  setStyle(design, layout);
   const dispKey = v3 ? setDisplay(process.env.CRUISE_FONT || font) : "";
   // 끝 화면 길이: 끝 문구를 읽을 시간(hyperframes check 기준 0.5초 + 낱말당 0.3초, 마지막 줄 2초 이상) + 검사기가 "읽힘"으로 치기 시작하는 데 걸리는 약 1.4초
   // 2026-12-02: 2.6초 고정일 때 문구가 1.3초만 보여 "끝 안내 없음"처럼 보였다
@@ -678,13 +681,14 @@ export function buildReel({ beats, style = "neon", endDur, endLine = "자세한 
   const F = 1 / 30;
   const sfx = [];
   beats.forEach((b, i) => {
-    if (i > 0) {
+    if (i > 0 && !(isV4() && i > 3)) { // v4: 휙은 앞 컷 3개만(띵 1 + 휙 3 + 끝 쿵 1 = 5개)
       const f = "whoosh_2.wav"; // whoosh_1 은 어택이 너무 부드러워 earshot critique 가 컷 소리로 못 잡았다(2026-12-02 시험)
       sfx.push({ src: f, at: Math.max(0, b.start - 0.06 + F), dur: LEN[f], vol: hasVo ? 0.5 : 0.7, track: 3 }); // 내레이션이 있으면 3dB 낮춤(2026-12-03 earshot: 두드러진 소리 1.90회/초 > 기준 1.66)
     }
     if (b.key || b.lines || b.gfx || b.alert || b.v3 || b.num) {
       const p = ["pop_3.wav", "pop_21.wav", "pop_22.wav"][i % 3];
       const land = i === 0 ? 0.3 : (b.tr ? 0.16 : 0) + (b.gfx ? 0.3 : b.key ? (b.strip ? 0.22 : 0.06) + 0.16 : 0.2);
+      if (isV4()) { if (i === 0) sfx.push({ src: "ding.wav", at: 0.47, dur: LEN["ding.wav"], vol: 0.8, track: 4 }); return; } // v4: 숫자가 멈출 때 띵 하나(효과음은 한 편 5개까지)
       if (i === 0 && v3) { sfx.push({ src: "thump.wav", at: 0, dur: LEN["thump.wav"], vol: 0.6, track: 3 }); sfx.push({ src: "ding.wav", at: ALERT_LAND3 - 0.03, dur: LEN["ding.wav"], vol: 0.8, track: 4 }); } // v3 훅: 숫자 도장 쿵 + 알림 띵
       else if (i === 0 && b.alert) sfx.push({ src: "ding.wav", at: ALERT_LAND - 0.03, dur: LEN["ding.wav"], vol: 0.8, track: 4 }); // 알림 도착 띵(카드가 닿는 순간)
       else if (i === 0 && b.key) sfx.push({ src: "pop_21.wav", at: land, dur: LEN["pop_21.wav"], vol: 0.55 * (hasVo ? 0.6 : 1), track: 4 }); // 훅 큰 글자가 내려앉는 순간

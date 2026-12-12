@@ -26,6 +26,15 @@ export const DISPLAY = {
   ssurround: { file: "Cafe24Ssurround-v2.0.ttf", name: "Cafe24 Ssurround", wf: 1.12, lh: 1.32 }, // 글자 몸통이 위아래로 큼(ascent .92 + descent .38)
 };
 let DISP = "blackhan";
+// ── 디자인 v4(2026-12-12 대표 승인 "ㄱㄱ", 영상작업/화면세팅_벤치마크_2026-12-12.md) ──
+//  v3 와 같은 합성·검사(프레임 검사·gate)를 쓰고 모양만 바꾼다: 남색/검정 바탕 + 흰 글자, 가격만 노랑, 경고 단어 하나만 빨강,
+//  글자 테두리 대신 그림자, 첫 화면은 제목 두 줄 + 큰 숫자(카운트업) + 작은 한 줄, 장면 출처 없음(끝 카드 한 줄), 배경 1.6초마다 바뀌고 천천히 확대.
+//  같은 포맷이 이어지면 레이아웃 a(가운데)·b(왼쪽 정렬)·c(흰 카드)를 돌려 쓴다(data.video.layout, 유튜브 반복 콘텐츠 정책)
+export const PAL4 = { navy: "#0B1F3A", y: "#FFD400", r: "#E53935", card: "#F7F7F5", coral: "#C62828", ink: "#0B1F3A" };
+let STY = "v3", LAY = "a";
+export const setStyle = (s, layout) => { STY = s === "v4" ? "v4" : "v3"; LAY = ["a", "b", "c"].includes(layout) ? layout : "a"; return STY; };
+export const isV4 = () => STY === "v4";
+const Y = () => (isV4() ? (LAY === "c" ? PAL4.coral : PAL4.y) : C.yellow); // 흰 카드(c)에서는 진한 산호
 export const setDisplay = (k) => { if (k && DISPLAY[k]) DISP = k; return DISP; };
 export const displayFile = () => DISPLAY[DISP].file;
 // 글꼴별 계수: wf = fontTools 로 잰 글자 폭 ÷ widthEm 어림의 최댓값, lh = 줄 높이(글자 몸통 ascent+descent 반영)
@@ -48,8 +57,20 @@ const BASE0 = `${FONT}
   .mk b{position:relative;font-weight:inherit}`;
 
 // 고른 제목 글꼴의 줄 높이를 #root 변수(--dlh)로
+const V4CSS = () => {
+  const c = LAY === "c";
+  return `
+  .pl{background:${c ? PAL4.card : "rgba(11,31,58,.9)"};box-shadow:0 18px 44px rgba(0,0,0,.32);color:${c ? PAL4.ink : "#fff"}}
+  .lb{color:${c ? "#44546a" : "rgba(255,255,255,.82)"};letter-spacing:-.5px}
+  .bg{color:${c ? PAL4.ink : "#fff"};-webkit-text-stroke:0;text-shadow:${c ? "none" : "0 6px 16px rgba(0,0,0,.5)"}}
+  .bg .y,.bg.pr{color:${c ? PAL4.coral : PAL4.y}} .bg .r{color:${PAL4.r}}
+  .dp{-webkit-text-stroke:0;text-shadow:0 8px 18px rgba(0,0,0,.55)}
+  .sb{color:${c ? "#26364a" : "#fff"}}
+  .mk svg{display:none} .mk b{color:${c ? PAL4.coral : PAL4.y}}
+  ${LAY === "b" ? ".pl{align-items:flex-start;text-align:left} .pl .bg,.pl .sb{text-align:left}" : ""}`;
+};
 const base = () => BASE0 + `
-  #root{--dlh:${DF().lh}}`;
+  #root{--dlh:${DF().lh}}` + (isV4() ? V4CSS() : "");
 
 // 글 폭 어림(em) — kit.mjs widthEm 과 같은 규칙
 export function widthEm(t) {
@@ -72,7 +93,7 @@ const media = (id, b, md) => b.img
 // 숫자 굴러 올라가기: 숫자 자리마다 0~목표 숫자 띠를 만들고 띠를 위로 민다(띠 밖은 가려짐). 숫자 아닌 글자는 그대로
 function wheel(t) {
   return [...String(t)].map((ch) => /\d/.test(ch)
-    ? `<span class="wd"><span class="ws" data-d="${ch}">${Array.from({ length: +ch + 1 }, (_, k) => `<span${k < +ch ? " data-roll" : ""}>${k}</span>`).join("")}</span></span>`
+    ? `<span class="wd"><span class="ws" data-d="${ch}">${Array.from({ length: +ch + 1 }, (_, k) => `<span data-layout-allow-occlusion${k < +ch ? " data-roll" : ""}>${k}</span>`).join("")}</span></span>`
     : `<span>${esc(ch)}</span>`).join("");
 }
 // 형광펜: 손으로 그은 듯한 굵은 빨간 줄(marker-highlight 의 highlight 모양). 흰 글자와 명암비 5 이상이 되게 진한 빨강
@@ -84,18 +105,27 @@ function chunkHtml(id, k, c, width) {
   const bl = String(c.big || "").split("\n");
   const px = c.size || Math.min(...bl.map((t) => dFit(t, c.max || 150, width - TOK.pad * 2)));
   const inner = bl.map((t) => c.wheel ? wheel(t) : c.mark ? marked(t) : hlY(t)).join("<br>");
-  return { px, html: `<div id="${id}-c${k}" class="pl" data-box>${c.label ? `<div class="lb" data-label>${esc(c.label)}</div>` : ""}<div class="bg" style="font-size:${px}px${c.color ? `;color:${c.color}` : ""}${c.wheel ? ";letter-spacing:0" : ""}">${inner}</div>${subHtml(c.sub)}</div>` };
+  const pr = isV4() && (c.wheel || /US\$|만 원|달러|\d원/.test(String(c.big || ""))) ? " pr" : ""; // v4: 가격만 노랑
+  const bar = c.bar ? `<div style="width:100%;height:26px;background:rgba(128,140,156,.35);border-radius:13px;overflow:hidden"><div class="bri" style="width:${Math.round(c.bar * 100)}%;height:100%;background:${Y()};border-radius:13px"></div></div>` : ""; // 배 크기 막대(가장 큰 배 = 100%)
+  return { px, html: `<div id="${id}-c${k}" class="pl" data-box>${c.label ? `<div class="lb" data-label>${esc(c.label)}</div>` : ""}<div class="bg${pr}" style="font-size:${px}px${c.color ? `;color:${c.color}` : ""}${c.wheel ? ";letter-spacing:0" : ""}">${inner}</div>${bar}${subHtml(c.sub)}</div>` };
 }
 
 // 세로 경로(지도 대신 항로 순서를 선으로 그린다): 정류장마다 점, 강조할 곳은 빨간 점과 노란 글자. plain 이면 선 없이 목록만(꿀팁 선사 비교 3칸)
 function routeHtml(id, r) {
   const stops = r.stops, rowH = Math.round(TOK.body * TOK.lh + 14);
   const h = rowH * stops.length;
-  const svg = `<svg id="${id}-rt" width="56" height="${h}" viewBox="0 0 56 ${h}" style="flex:none"><path id="${id}-rl" d="M 28 ${rowH / 2} L 28 ${h - rowH / 2}" stroke="${r.plain ? "transparent" : C.yellow}" stroke-width="8" stroke-linecap="round" fill="none" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1"/>${stops.map((s, k) => `<circle class="rd" cx="28" cy="${rowH / 2 + k * rowH}" r="${s.hi ? 17 : 12}" fill="${s.hi ? "#ff6b57" : "#fff"}" stroke="#0b0b0d" stroke-width="4"/>`).join("")}</svg>`;
-  const names = `<div style="display:flex;flex-direction:column">${stops.map((s) => `<div class="rn" style="height:${rowH}px;display:flex;align-items:center;font-size:${TOK.body}px;font-weight:${s.hi ? 900 : 700};color:${s.hi ? C.yellow : "#fff"};white-space:nowrap">${esc(s.name)}${s.tag ? `<span data-label style="font-size:${TOK.label}px;font-weight:800;color:#0b0b0d;background:${C.yellow};border-radius:12px;padding:0 14px;margin-left:18px;line-height:${TOK.lh}">${esc(s.tag)}</span>` : ""}</div>`).join("")}</div>`;
+  const svg = `<svg id="${id}-rt" width="56" height="${h}" viewBox="0 0 56 ${h}" style="flex:none"><path id="${id}-rl" d="M 28 ${rowH / 2} L 28 ${h - rowH / 2}" stroke="${r.plain ? "transparent" : Y()}" stroke-width="8" stroke-linecap="round" fill="none" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1"/>${stops.map((s, k) => `<circle class="rd" cx="28" cy="${rowH / 2 + k * rowH}" r="${s.hi ? 17 : 12}" fill="${s.hi ? (isV4() ? PAL4.r : "#ff6b57") : "#fff"}" stroke="#0b0b0d" stroke-width="4"/>`).join("")}</svg>`;
+  const names = `<div style="display:flex;flex-direction:column">${stops.map((s) => `<div class="rn" style="height:${rowH}px;display:flex;align-items:center;font-size:${TOK.body}px;font-weight:${s.hi ? 900 : 700};color:${s.hi ? Y() : isV4() && LAY === "c" ? PAL4.ink : "#fff"};white-space:nowrap">${esc(s.name)}${s.tag ? `<span data-label style="font-size:${TOK.label}px;font-weight:800;color:${LAY === "c" ? "#fff" : "#0b0b0d"};background:${Y()};border-radius:12px;padding:0 14px;margin-left:18px;line-height:${TOK.lh}">${esc(s.tag)}</span>` : ""}</div>`).join("")}</div>`;
   return `<div id="${id}-route" class="pl" data-box style="flex-direction:row;align-items:flex-start;gap:${TOK.gap}px">${svg}${names}</div>`;
 }
 
+// 표 한 장(꿀팁 표 포맷): 첫 칸은 이름, 나머지 칸은 금액(강조색)
+function tableHtml(id, t) {
+  const n = t.head.length;
+  const head = t.head.map((h) => `<div data-label style="font-size:${TOK.label}px;font-weight:800;opacity:.78;white-space:nowrap">${esc(h)}</div>`).join("");
+  const rows = t.rows.map((r) => r.map((x, k) => (k ? `<div class="bg pr" style="font-size:${TOK.body + 8}px;line-height:${TOK.lh};text-align:left">${esc(x)}</div>` : `<div style="font-size:${TOK.body}px;font-weight:800;line-height:${TOK.lh};white-space:nowrap">${esc(x)}</div>`)).join("")).join("");
+  return `<div id="${id}-tb" class="pl" data-box style="align-items:stretch"><div style="display:grid;grid-template-columns:repeat(${n},auto);column-gap:${TOK.gap * 2}px;row-gap:${TOK.gap / 2}px;align-items:center">${head}${rows}</div></div>`;
+}
 const wrap = (id, css, body, js) => `<template>
   <style>${css}</style>
   <div id="root" data-composition-id="${id}" data-width="${W}" data-height="${H}">${body}
@@ -113,10 +143,10 @@ const trWrap = (id, inner, on) => `
     </div>${on ? `<div id="${id}-seam" data-layout-ignore style="position:absolute;left:0;top:0;width:10px;height:${H}px;background:${C.yellow};opacity:0"></div>` : ""}`;
 const bgVideos = (id, b, md) => {
   const broll = b.broll || [];
-  const nSeg = broll.length ? Math.max(1, Math.ceil(md / 2.0)) : 0, seg = nSeg ? +(md / nSeg).toFixed(3) : 0;
+  const nSeg = broll.length ? Math.max(1, Math.ceil(md / (isV4() ? 1.6 : 2.0))) : 0, seg = nSeg ? +(md / nSeg).toFixed(3) : 0;
   return {
     html: `<div id="${id}-bgv" data-layout-ignore style="position:absolute;inset:0;overflow:hidden">${Array.from({ length: nSeg }, (_, k) => broll[k % broll.length]).map((c, k) => `<video id="${id}-v${k}" class="clip" data-start="${(k * seg).toFixed(3)}" data-hf-media-start-basis="local" data-duration="${seg}" data-media-start="0" muted playsinline src="assets/bg/${c.split("/").pop()}" style="position:absolute;left:0;top:0;width:${W}px;height:${H}px;object-fit:cover"></video>`).join("")}</div>`,
-    js: Array.from({ length: nSeg }).map((_, k) => `tl.fromTo("#${id}-v${k}", { scale: 1.08 }, { scale: 1.0, duration: ${seg}, ease: "none" }, ${(k * seg).toFixed(3)});`).join("\n  "),
+    js: Array.from({ length: nSeg }).map((_, k) => { const [a, z] = isV4() && k % 2 ? [1.0, 1.07] : [1.08, 1.0]; return `tl.fromTo("#${id}-v${k}", { scale: ${a} }, { scale: ${z}, duration: ${seg}, ease: "none" }, ${(k * seg).toFixed(3)});`; }).join("\n  "),
   };
 };
 const SHADE = `background:linear-gradient(180deg,rgba(4,18,26,.55) 0%,rgba(4,18,26,.25) 30%,rgba(4,18,26,.3) 65%,rgba(4,18,26,.7) 100%)`;
@@ -129,7 +159,50 @@ const ENTER_JS = (sel, at, kind) => ({
 
 // ── 첫 장면: 알림 카드(띵) + 가장 센 숫자 하나. 숫자는 0초 첫 프레임부터 화면에 있다
 export const ALERT_LAND3 = 0.4;
+// v4 첫 화면: 제목 두 줄(블랙한산스) + 큰 숫자 하나(노랑, 0→목표 카운트업 0.5초 + 튐) + 작은 한 줄(환율·기준일 같은 조건). 알림 카드·딱지·근거 상자 없음
+export function titleLines(t) {
+  const s = String(t || "").replace(/\[|\]/g, "").trim(), sp = [...s.matchAll(/ /g)].map((m) => m.index);
+  if (!sp.length || widthEm(s) <= 7) return [s];
+  let best = sp[0], cost = Infinity;
+  for (const i of sp) { const c = Math.abs(widthEm(s.slice(0, i)) - widthEm(s.slice(i + 1))); if (c < cost) { cost = c; best = i; } }
+  return [s.slice(0, best), s.slice(best + 1)];
+}
+export const hookNote = (b) => { const ns = [].concat(b.numSub || []); return ns.find((x) => /1달러/.test(x)) || ns[0] || ""; };
+function hookV4(b) {
+  const id = b.id, md = (b.mdur || b.dur) + (b.tail || 0);
+  const num = String(b.num || ""), tl2 = titleLines(b.numTitle), note = hookNote(b);
+  const tPx = Math.min(...tl2.map((t) => dFit(t, 124, COL - 20)));
+  const numPx = dFit(num, 250, Math.round(COL / 1.07));
+  const css = `${base()}
+  #${id}-shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(11,31,58,.62) 0%,rgba(11,31,58,.42) 40%,rgba(11,31,58,.52) 70%,rgba(11,31,58,.78) 100%)}
+  #${id}-num{position:absolute;left:${SAFE3.l}px;width:${COL}px;top:${ZONE.t}px;height:${ZONE.b - ZONE.t}px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:${TOK.gap + 8}px}
+  #${id}-tt{font-size:${tPx}px;color:#fff;text-align:center}
+  #${id}-tt span{display:block}
+  #${id}-nn{font-size:${numPx}px;color:${PAL4.y};line-height:calc(var(--dlh) - .1);letter-spacing:0}
+  #${id}-no{font-size:${TOK.labelMin + 4}px;font-weight:700;color:rgba(255,255,255,.88);white-space:nowrap;text-shadow:0 3px 10px rgba(0,0,0,.6)}`;
+  const body = `
+    <div id="${id}-tr" style="position:absolute;inset:0;background:#000">
+    <div id="${id}-frame" data-layout-allow-overflow style="position:absolute;inset:0;overflow:hidden"><div id="${id}-mw" style="position:absolute;inset:0">${media(id, b, md)}</div></div>
+    <div id="${id}-shade"></div>
+    <div id="${id}-num" data-fade="${id}">
+      <div id="${id}-tt" class="dp">${tl2.map((t) => `<span>${esc(t).replace(/절대|꼭/, (w) => `<b style="color:${PAL4.r};font-weight:inherit">${w}</b>`)}</span>`).join("")}</div>
+      <div id="${id}-nn" class="dp">${wheel(num)}</div>
+      ${note ? `<div id="${id}-no" data-label>${note.split(" · ").map((x) => `<div>${esc(x)}</div>`).join("")}</div>` : ""}
+    </div>
+    </div>`;
+  const js = `
+  const tl = gsap.timeline({ paused: true });
+  tl.fromTo("#${id}-mw", { scale: 1.0 }, { scale: 1.08, duration: ${md}, ease: "none" }, 0);
+  // 숫자 카운트업: 자리마다 0 → 목표 숫자로 굴러 올라가 0.5초에 멈추고, 끝에서 1.06배로 튀었다 돌아온다
+  gsap.utils.toArray("#${id}-nn .ws").forEach((s, k) => { const d = +s.dataset.d; tl.fromTo(s, { y: 0 }, { y: -d * ${DF().lh} + "em", duration: .48, ease: "power2.out" }, k * .02); });
+  tl.to("#${id}-nn", { scale: 1.06, duration: .08, ease: "power2.out" }, .5); tl.to("#${id}-nn", { scale: 1, duration: .16, ease: "power2.in" }, .58);
+  ${b.tail ? whipOut(id, b.dur) : ""}
+  ${b.mdur && b.mdur > b.dur ? `tl.to('[data-fade="${id}"]', { opacity: 0, duration: .2 }, ${(b.dur - 0.05).toFixed(2)});` : ""}
+  window.__timelines["${id}"] = tl;`;
+  return wrap(id, css, body, js);
+}
 export function hookV3(b) {
+  if (isV4()) return hookV4(b);
   const id = b.id, md = (b.mdur || b.dur) + (b.tail || 0), a = b.alert || {};
   const num = String(b.num || ""), numPx = dFit(num + (b.numArrow ? "가" : ""), 250, Math.round(COL / 1.08)); // 도장(1.07배)에서도 칸 폭 안. 화살표는 아래 빨간 딱지로
   const titlePx = dFit(b.numTitle || "", 88, COL - 40);
@@ -193,14 +266,14 @@ export function infoV3(b, i) {
   // b.reveal 은 manifest 로 가서 gate 의 '화면 변화 없는 구간' 경고에 쓰인다
   const sents = String(b.say || "").split(/(?<=[.?!])\s+/).filter(Boolean), voD = b.vo?.dur || 0;
   b.reveal = voD > 4 && sents.length >= 2 ? +(0.12 + (voD * sents[0].length) / sents.join(" ").length).toFixed(2) : 0;
-  const chunks = (v.chunks || []).slice(0, v.route ? 1 : 2);
+  const chunks = (v.chunks || []).slice(0, v.route || v.table ? 1 : 2);
   const parts = chunks.map((c, k) => chunkHtml(id, k, c, COL));
   const bg = bgVideos(id, b, md);
   const css = `${base()}
   #${id}-shade{position:absolute;inset:0;${SHADE}}
   #${id}-stack{position:absolute;left:${SAFE3.l}px;width:${COL}px;top:${ZONE.t}px;height:${ZONE.b - ZONE.t}px;display:flex;flex-direction:column;align-items:stretch;justify-content:center;gap:${TOK.gap}px}`;
   const route = v.route ? routeHtml(id, v.route) : "";
-  const order = v.route && v.routeFirst ? [route, ...parts.map((p) => p.html)] : [...parts.map((p) => p.html), route];
+  const order = v.route && v.routeFirst ? [route, ...parts.map((p) => p.html)] : [...parts.map((p) => p.html), route, v.table ? tableHtml(id, v.table) : ""];
   const inner = `
     ${bg.html}
     <div id="${id}-shade" data-layout-ignore></div>
@@ -222,6 +295,8 @@ export function infoV3(b, i) {
   const rdur = Math.min(${(b.dur * 0.55).toFixed(2)}, 2.4), rat = ${(T + (v.routeFirst ? 0.3 : 0.65)).toFixed(2)};
   tl.fromTo("#${id}-rl", { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: rdur, ease: "none" }, rat);
   gsap.utils.toArray("#${id}-route .rd").forEach((d, k, all) => tl.fromTo(d, { scale: 0, transformOrigin: "50% 50%" }, { scale: 1, duration: .24, ease: "back.out(2.6)" }, rat + rdur * k / Math.max(1, all.length - 1)));` : ""}
+  ${v.table ? `tl.fromTo("#${id}-tb", { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: .3, ease: "power3.out" }, ${(T + 0.4).toFixed(2)});` : ""}
+  gsap.utils.toArray("#${id}-stack .bri").forEach((el) => tl.fromTo(el, { scaleX: 0, transformOrigin: "0% 50%" }, { scaleX: 1, duration: .9, ease: "power2.out" }, ${(T + 0.35).toFixed(2)})); // 막대가 자람
   ${b.reveal ? `tl.fromTo("#${id}-stack .sb", { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: .3, ease: "power3.out" }, ${b.reveal}); // 둘째 문장에 보조 줄` : ""}
   ${b.tail ? whipOut(id, b.dur) : ""}
   ${b.mdur && b.mdur > b.dur ? `tl.to('[data-fade="${id}"]', { opacity: 0, duration: .2 }, ${(b.dur - 0.05).toFixed(2)});` : ""}
@@ -245,7 +320,11 @@ export function allimiV3(b, i) {
   #${id}-card .row.who{background:${C.yellow};border-radius:18px;padding:8px 16px;border-top:none;margin-top:6px}
   #${id}-card .row.who .k,#${id}-card .row.who .v{color:${C.ink}}
   #${id}-card .ft{font-size:${TOK.label}px;font-weight:700;color:rgba(255,255,255,.78);line-height:${TOK.lh};border-top:2px solid rgba(255,255,255,.14);padding-top:${TOK.gap - 8}px}
-  #${id}-card .ft span{display:block;white-space:nowrap}`;
+  #${id}-card .ft span{display:block;white-space:nowrap}${isV4() ? `
+  #${id}-card{background:rgba(11,31,58,.95);border-top-color:${PAL4.y}}
+  #${id}-card .hd{color:#fff} #${id}-card .k{color:rgba(255,255,255,.72)} #${id}-card .v .y{color:${PAL4.y}}
+  #${id}-card .row.who{background:${PAL4.y}}
+  #${id}-card .ft{font-size:${TOK.labelMin}px;color:rgba(255,255,255,.66)}` : ""}`;
   const rows = (g.rows || []).map((r) => `<div class="row${r.who ? " who" : ""}"><div class="k" data-label>${esc(r.k)}</div><div class="v">${Array.isArray(r.v3) ? r.v3.map((x) => `<span style="display:block">${hlY(x)}</span>`).join("") : hlY(r.v3 ?? r.v)}</div></div>`).join("");
   const inner = `
     ${bg.html}
@@ -284,10 +363,12 @@ export function brandV3(total, endDur, endLine, { badge = "", caps = [], badgeFr
   #brand-end .big .t span{display:inline-block}
   #brand-end .en{font-size:${TOK.labelMin}px;font-weight:800;color:${C.peach};letter-spacing:12px;white-space:nowrap}
   #brand-end .line{background:${C.yellow};color:${C.ink};border-radius:24px;padding:${TOK.pad - 8}px ${TOK.pad}px;font-size:${TOK.body}px;font-weight:900;letter-spacing:-1.5px;line-height:${TOK.lh};text-align:center;margin-top:${TOK.gap}px}
-  #brand-end .line span{display:block;white-space:nowrap}
+  #brand-end .line span{display:block;white-space:nowrap}${isV4() ? `
+  #bd{background:${PAL4.navy};color:#fff;box-shadow:0 0 0 3px rgba(255,255,255,.85)}
+  #brand-end{background:rgba(11,31,58,.96)} #brand-end .line{background:#fff;color:${PAL4.ink}}` : ""}
   </style>
   <div id="root" data-composition-id="brand" data-width="${W}" data-height="${H}">
-    ${badge ? `<div id="bd" class="clip" data-start="${badgeFrom}" data-duration="${+(endAt - badgeFrom).toFixed(2)}" data-label>${bell(42, C.ink)}<span>${esc(badge)}</span></div>` : ""}
+    ${badge ? `<div id="bd" class="clip" data-start="${badgeFrom}" data-duration="${+(endAt - badgeFrom).toFixed(2)}" data-label>${bell(42, isV4() ? "#fff" : C.ink)}<span>${esc(badge)}</span></div>` : ""}
 ${caps.map((c, k) => `    <div id="cap${k}" class="cap" style="opacity:0"><span class="ct" data-box>${capLines(c.t).map(esc).join("<br>")}</span></div>`).join("\n")}
     <div id="brand-end" class="clip" data-start="${endAt}" data-duration="${endDur}"><div class="in">
       <div class="big"><div class="dot">${markBig}</div><div class="t">${[...brandName].map((c) => `<span>${c}</span>`).join("")}</div></div>

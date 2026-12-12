@@ -30,6 +30,10 @@ function pickShip(p) {
 function page(w, h, photo, inner) {
   return `<!doctype html><html lang="ko"><head><meta charset="utf-8"><style>
 @font-face{font-family:"Noto Sans KR";src:url('${pathToFileURL(join(KIT, "fonts/NotoSansKR-VF.ttf")).href}');font-weight:100 900}
+@font-face{font-family:"Pretendard";src:url('${pathToFileURL(join(KIT, "fonts/PretendardVariable.ttf")).href}');font-weight:100 900}
+@font-face{font-family:"BlackHan";src:url('${pathToFileURL(join(KIT, "fonts/BlackHanSans-Regular.ttf")).href}')}
+.v4a{font-family:"Pretendard",sans-serif;font-weight:900;color:#fff;white-space:nowrap;line-height:1.18;letter-spacing:-.02em;text-shadow:0 6px 16px rgba(0,0,0,.5)}
+.v4n{font-family:"BlackHan",sans-serif;color:#FFD400;white-space:nowrap;line-height:1.1;text-shadow:0 8px 18px rgba(0,0,0,.55)}
 *{margin:0;padding:0;box-sizing:border-box}
 html,body{width:${w}px;height:${h}px;overflow:hidden;background:${C.navy};font-family:"Noto Sans KR",sans-serif;color:#fff}
 #ph{position:absolute;inset:0;background:url('${pathToFileURL(photo).href}') center/cover no-repeat}
@@ -68,15 +72,15 @@ export function buildCovers(p, outDir) {
   //  프로필 격자는 가운데 3:4(1080×1440, y 240~1680)로 잘린다 → 글자 상자는 그 안 여백 60px(COVER_SAFE)에. 상자 좌표는 manifest 로 가서 gate 16 이 본다
   const L = p.cover.lines;
   if (L) {
-    const W = 900, s1 = fit(L[0], 128, W), s2 = fit(L[1], 74, W), s3 = fit(L[2], 150, W);
+    const W = 900, s1 = fit(L[0], 120, W), s2 = fit(L[1], 70, W), s3 = Math.floor(fit(L[2], 160, W) / 1.02); // v4 표지(2026-12-12): 남색 띠, 흰 글자 Pretendard, 숫자만 노랑 블랙한산스
     const H = Math.round(s1 * 1.2 + s2 * 1.25 + s3 * 1.15 + 2 * 24 + 80), y0 = Math.round(960 - H / 2), box = [90, y0, 990, y0 + H];
     const r = shoot(page(1080, 1920, photo, `
-<div style="position:absolute;left:0;right:0;top:${y0}px;height:${H}px;background:rgba(13,40,52,.72)"></div>
+<div style="position:absolute;left:0;right:0;top:${y0}px;height:${H}px;background:rgba(11,31,58,.82)"></div>
 <div style="position:absolute;left:192px;top:288px">${logo}</div>
 <div style="position:absolute;left:90px;width:${W}px;top:${y0}px;height:${H}px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:24px;text-align:center">
-  <div class="top" style="font-size:${s1}px;-webkit-text-stroke:${Math.round(s1 * 0.06)}px #000">${esc(L[0])}</div>
-  <div class="top" style="font-size:${s2}px;font-weight:800;-webkit-text-stroke:${Math.round(s2 * 0.08)}px #000">${esc(L[1])}</div>
-  <div class="big" style="font-size:${s3}px;--st:${Math.round(s3 * 0.07)}px;--sd:${Math.round(s3 * 0.05)}px">${esc(L[2])}</div>
+  <div class="v4a" style="font-size:${s1}px">${esc(L[0])}</div>
+  <div class="v4a" style="font-size:${s2}px;font-weight:700">${esc(L[1])}</div>
+  <div class="v4n" style="font-size:${s3}px">${esc(L[2])}</div>
 </div>
 <div class="stock" style="left:192px;top:${y0 + H + 20}px">사진은 자료화면</div>`), 1080, 1920, join(dir, "reels-cover.jpg"), tmp);
     out.push({ ...r, lines: L, box, crop: COVER_CROP });

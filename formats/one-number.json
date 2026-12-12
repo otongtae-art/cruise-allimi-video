@@ -1,0 +1,37 @@
+{
+  "id": "one-number",
+  "name": "놀라운 숫자 하나",
+  "summary": "모은 일정 중 1박 값이 가장 낮은 것 하나를 큰 숫자로(1박 약 N만 원?), 이어서 배·가격·항구",
+  "needs": [
+    "cheapest_per_day",
+    "fare_nights",
+    "schedule"
+  ],
+  "hook_kinds": [
+    "숫자 충격"
+  ],
+  "scenes": [
+    "훅: 놀라운 숫자 하나",
+    "배·출발일",
+    "가격(굴러 올라가기)",
+    "항구 경로",
+    "알리미 카드"
+  ],
+  "status": "시험중",
+  "created": "2026-12-12",
+  "origin": "대장 12-12 화면 v4 결정 6(영상작업/화면세팅_벤치마크_2026-12-12.md 4장) · 근거 계정: Cruise Fever 140만",
+  "duration_s": {
+    "min": 30,
+    "max": 40
+  },
+  "keeps": [
+    "첫 화면: 제목 두 줄 + 큰 숫자(카운트업)",
+    "알리미 카드(끝 앞, 출처는 카드 한 줄)"
+  ],
+  "style": {
+    "design": "v4",
+    "font": "blackhan(숫자·훅, 대표 선택)",
+    "body_font": "pretendard",
+    "emphasis": "남색 바탕 흰 글자, 가격만 노랑 #FFD400, 경고 단어 하나만 빨강, 레이아웃 a·b·c 돌려 쓰기"
+  }
+}

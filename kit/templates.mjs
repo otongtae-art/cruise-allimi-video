@@ -188,6 +188,6 @@ export function plan(data) {
     lastSay: c.last_say || c.last_line || (c.dm === false ? PROFILE_SAY : DM_SAY), // 따로 안 주면 화면 글자를 그대로 읽는다
     scope: data.scope_note || "",
     badge: data.video?.badge || "",
-    design: data.video?.design || "", font: data.video?.font || "", bodyFont: data.video?.body_font || "", // 알림 종류 딱지(추천·가격·새 배·출발·궁금증 알림) — 위 고정 띠 첫 줄
+    design: data.video?.design || "", font: data.video?.font || "", bodyFont: data.video?.body_font || "", layout: data.video?.layout || "", // 알림 종류 딱지(추천·가격·새 배·출발·궁금증 알림) — 위 고정 띠 첫 줄
   };
 }
