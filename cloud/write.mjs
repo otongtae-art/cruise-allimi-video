@@ -101,7 +101,7 @@ const FX_SRC = {
 const ACCESS_SRC = { "wiki-icn": (c) => ({ id: "wiki-icn", name: "위키백과 Incheon International Airport — Airlines and destinations", short: "위키백과(인천공항 취항지)", url: "https://en.wikipedia.org/wiki/Incheon_International_Airport#Airlines_and_destinations", checked_at: c.access.direct_checked_at || c.checked_at, official_kind: "reference", quote: c.access.direct_text }) };
 function mainSource(c, k) {
   const id = `${c.src}-${k}`;
-  if (c.src === "ick") return { id, name: `MSC 공식 파트너 ICK — ${c.ship} ${c.depart_date}`, short: "MSC 공식 파트너(ICK)", url: c.url, checked_at: c.checked_at, official_kind: "cruise_line_kr_agent", quote: c.fare.basis };
+  if (c.src === "ick") return { id, name: `MSC 공식 파트너 ICK — ${c.ship} ${c.depart_date}`, short: "MSC 공식 파트너(ICK)", url: c.url, checked_at: c.checked_at, official_kind: "cruise_line_kr_agent", partner_basis: /인천/.test(c.embark_port || "") ? undefined : c.partner_basis, /* 2027-06 인천 출발 벨리시마 전세선은 롯데관광개발 계약(정보수집 12-12) — ICK 근거로 쓰지 않음. 비어 있으면 make 사전 검사에서 멈춤 */ quote: c.fare.basis };
   if (c.src === "princess") return { id, name: `Princess Cruises 공식 — ${c.ship} ${c.depart_date}`, short: "프린세스 크루즈 공식", url: c.url, checked_at: c.checked_at, official_kind: "cruise_line", quote: c.fare.basis };
   return { id, name: `${c.line} — ${c.ship} ${c.depart_date}`, short: c.line, url: c.url, checked_at: c.checked_at, official_kind: "cruise_line", quote: c.fare.basis };
 }
