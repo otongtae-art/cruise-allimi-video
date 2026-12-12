@@ -940,8 +940,8 @@ const withShip = (c) => (c.ship_facts?.src_file || !SHIP_FILES[c.ship] ? c : { .
 const R0 = Object.values(recs.regions || {}).flat();
 const PS = (() => {
   const have = new Set(R0.map((c) => `${c.ship}|${c.depart_date}`)), usd = recs.fx?.per?.USD;
-  const fromPool = (recs.pool || []).filter((c) => SHIP_FILES[c.ship] && !have.has(`${c.ship}|${c.depart_date}`) && c.currency === "USD" && c.amount && usd && c.nights > 0 && c.route?.length && c.url)
-    .map((c) => ({ ...c, fare: { amount: c.amount, currency: "USD", per: "1인", occupancy: c.occupancy, cabin: c.cabin, tax_included: c.tax_included, checked_at: c.checked_at, source: c.src, price_kind: c.price_kind },
+  const fromPool = (recs.pool || []).filter((c) => SHIP_FILES[c.ship] && !have.has(`${c.ship}|${c.depart_date}`) && (c.fare?.currency || c.currency) === "USD" && (c.fare?.amount || c.amount) && (c.krw_basis?.rate || usd) && c.nights > 0 && c.route?.length && c.url)
+    .map((c) => (c.fare && c.krw_basis ? { ...c, access: c.access || R0.find((x) => x.embark_port === c.embark_port && x.access)?.access || null, ports_count: c.ports_count ?? new Set(c.route).size - 1, fits: c.fits || [] } : { ...c, fare: { amount: c.amount, currency: "USD", per: "1인", occupancy: c.occupancy, cabin: c.cabin, tax_included: c.tax_included, checked_at: c.checked_at, source: c.src, price_kind: c.price_kind },
       krw_basis: { rate: usd, date: recs.fx.date, src: "fx-ecb" }, access: R0.find((x) => x.embark_port === c.embark_port && x.access)?.access || null, ports_count: new Set(c.route).size - 1, fits: [] }));
   return [...R0, ...fromPool].map(withShip).filter((c) => c.fare?.currency === "USD" && c.fare?.amount && c.krw_basis?.rate && c.nights > 0 && c.route?.length).map((c, i) => prep(c, 1000 + i));
 })();
