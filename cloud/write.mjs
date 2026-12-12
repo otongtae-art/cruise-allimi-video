@@ -272,7 +272,7 @@ const B = {
       const lo = ctx.s.items[0], N = ctx.s.items.length;
       ctx.ev.push({ kind: "비교 충격", claim: `${ctx.s.label} 싼 순 1위 1인 ${usd(lo.fare.amount)}부터`, fact: ctx.s.items.map((q, k) => `${k + 1}위 ${q.c.ship} ${q.c.depart_date} ${q.n}박 1인 ${usd(q.fare.amount)}부터(${q.taxWord})`).join(", "), compare: { target: `2위 ${ctx.s.items[1].c.ship} ${ctx.s.items[1].c.depart_date}`, amount: ctx.s.items[1].fare.amount, currency: "USD", src: ctx.s.items[1].src.id }, src: ctx.s.items.map((q) => q.src.id) });
       return { ...base, alert: { ...base.alert, line: `${ctx.s.label} 싼 순 TOP${N}`, sub: "1인 요금 낮은 순" }, num_title: `${ctx.s.label} 싼 순 TOP${N}`, num: usd(lo.fare.amount), num_badge: "1위", num_sub: [`1위 ${lo.c.ship} · ${lo.n}박`],
-        say: `${comma(lo.fare.amount)}달러부터, ${ctx.s.label} 싼 순 TOP${N}예요.` };
+        say: `${comma(lo.fare.amount)}달러부터, ${ctx.s.label} 싼 순서 ${KO_N[N]} 곳이에요.` }; // 말은 TOP3 대신 우리말(읽는 시간 대비 글자 수)
     }
     if (hk === "wow") { // 놀라운 숫자 하나: 모은 일정 중 1박 값이 가장 낮은 것
       perDayEv(p); ctx.facts.push({ id: "f-pd-lead", label: `${p.c.ship} ${p.c.depart_date} 1박 값(1인 요금 ÷ ${p.n}박 × 1달러 ${p.fxb.rate}원)`, text: `1박 약 ${p.perDay.text}`, value: p.perDay.claim, src: p.src.id });
@@ -438,6 +438,8 @@ const QA = {
   outlet: (t, L) => ({ t1: `${L} 방 콘센트`, num: "몇 V?", ask: `${L} 방 콘센트는 몇 볼트일까요?`, short: "콘센트는?" }),
 };
 const ORD = ["", "첫째", "둘째", "셋째", "넷째", "다섯째"];
+// 숫자 비중이 큰 포맷(순위·싼 순)은 1.08배: 2026-12-12 cheap-top3 클라우드 렌더가 말 속도 5.24자/초로 보류됨
+const SPEED_OF = (f) => ((f.scenes || []).filter((x) => /^[1-5]위$|^배 [1-5]$/.test(x)).length >= 3 ? 1.08 : 1);
 // 레이아웃 변형(대장 12-12, 유튜브 반복 콘텐츠 정책): 같은 포맷을 최근 30일에 몇 번 썼는지로 a(가운데)·b(왼쪽)·c(흰 카드)를 돌린다
 const layoutFor = (fid) => "abc"[ledger.filter((e) => e.format === fid && e.date >= addDays(TODAY, -30)).length % 3];
 const TB = {
@@ -768,7 +770,7 @@ function buildTip(f, s) {
     tip_items: tipItems.map((t) => ({ id: t.id, topic: t.topic, ...(t.days ? { days: t.days } : {}), line: t.line, ...(t.line_ko ? { line_ko: t.line_ko } : {}), label: t.label, country: t.country, need: t.need, amount: t.amount, value: t.value, unit: t.unit, currency: t.currency, per: t.per, basis: t.basis, src: t.src.id, checked_at: t.checked_at })),
     facts,
     allimi: { kind: "꿀팁 알림", columns: ["항목", "금액", "기준", "출처일"], rows, foot: [shorts, `${dot(checked)} 확인`] }, // 출처 줄(대장 12-10)
-    video: { template: "schedule", badge: "꿀팁 알림", design: "v4", layout: layoutFor(f.id), font: "blackhan", body_font: "pretendard", speed: 1, stock: { clip: "deck-horizon.mp4" }, headline: ["", titleKey],
+    video: { template: "schedule", badge: "꿀팁 알림", design: "v4", layout: layoutFor(f.id), font: "blackhan", body_font: "pretendard", speed: SPEED_OF(f), stock: { clip: "deck-horizon.mp4" }, headline: ["", titleKey],
       end_line: "이런 꿀팁 받으려면 구독, 정리본은 설명란", end_say: "정리본은 설명란에 있어요.", hook_evidence: ctx.ev, scenes },
     // 표지 3줄(대장 12-12): ① 선사+주제 ② 날짜·출발 항구·박수(일정이 없으면 박수 기준·확인일) ③ 핵심 숫자
     card: { dm: true, cover_kicker: `꿀팁 알림 · ${s.line_ko || "선사 비교"}`, cover_title: titleKey, cover_sub: `${shorts} 기준 · ${dot(checked)}`,
@@ -855,7 +857,7 @@ function build(f, s) {
       { k: "이런 분께", v: p.fit, who: true, v3: splitTwo(p.fit) },
     ], foot: [shorts, `${dot(p.c.checked_at)} 확인`] }, // 출처는 끝 카드 한 줄만(v4)
     video: {
-      template: "schedule", badge: ctx.alertKind, design: "v4", layout: layoutFor(f.id), font: "blackhan", body_font: "pretendard", speed: 1,
+      template: "schedule", badge: ctx.alertKind, design: "v4", layout: layoutFor(f.id), font: "blackhan", body_font: "pretendard", speed: SPEED_OF(f),
       stock: { clip: "deck-horizon.mp4" }, headline: ["", titleKey],
       end_line: "이런 알림 받으려면 구독, 정리본은 설명란", end_say: "정리본은 설명란에 있어요.",
       hook_evidence: ctx.ev, scenes,

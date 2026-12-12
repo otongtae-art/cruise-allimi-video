@@ -5,7 +5,7 @@
   "format": "cheap-top3",
   "slug": "auto-cheap-top3-2027-07-02",
   "auto": {
-    "written_at": "2026-12-12T09:53:40.278Z",
+    "written_at": "2026-12-12T10:28:28.629Z",
     "by": "cloud/write.mjs",
     "format_scenes": [
       "훅: 싼 순 TOP3",
@@ -347,7 +347,7 @@
     "layout": "a",
     "font": "blackhan",
     "body_font": "pretendard",
-    "speed": 1,
+    "speed": 1.08,
     "stock": {
       "clip": "deck-horizon.mp4"
     },
@@ -391,7 +391,7 @@
         "num_sub": [
           "1위 다이아몬드 프린세스 · 9박"
         ],
-        "say": "1,249달러부터, 일본 크루즈 싼 순 TOP3예요."
+        "say": "1,249달러부터, 일본 크루즈 싼 순서 세 곳이에요."
       },
       {
         "use": "v3",
