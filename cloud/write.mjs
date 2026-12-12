@@ -635,12 +635,14 @@ function buildTip(f, s) {
     sources, ...(p ? { line: p.c.line, ship: p.c.ship, depart_date: p.c.depart_date, nights: p.n, embark_port: p.c.embark_port, disembark_port: p.c.disembark_port,
       sailings: [{ line: p.c.line, ship: p.c.ship, depart_date: p.c.depart_date, nights: p.n, embark_port: p.c.embark_port, disembark_port: p.c.disembark_port, route: p.c.route, src: p.src.id }] } : {}),
     fares: [], ...(ctx.fxUsed ? { krw_basis: { rate: fxb.rate, rate_date: fxb.date, src: fx.id } } : {}), ...(!p && s.nights ? { tip_nights: s.nights } : {}),
-    tip_items: tipItems.map((t) => ({ id: t.id, topic: t.topic, ...(t.days ? { days: t.days } : {}), line: t.line, label: t.label, country: t.country, need: t.need, amount: t.amount, value: t.value, unit: t.unit, currency: t.currency, per: t.per, basis: t.basis, src: t.src.id, checked_at: t.checked_at })),
+    tip_items: tipItems.map((t) => ({ id: t.id, topic: t.topic, ...(t.days ? { days: t.days } : {}), line: t.line, ...(t.line_ko ? { line_ko: t.line_ko } : {}), label: t.label, country: t.country, need: t.need, amount: t.amount, value: t.value, unit: t.unit, currency: t.currency, per: t.per, basis: t.basis, src: t.src.id, checked_at: t.checked_at })),
     facts,
     allimi: { kind: "꿀팁 알림", columns: ["항목", "금액", "기준", "출처일"], rows, foot: [shorts, `${dot(checked)} 확인`] }, // 출처 줄(대장 12-10)
     video: { template: "schedule", badge: "꿀팁 알림", design: "v3", font: "blackhan", body_font: "pretendard", speed: 1, stock: { clip: "deck-horizon.mp4" }, headline: ["", titleKey],
       end_line: "이런 꿀팁 받으려면 구독, 정리본은 설명란", end_say: "정리본은 설명란에 있어요.", hook_evidence: ctx.ev, scenes },
+    // 표지 3줄(대장 12-12): ① 선사+주제 ② 날짜·출발 항구·박수(일정이 없으면 박수 기준·확인일) ③ 핵심 숫자
     card: { dm: true, cover_kicker: `꿀팁 알림 · ${s.line_ko || "선사 비교"}`, cover_title: titleKey, cover_sub: `${shorts} 기준 · ${dot(checked)}`,
+      cover_lines: [titleKey.replace(/\[|\]/g, ""), p ? `${p.y}.${p.m}.${p.d} ${p.c.embark_port} 출발 ${p.n}박` : `${s.nights || 7}박 기준 · ${dot(checked)} 확인`, /만 원/.test(scenes[0].num) ? `1인 ${scenes[0].num}` : `${scenes[0].num_badge || ""} ${scenes[0].num}`.trim()],
       last_line: "이런 꿀팁 받으려면 팔로우, 정리본은 댓글에 '정리본'", last_say: "정리본은 댓글에 '정리본'이라고 남겨 주세요." },
     posts: {
       youtube_title: `${titleKey} #크루즈꿀팁`,
@@ -728,7 +730,8 @@ function build(f, s) {
       end_line: "이런 알림 받으려면 구독, 정리본은 설명란", end_say: "정리본은 설명란에 있어요.",
       hook_evidence: ctx.ev, scenes,
     },
-    card: { dm: true, cover_kicker: `${ctx.alertKind} · ${p.y}년 ${p.m}월`, cover_title: multi || s.question ? titleKey : `${p.c.embark_port} 출발 [${p.n}박]`, cover_sub: `${p.c.ship} · 1인 ${usd(p.fare.amount)}부터(${p.fare.occupancy}, ${p.taxWord})`,
+    // 표지 3줄(대장 12-12): ① 배 이름 ② 날짜·출발 항구·박수 ③ 핵심 숫자(가격이 내렸으면 ▼인하폭, 아니면 1인 US$부터)
+    card: { dm: true, cover_lines: [p.c.ship, `${p.y}.${p.m}.${p.d} ${p.c.embark_port} 출발 ${p.n}박`, p.drop ? `1인 ▼약 ${p.dropKrw.text} 내림` : `1인 ${usd(p.fare.amount)}부터`], cover_kicker: `${ctx.alertKind} · ${p.y}년 ${p.m}월`, cover_title: multi || s.question ? titleKey : `${p.c.embark_port} 출발 [${p.n}박]`, cover_sub: `${p.c.ship} · 1인 ${usd(p.fare.amount)}부터(${p.fare.occupancy}, ${p.taxWord})`,
       last_line: "이런 알림 받으려면 팔로우, 정리본은 댓글에 '정리본'", last_say: "정리본은 댓글에 '정리본'이라고 남겨 주세요." },
     posts: {
       youtube_title: `${multi || s.question ? titleKey : `${titleKey} ${p.c.ship}`}, 1인 ${usd(p.fare.amount)}부터 #크루즈`,

@@ -39,6 +39,15 @@ const fareText = (f) => {
 };
 // 방 등급이 안 적힌 요금(2026-12-07 대장 결정): cabin 에 "최저가 선실(등급 미표기)" 같은 값이 오면 조건은 찬 것으로 보되,
 // 화면에는 방 칸을 찍지 않고 "~부터 · 2인 1실 1인 · 세금·팁 별도" 꼬리표로 낸다("최저가"는 금지어라 화면에 나가면 안 됨)
+// 릴스 표지 3줄(대장 12-12): card.cover_lines 가 있으면 그것, 없으면 배·일정·요금 칸에서 만든다. 만들 수 없으면 null(예전 표지)
+export function coverLines(data) {
+  const c = data.card || {};
+  if (Array.isArray(c.cover_lines) && c.cover_lines.filter(Boolean).length === 3) return c.cover_lines;
+  const f = (data.fares || [])[0];
+  if (!data.ship || !data.depart_date || !data.nights || !data.embark_port || !f) return null;
+  const [y, m, d] = data.depart_date.split("-").map(Number);
+  return [data.ship, `${y}.${m}.${d} ${data.embark_port} 출발 ${data.nights}박`, `${f.per || "1인"} ${f.currency === "USD" ? "US$" : ""}${Number(f.amount).toLocaleString("en-US")}${f.price_kind === "from" ? "부터" : ""}`];
+}
 export const cabinLabeled = (f) => !!f.cabin && !/미표기|최저가/.test(f.cabin);
 const taxTip = (f) => {
   const t = !!f.tax_included, p = !!f.tip_included;
@@ -170,7 +179,7 @@ export function plan(data) {
     headline: data.video?.headline || [c.cover_kicker || data.scope_note || "", data.title].filter(Boolean).slice(-2),
     endLine: data.video?.end_line || "자세한 내용은 설명란 링크",
     endSay: data.video?.end_say || END_SAY,
-    cover: { kicker: c.cover_kicker || data.scope_note || "", title: c.cover_title || data.title, sub: c.cover_sub || data.summary || "", ad },
+    cover: { kicker: c.cover_kicker || data.scope_note || "", title: c.cover_title || data.title, sub: c.cover_sub || data.summary || "", ad, lines: coverLines(data) },
     cards,
     dropped, // 칸이 비어 뺀 장면(콘텐츠 기준 1장). 핵심 칸이면 brief 검사에서 보류
     // DM 을 켠 편(card.dm: true)은 확정 안내 문구를 기본으로 쓴다. 직접 쓰더라도 '정리본'이 들어가야 한다(make.mjs 사전 검사)

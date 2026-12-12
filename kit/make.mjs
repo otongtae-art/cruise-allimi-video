@@ -384,7 +384,7 @@ if (!flag("--no-cards")) {
 // ── 5. 최종 검사: 화면 글자 = 검증된 데이터, 그래픽 장면마다 데이터에 출처가 있음(화면에는 출처를 적지 않는다), 금지어 없음 ──
 const dataNums = new Set();
 JSON.stringify({ ...data, video: undefined, card: undefined, posts: undefined }).replace(/\d[\d,]*(?:\.\d+)?/g, (m) => { dataNums.add(m.replace(/,/g, "")); m.split(/[,.]/).forEach((x) => dataNums.add(String(+x))); return m; });
-const screen = r.beats.flatMap((b) => b.texts).concat([...endLines, p.cover.title, p.cover.sub, p.cover.kicker, ...p.cards.flatMap((c) => [c.title, c.kicker])]).filter(Boolean);
+const screen = r.beats.flatMap((b) => b.texts).concat([...endLines, p.cover.title, p.cover.sub, p.cover.kicker, ...(p.cover.lines || []), ...p.cards.flatMap((c) => [c.title, c.kicker])]).filter(Boolean);
 // 숫자 하나가 데이터에 있는가. "2026.12.02" 같은 날짜 표기는 조각마다 본다.
 const known = (m) => { const v = m.replace(/,/g, ""); return dataNums.has(v) || dataNums.has(String(+v)) || m.split(/[.]/).every((x) => dataNums.has(String(+x.replace(/,/g, "")))); };
 const strayNums = [];
@@ -428,7 +428,7 @@ const manifest = {
   checks,
   sound_scores: scores,
   cards: cards.map((c) => ({ file: c.file, bytes: c.bytes, sha256: sha(c.file) })),
-  covers: covers.map((c) => ({ file: c.file, bytes: c.bytes, sha256: sha(c.file) })),
+  covers: covers.map((c) => ({ file: c.file, bytes: c.bytes, sha256: sha(c.file), ...(c.box ? { lines: c.lines, box: c.box, crop: c.crop } : {}) })),
   final,
   problems,
   note: "연습용 견본. 게시·업로드하지 않음. 승인 칸은 건드리지 않음.",

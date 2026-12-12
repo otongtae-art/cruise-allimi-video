@@ -14,6 +14,7 @@ const KIT = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(KIT, "..");
 const CHROME = [process.env.CHROME, "C:/Program Files/Google/Chrome/Application/chrome.exe", "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe", "/usr/bin/google-chrome", "/usr/bin/chromium"].find((p) => p && existsSync(p));
 const fit = (t, max, width) => Math.min(max, Math.floor(width / Math.max(1, widthEm(t))));
+export const COVER_CROP = [0, 240, 1080, 1680], COVER_SAFE = [60, 300, 1020, 1620]; // 3:4 가운데 잘림, 그 안 여백 60px
 const hl = (t) => esc(t).replace(/\[(.+?)\]/g, `<span style="color:${C.yellow}">$1</span>`);
 
 // 배가 보이는 자료화면을 고른다: 훅 장면 → 배경 묶음 순서로, 이름에 배가 들어간 것 먼저
@@ -63,7 +64,24 @@ export function buildCovers(p, outDir) {
   const ad = p.cover.ad ? `<div class="ad">${esc(p.cover.ad)}</div>` : "";
   const logo = `<div class="logo"><div class="dot">${mark(50)}</div>크루즈알리미</div>`;
   const out = [];
-  // 1) 릴스 표지 1080×1920 — 글자는 가운데 696px 칸
+  // 1-a) 릴스 표지 3줄(대장 12-12): ① 배 이름(꿀팁은 선사+주제) ② 날짜·출발 항구·박수 ③ 핵심 숫자.
+  //  프로필 격자는 가운데 3:4(1080×1440, y 240~1680)로 잘린다 → 글자 상자는 그 안 여백 60px(COVER_SAFE)에. 상자 좌표는 manifest 로 가서 gate 16 이 본다
+  const L = p.cover.lines;
+  if (L) {
+    const W = 900, s1 = fit(L[0], 128, W), s2 = fit(L[1], 74, W), s3 = fit(L[2], 150, W);
+    const H = Math.round(s1 * 1.2 + s2 * 1.25 + s3 * 1.15 + 2 * 24 + 80), y0 = Math.round(960 - H / 2), box = [90, y0, 990, y0 + H];
+    const r = shoot(page(1080, 1920, photo, `
+<div style="position:absolute;left:0;right:0;top:${y0}px;height:${H}px;background:rgba(13,40,52,.72)"></div>
+<div style="position:absolute;left:192px;top:288px">${logo}</div>
+<div style="position:absolute;left:90px;width:${W}px;top:${y0}px;height:${H}px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:24px;text-align:center">
+  <div class="top" style="font-size:${s1}px;-webkit-text-stroke:${Math.round(s1 * 0.06)}px #000">${esc(L[0])}</div>
+  <div class="top" style="font-size:${s2}px;font-weight:800;-webkit-text-stroke:${Math.round(s2 * 0.08)}px #000">${esc(L[1])}</div>
+  <div class="big" style="font-size:${s3}px;--st:${Math.round(s3 * 0.07)}px;--sd:${Math.round(s3 * 0.05)}px">${esc(L[2])}</div>
+</div>
+<div class="stock" style="left:192px;top:${y0 + H + 20}px">사진은 자료화면</div>`), 1080, 1920, join(dir, "reels-cover.jpg"), tmp);
+    out.push({ ...r, lines: L, box, crop: COVER_CROP });
+  } else
+  // 1) 릴스 표지 1080×1920 — 글자는 가운데 696px 칸(3줄 재료가 없는 예전 편)
   {
     const s = fit(line, 220, 696), st = Math.round(s * 0.075);
     out.push(shoot(page(1080, 1920, photo, `

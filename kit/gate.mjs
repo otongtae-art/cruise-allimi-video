@@ -11,6 +11,7 @@
 //  4) 원화 환산을 말하면 환율·기준일이 화면 글자에 있음
 //  5) 출처마다 https 주소·확인 날짜, 사실·장면이 가리키는 출처가 실제로 있음
 //  7) 나라별 항구 수 문구("일본 항구 5곳")가 일정과 맞음  8) 배 이름을 다루는 편에 다른 배가 알아보이는 자료화면 없음
+//  16) 릴스 표지 3줄: 배 이름·선사명 + 숫자, 3:4 가운데 잘림 안
 //  15) 경고(보류 아님): 화면 변화 없는 구간 4.5초 초과
 //  14) 끝 화면 2.5초 이하(판마다, manifest.checks.<판>.end_s)
 //  13) 조건부 사실: 꿀팁의 '5일 이하/6일 이상' 같은 일정 길이 조건이 이 편의 박수와 맞음(2026-12-10)
@@ -22,7 +23,7 @@ import { CAP_OPEN_END } from "./v3.mjs";
 import { join, dirname, resolve } from "node:path";
 import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
-import { fareTag } from "./templates.mjs";
+import { fareTag, coverLines } from "./templates.mjs";
 import { KNOWN_PLACES } from "./brief.mjs";
 import { daysOf } from "./formats.mjs";
 
@@ -209,6 +210,21 @@ export function gate(data, manifest, voDurations, frameFiles = {}, capTexts = []
   for (const b of manifest?.beats || []) {
     const still = b.reveal ? Math.max(b.reveal, b.dur - b.reveal) : b.dur;
     if (still > 4.5) warns.push(`화면 변화 없는 구간 ${still.toFixed(1)}초(${b.id}, 4.5초 넘음): ${String(b.say || "").slice(0, 40)}`);
+  }
+  // 16) 릴스 표지(2026-12-12 대장): 3줄 중 첫 줄에 배 이름이나 선사명, 숫자 1개 이상, 글자 상자는 프로필 격자 3:4 가운데 잘림 안(여백 60px)
+  {
+    const L = coverLines(data);
+    const names = [data.ship, ...(data.sailings || []).map((x) => x.ship), ...(data.tip_items || []).map((t) => t.line_ko)].filter(Boolean);
+    if (!L) (data.ship || data.kind === "tip" ? fails : warns).push("릴스 표지 3줄 재료 없음(card.cover_lines 또는 배·일정·요금 칸)");
+    else {
+      if (!names.some((n) => String(L[0]).includes(n))) fails.push(`표지 첫 줄에 배 이름·선사명이 없음: ${L[0]}`);
+      if (!L.some((x) => /\d/.test(x))) fails.push(`표지에 숫자가 없음: ${L.join(" / ")}`);
+    }
+    const rc = (manifest?.covers || []).find((c) => /reels-cover\.jpg$/.test(c.file || ""));
+    if (rc?.box && rc.crop) {
+      const [cx0, cy0, cx1, cy1] = rc.crop, [x0, y0, x1, y1] = rc.box, m = 60;
+      if (x0 < cx0 + m || y0 < cy0 + m || x1 > cx1 - m || y1 > cy1 - m) fails.push(`표지 글자가 3:4 잘림 안전 영역 밖: [${rc.box}] / 잘림 [${rc.crop}]`);
+    } else if (manifest?.covers?.length && L) fails.push("표지 글자 상자 좌표가 manifest 에 없음(3:4 검사 못 함)");
   }
   return { pass: !fails.length, fails, warns, measured: { duration_s: dur, chars, voice_s: +voSec.toFixed(2), rate, facts: nFacts, frames }, limits: LIMITS };
 }
