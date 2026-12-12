@@ -182,14 +182,17 @@ function cheapGroups(P, size) {
 function shipSrcId(ctx, q) {
   const sd = readJson(path.join(ROOT, q.c.ship_facts.src_file), null), ss = sd?.sources?.find((y) => /ship/.test(y.id)) || sd?.sources?.[0];
   if (!ss) throw new Error(`${q.c.ship}: 배 크기 출처(${q.c.ship_facts.src_file})가 없음`);
-  const sid = `ship-${ss.id}`; if (!ctx.extraSrc.some((x) => x.id === sid)) ctx.extraSrc.push({ ...ss, id: sid });
+  const sid = /ship/.test(ss.id) ? ss.id : `ship-${ss.id}`; if (!ctx.extraSrc.some((x) => x.id === sid)) ctx.extraSrc.push({ ...ss, id: sid });
   return sid;
 }
 // 배 크기 비교(2026-12-12): 수집 결과의 ship_facts(총톤수·승객, 출처 파일) 가 있는 서로 다른 배 N척
 function sizeGroups(P, size) {
-  const seen = new Map(); for (const p of P) if (p.c.ship_facts?.gross_tonnage && p.c.ship_facts?.passengers && p.c.ship_facts?.src_file && !seen.has(p.c.ship)) seen.set(p.c.ship, p);
-  const ships = [...seen.values()].sort((a, b) => b.c.ship_facts.gross_tonnage - a.c.ship_facts.gross_tonnage);
-  return ships.length >= size ? [{ items: ships.slice(0, size), label: "배 크기" }] : [];
+  // 같은 선사끼리만(2026-12-12 정보수집): 선사마다 승객 수 기준(최대 정원 / 2인 1실)이 달라 섞으면 '몇 명 더'가 부풀 수 있다
+  const by = new Map();
+  for (const p of P) { const f = p.c.ship_facts; if (!f?.gross_tonnage || !f?.passengers || !f?.src_file) continue; const m = by.get(p.c.line) || new Map(); if (!m.has(p.c.ship)) m.set(p.c.ship, p); by.set(p.c.line, m); }
+  return [...by.values()].map((m) => [...m.values()].sort((a, b) => b.c.ship_facts.passengers - a.c.ship_facts.passengers))
+    .filter((ships) => ships.length >= size).sort((a, b) => b.length - a.length)
+    .map((ships) => ({ items: ships.slice(0, size), label: "배 크기" }));
 }
 // 포맷 하나 → 쓸 수 있는 주제 목록과 못 쓰는 까닭
 function subjectsFor(f, P, used) {
@@ -199,7 +202,7 @@ function subjectsFor(f, P, used) {
   let subjects;
   const budget = na.find((x) => x.k === "compare_budget"), month = na.find((x) => x.k === "month_departures"), cheap = na.find((x) => x.k === "cheap_departures"), shipSize = na.find((x) => x.k === "ship_size");
   const sizeN = (f.scenes || []).filter((x) => sceneKind(x) === "size").length;
-  if (shipSize) { subjects = sizeGroups(P, Math.max(shipSize.n, sizeN)); if (!subjects.length) why.push(`배 크기(총톤수·승객, 출처 파일)가 있는 서로 다른 배 ${Math.max(shipSize.n, sizeN)}척이 수집 결과에 없음`); }
+  if (shipSize) { subjects = sizeGroups(P, Math.max(shipSize.n, sizeN)); if (!subjects.length) why.push(`같은 선사에서 배 크기(총톤수·승객, 출처 파일)가 있는 서로 다른 배 ${Math.max(shipSize.n, sizeN)}척이 수집 결과에 없음`); }
   else if (cheap) { subjects = cheapGroups(P, Math.max(cheap.n, size)); if (!subjects.length) why.push(`같은 지역 일정 ${Math.max(cheap.n, size)}개가 없음`); }
   else if (size || budget || month) {
     const need = Math.max(size, budget?.n || 0, month?.n || 0);
@@ -282,7 +285,7 @@ const B = {
     if (hk === "size") {
       const its = ctx.s.items, big = its[0], sm = its.at(-1), gap = big.c.ship_facts.passengers - sm.c.ship_facts.passengers;
       ctx.ev.push({ kind: "비교 충격", claim: `승객 ${comma(big.c.ship_facts.passengers)}명 대 ${comma(sm.c.ship_facts.passengers)}명`, fact: its.map((q) => `${q.c.ship} 총톤수 ${comma(q.c.ship_facts.gross_tonnage)}톤 · 승객 ${comma(q.c.ship_facts.passengers)}명`).join(", "), compare: { target: `${sm.c.ship} 승객`, amount: sm.c.ship_facts.passengers, src: shipSrcId(ctx, sm) }, src: its.map((q) => shipSrcId(ctx, q)) });
-      return { ...base, alert: { ...base.alert, line: `배 ${its.length}척 크기`, sub: "승객 수 · 배 크기" }, num_title: `${big.c.ship} 승객`, num: `${comma(big.c.ship_facts.passengers)}명`, num_sub: [`${sm.c.ship}보다 ${comma(gap)}명 많아요`],
+      return { ...base, alert: { ...base.alert, line: `배 ${its.length}척 크기`, sub: "승객 수 · 배 크기" }, num_title: `${big.c.ship} 승객`, num: `${comma(big.c.ship_facts.passengers)}명`, num_sub: [`배 크기 ${comma(big.c.ship_facts.gross_tonnage)}톤`],
         say: `${comma(big.c.ship_facts.passengers)}명, ${big.c.ship}에 타는 승객 수예요.` };
     }
     if (hk === "ports") {
