@@ -6,6 +6,7 @@
 import { fareComplete } from './check.mjs';
 import { toSailing } from './build.mjs';
 import { accessOf, krwOf } from '../adapters/korea_info.mjs';
+import { SOURCE as ICK } from '../adapters/ick.mjs';
 
 const JAPAN = new Set(['도쿄', '요코하마', '고베', '오사카', '후쿠오카', '나가사키', '가고시마', '하코다테', '시미즈', '고치', '히로시마', '벳푸', '나고야', '오키나와', '나하']);
 const addDays = (d, n) => new Date(Date.parse(d) + n * 864e5).toISOString().slice(0, 10);
@@ -63,6 +64,8 @@ export function buildRecs({ sailings, repoShips = {}, info, today, fromDays = 14
       krw_approx: krw, krw_basis: krw ? { rate: fxUse.per[fare.currency], date: fxUse.date, src: fxUse === info.fx_exim ? 'exim-usd' : 'fx-ecb' } : null,
       access, ship_facts: sf ? { gross_tonnage: sf.j.gross_tonnage ?? null, passengers: sf.j.passengers ?? null, src_file: sf.file } : null,
       src: fare.source, url: s.official_url || s.page_url, checked_at: fare.checked_at,
+      // 한국 판매사(선사 지정) 근거: 출처 종류와 partner_basis 를 후보에 그대로 싣는다(2026-12-12, 제작 make 사전 검사가 이 칸을 봄)
+      ...(fare.source === 'ick' ? { official_kind: ICK.official_kind, partner_basis: ICK.partner_basis } : {}),
     };
     c.fits = fitsOf(c);
     // 센 훅 근거(콘텐츠_기준 4-1): 가격 기록에서 참일 때만 문장이 생긴다
@@ -90,7 +93,8 @@ export function buildRecs({ sailings, repoShips = {}, info, today, fromDays = 14
   const pool = cands.map((c) => ({ id: [c.ship, c.depart_date, c.nights].join('|'), region: c.region, line: c.line, ship: c.ship, depart_date: c.depart_date, nights: c.nights,
     embark_port: c.embark_port, disembark_port: c.disembark_port, route: c.route, amount: c.fare.amount, currency: c.fare.currency, price_kind: c.fare.price_kind, cabin: c.fare.cabin,
     occupancy: c.fare.occupancy, tax_included: c.fare.tax_included, per_night: c.per_night, krw_approx: c.krw_approx, url: c.url, checked_at: c.checked_at, src: c.src,
-    alert_line: c.alert_line, price_history: c.price_history, hook_evidence: c.hook_evidence }));
+    alert_line: c.alert_line, price_history: c.price_history, hook_evidence: c.hook_evidence,
+    ...(c.partner_basis ? { official_kind: c.official_kind, partner_basis: c.partner_basis } : {}) }));
   const months = (d) => (Date.parse(d) - Date.parse(today)) / (30.44 * 864e5);
   const stats = { pool: pool.length, by_region: {}, by_price_kind: {}, in_3_12_months: pool.filter((p) => months(p.depart_date) >= 3 && months(p.depart_date) <= 12).length };
   for (const p of pool) { stats.by_region[p.region] = (stats.by_region[p.region] || 0) + 1; stats.by_price_kind[p.price_kind] = (stats.by_price_kind[p.price_kind] || 0) + 1; }
