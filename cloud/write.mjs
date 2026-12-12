@@ -193,8 +193,10 @@ function sizeGroups(P, size) {
   for (const p of P) { const f = p.c.ship_facts; if (!f?.gross_tonnage || !f?.src_file || ships.has(p.c.ship) || !krOk(p)) continue; const sd = readJson(path.join(ROOT, f.src_file), null); if (!sd?.gross_tonnage || !sd?.length_m) continue; ships.set(p.c.ship, { ...p, sd }); }
   const byT = (a, b) => b.sd.gross_tonnage - a.sd.gross_tonnage, all = [...ships.values()].sort(byT), out = [];
   const lines = new Map(); for (const q of all) lines.set(q.c.line, [...(lines.get(q.c.line) || []), q]);
-  for (const g of lines.values()) if (g.length >= size) out.push({ items: g.slice(0, size), label: "배 크기", sameLine: true });
-  if (all.length >= size && new Set(all.slice(0, size).map((q) => q.c.line)).size > 1) out.push({ items: all.slice(0, size), label: "배 크기", sameLine: false });
+  // 크기가 거의 같은 배만 모이면 비교가 안 된다 → 가장 큰 배·가운데·가장 작은 배로 고르게 뽑는다
+  const spread = (g) => (g.length <= size ? g : Array.from({ length: size }, (_, k) => g[Math.round((k * (g.length - 1)) / (size - 1))]));
+  for (const g of lines.values()) if (g.length >= size) out.push({ items: spread(g), label: "배 크기", sameLine: true });
+  if (all.length >= size && new Set(spread(all).map((q) => q.c.line)).size > 1) out.push({ items: spread(all), label: "배 크기", sameLine: false });
   return out;
 }
 const shipYear = (q) => (/프린세스/.test(q.sd.line || q.c.line || "") && q.sd.in_service_year ? q.sd.in_service_year : null); // 첫 운항 연도는 프린세스만(카니발은 빈칸)
@@ -206,7 +208,7 @@ function subjectsFor(f, P, used) {
   let subjects;
   const budget = na.find((x) => x.k === "compare_budget"), month = na.find((x) => x.k === "month_departures"), cheap = na.find((x) => x.k === "cheap_departures"), shipSize = na.find((x) => x.k === "ship_size");
   const sizeN = (f.scenes || []).filter((x) => sceneKind(x) === "size").length;
-  if (shipSize) { subjects = sizeGroups(P, Math.max(shipSize.n, sizeN)); if (!subjects.length) why.push(`같은 선사에서 배 크기(총톤수·승객, 출처 파일)가 있는 서로 다른 배 ${Math.max(shipSize.n, sizeN)}척이 수집 결과에 없음`); }
+  if (shipSize) { subjects = sizeGroups(PS, Math.max(shipSize.n, sizeN)); if (!subjects.length) why.push(`같은 선사에서 배 크기(총톤수·승객, 출처 파일)가 있는 서로 다른 배 ${Math.max(shipSize.n, sizeN)}척이 수집 결과에 없음`); }
   else if (cheap) { subjects = cheapGroups(P, Math.max(cheap.n, size)); if (!subjects.length) why.push(`같은 지역 일정 ${Math.max(cheap.n, size)}개가 없음`); }
   else if (size || budget || month) {
     const need = Math.max(size, budget?.n || 0, month?.n || 0);
@@ -858,7 +860,7 @@ function build(f, s) {
     allimi: { kind: ctx.alertKind, rows: [
       { k: "배", v: p.c.ship, v3: p.c.ship },
       { k: "언제", v: `${p.y}.${p.m}.${p.d} 출발`, v3: `${p.y}.${p.m}.${p.d} 출발` },
-      { k: "어디서", v: `${p.c.embark_port} 출발`, v3: `${p.c.embark_port} 출발` },
+      { k: "어디서", v: `${p.c.embark_port} 출발`, v3: `${p.c.embark_port.replace(/\s*\(.*\)/, "")} 출발` }, // 카드 칸에서는 괄호 설명(올랜도 등)을 뺌(칸 넘침)
       { k: "며칠", v: `[${p.n}박]${p.calls.length ? ` · 항구 ${p.calls.length}곳` : ""}`, v3: `[${p.n}박]${p.calls.length ? ` · 항구 ${p.calls.length}곳` : ""}` },
       { k: "얼마부터", v: `1인 [${usd(p.fare.amount)}]부터`, s: `${p.fare.occupancy} · ${p.taxWord}`, v3: `1인 [${usd(p.fare.amount)}]부터` },
       { k: "이런 분께", v: p.fit, who: true, v3: splitTwo(p.fit) },
@@ -931,6 +933,18 @@ const P = Object.values(recs.regions || {}).flat()
   .filter((c) => c.fare?.currency === "USD" && c.fare?.amount && c.krw_basis?.rate && c.nights > 0 && c.route?.length)
   .map((c, i) => prep(c, i + 1));
 const blk = blocked();
+// 배를 고르는 포맷(배 크기 비교)은 recs.pool 까지 본다(2026-12-12 정보수집: regions 는 지역마다 상위 3개뿐이라 비스타·베네치아가 빠짐).
+// pool 항목을 regions 모양으로 맞춘다: 요금 칸은 pool 의 값 그대로, 환율은 recs.fx, 가는 길은 같은 출발 항구의 regions 일정에서. 배 크기는 data/ship-*.json 에서 바로 붙인다
+const SHIP_FILES = Object.fromEntries(fs.readdirSync(path.join(ROOT, "data")).filter((f) => /^ship-.*\.json$/.test(f)).map((f) => [readJson(path.join(ROOT, "data", f), {}).name_ko, `data/${f}`]).filter(([k]) => k));
+const withShip = (c) => (c.ship_facts?.src_file || !SHIP_FILES[c.ship] ? c : { ...c, ship_facts: { ...(() => { const d = readJson(path.join(ROOT, SHIP_FILES[c.ship]), {}); return { gross_tonnage: d.gross_tonnage, passengers: d.passengers }; })(), src_file: SHIP_FILES[c.ship] } });
+const R0 = Object.values(recs.regions || {}).flat();
+const PS = (() => {
+  const have = new Set(R0.map((c) => `${c.ship}|${c.depart_date}`)), usd = recs.fx?.per?.USD;
+  const fromPool = (recs.pool || []).filter((c) => SHIP_FILES[c.ship] && !have.has(`${c.ship}|${c.depart_date}`) && c.currency === "USD" && c.amount && usd && c.nights > 0 && c.route?.length && c.url)
+    .map((c) => ({ ...c, fare: { amount: c.amount, currency: "USD", per: "1인", occupancy: c.occupancy, cabin: c.cabin, tax_included: c.tax_included, checked_at: c.checked_at, source: c.src, price_kind: c.price_kind },
+      krw_basis: { rate: usd, date: recs.fx.date, src: "fx-ecb" }, access: R0.find((x) => x.embark_port === c.embark_port && x.access)?.access || null, ports_count: new Set(c.route).size - 1, fits: [] }));
+  return [...R0, ...fromPool].map(withShip).filter((c) => c.fare?.currency === "USD" && c.fare?.amount && c.krw_basis?.rate && c.nights > 0 && c.route?.length).map((c, i) => prep(c, 1000 + i));
+})();
 // 꿀팁용: 요금이 없어도 되는 일정(예로 들 실제 일정)과 data/tips 사실
 const S = Object.values(recs.regions || {}).flat().filter((c) => c.ship && c.depart_date && c.nights > 0 && c.route?.length && c.url).map((c, i) => lite(c, i + 1));
 const TIPS = loadTipItems();
