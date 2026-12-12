@@ -187,13 +187,17 @@ function shipSrcId(ctx, q) {
 }
 // 배 크기 비교(2026-12-12): 수집 결과의 ship_facts(총톤수·승객, 출처 파일) 가 있는 서로 다른 배 N척
 function sizeGroups(P, size) {
-  // 같은 선사끼리만(2026-12-12 정보수집): 선사마다 승객 수 기준(최대 정원 / 2인 1실)이 달라 섞으면 '몇 명 더'가 부풀 수 있다
-  const by = new Map();
-  for (const p of P) { const f = p.c.ship_facts; if (!f?.gross_tonnage || !f?.passengers || !f?.src_file) continue; const m = by.get(p.c.line) || new Map(); if (!m.has(p.c.ship)) m.set(p.c.ship, p); by.set(p.c.line, m); }
-  return [...by.values()].map((m) => [...m.values()].sort((a, b) => b.c.ship_facts.passengers - a.c.ship_facts.passengers))
-    .filter((ships) => ships.length >= size).sort((a, b) => b.length - a.length)
-    .map((ships) => ({ items: ships.slice(0, size), label: "배 크기" }));
+  // 2026-12-12 대장: 비교는 총톤수·길이가 기본. 승객 수는 같은 선사끼리만(MSC는 최대 정원, 나머지는 2인 1실 기준이라 다름)
+  const ships = new Map();
+  const krOk = (p) => p.src?.official_kind !== "cruise_line_kr_agent" || ["url", "partner", "operator_evidence", "checked_at"].every((k) => p.src?.partner_basis?.[k]); // make 사전 검사(한국 판매사 근거)에서 멈추는 일정은 대표로 쓰지 않음
+  for (const p of P) { const f = p.c.ship_facts; if (!f?.gross_tonnage || !f?.src_file || ships.has(p.c.ship) || !krOk(p)) continue; const sd = readJson(path.join(ROOT, f.src_file), null); if (!sd?.gross_tonnage || !sd?.length_m) continue; ships.set(p.c.ship, { ...p, sd }); }
+  const byT = (a, b) => b.sd.gross_tonnage - a.sd.gross_tonnage, all = [...ships.values()].sort(byT), out = [];
+  const lines = new Map(); for (const q of all) lines.set(q.c.line, [...(lines.get(q.c.line) || []), q]);
+  for (const g of lines.values()) if (g.length >= size) out.push({ items: g.slice(0, size), label: "배 크기", sameLine: true });
+  if (all.length >= size && new Set(all.slice(0, size).map((q) => q.c.line)).size > 1) out.push({ items: all.slice(0, size), label: "배 크기", sameLine: false });
+  return out;
 }
+const shipYear = (q) => (/프린세스/.test(q.sd.line || q.c.line || "") && q.sd.in_service_year ? q.sd.in_service_year : null); // 첫 운항 연도는 프린세스만(카니발은 빈칸)
 // 포맷 하나 → 쓸 수 있는 주제 목록과 못 쓰는 까닭
 function subjectsFor(f, P, used) {
   const why = [], na = needArgs(f), size = groupSize(f);
@@ -283,10 +287,10 @@ const B = {
         say: `하루 약 ${p.perDay.text}, ${p.c.ship} ${p.n}박 요금을 박수로 나눈 값이에요.` };
     }
     if (hk === "size") {
-      const its = ctx.s.items, big = its[0], sm = its.at(-1), gap = big.c.ship_facts.passengers - sm.c.ship_facts.passengers;
-      ctx.ev.push({ kind: "비교 충격", claim: `승객 ${comma(big.c.ship_facts.passengers)}명 대 ${comma(sm.c.ship_facts.passengers)}명`, fact: its.map((q) => `${q.c.ship} 총톤수 ${comma(q.c.ship_facts.gross_tonnage)}톤 · 승객 ${comma(q.c.ship_facts.passengers)}명`).join(", "), compare: { target: `${sm.c.ship} 승객`, amount: sm.c.ship_facts.passengers, src: shipSrcId(ctx, sm) }, src: its.map((q) => shipSrcId(ctx, q)) });
-      return { ...base, alert: { ...base.alert, line: `배 ${its.length}척 크기`, sub: "승객 수 · 배 크기" }, num_title: `${big.c.ship} 승객`, num: `${comma(big.c.ship_facts.passengers)}명`, num_sub: [`배 크기 ${comma(big.c.ship_facts.gross_tonnage)}톤`],
-        say: `${comma(big.c.ship_facts.passengers)}명, ${big.c.ship}에 타는 승객 수예요.` };
+      const its = ctx.s.items, big = its[0], sm = its.at(-1);
+      ctx.ev.push({ kind: "비교 충격", claim: `배 크기 ${comma(big.sd.gross_tonnage)}톤 대 ${comma(sm.sd.gross_tonnage)}톤`, fact: its.map((q) => `${q.c.ship} 배 크기 ${comma(q.sd.gross_tonnage)}톤 · 길이 ${q.sd.length_m}m`).join(", "), compare: { target: `${sm.c.ship} 배 크기`, amount: sm.sd.gross_tonnage, src: shipSrcId(ctx, sm) }, src: its.map((q) => shipSrcId(ctx, q)) });
+      return { ...base, alert: { ...base.alert, line: `배 ${its.length}척 크기`, sub: "배 크기 · 길이" }, num_title: `${big.c.ship} 배 크기`, num: `${comma(big.sd.gross_tonnage)}톤`, num_sub: [`길이 ${big.sd.length_m}m`],
+        say: `${comma(big.sd.gross_tonnage)}톤, ${big.c.ship}의 배 크기예요.` };
     }
     if (hk === "ports") {
       if (!p.calls.length) throw new Error("들르는 항구 없음");
@@ -366,13 +370,13 @@ const B = {
   size(ctx, line) {
     const its = ctx.s.items, i = +line.match(/\d/)[0], q = its[i - 1];
     if (!q) throw new Error(`${line}: 묶음에 ${i}번째 배가 없음`);
-    const sf = q.c.ship_facts, max = Math.max(...its.map((x) => x.c.ship_facts.passengers)); // 막대는 큰 숫자(승객)와 같은 것을 잰다
-    // 크기 숫자의 출처는 일정 페이지가 아니라 배 자료 파일(sf.src_file)의 출처
-    const sid = shipSrcId(ctx, q);
-    ctx.facts.push({ id: `f-size-${q.k}`, label: `${q.c.ship} 총톤수·승객`, text: `${comma(sf.gross_tonnage)}톤 · ${comma(sf.passengers)}명`, value: sf.gross_tonnage, src: sid });
+    const sd = q.sd, max = Math.max(...its.map((x) => x.sd.gross_tonnage)), yr = shipYear(q), pax = ctx.s.sameLine && sd.passengers; // 승객 수는 같은 선사 묶음에서만
+    const sid = shipSrcId(ctx, q); // 크기 숫자의 출처는 배 자료 파일(일정 페이지 아님)
+    ctx.facts.push({ id: `f-size-${q.k}`, label: `${q.c.ship} 배 크기·길이${pax ? "·승객" : ""}${yr ? "·첫 운항" : ""}`, text: [`${comma(sd.gross_tonnage)}톤`, `${sd.length_m}m`, pax ? `${comma(sd.passengers)}명` : "", yr ? `${yr}년` : ""].filter(Boolean).join(" · "), value: sd.gross_tonnage, src: sid });
+    const second = pax ? `길이는 ${sd.length_m}미터이고, 승객 ${comma(sd.passengers)}명이 타요.` : yr ? `길이는 ${sd.length_m}미터, ${yr}년에 처음 운항했어요.` : `길이는 ${sd.length_m}미터예요.`;
     return { use: "v3", src: sid, enter: ["stamp", "rise"], broll: BROLL[i % 4],
-      say: `${i === 1 ? "가장 큰 배는" : i === its.length ? "끝으로" : "다음은"} ${q.c.ship}, 승객 ${comma(sf.passengers)}명이 타요. 배 크기는 ${comma(sf.gross_tonnage)}톤이에요.`,
-      chunks: [{ label: q.c.ship, big: `${comma(sf.passengers)}명`, max: 150, sub: [`배 크기 ${comma(sf.gross_tonnage)}톤`], bar: +(sf.passengers / max).toFixed(3) }] };
+      say: `${i === 1 ? "가장 큰 배는" : i === its.length ? "끝으로" : "다음은"} ${q.c.ship}, 배 크기 ${comma(sd.gross_tonnage)}톤이에요. ${second}`,
+      chunks: [{ label: q.c.ship, big: `${comma(sd.gross_tonnage)}톤`, max: 150, sub: [[`길이 ${sd.length_m}m`, pax ? `승객 ${comma(sd.passengers)}명` : "", yr ? `첫 운항 ${yr}` : ""].filter(Boolean).join(" · ")], bar: +(sd.gross_tonnage / max).toFixed(3) }] };
   },
   criteria(ctx) {
     const its = ctx.s.items, dup = new Set(its.map((x) => x.c.ship)).size < its.length;
@@ -840,7 +844,7 @@ function build(f, s) {
   const brType = s.question ? 6 : p.drop && hk !== "budget" && hk !== "month" ? 4 : 1;
   const body = scenes.filter((x) => x.use !== "hook").map((x) => [x.say, ...(x.chunks || []).flatMap((c) => [c.big, c.sub].flat())].join(" ")).join(" ").replace(/\[|\]|\n/g, " ");
   const promise_keys = [p.c.ship, p.c.embark_port, `${p.n}박`, comma(p.fare.amount)].filter((k) => body.includes(k));
-  const shorts = [...new Set(s.items.map((q) => q.src.short))].join("·");
+  const shortSet = [...new Set(s.items.map((q) => q.src.short))], shorts = shortSet.length > 1 ? "각 선사 공식" : shortSet[0]; // 끝 카드 한 줄이 넘치지 않게(선사 여럿이면 묶어서)
   const data = {
     schema_version: 1, id: `pck-${slug.replace(/^auto-/, "")}`, kind: "schedule", format: f.id, slug,
     auto: { written_at: new Date().toISOString(), by: "cloud/write.mjs", format_scenes: f.scenes, region: p.region, line: p.line, ...(s.question ? { question: s.question.id } : {}) },
