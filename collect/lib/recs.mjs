@@ -94,6 +94,8 @@ export function buildRecs({ sailings, repoShips = {}, info, today, fromDays = 14
     embark_port: c.embark_port, disembark_port: c.disembark_port, route: c.route, amount: c.fare.amount, currency: c.fare.currency, price_kind: c.fare.price_kind, cabin: c.fare.cabin,
     occupancy: c.fare.occupancy, tax_included: c.fare.tax_included, per_night: c.per_night, krw_approx: c.krw_approx, url: c.url, checked_at: c.checked_at, src: c.src,
     alert_line: c.alert_line, price_history: c.price_history, hook_evidence: c.hook_evidence,
+    // regions 후보와 같은 요금 칸(포함·불포함·팁 등 꼬리표)과 원화 기준(2026-12-12 제작 요청)
+    fare: c.fare, krw_basis: c.krw_basis,
     ...(c.partner_basis ? { official_kind: c.official_kind, partner_basis: c.partner_basis } : {}) }));
   const months = (d) => (Date.parse(d) - Date.parse(today)) / (30.44 * 864e5);
   const stats = { pool: pool.length, by_region: {}, by_price_kind: {}, in_3_12_months: pool.filter((p) => months(p.depart_date) >= 3 && months(p.depart_date) <= 12).length };
