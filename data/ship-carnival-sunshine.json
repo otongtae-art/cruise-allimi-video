@@ -1,0 +1,66 @@
+{
+  "schema_version": 1,
+  "id": "shp-carnival-sunshine",
+  "kind": "ship",
+  "slug": "carnival-sunshine",
+  "title": "카니발 선샤인, 숫자로 보는 배",
+  "summary": "배 크기 102,853톤, 승객 3,002명, 길이 272m",
+  "status": "확인됨",
+  "checked_at": "2026-12-12",
+  "recheck_due": "2027-03-12",
+  "scope_note": "카니발 크루즈 공식 배 소개 페이지 기준",
+  "line": "카니발 크루즈",
+  "name_ko": "카니발 선샤인",
+  "name_en": "Carnival Sunshine",
+  "gross_tonnage": 102853,
+  "passengers": 3002,
+  "length_m": 272,
+  "length_ft": 892,
+  "crew": 1040,
+  "in_service_year": null,
+  "missing": [
+    {
+      "field": "in_service_year",
+      "why": "공식 배 페이지에 없음(위키 등 비공식 출처는 쓰지 않음)"
+    }
+  ],
+  "sources": [
+    {
+      "id": "carnival-ship-carnival-sunshine",
+      "name": "카니발 크루즈 공식 — Carnival Sunshine",
+      "short": "카니발 공식",
+      "url": "https://www.carnival.com/Cruise-Ships/carnival-sunshine",
+      "checked_at": "2026-12-12",
+      "official_kind": "cruise_line",
+      "quote": "102,853 Gross Tonnage 3002 Guest Capacity 892 Length In Feet",
+      "sha256": "361f9ca09e378f67e197f600caf73151fd6d691d900a152944fb0aebd528fec9"
+    }
+  ],
+  "facts": [
+    {
+      "id": "gt",
+      "label": "배 크기",
+      "text": "102,853톤",
+      "value": 102853,
+      "unit": "GT",
+      "src": "carnival-ship-carnival-sunshine"
+    },
+    {
+      "id": "pax",
+      "label": "승객",
+      "text": "3,002명",
+      "value": 3002,
+      "unit": "명",
+      "src": "carnival-ship-carnival-sunshine"
+    },
+    {
+      "id": "len",
+      "label": "길이",
+      "text": "272m",
+      "value": 272,
+      "unit": "m",
+      "note": "공식 표기 892피트를 미터로 바꿈",
+      "src": "carnival-ship-carnival-sunshine"
+    }
+  ]
+}

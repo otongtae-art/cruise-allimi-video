@@ -1,0 +1,70 @@
+{
+  "schema_version": 1,
+  "id": "shp-diamond-princess",
+  "kind": "ship",
+  "slug": "diamond-princess",
+  "title": "다이아몬드 프린세스, 숫자로 보는 배",
+  "summary": "배 크기 115,875톤, 승객 2,706명, 길이 290m",
+  "status": "확인됨",
+  "checked_at": "2026-12-12",
+  "recheck_due": "2027-03-12",
+  "scope_note": "프린세스 크루즈 공식 배 소개 페이지 기준",
+  "line": "프린세스 크루즈",
+  "name_ko": "다이아몬드 프린세스",
+  "name_en": "Diamond Princess",
+  "gross_tonnage": 115875,
+  "passengers": 2706,
+  "length_m": 290,
+  "length_ft": 952,
+  "crew": 1100,
+  "cabins": 1337,
+  "in_service_year": 2004,
+  "inaugural_cruise": "March 13, 2004",
+  "sources": [
+    {
+      "id": "princess-ship-diamond-princess",
+      "name": "프린세스 크루즈 공식 — Diamond Princess",
+      "short": "프린세스 공식",
+      "url": "https://www.princess.com/ships-and-experience/ships/di-diamond-princess",
+      "checked_at": "2026-12-12",
+      "official_kind": "cruise_line",
+      "quote": "Tonnage: 115,875 / Guests 2,706 / Length: 952 feet",
+      "sha256": "a31f4e7506d124888c0e9ff5d6f196f904da56b3dea823b6db6b14b437b6541b"
+    }
+  ],
+  "facts": [
+    {
+      "id": "gt",
+      "label": "배 크기",
+      "text": "115,875톤",
+      "value": 115875,
+      "unit": "GT",
+      "src": "princess-ship-diamond-princess"
+    },
+    {
+      "id": "pax",
+      "label": "승객",
+      "text": "2,706명",
+      "value": 2706,
+      "unit": "명",
+      "src": "princess-ship-diamond-princess"
+    },
+    {
+      "id": "len",
+      "label": "길이",
+      "text": "290m",
+      "value": 290,
+      "unit": "m",
+      "note": "공식 표기 952피트를 미터로 바꿈",
+      "src": "princess-ship-diamond-princess"
+    },
+    {
+      "id": "year",
+      "label": "첫 운항",
+      "text": "2004년",
+      "value": 2004,
+      "unit": "년",
+      "src": "princess-ship-diamond-princess"
+    }
+  ]
+}

@@ -1,0 +1,66 @@
+{
+  "schema_version": 1,
+  "id": "shp-carnival-vista",
+  "kind": "ship",
+  "slug": "carnival-vista",
+  "title": "카니발 비스타, 숫자로 보는 배",
+  "summary": "배 크기 133,500톤, 승객 3,934명, 길이 322m",
+  "status": "확인됨",
+  "checked_at": "2026-12-12",
+  "recheck_due": "2027-03-12",
+  "scope_note": "카니발 크루즈 공식 배 소개 페이지 기준",
+  "line": "카니발 크루즈",
+  "name_ko": "카니발 비스타",
+  "name_en": "Carnival Vista",
+  "gross_tonnage": 133500,
+  "passengers": 3934,
+  "length_m": 322,
+  "length_ft": 1055,
+  "crew": 1450,
+  "in_service_year": null,
+  "missing": [
+    {
+      "field": "in_service_year",
+      "why": "공식 배 페이지에 없음(위키 등 비공식 출처는 쓰지 않음)"
+    }
+  ],
+  "sources": [
+    {
+      "id": "carnival-ship-carnival-vista",
+      "name": "카니발 크루즈 공식 — Carnival Vista",
+      "short": "카니발 공식",
+      "url": "https://www.carnival.com/Cruise-Ships/carnival-vista",
+      "checked_at": "2026-12-12",
+      "official_kind": "cruise_line",
+      "quote": "133,500 Gross Tonnage 3,934 Guest Capacity 1,055 Length In Feet",
+      "sha256": "a78a16af13e165c30dddab109cf478a8c750bce4e38bd14d404ddb40a856805c"
+    }
+  ],
+  "facts": [
+    {
+      "id": "gt",
+      "label": "배 크기",
+      "text": "133,500톤",
+      "value": 133500,
+      "unit": "GT",
+      "src": "carnival-ship-carnival-vista"
+    },
+    {
+      "id": "pax",
+      "label": "승객",
+      "text": "3,934명",
+      "value": 3934,
+      "unit": "명",
+      "src": "carnival-ship-carnival-vista"
+    },
+    {
+      "id": "len",
+      "label": "길이",
+      "text": "322m",
+      "value": 322,
+      "unit": "m",
+      "note": "공식 표기 1,055피트를 미터로 바꿈",
+      "src": "carnival-ship-carnival-vista"
+    }
+  ]
+}

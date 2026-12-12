@@ -24,7 +24,7 @@ jobs:
           sparse-checkout: |
             collect
             cloud
-            data/tips
+            data
       - uses: actions/setup-node@v5
         with: { node-version: 22 }
       - name: 헤드리스 브라우저 준비(무료, 러너 임시 폴더)
@@ -35,14 +35,17 @@ jobs:
           echo "COLLECT_PLAYWRIGHT=$RUNNER_TEMP/pw/node_modules/playwright-core" >> "$GITHUB_ENV"
       - name: 꿀팁 사실 확인
         run: node collect/tips.mjs | tee tips-out.txt
+      - name: 배 제원 다시 확인(선사 공식 배 페이지, 배 크기 비교용)
+        continue-on-error: true
+        run: node collect/ship_official.mjs | tee -a tips-out.txt
       - name: 실행 요약에 바뀐 항목 표시
         if: always()
         run: cat tips-out.txt >> "$GITHUB_STEP_SUMMARY" || true
       - name: main 에 올리기(새는 것 검사 통과할 때만)
         run: |
-          git add data/tips
+          git add data/tips data/ship-*.json
           if git diff --cached --quiet; then echo "바뀐 것 없음"; exit 0; fi
-          node cloud/leakcheck.mjs data/tips
+          node cloud/leakcheck.mjs data
           git config user.name "cruise-allimi-bot" && git config user.email "noreply@github.com"
           git commit -q -m "꿀팁 사실 확인 $(date +%F) [skip ci]"
           for i in 1 2 3; do git pull --rebase -q origin main && git push -q origin HEAD:main && break; sleep 5; done
