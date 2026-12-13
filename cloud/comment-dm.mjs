@@ -34,9 +34,15 @@ async function api(method, url, params, token) {
 }
 
 export async function run({ token = process.env.INSTAGRAM_ACCESS_TOKEN, igUserId = process.env.INSTAGRAM_USER_ID, pageId = process.env.INSTAGRAM_PAGE_ID, live = fs.existsSync(path.join(HERE, "comment-dm.on")), now = Date.now() } = {}) {
-  if (!token || !igUserId) { console.error("[dm] INSTAGRAM_ACCESS_TOKEN·INSTAGRAM_USER_ID 없음"); process.exit(1); }
+  if (!token || !igUserId) { console.log("::warning::INSTAGRAM_ACCESS_TOKEN·INSTAGRAM_USER_ID 없음 — 댓글 확인을 건너뜀"); return { todo: 0, sent: 0, blocked: true }; }
   const base = apiBase(token), fbLogin = String(token).startsWith("EAA");
-  const me = await api("GET", `${base}/${igUserId}`, { fields: "username" }, token);
+  let me;
+  try { me = await api("GET", `${base}/${igUserId}`, { fields: "username" }, token); }
+  catch (e) {
+    // 토큰이 막히거나 끝났으면 15분마다 빨간 실패 메일이 가지 않게 경고만 남기고 끝낸다(대표가 새 토큰을 넣으면 다시 돈다)
+    console.log(`::warning::인스타 토큰을 쓸 수 없어 댓글 확인을 건너뜀 — ${String(e.message).replace(/\d{10,}/g, "…")}`);
+    return { todo: 0, sent: 0, blocked: true };
+  }
   const media = (await api("GET", `${base}/${igUserId}/media`, { fields: "id,timestamp", limit: "15" }, token)).data || [];
   const recent = media.filter((m) => now - Date.parse(m.timestamp) < 37 * 24 * 3600 * 1000);
   let todo = [], seen = 0;
