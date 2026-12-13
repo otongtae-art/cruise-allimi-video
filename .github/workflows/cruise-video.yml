@@ -26,13 +26,14 @@ on:
   workflow_dispatch:
     inputs:
       step:
-        description: "find | make | publish | all (비우면 check 결과대로)"
+        description: "write | make | publish | all (비우면 check 결과대로). all = 쓰기+만들기(게시는 안 함)"
         required: false
       data_file:
         description: "한 편만 만들 때 정보 파일(예: data/pick-diamond-princess-japan-2027-07.json). 보관함은 건드리지 않음"
         required: false
 permissions:
   contents: write
+  actions: read     # B 쓰기: cruise-collect 실행의 수집 결과(artifact) 받기
 concurrency: cruise-video
 jobs:
   check:
@@ -113,8 +114,29 @@ jobs:
           mkdir -p sources && tar -xf "$A/stock/sources-graded.tar" -C sources && rm -rf "$A"
           node cloud/fetch-stock.mjs
           node kit/grade.mjs
+      # B 쓰기(2026-12-14 연결): 가장 최근 성공한 cruise-collect 실행의 수집 결과(recs-*.json, artifact)와
+      #   cruise-collect 브랜치 상태(sailings.json)로 cloud/write.mjs 가 오늘 편 정보 파일 하나를 쓴다 → CRUISE_WRITTEN.
+      #   쓰기가 보류(종료 코드 3)되면 그날은 만들지 않고 넘어간다. 정보 파일을 손으로 고른 수동 실행(data_file)에서는 쓰지 않는다.
+      - name: B 쓰기 — 최신 수집 결과로 오늘 편 정보 파일(Gemini 무료)
+        id: write
+        if: inputs.data_file == '' && (needs.check.outputs.find == '1' || inputs.step == 'write' || inputs.step == 'all')
+        env: { GH_TOKEN: "${{ github.token }}", GEMINI_API_KEY: "${{ secrets.GEMINI_API_KEY }}" }
+        run: |
+          RID=$(gh run list -R "$GITHUB_REPOSITORY" -w cruise-collect -s success -L 1 --json databaseId -q '.[0].databaseId')
+          if [ -z "$RID" ]; then echo "::warning::성공한 수집 실행이 없어 오늘은 쓰지 않아요"; exit 0; fi
+          mkdir -p "$RUNNER_TEMP/collect-out" && gh run download "$RID" -R "$GITHUB_REPOSITORY" -D "$RUNNER_TEMP/collect-out"
+          RECS=$(find "$RUNNER_TEMP/collect-out" -name 'recs-*.json' | sort | tail -1)
+          if [ -z "$RECS" ]; then echo "::warning::수집 결과(recs)가 없어 오늘은 쓰지 않아요"; exit 0; fi
+          if git ls-remote --exit-code --heads origin cruise-collect >/dev/null; then
+            git clone -q --depth 1 --branch cruise-collect "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" "$RUNNER_TEMP/collect-state"
+            export CRUISE_COLLECT_STATE="$RUNNER_TEMP/collect-state"
+          fi
+          echo "수집 실행 $RID · $(basename "$RECS")"
+          set +e; node cloud/write.mjs --recs "$RECS"; code=$?; set -e
+          if [ "$code" = "3" ]; then echo "::warning::쓰기 보류(통과한 후보 없음) — 오늘은 만들지 않아요"; exit 0; fi
+          exit $code
       - name: 재료 — 목소리 견본 풀기(러너 임시 폴더에만, 기록에 안 찍힘)
-        if: needs.check.outputs.make == '1' || inputs.step == 'make' || inputs.step == 'all'
+        if: needs.check.outputs.make == '1' || inputs.step == 'make' || inputs.step == 'all' || env.CRUISE_WRITTEN != ''
         env: { GH_TOKEN: "${{ github.token }}", VOICE_KEY: "${{ secrets.VOICE_KEY }}" }
         run: |
           gh release download assets-v1 -p 'voice-prompt.enc' -D "$RUNNER_TEMP/a"
@@ -128,12 +150,9 @@ jobs:
           key: cosy-fun3-0.5b-cpu-v1
       - name: CosyVoice 설치(캐시 없을 때만)
         run: bash cloud/setup-cosy.sh "$HOME/cosy"
-      - name: B 찾기·선별·쓰기·검사(Gemini 무료) — 설계 B_정보파일자동_설계초안.md, 코드는 A 확인 뒤
-        if: needs.check.outputs.find == '1'
-        run: echo "B 단계는 대표가 A 를 확인한 뒤 만든다"
       - name: 만들기(보관함의 planned 편)
-        if: needs.check.outputs.make == '1' || inputs.step == 'make' || inputs.step == 'all'
-        env: { COSY_DIR: "/home/runner/cosy/CosyVoice", COSY_PY: "/home/runner/cosy/venv/bin/python", CRUISE_DATA_FILE: "${{ inputs.data_file }}" }
+        if: needs.check.outputs.make == '1' || inputs.step == 'make' || inputs.step == 'all' || env.CRUISE_WRITTEN != ''
+        env: { COSY_DIR: "/home/runner/cosy/CosyVoice", COSY_PY: "/home/runner/cosy/venv/bin/python", CRUISE_DATA_FILE: "${{ inputs.data_file || env.CRUISE_WRITTEN }}" }
         run: node cloud/run.mjs make
       - name: 새는 것 검사(올리기 전 — 보관함·만든 결과·올릴 목록·보류 artifact)
         id: leak
@@ -148,7 +167,7 @@ jobs:
         with: { name: "held-${{ github.run_id }}", path: "${{ runner.temp }}/held-out", retention-days: 7, if-no-files-found: ignore }
       # 릴리스에는 최소 검사를 통과한 편만(run.mjs 의 made 목록). 한 편이 보류돼도 통과한 편은 올린다
       - name: 결과를 릴리스에 올리기(통과한 편만 — 영상·표지·카드)
-        if: ${{ !cancelled() && steps.leak.outcome == 'success' && (needs.check.outputs.make == '1' || inputs.step == 'make' || inputs.step == 'all') }}
+        if: ${{ !cancelled() && steps.leak.outcome == 'success' && (needs.check.outputs.make == '1' || inputs.step == 'make' || inputs.step == 'all' || env.CRUISE_WRITTEN != '') }}
         env: { GH_TOKEN: "${{ github.token }}" }
         run: node cloud/run.mjs release
       - name: 올리기(CRUISE_PUBLISH=1 이면 인스타 릴스 실제 게시 — 하루 1편, 아니면 기록만)
