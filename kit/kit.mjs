@@ -642,6 +642,9 @@ export function buildReel({ beats, style = "neon", endDur, endLine = "자세한 
   writeFileSync(join(out, "vo-script.json"), JSON.stringify({ ...Object.fromEntries(beats.filter((b) => b.say).map((b) => [b.id, b.sayTts || b.say])), ...extraVo }, null, 1));
   // 끝 안내 목소리를 앞당겨 읽는 만큼 마지막 장면을 늘린다(마지막 장면 목소리가 끝난 뒤 0.3초 쉬고 시작)
   if (endVoLead) { const lb = beats[beats.length - 1]; lb.dur = +Math.max(lb.dur, 0.12 + (lb.vo?.dur || 0) + 0.3 + endVoLead - 0.2).toFixed(2); }
+  // 최소 길이(2026-12-14): 목소리가 빨라 30초에 조금 못 미치면(29.9초로 두 번 보류) 마지막 장면(알리미 카드)을 그만큼 더 보여 준다
+  const MIN_TOTAL = +(process.env.CRUISE_MIN_TOTAL || 30.4);
+  { const sum = beats.reduce((a, b) => a + b.dur, 0) + endDur; if (hasVo && sum < MIN_TOTAL) { const lb = beats[beats.length - 1]; lb.dur = +(lb.dur + (MIN_TOTAL - sum)).toFixed(2); } }
   let acc = 0;
   beats.forEach((b) => { b.start = +acc.toFixed(2); acc += b.dur; });
   const total = +(acc + endDur).toFixed(2);

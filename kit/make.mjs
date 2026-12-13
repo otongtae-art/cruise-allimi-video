@@ -201,7 +201,10 @@ function numbersOf(text) {
 function numberMismatch(script, heard) {
   const want = numbersOf(script);
   // "17만 1598" 처럼 만 단위로 받아 적은 것은 한 수로 합친다
-  const h = String(heard || "").replace(/(\d+)\s*만\s*(\d{1,4})?/g, (m, a, b) => String(+a * 10000 + (+b || 0)));
+  // "891 달러"를 "890일 달러"처럼 끝자리를 한글 숫자로 받아 적은 것은 합친다(2026-12-14 b4: 맞게 읽었는데 숫자 890 으로 보류)
+  const DIGIT = { 일: 1, 이: 2, 삼: 3, 사: 4, 오: 5, 육: 6, 칠: 7, 팔: 8, 구: 9 };
+  const h0 = String(heard || "").replace(/(\d*0)\s?(일|이|삼|사|오|육|칠|팔|구)(?=\s*(달러|불|원|만|천))/g, (m, a, d) => String(+a + DIGIT[d]));
+  const h = h0.replace(/(\d+)\s*만\s*(\d{1,4})?/g, (m, a, b) => String(+a * 10000 + (+b || 0)));
   return [...(h.match(/\d[\d,.]*/g) || [])].map((m) => String(+m.replace(/,/g, "").replace(/\.$/, ""))).filter((v) => !want.has(v));
 }
 
