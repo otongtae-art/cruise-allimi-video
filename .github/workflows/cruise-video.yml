@@ -143,6 +143,7 @@ jobs:
           [ "$code" = "0" ] || exit $code
           # 쓴 편을 보관함 오늘 저녁 칸(19:50 게시)에 planned 로 넣고, 정보 파일도 보관함에 같이 둔다(저녁 게시 실행이 캡션을 쓰도록)
           W=$(grep '^CRUISE_WRITTEN=' "$GITHUB_ENV" | tail -1 | cut -d= -f2-)
+          echo "::group::쓴 정보 파일 $W(공식 일정·가격 정리, 사람 정보 없음)"; cat "$W"; echo; echo "::endgroup::"
           mkdir -p "queue/$(dirname "$W")" && cp "$W" "queue/$W"
           node -e '
             const fs=require("fs"),[f,w]=process.argv.slice(1);

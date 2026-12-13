@@ -316,7 +316,7 @@ for (const v of variants) {
   endLines.push(r.endLine);
   wraps[v.key] = r.wrap;
   // 프레임 검사(gate 9): 렌더 전 완성 합성을 1/15초마다 재서 겹침·UI 자리·넘침·크기·줄 길이·명암비·멈춤 시간을 본다
-  { const fr = auditFrames(EP, v.key); frameRes[v.key] = { pass: fr.pass, count: fr.count, leaves: fr.leaves, frames: fr.frames }; log(`[${v.key}] 프레임 검사 ${fr.pass ? "통과" : "실패 " + JSON.stringify(fr.count || fr.error)}(글자 ${fr.leaves}개 · ${fr.frames}프레임)`); if (!fr.pass) problems.push(`프레임 검사 실패(${v.key}) — out/frames-${v.key}.json`); }
+  { const fr = auditFrames(EP, v.key); frameRes[v.key] = { pass: fr.pass, count: fr.count, leaves: fr.leaves, frames: fr.frames }; log(`[${v.key}] 프레임 검사 ${fr.pass ? "통과" : "실패 " + JSON.stringify(fr.count || fr.error)}(글자 ${fr.leaves}개 · ${fr.frames}프레임)`); if (!fr.pass) { problems.push(`프레임 검사 실패(${v.key}) — out/frames-${v.key}.json`); for (const x of (fr.issues || []).slice(0, 8)) log(`  [${x.rule}] ${x.t}s ${x.text}${x.other ? " ↔ " + x.other : ""} — ${x.msg}`); } }
   if (!r.wrap.pass) holdWrap(r.wrap, v.key);
   let checkJson = null;
   try {
