@@ -20,9 +20,10 @@
 name: cruise-video
 on:
   # 예약은 cloud/run.mjs(2026-12-09 작성)로 연습 모드 한 편 시험이 끝난 뒤에 켠다(2026-12-07). 지금은 수동 실행만.
-  # schedule:
-  #   - cron: "17,47 22,23,0,1,10,11 * * *"   # 한국 07~10시 · 19~20시대에 30분마다
-  #   - cron: "47 3,6,13 * * *"
+  # 2026-12-14 대표 지시("전부 자동화")로 켬: 아침 07~10시대 = 쓰기·만들기(오늘 편이 없을 때만), 저녁 19~20시대 = 게시(autopublish.on 있을 때만)
+  schedule:
+    - cron: "17,47 22,23,0,1,10,11 * * *"   # 한국 07~10시 · 19~20시대에 30분마다(점검은 1분, 할 일 있을 때만 무거운 작업)
+    - cron: "47 3,6,13 * * *"
   workflow_dispatch:
     inputs:
       step:
@@ -133,8 +134,21 @@ jobs:
           fi
           echo "수집 실행 $RID · $(basename "$RECS")"
           set +e; node cloud/write.mjs --recs "$RECS"; code=$?; set -e
-          if [ "$code" = "3" ]; then echo "::warning::쓰기 보류(통과한 후보 없음) — 오늘은 만들지 않아요"; exit 0; fi
-          exit $code
+          TODAY=$(TZ=Asia/Seoul date +%F)
+          if [ "$code" = "3" ]; then
+            echo "::warning::쓰기 보류(통과한 후보 없음) — 오늘은 만들지 않아요"
+            [ -f "queue/$TODAY.json" ] || echo "[]" > "queue/$TODAY.json"
+            echo "CRUISE_WRITTEN=" >> "$GITHUB_ENV"; exit 0
+          fi
+          [ "$code" = "0" ] || exit $code
+          # 쓴 편을 보관함 오늘 저녁 칸(19:50 게시)에 planned 로 넣고, 정보 파일도 보관함에 같이 둔다(저녁 게시 실행이 캡션을 쓰도록)
+          W=$(grep '^CRUISE_WRITTEN=' "$GITHUB_ENV" | tail -1 | cut -d= -f2-)
+          mkdir -p "queue/$(dirname "$W")" && cp "$W" "queue/$W"
+          node -e '
+            const fs=require("fs"),[f,w]=process.argv.slice(1);
+            const d=fs.existsSync(f)?JSON.parse(fs.readFileSync(f,"utf8")):[];
+            if(!d.some(e=>e.data_file===w)) d.push({slot:"evening",time:"19:50",data_file:w,status:"planned"});
+            fs.writeFileSync(f,JSON.stringify(d,null,2)+"\n");' "queue/$TODAY.json" "$W"
       - name: 재료 — 목소리 견본 풀기(러너 임시 폴더에만, 기록에 안 찍힘)
         if: needs.check.outputs.make == '1' || inputs.step == 'make' || inputs.step == 'all' || env.CRUISE_WRITTEN != ''
         env: { GH_TOKEN: "${{ github.token }}", VOICE_KEY: "${{ secrets.VOICE_KEY }}" }
@@ -152,7 +166,7 @@ jobs:
         run: bash cloud/setup-cosy.sh "$HOME/cosy"
       - name: 만들기(보관함의 planned 편)
         if: needs.check.outputs.make == '1' || inputs.step == 'make' || inputs.step == 'all' || env.CRUISE_WRITTEN != ''
-        env: { COSY_DIR: "/home/runner/cosy/CosyVoice", COSY_PY: "/home/runner/cosy/venv/bin/python", CRUISE_DATA_FILE: "${{ inputs.data_file || env.CRUISE_WRITTEN }}" }
+        env: { COSY_DIR: "/home/runner/cosy/CosyVoice", COSY_PY: "/home/runner/cosy/venv/bin/python", CRUISE_DATA_FILE: "${{ inputs.data_file }}" }
         run: node cloud/run.mjs make
       - name: 새는 것 검사(올리기 전 — 보관함·만든 결과·올릴 목록·보류 artifact)
         id: leak

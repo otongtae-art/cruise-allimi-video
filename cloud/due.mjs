@@ -21,9 +21,12 @@ export const readDay = (date) => { try { return JSON.parse(fs.readFileSync(path.
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const now = seoulNow(), today = readDay(now.date) ?? [], tomorrow = readDay(addDays(now.date, 1)) ?? [];
-  const find = Array.from({ length: 7 }, (_, i) => addDays(now.date, i)).some((d) => !readDay(d));
+  // 2026-12-14: 하루 한 편 자동 — 오늘 보관함이 아직 없고 아침 수집(06:20) 뒤면 쓰기·만들기. 쓰기가 보류되면 오늘 파일을 [] 로 남겨 다시 돌지 않는다
+  const find = !readDay(now.date) && now.time >= "07:00";
   const make = [...today, ...tomorrow].some((e) => e.status === "planned");
-  const publish = today.some((e) => e.status === "made" && e.time <= now.time && now.time <= (DEADLINE[e.slot] ?? "23:59"));
+  // 실제 게시는 cloud/autopublish.on 이 있을 때만(대표가 첫 영상을 보고 켬). 없으면 만든 편은 made 로 남는다
+  const autopublish = fs.existsSync(path.join(path.dirname(fileURLToPath(import.meta.url)), "autopublish.on"));
+  const publish = autopublish && today.some((e) => e.status === "made" && e.time <= now.time && now.time <= (DEADLINE[e.slot] ?? "23:59"));
   const empty = now.time >= "23:00" && !today.some((e) => e.status === "made" || e.status === "posted");
   const out = { find: +find, make: +make, publish: +publish, empty: +empty };
   console.log(`${now.date} ${now.time} 점검: ${JSON.stringify(out)}`);

@@ -117,6 +117,7 @@ function make() {
       if (!day) continue;
       for (const e of day.filter((x) => x.status === "planned")) {
         try {
+          if (!fs.existsSync(path.join(ROOT, e.data_file)) && fs.existsSync(path.join(QUEUE, e.data_file))) { fs.mkdirSync(path.dirname(path.join(ROOT, e.data_file)), { recursive: true }); fs.copyFileSync(path.join(QUEUE, e.data_file), path.join(ROOT, e.data_file)); }
           const r = makeOne(e.data_file);
           Object.assign(e, { status: "made", made_at: new Date().toISOString(), release: tagOf(date, e.slot, r.ep), episode: r.ep, verifier: r.verdict });
           made.push({ ...r, date, slot: e.slot });
@@ -206,7 +207,8 @@ async function publish() {
       Object.assign(e, { status: "held", note: `검사기 판정 ${e.verifier} — 게시 안 함` });
       continue;
     }
-    const data = readJson(path.join(ROOT, e.data_file), null);
+    // 자동 쓰기 편의 정보 파일은 보관함(queue/data/)에 함께 둔다(2026-12-14). 저장소에 있으면 그쪽이 먼저
+    const data = readJson(path.join(ROOT, e.data_file), null) ?? readJson(path.join(QUEUE, e.data_file), null);
     const { caption, problems } = data ? buildCaption(data) : { problems: ["정보 파일을 읽을 수 없음"] };
     if (problems.length) {
       failed++;
