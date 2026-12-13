@@ -101,3 +101,10 @@ test("컨테이너 ERROR 면 실패로 끝난다(오류 메시지에 토큰 없�
   await assert.rejects(publishReel({ fetchFn: f, token: "IGAAsecret", igUserId: "1", videoUrl: "u", caption: "c", sleepFn: async () => {} }),
     (e) => /ERROR/.test(e.message) && !e.message.includes("IGAAsecret"));
 });
+
+test("댓글 DM 을 끈 편(card.dm: false)은 '정리본' 안내를 캡션에 넣지 않는다", () => {
+  const d = base(); d.card = { ...(d.card || {}), dm: false };
+  const { caption, problems } = buildCaption(d);
+  assert.deepEqual(problems, []);
+  assert.ok(!caption.includes("정리본"));
+});

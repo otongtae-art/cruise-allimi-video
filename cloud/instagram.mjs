@@ -47,7 +47,8 @@ export function buildCaption(data) {
 
   const lines = [];
   if (data.affiliate?.url) lines.push(AFFILIATE_LINE);
-  lines.push(first, "", body, "", COMMENT_CTA, "", hashtags.join(" "));
+  // '정리본' 댓글 안내는 댓글 DM 이 켜진 편(card.dm !== false)에만 — DM 이 안 가는데 댓글을 부르면 답을 못 받는다(2026-12-14)
+  lines.push(first, "", body, "", ...(data.card?.dm === false ? [] : [COMMENT_CTA, ""]), hashtags.join(" "));
   const caption = lines.join("\n");
 
   problems.push(...checkCaption(caption, data));

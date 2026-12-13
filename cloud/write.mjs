@@ -783,7 +783,7 @@ function buildTip(f, s) {
     video: { template: "schedule", badge: "꿀팁 알림", design: "v4", layout: layoutFor(f.id), font: "blackhan", body_font: "pretendard", speed: SPEED_OF(f), stock: { clip: "deck-horizon.mp4" }, headline: ["", titleKey],
       end_line: "이런 꿀팁 받으려면 구독, 정리본은 설명란", end_say: "정리본은 설명란에 있어요.", hook_evidence: ctx.ev, scenes },
     // 표지 3줄(대장 12-12): ① 선사+주제 ② 날짜·출발 항구·박수(일정이 없으면 박수 기준·확인일) ③ 핵심 숫자
-    card: { dm: true, cover_kicker: `꿀팁 알림 · ${s.line_ko || "선사 비교"}`, cover_title: titleKey, cover_sub: `${shorts} 기준 · ${dot(checked)}`,
+    card: { dm: DM_ON, cover_kicker: `꿀팁 알림 · ${s.line_ko || "선사 비교"}`, cover_title: titleKey, cover_sub: `${shorts} 기준 · ${dot(checked)}`,
       cover_lines: [s.groups ? `${s.groups[0].rows.map((r) => r.line_ko).join("·")} ${s.groups.map((g) => g.label).join("·")} 비교` : titleKey.replace(/\[|\]/g, ""), p ? `${p.y}.${p.m}.${p.d} ${p.c.embark_port} 출발 ${p.n}박` : `${s.nights || 7}박 기준 · ${dot(checked)} 확인`, /만 원/.test(scenes[0].num) ? `1인 ${scenes[0].num}` : `${scenes[0].num_badge || ""} ${scenes[0].num}`.trim()],
       last_line: "이런 꿀팁 받으려면 팔로우, 정리본은 댓글에 '정리본'", last_say: "정리본은 댓글에 '정리본'이라고 남겨 주세요." },
     posts: {
@@ -875,7 +875,7 @@ function build(f, s) {
       hook_evidence: ctx.ev, scenes,
     },
     // 표지 3줄(대장 12-12): ① 배 이름 ② 날짜·출발 항구·박수 ③ 핵심 숫자(가격이 내렸으면 ▼인하폭, 아니면 1인 US$부터)
-    card: { dm: true, cover_lines: [p.c.ship, `${p.y}.${p.m}.${p.d} ${p.c.embark_port} 출발 ${p.n}박`, hk === "wow" ? `1박 ${p.perDay.text}` : p.drop && (hk === "drop" || hk === "best") ? `1인 ▼약 ${p.dropKrw.text} 내림` : `1인 ${usd(p.fare.amount)}부터`], cover_kicker: `${ctx.alertKind} · ${p.y}년 ${p.m}월`, cover_title: multi || s.question ? titleKey : `${p.c.embark_port} 출발 [${p.n}박]`, cover_sub: `${p.c.ship} · 1인 ${usd(p.fare.amount)}부터(${p.fare.occupancy}, ${p.taxWord})`,
+    card: { dm: DM_ON, cover_lines: [p.c.ship, `${p.y}.${p.m}.${p.d} ${p.c.embark_port} 출발 ${p.n}박`, hk === "wow" ? `1박 ${p.perDay.text}` : p.drop && (hk === "drop" || hk === "best") ? `1인 ▼약 ${p.dropKrw.text} 내림` : `1인 ${usd(p.fare.amount)}부터`], cover_kicker: `${ctx.alertKind} · ${p.y}년 ${p.m}월`, cover_title: multi || s.question ? titleKey : `${p.c.embark_port} 출발 [${p.n}박]`, cover_sub: `${p.c.ship} · 1인 ${usd(p.fare.amount)}부터(${p.fare.occupancy}, ${p.taxWord})`,
       last_line: "이런 알림 받으려면 팔로우, 정리본은 댓글에 '정리본'", last_say: "정리본은 댓글에 '정리본'이라고 남겨 주세요." },
     posts: {
       youtube_title: `${multi || s.question ? titleKey : `${titleKey} ${p.c.ship}`}, 1인 ${usd(p.fare.amount)}부터 #크루즈`,
@@ -954,6 +954,8 @@ const TIPS = loadTipItems();
 const tipRecent = ledger.filter((e) => e.kind === "tip" && e.date >= addDays(TODAY, -6)).length;
 log(`수집 결과 ${path.basename(recsFile)} · 후보 ${P.length}개 · 이미 다룬 일정 ${used.size}개 · 꿀팁 사실 ${TIPS.length}개 · 3일 연속 막기 ${JSON.stringify(blk)}`);
 
+// 댓글 DM(cloud/comment-dm.on)이 켜졌을 때만 '정리본' 편으로 쓴다. 꺼져 있으면 끝 안내·캡션이 프로필 링크를 가리킨다(2026-12-14)
+const DM_ON = fs.existsSync(path.join(ROOT, "cloud", "comment-dm.on"));
 const only = arg("--format");
 const avoid = String(arg("--avoid", "") || "").split(",").filter(Boolean);
 const formats = loadFormats().filter((f) => ["주력", "시험중"].includes(f.status));
