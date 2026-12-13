@@ -1,0 +1,10 @@
+[
+  {
+    "slot": "evening",
+    "time": "19:50",
+    "data_file": "data/auto-month-top3-2027-06-09.json",
+    "format": "month-top3",
+    "status": "held",
+    "note": "만들기 실패: 최소 검사 보류(episodes/run-auto-month-top3-2027-06-09/out/gate.json)"
+  }
+]

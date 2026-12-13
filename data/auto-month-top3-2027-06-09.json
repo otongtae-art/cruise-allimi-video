@@ -1,0 +1,612 @@
+{
+  "schema_version": 1,
+  "id": "pck-month-top3-2027-06-09",
+  "kind": "schedule",
+  "format": "month-top3",
+  "slug": "auto-month-top3-2027-06-09",
+  "auto": {
+    "written_at": "2026-12-13T17:26:27.054Z",
+    "by": "cloud/write.mjs",
+    "format_scenes": [
+      "훅: 이번 달 1박 최저 N만 원",
+      "3위",
+      "2위",
+      "1위",
+      "알리미 카드"
+    ],
+    "region": "지중해",
+    "line": "카니발 크루즈",
+    "gemini": {
+      "changed": 0
+    },
+    "pick": {
+      "why": "새 포맷 3편 채우기",
+      "side": "시험중",
+      "draw": 0.874
+    }
+  },
+  "title": "6월 출발 크루즈 TOP3, 카니발 선샤인, 카니발 미러클",
+  "summary": "카니발 선샤인 2027.6.9 바르셀로나 출발 10박 1인 US$891부터(세금 별도) / 카니발 미러클 2027.6.7 도버(런던) 출발 12박 1인 US$1,156부터(세금 별도) / 카니발 미러클 2027.6.28 도버(런던) 출발 12박 1인 US$1,204부터(세금 별도)",
+  "status": "확인됨",
+  "checked_at": "2026-12-13",
+  "recheck_due": "2026-12-21",
+  "scope_note": "카니발 크루즈 기준",
+  "korea_departure": false,
+  "sources": [
+    {
+      "id": "carnival-18",
+      "name": "카니발 크루즈 — 카니발 선샤인 2027-06-09",
+      "short": "카니발 크루즈",
+      "url": "https://www.carnival.com/itinerary/10-day-mediterranean-cruise/barcelona/sunshine/10-days/me7?itinportcode=BCN&military=N&senior=N&pastGuest=N&evsel=&hideSailingEvents=true&locality=1&currency=USD&sailDate=06092027&numGuests=2",
+      "checked_at": "2026-12-13",
+      "official_kind": "cruise_line",
+      "quote": "interior from $891 · average per person, 2 person room · taxes, fees, port expenses additional"
+    },
+    {
+      "id": "carnival-19",
+      "name": "카니발 크루즈 — 카니발 미러클 2027-06-07",
+      "short": "카니발 크루즈",
+      "url": "https://www.carnival.com/itinerary/12-day-scandinavia-and-baltic-cruise/london/miracle/12-days/erh?itinportcode=LON&military=N&senior=N&pastGuest=N&evsel=&hideSailingEvents=true&locality=1&currency=USD&sailDate=06072027&numGuests=2",
+      "checked_at": "2026-12-13",
+      "official_kind": "cruise_line",
+      "quote": "interior from $1,156 · average per person, 2 person room · taxes, fees, port expenses additional"
+    },
+    {
+      "id": "carnival-21",
+      "name": "카니발 크루즈 — 카니발 미러클 2027-06-28",
+      "short": "카니발 크루즈",
+      "url": "https://www.carnival.com/itinerary/12-day-scandinavia-and-baltic-cruise/london/miracle/12-days/erk?itinportcode=LON&military=N&senior=N&pastGuest=N&evsel=&hideSailingEvents=true&locality=1&currency=USD&sailDate=06282027&numGuests=2",
+      "checked_at": "2026-12-13",
+      "official_kind": "cruise_line",
+      "quote": "interior from $1,204 · average per person, 2 person room · taxes, fees, port expenses additional"
+    },
+    {
+      "id": "fx-ecb",
+      "name": "유럽중앙은행(ECB) 기준환율 — 원화·달러 교차 계산",
+      "short": "유럽중앙은행 기준환율",
+      "url": "https://www.ecb.europa.eu/stats/policy_and_exchange_rates/euro_reference_exchange_rates/html/index.en.html",
+      "checked_at": "2026-12-11",
+      "official_kind": "government",
+      "quote": "1달러 1,325.5원(2026-12-11, EUR 기준 교차)"
+    },
+    {
+      "id": "ship-carnival-ship-carnival-sunshine",
+      "name": "카니발 크루즈 공식 — Carnival Sunshine",
+      "short": "카니발 공식",
+      "url": "https://www.carnival.com/Cruise-Ships/carnival-sunshine",
+      "checked_at": "2026-12-12",
+      "official_kind": "cruise_line",
+      "quote": "102,853 Gross Tonnage 3002 Guest Capacity 892 Length In Feet",
+      "sha256": "361f9ca09e378f67e197f600caf73151fd6d691d900a152944fb0aebd528fec9"
+    }
+  ],
+  "line": "카니발 크루즈",
+  "ship": "카니발 선샤인",
+  "depart_date": "2027-06-09",
+  "nights": 10,
+  "embark_port": "바르셀로나",
+  "disembark_port": "바르셀로나",
+  "sailings": [
+    {
+      "line": "카니발 크루즈",
+      "ship": "카니발 선샤인",
+      "depart_date": "2027-06-09",
+      "nights": 10,
+      "embark_port": "바르셀로나",
+      "disembark_port": "바르셀로나",
+      "route": [
+        "바르셀로나",
+        "라굴레트(튀니스)",
+        "몰타",
+        "나폴리",
+        "로마(치비타베키아)",
+        "리보르노(피렌체·피사)",
+        "마르세유",
+        "바르셀로나"
+      ],
+      "src": "carnival-18"
+    },
+    {
+      "line": "카니발 크루즈",
+      "ship": "카니발 미러클",
+      "depart_date": "2027-06-07",
+      "nights": 12,
+      "embark_port": "도버(런던)",
+      "disembark_port": "도버(런던)",
+      "route": [
+        "도버(런던)",
+        "코펜하겐",
+        "바르네뮌데(베를린)",
+        "헬싱키",
+        "탈린",
+        "뉘네스함(스톡홀름)",
+        "예테보리",
+        "제브뤼허(브뤼셀)",
+        "도버(런던)"
+      ],
+      "src": "carnival-19"
+    },
+    {
+      "line": "카니발 크루즈",
+      "ship": "카니발 미러클",
+      "depart_date": "2027-06-28",
+      "nights": 12,
+      "embark_port": "도버(런던)",
+      "disembark_port": "도버(런던)",
+      "route": [
+        "도버(런던)",
+        "암스테르담",
+        "코펜하겐",
+        "바르네뮌데(베를린)",
+        "탈린",
+        "헬싱키",
+        "뉘네스함(스톡홀름)",
+        "제브뤼허(브뤼셀)",
+        "도버(런던)"
+      ],
+      "src": "carnival-21"
+    }
+  ],
+  "fares": [
+    {
+      "amount": 891,
+      "currency": "USD",
+      "per": "1인",
+      "occupancy": "2인 1실",
+      "cabin": "인테리어(창 없는 방)",
+      "tax_included": false,
+      "tip_included": false,
+      "checked_at": "2026-12-13",
+      "source": "carnival-18",
+      "price_kind": "from",
+      "per_basis": "2인 1실 두 사람 요금의 1인 평균",
+      "valid_for": "2027-06-09",
+      "basis": "interior from $891 · average per person, 2 person room · taxes, fees, port expenses additional",
+      "krw_approx": {
+        "amount": 1180000,
+        "rate": 1325.5,
+        "rate_date": "2026-12-11",
+        "src": "fx-ecb"
+      }
+    },
+    {
+      "amount": 1156,
+      "currency": "USD",
+      "per": "1인",
+      "occupancy": "2인 1실",
+      "cabin": "인테리어(창 없는 방)",
+      "tax_included": false,
+      "tip_included": false,
+      "checked_at": "2026-12-13",
+      "source": "carnival-19",
+      "price_kind": "from",
+      "per_basis": "2인 1실 두 사람 요금의 1인 평균",
+      "valid_for": "2027-06-07",
+      "basis": "interior from $1,156 · average per person, 2 person room · taxes, fees, port expenses additional",
+      "krw_approx": {
+        "amount": 1530000,
+        "rate": 1325.5,
+        "rate_date": "2026-12-11",
+        "src": "fx-ecb"
+      }
+    },
+    {
+      "amount": 1204,
+      "currency": "USD",
+      "per": "1인",
+      "occupancy": "2인 1실",
+      "cabin": "인테리어(창 없는 방)",
+      "tax_included": false,
+      "tip_included": false,
+      "checked_at": "2026-12-13",
+      "source": "carnival-21",
+      "price_kind": "from",
+      "per_basis": "2인 1실 두 사람 요금의 1인 평균",
+      "valid_for": "2027-06-28",
+      "basis": "interior from $1,204 · average per person, 2 person room · taxes, fees, port expenses additional",
+      "krw_approx": {
+        "amount": 1600000,
+        "rate": 1325.5,
+        "rate_date": "2026-12-11",
+        "src": "fx-ecb"
+      }
+    }
+  ],
+  "facts": [
+    {
+      "id": "f-pd-21",
+      "label": "카니발 미러클 2027-06-28 1박 값(1인 요금 ÷ 12박 × 1달러 1325.5원)",
+      "text": "1박 약 13만 원",
+      "value": 130000,
+      "src": "carnival-21"
+    },
+    {
+      "id": "f-pd-19",
+      "label": "카니발 미러클 2027-06-07 1박 값(1인 요금 ÷ 12박 × 1달러 1325.5원)",
+      "text": "1박 약 13만 원",
+      "value": 130000,
+      "src": "carnival-19"
+    },
+    {
+      "id": "f-pd-18",
+      "label": "카니발 선샤인 2027-06-09 1박 값(1인 요금 ÷ 10박 × 1달러 1325.5원)",
+      "text": "1박 약 12만 원",
+      "value": 120000,
+      "src": "carnival-18"
+    },
+    {
+      "id": "f-ship-18",
+      "label": "배",
+      "text": "카니발 선샤인",
+      "src": "carnival-18"
+    },
+    {
+      "id": "f-date-18",
+      "label": "출발",
+      "text": "2027.6.9 바르셀로나",
+      "src": "carnival-18"
+    },
+    {
+      "id": "f-fare-18",
+      "label": "인테리어(창 없는 방) 2인 1실 1인",
+      "text": "US$891부터 · 세금 별도 · 10박",
+      "value": 891,
+      "src": "carnival-18"
+    },
+    {
+      "id": "f-ship-19",
+      "label": "배",
+      "text": "카니발 미러클",
+      "src": "carnival-19"
+    },
+    {
+      "id": "f-date-19",
+      "label": "출발",
+      "text": "2027.6.7 도버(런던)",
+      "src": "carnival-19"
+    },
+    {
+      "id": "f-fare-19",
+      "label": "인테리어(창 없는 방) 2인 1실 1인",
+      "text": "US$1,156부터 · 세금 별도 · 12박",
+      "value": 1156,
+      "src": "carnival-19"
+    },
+    {
+      "id": "f-ship-21",
+      "label": "배",
+      "text": "카니발 미러클",
+      "src": "carnival-21"
+    },
+    {
+      "id": "f-date-21",
+      "label": "출발",
+      "text": "2027.6.28 도버(런던)",
+      "src": "carnival-21"
+    },
+    {
+      "id": "f-fare-21",
+      "label": "인테리어(창 없는 방) 2인 1실 1인",
+      "text": "US$1,204부터 · 세금 별도 · 12박",
+      "value": 1204,
+      "src": "carnival-21"
+    },
+    {
+      "id": "f-krw",
+      "label": "원화로(1달러 1,325.5원, 2026-12-11)",
+      "text": "카니발 선샤인 총 약 118만 원",
+      "value": 118,
+      "src": "fx-ecb"
+    },
+    {
+      "id": "f-ports",
+      "label": "들르는 항구",
+      "text": "6곳(라굴레트(튀니스), 몰타, 나폴리, 로마(치비타베키아), 리보르노(피렌체·피사), 마르세유)",
+      "value": 6,
+      "src": "carnival-18"
+    },
+    {
+      "id": "f-guests",
+      "label": "카니발 선샤인 승객",
+      "text": "3,002명",
+      "value": 3002,
+      "src": "ship-carnival-ship-carnival-sunshine"
+    }
+  ],
+  "allimi": {
+    "kind": "비교 알림",
+    "rows": [
+      {
+        "k": "배",
+        "v": "카니발 선샤인",
+        "v3": "카니발 선샤인"
+      },
+      {
+        "k": "언제",
+        "v": "2027.6.9 출발",
+        "v3": "2027.6.9 출발"
+      },
+      {
+        "k": "어디서",
+        "v": "바르셀로나 출발",
+        "v3": "바르셀로나 출발"
+      },
+      {
+        "k": "며칠",
+        "v": "[10박] · 항구 6곳",
+        "v3": "[10박] · 항구 6곳"
+      },
+      {
+        "k": "얼마부터",
+        "v": "1인 [US$891]부터",
+        "s": "2인 1실 · 세금 별도",
+        "v3": "1인 [US$891]부터"
+      },
+      {
+        "k": "이런 분께",
+        "v": "바르셀로나까지 직항으로 가고 싶은 분",
+        "who": true,
+        "v3": [
+          "바르셀로나까지",
+          "직항으로 가고 싶은 분"
+        ]
+      }
+    ],
+    "foot": [
+      "카니발 크루즈",
+      "2026.12.13 확인"
+    ]
+  },
+  "video": {
+    "template": "schedule",
+    "badge": "비교 알림",
+    "design": "v4",
+    "layout": "a",
+    "font": "blackhan",
+    "body_font": "pretendard",
+    "speed": 1.08,
+    "stock": {
+      "clip": "deck-horizon.mp4"
+    },
+    "headline": [
+      "",
+      "6월 출발 크루즈 TOP3"
+    ],
+    "end_line": "이런 알림 받으려면 구독, 정리본은 설명란",
+    "end_say": "정리본은 설명란에 있어요.",
+    "hook_evidence": [
+      {
+        "kind": "숫자 충격",
+        "claim": "하루로 치면 약 12만 원",
+        "calc": {
+          "usd": 891,
+          "rate": 1325.5,
+          "divide_by": 10,
+          "claim_krw": 120000
+        },
+        "src": [
+          "carnival-18",
+          "fx-ecb"
+        ],
+        "note": "US$891 × 1325.5원 ÷ 10박"
+      }
+    ],
+    "scenes": [
+      {
+        "use": "hook",
+        "alert": {
+          "kind": "비교 알림",
+          "line": "6월 출발 TOP3",
+          "sub": "1박 값 낮은 순"
+        },
+        "clip": "deck-horizon.mp4",
+        "dur": 3.4,
+        "num_title": "6월 출발 크루즈 TOP3",
+        "num": "12만 원",
+        "num_badge": "1박 최저",
+        "num_sub": [
+          "카니발 선샤인 1인 US$891 ÷ 10박",
+          "1달러 1,325.5원 · 2026.12.11 기준"
+        ],
+        "say": "1박 최저 약 12만 원, 6월에 떠나는 크루즈 TOP3예요."
+      },
+      {
+        "use": "v3",
+        "src": "carnival-21",
+        "enter": [
+          "stamp",
+          "rise"
+        ],
+        "broll": [
+          "deck-view-sea.mp4",
+          "sea-travel-ship.mp4"
+        ],
+        "say": "3위는 카니발 미러클, 6월 28일에 떠나요. 12박에 한 명 1,204달러부터예요.",
+        "chunks": [
+          {
+            "label": "3위",
+            "big": "카니발\n미러클",
+            "max": 120,
+            "sub": "6.28 도버(런던) 출발 · 12박"
+          },
+          {
+            "big": "1박 약 13만 원",
+            "mark": true,
+            "max": 96,
+            "sub": [
+              "1인 US$1,204부터 · 세금 별도"
+            ]
+          }
+        ]
+      },
+      {
+        "use": "v3",
+        "src": "carnival-19",
+        "enter": [
+          "stamp",
+          "rise"
+        ],
+        "broll": [
+          "sunset-sea.mp4",
+          "wake-blue.mp4"
+        ],
+        "say": "2위는 카니발 미러클, 6월 7일에 떠나요. 12박에 한 명 1,156달러부터예요.",
+        "chunks": [
+          {
+            "label": "2위",
+            "big": "카니발\n미러클",
+            "max": 120,
+            "sub": "6.7 도버(런던) 출발 · 12박"
+          },
+          {
+            "big": "1박 약 13만 원",
+            "mark": true,
+            "max": 96,
+            "sub": [
+              "1인 US$1,156부터 · 세금 별도"
+            ]
+          }
+        ]
+      },
+      {
+        "use": "v3",
+        "src": "carnival-18",
+        "enter": [
+          "stamp",
+          "rise"
+        ],
+        "broll": [
+          "deck-aerial-wake.mp4",
+          "ship-night-calm.mp4"
+        ],
+        "say": "1위는 카니발 선샤인, 6월 9일에 떠나요. 10박에 한 명 891달러부터예요.",
+        "chunks": [
+          {
+            "label": "1위",
+            "big": "카니발\n선샤인",
+            "max": 120,
+            "sub": "6.9 바르셀로나 출발 · 10박"
+          },
+          {
+            "big": "1박 약 12만 원",
+            "mark": true,
+            "max": 96,
+            "sub": [
+              "1인 US$891부터 · 세금 별도"
+            ]
+          }
+        ]
+      },
+      {
+        "use": "allimi",
+        "src": "carnival-18",
+        "broll": [
+          "deck-view-sea.mp4",
+          "sunset-sea.mp4"
+        ],
+        "dur": 4.2,
+        "say": "바르셀로나까지 직항으로 가고 싶은 분께 맞아요."
+      }
+    ]
+  },
+  "card": {
+    "dm": true,
+    "cover_lines": [
+      "카니발 선샤인",
+      "2027.6.9 바르셀로나 출발 10박",
+      "1인 US$891부터"
+    ],
+    "cover_kicker": "비교 알림 · 2027년 6월",
+    "cover_title": "6월 출발 크루즈 TOP3",
+    "cover_sub": "카니발 선샤인 · 1인 US$891부터(2인 1실, 세금 별도)",
+    "last_line": "이런 알림 받으려면 팔로우, 정리본은 댓글에 '정리본'",
+    "last_say": "정리본은 댓글에 '정리본'이라고 남겨 주세요."
+  },
+  "posts": {
+    "youtube_title": "6월 출발 크루즈 TOP3, 1인 US$891부터 #크루즈",
+    "youtube_description": "비교 알림 · 카니발 크루즈 기준(확인 2026.12.13).\n카니발 선샤인 2027년 6월 9일 바르셀로나 출발 10박, 인테리어(창 없는 방) 2인 1실 1인 US$891부터(세금 별도)\n카니발 미러클 2027년 6월 7일 도버(런던) 출발 12박, 인테리어(창 없는 방) 2인 1실 1인 US$1,156부터(세금 별도)\n카니발 미러클 2027년 6월 28일 도버(런던) 출발 12박, 인테리어(창 없는 방) 2인 1실 1인 US$1,204부터(세금 별도)\n원화는 1달러 1,325.5원(유럽중앙은행 기준환율 2026-12-11) 기준.\n출처: www.carnival.com, www.ecb.europa.eu",
+    "instagram_first_line": "6월 출발 크루즈 TOP3, 카니발 선샤인 2027년 6월 9일 바르셀로나 출발 10박",
+    "instagram_caption": "카니발 선샤인 6월 9일 바르셀로나 출발 10박, 1인 US$891부터(세금 별도). 카니발 미러클 6월 7일 도버(런던) 출발 12박, 1인 US$1,156부터(세금 별도). 카니발 미러클 6월 28일 도버(런던) 출발 12박, 1인 US$1,204부터(세금 별도). 카니발 크루즈 기준(확인 2026.12.13).",
+    "instagram_hashtags": [
+      "크루즈",
+      "크루즈여행",
+      "해외크루즈"
+    ]
+  },
+  "brief": {
+    "type": 1,
+    "type_name": "새 일정·추천 / 포맷 이번 달 출발 TOP3",
+    "promise": "6월 출발 크루즈 TOP3, 배·날짜·항구·가격까지",
+    "promise_keys": [
+      "카니발 선샤인",
+      "바르셀로나",
+      "10박",
+      "891"
+    ],
+    "facts": [
+      {
+        "text": "카니발 미러클 2027-06-28 1박 값(1인 요금 ÷ 12박 × 1달러 1325.5원): 1박 약 13만 원",
+        "src": "carnival-21"
+      },
+      {
+        "text": "카니발 미러클 2027-06-07 1박 값(1인 요금 ÷ 12박 × 1달러 1325.5원): 1박 약 13만 원",
+        "src": "carnival-19"
+      },
+      {
+        "text": "카니발 선샤인 2027-06-09 1박 값(1인 요금 ÷ 10박 × 1달러 1325.5원): 1박 약 12만 원",
+        "src": "carnival-18"
+      },
+      {
+        "text": "배: 카니발 선샤인",
+        "src": "carnival-18"
+      },
+      {
+        "text": "출발: 2027.6.9 바르셀로나",
+        "src": "carnival-18"
+      },
+      {
+        "text": "인테리어(창 없는 방) 2인 1실 1인: US$891부터 · 세금 별도 · 10박",
+        "src": "carnival-18"
+      },
+      {
+        "text": "배: 카니발 미러클",
+        "src": "carnival-19"
+      },
+      {
+        "text": "출발: 2027.6.7 도버(런던)",
+        "src": "carnival-19"
+      },
+      {
+        "text": "인테리어(창 없는 방) 2인 1실 1인: US$1,156부터 · 세금 별도 · 12박",
+        "src": "carnival-19"
+      },
+      {
+        "text": "배: 카니발 미러클",
+        "src": "carnival-21"
+      },
+      {
+        "text": "출발: 2027.6.28 도버(런던)",
+        "src": "carnival-21"
+      },
+      {
+        "text": "인테리어(창 없는 방) 2인 1실 1인: US$1,204부터 · 세금 별도 · 12박",
+        "src": "carnival-21"
+      },
+      {
+        "text": "원화로(1달러 1,325.5원, 2026-12-11): 카니발 선샤인 총 약 118만 원",
+        "src": "fx-ecb"
+      },
+      {
+        "text": "들르는 항구: 6곳(라굴레트(튀니스), 몰타, 나폴리, 로마(치비타베키아), 리보르노(피렌체·피사), 마르세유)",
+        "src": "carnival-18"
+      },
+      {
+        "text": "카니발 선샤인 승객: 3,002명",
+        "src": "ship-carnival-ship-carnival-sunshine"
+      }
+    ],
+    "example": "카니발 선샤인 2027년 6월 9일 바르셀로나 출발 10박, 1인 US$891부터",
+    "empty": [],
+    "end": "정리본(알리미 카드와 같은 모양) — 댓글 '정리본' → DM"
+  }
+}
