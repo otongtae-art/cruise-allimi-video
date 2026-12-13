@@ -38,7 +38,7 @@
     "상하이": true,
     "호놀룰루": true
   },
-  "wiki_checked_at": "2026-12-12",
+  "wiki_checked_at": "2026-12-13",
   "fx": {
     "date": "2026-12-11",
     "base": "ECB",
@@ -50,7 +50,7 @@
       "GBP": 1717.48,
       "JPY": 8.22
     },
-    "fetched_at": "2026-12-12T12:17:15.550Z"
+    "fetched_at": "2026-12-13T10:11:53.697Z"
   },
   "fx_exim": null
 }
