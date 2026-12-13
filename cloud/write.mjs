@@ -807,7 +807,9 @@ function buildTip(f, s) {
 function splitTwo(t) {
   if (t.replace(/\s/g, "").length <= 8 || !t.includes(" ")) return t;
   let best = 0, cost = 1e9;
-  for (let i = 0; i < t.length; i++) if (t[i] === " ") { const c = Math.abs(i - t.length / 2); if (c < cost) { cost = c; best = i; } }
+  // 긴 줄이 가장 짧아지는 띄어쓰기에서 자른다(2026-12-14: 가운데 글자 기준으로 자르면 "바르셀로나까지 직항으로 / 가고 싶은 분"처럼 윗줄이 판 밖으로 넘침)
+  const w = (x) => x.replace(/\s/g, "").length;
+  for (let i = 0; i < t.length; i++) if (t[i] === " ") { const c = Math.max(w(t.slice(0, i)), w(t.slice(i + 1))) * 100 + Math.abs(i - t.length / 2); if (c < cost) { cost = c; best = i; } }
   return [t.slice(0, best), t.slice(best + 1)];
 }
 
