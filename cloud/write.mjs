@@ -1,5 +1,6 @@
 // 자동 쓰기(2026-12-09) — 수집 결과로 오늘 만들 편의 정보 파일(data json) 하나를 쓴다. cruise-video.yml 매일 흐름의 첫 단계.
-//   node cloud/write.mjs [--recs <recs-날짜.json>] [--date YYYY-MM-DD] [--out <파일>] [--format <포맷 id>] [--no-gemini] [--no-ledger] [--keep]
+//   node cloud/write.mjs [--recs <recs-날짜.json>] [--date YYYY-MM-DD] [--out <파일>] [--format <포맷 id>] [--avoid <포맷 id,…>] [--no-gemini] [--no-ledger] [--keep]
+//   --avoid: 같은 날 만들기 검사에서 보류된 포맷은 빼고 다시 쓴다(2026-12-14)
 // 포맷 사양(formats/*.json)을 읽는 범용 엔진: 포맷마다 if 문을 두지 않고, 사양의
 //   needs(필요한 사실 칸) → 수집 결과에서 주제(배 한 척 또는 여러 척 묶음)를 찾고
 //   scenes(장면 말) → kit/formats.mjs SCENE_VOCAB 의 장면 종류로 바꿔 장면을 하나씩 만든다(훅 종류는 HOOK_VOCAB)
@@ -952,10 +953,12 @@ const tipRecent = ledger.filter((e) => e.kind === "tip" && e.date >= addDays(TOD
 log(`수집 결과 ${path.basename(recsFile)} · 후보 ${P.length}개 · 이미 다룬 일정 ${used.size}개 · 꿀팁 사실 ${TIPS.length}개 · 3일 연속 막기 ${JSON.stringify(blk)}`);
 
 const only = arg("--format");
+const avoid = String(arg("--avoid", "") || "").split(",").filter(Boolean);
 const formats = loadFormats().filter((f) => ["주력", "시험중"].includes(f.status));
 const live = [];
 for (const f of formats) {
   if (only && f.id !== only) continue;
+  if (!only && avoid.includes(f.id)) { log(`건너뜀 ${f.id}: 오늘 만들기 검사에서 보류된 포맷`); continue; }
   const bad = drawable(f);
   if (bad.length) { log(`건너뜀 ${f.id}: ${bad.join(" / ")}`); continue; }
   if (blk.format === f.id && !only) { log(`건너뜀 ${f.id}: 앞 2편이 같은 포맷`); continue; }
@@ -978,7 +981,7 @@ const metricsDir = process.env.CRUISE_METRICS_DIR || path.join(ROOT, "metrics");
 const posts = percentiles(loadMetrics(metricsDir, { until: TODAY }));
 const since = Object.fromEntries(formats.filter((f) => f.retested_at).map((f) => [f.id, f.retested_at]));
 const stats = statsBy(posts, (x) => x.format, since);
-const r = rng(`write-${TODAY}`);
+const r = rng(`write-${TODAY}${avoid.length ? "-" + avoid.join("+") : ""}`);
 let done = null;
 for (let t = 0; t < MAX_TRIES && live.length; t++) {
   const pick = pickFormat(live.map((x) => ({ ...x.f, needs: [] })), stats, { data: [], hist: [] }, r);

@@ -133,8 +133,10 @@ jobs:
             export CRUISE_COLLECT_STATE="$RUNNER_TEMP/collect-state"
           fi
           echo "수집 실행 $RID · $(basename "$RECS")"
-          set +e; node cloud/write.mjs --recs "$RECS"; code=$?; set -e
           TODAY=$(TZ=Asia/Seoul date +%F)
+          AVOID=$(node -e 'try{const d=JSON.parse(require("fs").readFileSync(process.argv[1],"utf8"));console.log([...new Set(d.filter(e=>e.status==="held"&&e.format).map(e=>e.format))].join(","))}catch{}' "queue/$TODAY.json")
+          [ -n "$AVOID" ] && echo "오늘 보류된 포맷은 빼고 다시 씀: $AVOID"
+          set +e; node cloud/write.mjs --recs "$RECS" ${AVOID:+--avoid "$AVOID"}; code=$?; set -e
           if [ "$code" = "3" ]; then
             echo "::warning::쓰기 보류(통과한 후보 없음) — 오늘은 만들지 않아요"
             [ -f "queue/$TODAY.json" ] || echo "[]" > "queue/$TODAY.json"
@@ -148,7 +150,8 @@ jobs:
           node -e '
             const fs=require("fs"),[f,w]=process.argv.slice(1);
             const d=fs.existsSync(f)?JSON.parse(fs.readFileSync(f,"utf8")):[];
-            if(!d.some(e=>e.data_file===w)) d.push({slot:"evening",time:"19:50",data_file:w,status:"planned"});
+            const format=JSON.parse(fs.readFileSync(w,"utf8")).format;
+            if(!d.some(e=>e.data_file===w&&e.status!=="held")) d.push({slot:"evening",time:"19:50",data_file:w,format,status:"planned"});
             fs.writeFileSync(f,JSON.stringify(d,null,2)+"\n");' "queue/$TODAY.json" "$W"
       - name: 재료 — 목소리 견본 풀기(러너 임시 폴더에만, 기록에 안 찍힘)
         if: needs.check.outputs.make == '1' || inputs.step == 'make' || inputs.step == 'all' || env.CRUISE_WRITTEN != ''
@@ -192,8 +195,8 @@ jobs:
       - name: 목소리 견본 지우기
         if: always()
         run: rm -rf "$RUNNER_TEMP/voice" "$RUNNER_TEMP/a/voice-prompt.enc" "$RUNNER_TEMP/assets_key" "$RUNNER_TEMP/assets"
-      - name: 보관함 저장(새는 것 검사 통과할 때만)
-        if: success()
+      - name: 보관함 저장(새는 것 검사 통과할 때만 — 보류 기록도 남겨 다음 실행이 다른 포맷으로 다시 쓰게)
+        if: "!cancelled()"
         working-directory: queue
         run: |
           node ../cloud/leakcheck.mjs .

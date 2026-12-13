@@ -22,7 +22,10 @@ export const readDay = (date) => { try { return JSON.parse(fs.readFileSync(path.
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const now = seoulNow(), today = readDay(now.date) ?? [], tomorrow = readDay(addDays(now.date, 1)) ?? [];
   // 2026-12-14: 하루 한 편 자동 — 오늘 보관함이 아직 없고 아침 수집(06:20) 뒤면 쓰기·만들기. 쓰기가 보류되면 오늘 파일을 [] 로 남겨 다시 돌지 않는다
-  const find = !readDay(now.date) && now.time >= "07:00";
+  // 만들기 검사에서 보류된 편만 있으면(하루 3번까지, 18시 전) 다른 포맷으로 다시 쓴다 — 보류된 포맷은 workflow 가 --avoid 로 넘긴다
+  const day = readDay(now.date);
+  const retry = !!day && day.length > 0 && day.length < 3 && day.every((e) => e.status === "held") && now.time <= "18:00";
+  const find = now.time >= "07:00" && (!day || retry);
   const make = [...today, ...tomorrow].some((e) => e.status === "planned");
   // 실제 게시는 cloud/autopublish.on 이 있을 때만(대표가 첫 영상을 보고 켬). 없으면 만든 편은 made 로 남는다
   const autopublish = fs.existsSync(path.join(path.dirname(fileURLToPath(import.meta.url)), "autopublish.on"));
