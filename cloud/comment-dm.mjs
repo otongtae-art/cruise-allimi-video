@@ -29,7 +29,13 @@ async function packFor(mediaId, { pageCheck = pageExists } = {}) {
   const r = buildDmPack(data, { url: (await pageCheck(url)) ? url : null });
   return r.problems.length ? null : r.text;
 }
-export const summaryUrl = (dataFile, data = {}) => `${SITE}/v/${encodeURIComponent(String(data.slug || path.basename(String(dataFile || ""), ".json")))}`;
+// 홈페이지 _build/episodes.py slug_of 와 같은 규칙: 소문자, 영문·숫자·하이픈 밖은 하이픈, 앞뒤 하이픈 제거, 숫자만이면 e- 붙임
+export function slugOf(data = {}, dataFile = "") {
+  const raw = String(data.slug || path.basename(String(dataFile || "")).replace(/\.[^.]*$/, "") || data.id || "");
+  const slug = raw.toLowerCase().replace(/[^a-z0-9-]+/g, "-").replace(/^-+|-+$/g, "");
+  return /^\d+$/.test(slug) ? `e-${slug}` : slug;
+}
+export const summaryUrl = (dataFile, data = {}) => `${SITE}/v/${slugOf(data, dataFile)}`;
 // 없는 slug 도 사이트가 목록을 200 으로 보여 주므로, 200 + canonical 이 그 주소로 끝나는지까지 본다
 export async function pageExists(url, fetchFn = fetch) {
   try {
@@ -142,6 +148,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
     const fake = (html, status = 200) => async () => ({ status, text: async () => html });
     const u = summaryUrl("data/pick-diamond-princess-japan-2027-07.json", { slug: "pick-diamond-princess-japan-9n" });
     const pages = [u === `${SITE}/v/pick-diamond-princess-japan-9n`, summaryUrl("data/a-b.json") === `${SITE}/v/a-b`,
+      slugOf({ slug: "Cruise_Top 3!" }) === "cruise-top-3", slugOf({}, "data/123.json") === "e-123", slugOf({ slug: "--A__b--" }) === "a-b",
       await pageExists(u, fake('<link rel="canonical" href="https://x/v/pick-diamond-princess-japan-9n">')),
       !(await pageExists(u, fake('<link rel="canonical" href="https://x/v">'))), !(await pageExists(u, fake("", 404)))];
     if (!pages.every(Boolean)) console.log("pages", pages);
