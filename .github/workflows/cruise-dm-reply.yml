@@ -1,0 +1,28 @@
+# 크루즈알리미 DM 버튼 답장(2026-12-14, 반값노트 방식). Vercel 웹훅이 '팔로우했어요' 버튼·'크루즈' 답장을 받으면 이 워크플로를 깨운다.
+# 인스타 토큰은 여기 Secrets 에만 둔다(웹훅에는 넣지 않음). 사람 아이디는 암호화된 상자(box)로만 오고, 기록에는 결과 종류만.
+name: cruise-dm-reply
+on:
+  workflow_dispatch:
+    inputs:
+      box:
+        description: "웹훅이 DM_KEY 로 암호화한 상자"
+        required: true
+permissions:
+  contents: read
+jobs:
+  reply:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          sparse-checkout: cloud
+      - uses: actions/setup-node@v5
+        with: { node-version: 22 }
+      - name: 팔로우 확인·버튼 보내기
+        env:
+          DM_BOX: ${{ inputs.box }}
+          DM_KEY: ${{ secrets.DM_KEY }}
+          INSTAGRAM_ACCESS_TOKEN: ${{ secrets.INSTAGRAM_ACCESS_TOKEN }}
+          INSTAGRAM_USER_ID: ${{ secrets.INSTAGRAM_USER_ID }}
+        run: node cloud/dm-reply.mjs
