@@ -116,7 +116,7 @@ function prep(c, k) {
   const drop = (c.hook_evidence || []).find((h) => /^price_drop/.test(h.kind) && h.latest === fare.amount && h.currency === "USD") || null;
   const dropKrw = drop ? krwWords(drop.diff * fxb.rate) : null;
   const tip = +((fare.not_included || []).join(" ").match(/팁\(1일 \$(\d+)\)/) || [])[1] || 0;
-  const accessOk = !!(c.access?.direct_text && ACCESS_SRC[c.access.direct_src]);
+  const accessOk = !!(c.access?.direct_text && ACCESS_SRC[c.access.direct_src] && ACCESS_SRC[c.access.direct_src](c).official_kind !== "reference"); // 12-14: 위키백과(reference)는 만들기 사전 검사에서 막혀 편 전체가 보류됨 → 공식 출처가 없으면 가는 길 장면·직항 문구를 안 씀
   const fit = (c.fits || []).find((f) => accessOk || !/직항|비행기로/.test(f)) || "크루즈를 처음 타 보는 분";
   const tag = fareTag(fare), fareOk = /부터 · \S+ \S+ 1인 · /.test(tag) && /세금·팁 (포함|별도)$|세금 (포함|별도) · 팁 (포함|별도)$/.test(tag) && fare.price_kind === "from";
   const cabinWord = cabinLabeled(fare) ? fare.cabin : "방 등급 미표기";
@@ -258,11 +258,58 @@ function blocked() {
 const BROLL = [["sea-travel-ship.mp4", "ship-night-sea.mp4"], ["deck-aerial-wake.mp4", "ship-night-calm.mp4"], ["sunset-sea.mp4", "wake-blue.mp4"], ["deck-view-sea.mp4", "sea-travel-ship.mp4"]];
 const B = {
   hook(ctx, line) {
-    const h = B.hook0(ctx, line), hk = hookKind(line), its = ctx.s.items || [];
-    const q = hk === "month" || hk === "cheap" ? its[0] : hk === "budget" ? its[Math.floor(its.length / 2)] : hk === "size" ? null : ctx.lead;
+    const own = hookKind(line), h = B.hookPick(ctx, line), hk = h._kind || own, its = ctx.s.items || []; delete h._kind;
+    const q = hk === "month" || hk === "cheap" ? its[0] : hk === "budget" ? its[Math.floor(its.length / 2)] : hk === "size" || hk === "gap" || hk === "ports" ? null : ctx.lead;
     if (q && /원|US\$|달러/.test(String(h.num || "")) && !q.fare.tax_included && ![].concat(h.num_sub || []).some((x) => /세금 별도/.test(x)))
       h.num_sub = [...[].concat(h.num_sub || []), "세금 별도"]; // 대장 12-14: 세금 별도 선사는 훅 숫자 아래 작게
     return h;
+  },
+  // 훅 고르기(2026-12-14 대표 "후킹할 거 진행", 대장 전달): 포맷 본래 훅 + 다른 첫 문장 후보를 만들고
+  // 점수(숫자 크기·의외성·손실 회피·비교 충격, 각 0~3)로 1등을 쓴다. 근거(ev)·사실(facts)은 1등 것만 남겨 gate 4-1 이 그대로 본다.
+  // 후보와 점수는 video.hook_pick 에 남아 manifest·장부로 간다(훅 유형별 성과 쌓기)
+  hookPick(ctx, line) {
+    const own = hookKind(line), its = ctx.s.items || [], p = ctx.lead;
+    const won = (t) => Number(String(t).replace(/[^\d]/g, "")) * (/만/.test(t) ? 1e4 : 1); // "약 11만 원" → 110000
+    const lv = (x, steps) => steps.filter((t) => x >= t).length; // 계단 점수 0~3
+    const cands = [];
+    const tryMake = (kind, fn, score) => {
+      const sub = { ...ctx, ev: [], facts: [] };
+      try { const h = fn(sub); if (h) cands.push({ kind, h, ev: sub.ev, facts: sub.facts, score: score(h) }); } catch { /* 근거 없는 후보는 버림 */ }
+    };
+    const pdScore = (q) => ({ size: lv(q.perDay.claim, [1e5, 3e5, 1e6]), surprise: q.perDay.claim <= 1e5 ? 3 : q.perDay.claim <= 1.3e5 ? 2 : q.perDay.claim <= 1.8e5 ? 1 : 0, loss: 0, compare: 0 });
+    const dropScore = (q) => ({ size: lv(q.dropKrw.claim, [1e5, 3e5, 1e6]), surprise: 1, loss: 3, compare: lv(q.drop.diff / q.drop.from, [0.05, 0.1, 0.2]) });
+    if (own === "month" || own === "cheap") {
+      const N = its.length, tail = own === "month" ? `${ctx.s.label} 크루즈 TOP${N}예요.` : `${ctx.s.label} 싼 순서 ${KO_N[N]} 곳이에요.`;
+      const ratio = own === "cheap" ? its[1].fare.amount / its[0].fare.amount - 1 : 0;
+      tryMake(own, (c) => B.hook0(c, line), (h) => own === "month" ? pdScore(its[0]) : { size: lv(its[0].fare.amount * its[0].fxb.rate, [3e5, 1e6, 3e6]), surprise: its[0].fare.amount * its[0].fxb.rate <= 1e6 ? 2 : 1, loss: 0, compare: lv(ratio, [0.05, 0.15, 0.3]) });
+      // 1박 값 차이(같은 묶음 1위와 끝 순위): 모르고 고르면 그만큼 더 냄
+      const hi = [...its].sort((a, b) => pn(b) - pn(a))[0], lo = [...its].sort((a, b) => pn(a) - pn(b))[0], gap = krwWords(pn(hi) - pn(lo));
+      if (gap.claim >= 2e4) tryMake("gap", (c) => {
+        c.ev.push({ kind: "비교 충격", claim: `1박 값 약 ${gap.text} 차이`, fact: its.map((q) => `${q.c.ship} ${q.c.depart_date} ${q.n}박 1인 ${usd(q.fare.amount)}(1박 약 ${q.perDay.text})`).join(", "), compare: { target: `${hi.c.ship} ${hi.c.depart_date}`, amount: hi.fare.amount, currency: "USD", src: hi.src.id },
+          calc: { usd: [lo.fare.amount, hi.fare.amount], rate: lo.fxb.rate, divide_by: [lo.n, hi.n], claim_krw: gap.claim }, src: [lo.src.id, hi.src.id, ctx.fx.id] });
+        c.facts.push({ id: "f-gap", label: `1박 값 차이(${lo.c.ship} · ${hi.c.ship}, 1인 요금 ÷ 박수 × 1달러 ${lo.fxb.rate}원)`, text: `1박 약 ${gap.text} 차이`, value: gap.claim, src: lo.src.id });
+        const base = B.hook0({ ...c, ev: [], facts: [] }, line); // 화면 틀(제목·알림 줄)은 본래 훅 것
+        return { ...base, num: gap.text, num_badge: "1박 차이", num_arrow: undefined, num_sub: [`${lo.c.ship} · ${hi.c.ship}`, `1달러 ${comma(lo.fxb.rate)}원 · ${dot(lo.fxb.date)} 기준`], say: `1박 값이 최대 약 ${gap.text} 차이 나요. ${tail}` };
+      }, () => ({ size: lv(gap.claim, [1e5, 3e5, 1e6]), surprise: 1, loss: 2, compare: lv((pn(hi) - pn(lo)) / pn(lo), [0.15, 0.3, 0.5]) }));
+      // 값이 내린 배가 있으면(손실 회피)
+      const dq = its.find((q) => q.drop);
+      if (dq) tryMake("drop", (c) => { const h = B.hook0({ ...c, lead: dq }, "가격 내림"); return { ...h, alert: B.hook0({ ...c, ev: [], facts: [] }, line).alert, say: `${dq.c.ship}, 1인 약 ${dq.dropKrw.text} 내렸어요. ${tail}` }; }, () => dropScore(dq));
+    } else if (["drop", "best", "wow"].includes(own)) {
+      tryMake(own, (c) => B.hook0(c, line), () => (own === "drop" || (own === "best" && p.drop) ? dropScore(p) : pdScore(p)));
+      if (p.drop && own === "wow") tryMake("drop", (c) => B.hook0(c, "가격 내림"), () => dropScore(p));
+      if (own !== "best") tryMake("best", (c) => B.hook0({ ...c, lead: { ...p, drop: null } }, "가장 센 숫자"), () => pdScore(p));
+      if (p.calls.length >= 5) tryMake("ports", (c) => B.hook0(c, "항구 N곳"), () => ({ size: 0, surprise: lv(p.calls.length, [5, 7, 9]), loss: 0, compare: 0 }));
+    }
+    if (!cands.length || cands[0].kind !== own) { // 다른 포맷(꿀팁·크기·묶음 등)이나 본래 훅이 근거가 없으면 예전대로
+      const h = B.hook0(ctx, line); ctx.hookPick = { chosen: own, candidates: [{ kind: own, say: h.say, total: null }] }; return h;
+    }
+    const tot = (c) => Object.values(c.score).reduce((a, b) => a + b, 0);
+    const best = cands.reduce((a, c) => (tot(c) > tot(a) ? c : a), cands[0]); // 같으면 본래 훅(맨 앞)
+    ctx.ev.push(...best.ev); ctx.facts.push(...best.facts);
+    const mine = cands.find((c) => c.kind === own); // 본래 훅의 사실 줄은 뒤 장면이 쓰기도 해서 같이 남김(사실이니 해 없음)
+    if (mine && mine !== best) for (const f of mine.facts) if (!ctx.facts.some((x) => x.id === f.id)) ctx.facts.push(f);
+    ctx.hookPick = { chosen: best.kind, own, candidates: cands.map((c) => ({ kind: c.kind, say: c.h.say, num: c.h.num, score: c.score, total: tot(c) })) };
+    return { ...best.h, _kind: best.kind };
   },
   hook0(ctx, line) {
     const { lead: p } = ctx, hk = hookKind(line);
@@ -275,6 +322,7 @@ const B = {
         price_history: [{ date: d.from_date, amount: d.from, src: p.src.id }, { date: d.latest_date, amount: d.latest, src: p.src.id }],
         calc: { usd: d.diff, rate: p.fxb.rate, divide_by: 1, claim_krw: p.dropKrw.claim }, src: [p.src.id, ctx.fx.id], file: p.c.price_history?.file, note: `${cabinLabeled({ cabin: d.cabin }) ? d.cabin : "방 등급 미표기"} ${p.fare.occupancy} 1인. US$${d.diff} × ${p.fxb.rate}원(${p.fxb.date})` });
       ctx.facts.push({ id: "f-drop", label: `${md(d.from_date)}보다(${cabinLabeled({ cabin: d.cabin }) ? d.cabin : "방 등급 미표기"})`, text: `US$${d.diff} 내림(${usd(d.from)} → ${comma(d.latest)})`, value: d.diff, src: p.src.id });
+      ctx.facts.push({ id: `f-drop-krw-${p.k}`, label: `${md(d.from_date)}보다 내린 폭(1달러 ${p.fxb.rate}원)`, text: `1인 약 ${p.dropKrw.text} 내림`, value: p.dropKrw.claim, src: p.src.id });
       return { ...base, num_title: `${p.c.embark_port} 출발 ${p.n}박 크루즈`, num: p.dropKrw.text, num_arrow: "down", num_badge: "내렸어요", num_sub: [`${usd(d.from)} → ${comma(d.latest)}`, `${md(d.from_date)} → ${md(d.latest_date)}, 1인 기준`],
         say: `1인 약 ${p.dropKrw.text} 내렸어요. ${ctx.where(p)} ${p.n}박 크루즈예요.` };
     }
@@ -856,7 +904,7 @@ function build(f, s) {
   const sd = lead.c.ship_facts?.src_file && readJson(path.join(ROOT, lead.c.ship_facts.src_file), null);
   const ss = sd?.sources?.find((y) => /ship/.test(y.id)) || sd?.sources?.[0];
   ctx.shipSrc = ss ? { ...ss, id: `ship-${ss.id}` } : null;
-  const scenes = f.scenes.map((line, i) => { const sc = B[kinds[i]](ctx, line); if (i === 0 && [].concat(sc.num_sub || []).some((x) => /1달러/.test(x))) ctx.fxShown = true; return sc; });
+  const scenes = f.scenes.map((line, i) => { let sc; try { sc = B[kinds[i]](ctx, line); } catch (err) { if (optionalScene(line)) return null; throw err; } if (i === 0 && [].concat(sc.num_sub || []).some((x) => /1달러/.test(x))) ctx.fxShown = true; return sc; }).filter(Boolean); // '?' 장면은 못 그리면 뺌(12-14)
   for (const q of s.items) {
     const tag = s.items.length > 1 ? `-${q.k}` : "";
     ctx.facts.push({ id: `f-ship${tag}`, label: "배", text: q.c.ship, src: q.src.id },
@@ -900,7 +948,7 @@ function build(f, s) {
       template: "schedule", badge: ctx.alertKind, design: "v4", layout: layoutFor(f.id), clip_scope: { lines: [...new Set(s.items.flatMap((q) => [q.c.line, q.c.ship]))], places: [...new Set(s.items.flatMap((q) => q.c.route))] }, // 대장 12-14(kit/clips.mjs) font: "blackhan", body_font: "pretendard", speed: SPEED_OF(f),
       stock: { clip: "deck-horizon.mp4" }, headline: ["", titleKey],
       end_line: "이런 알림 받으려면 구독, 정리본은 설명란", end_say: "정리본은 설명란에 있어요.",
-      hook_evidence: ctx.ev, scenes,
+      hook_evidence: ctx.ev, hook_pick: ctx.hookPick, scenes,
     },
     // 표지 3줄(대장 12-12): ① 배 이름 ② 날짜·출발 항구·박수 ③ 핵심 숫자(가격이 내렸으면 ▼인하폭, 아니면 1인 US$부터)
     card: { dm: DM_ON, cover_lines: [p.c.ship, `${p.y}.${p.m}.${p.d} ${p.c.embark_port} 출발 ${p.n}박`, hk === "wow" ? `1박 ${p.perDay.text}` : p.drop && (hk === "drop" || hk === "best") ? `1인 ▼약 ${p.dropKrw.text} 내림` : `1인 ${usd(p.fare.amount)}부터`], cover_kicker: `${ctx.alertKind} · ${p.y}년 ${p.m}월`, cover_title: multi || s.question ? titleKey : `${p.c.embark_port} 출발 [${p.n}박]`, cover_sub: `${p.c.ship} · 1인 ${usd(p.fare.amount)}부터(${p.fare.occupancy}, ${p.taxWord})`,
@@ -962,7 +1010,9 @@ const recs = readJson(recsFile, {});
 const used = usedKeys();
 const P = Object.values(recs.regions || {}).flat()
   .filter((c) => c.fare?.currency === "USD" && c.fare?.amount && c.krw_basis?.rate && c.nights > 0 && c.route?.length)
-  .map((c, i) => prep(c, i + 1));
+  .map((c, i) => prep(c, i + 1))
+  // 12-14: 한국 판매사 근거(partner_basis)가 빈 일정은 만들기 사전 검사에서 막혀 편 전체가 보류됨 → 모든 포맷에서 미리 뺌(예: 인천 출발 벨리시마 전세선)
+  .filter((p) => p.src?.official_kind !== "cruise_line_kr_agent" || ["url", "partner", "operator_evidence", "checked_at"].every((k) => p.src?.partner_basis?.[k]));
 const blk = blocked();
 // 배를 고르는 포맷(배 크기 비교)은 recs.pool 까지 본다(2026-12-12 정보수집: regions 는 지역마다 상위 3개뿐이라 비스타·베네치아가 빠짐).
 // pool 항목을 regions 모양으로 맞춘다: 요금 칸은 pool 의 값 그대로, 환율은 recs.fx, 가는 길은 같은 출발 항구의 regions 일정에서. 배 크기는 data/ship-*.json 에서 바로 붙인다
@@ -1044,7 +1094,7 @@ if (!done) { log(`${MAX_TRIES}번 안에 통과한 후보가 없어 오늘은 �
 const lead = done.s.items[0];
 if (!flag("--no-ledger")) {
   const all = readJson(ledF, []);
-  all.push({ date: TODAY, format: done.f.id, layout: readJson(done.out, {}).video?.layout, fit_kind: done.s.items?.[0]?.fitKind, line: lead.line, region: lead.region, ship: lead.c.ship, depart_date: lead.c.depart_date, ships: done.s.items.map((q) => q.key), data_file: path.relative(ROOT, done.out).replace(/\\/g, "/") });
+  all.push({ date: TODAY, format: done.f.id, layout: readJson(done.out, {}).video?.layout, fit_kind: done.s.items?.[0]?.fitKind, hook_kind: readJson(done.out, {}).video?.hook_pick?.chosen, line: lead.line, region: lead.region, ship: lead.c.ship, depart_date: lead.c.depart_date, ships: done.s.items.map((q) => q.key), data_file: path.relative(ROOT, done.out).replace(/\\/g, "/") });
   fs.mkdirSync(path.dirname(ledF), { recursive: true });
   fs.writeFileSync(ledF, JSON.stringify(all, null, 1) + "\n");
 }

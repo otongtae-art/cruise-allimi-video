@@ -418,6 +418,7 @@ const manifest = {
   data_id: data.id, kind: data.kind, template: p.template, checked_at: data.checked_at,
   data_sha256: sha(join(EP, "data.json")),
   duration_s: r.total,
+  hook_pick: data.video?.hook_pick || null, // 훅 후보·점수(대장 12-14, 훅 유형별 성과용)
   beats: r.beats.map((b) => ({ id: b.id, start: b.start, dur: b.dur, say: b.say, texts: b.texts, clips: b.clips })),
   sources: data.sources.map((s) => ({ id: s.id, name: s.name, url: s.url, checked_at: s.checked_at, official_kind: s.official_kind })),
   lint: { pass: !lint.hold, hits: lint.hits.map((h) => `${h.level} ${h.rule}: ${h.hit} (${h.where})`) },
