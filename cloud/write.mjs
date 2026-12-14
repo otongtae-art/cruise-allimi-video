@@ -1091,10 +1091,10 @@ for (let t = 0; t < MAX_TRIES && live.length; t++) {
   } catch (e) { log(`시도 ${t + 1} 실패: ${slot.f.id} · ${who} — ${String(e.message).slice(0, 200)}`); }
 }
 if (!done) { log(`${MAX_TRIES}번 안에 통과한 후보가 없어 오늘은 보류`); process.exit(3); }
-const lead = done.s.items[0];
+const lead = done.s.items?.[0] || {}; // 꿀팁 표 같은 형식은 배 목록(items)이 없다 — 12-15 아침 tip-table 이 여기서 멈춤
 if (!flag("--no-ledger")) {
   const all = readJson(ledF, []);
-  all.push({ date: TODAY, format: done.f.id, layout: readJson(done.out, {}).video?.layout, fit_kind: done.s.items?.[0]?.fitKind, hook_kind: readJson(done.out, {}).video?.hook_pick?.chosen, line: lead.line, region: lead.region, ship: lead.c.ship, depart_date: lead.c.depart_date, ships: done.s.items.map((q) => q.key), data_file: path.relative(ROOT, done.out).replace(/\\/g, "/") });
+  all.push({ date: TODAY, format: done.f.id, layout: readJson(done.out, {}).video?.layout, fit_kind: done.s.items?.[0]?.fitKind, hook_kind: readJson(done.out, {}).video?.hook_pick?.chosen, line: lead.line ?? done.s.line, region: lead.region, ship: lead.c?.ship, depart_date: lead.c?.depart_date, ships: (done.s.items || []).map((q) => q.key), data_file: path.relative(ROOT, done.out).replace(/\\/g, "/") });
   fs.mkdirSync(path.dirname(ledF), { recursive: true });
   fs.writeFileSync(ledF, JSON.stringify(all, null, 1) + "\n");
 }
