@@ -23,7 +23,7 @@ function fareLine(f) {
 }
 
 // 2026-12-14 휴머나이즈(인스타 세션, 대장 지시): 짧게. 첫 줄은 그 편의 사실(배·날짜·항구·가격), 이모지·인사말 없음,
-// 끝은 그 편 정리본 페이지(cloud/summary-links.json 또는 data.summary_url). 페이지가 없을 때만 공식 주소를 넣고 정리본 목록(/v)으로 보낸다.
+// 끝은 그 편 정리본 페이지(comment-dm 이 SITE/v/<slug> 를 확인해 넘김). 페이지가 없을 때만 공식 주소를 넣고 정리본 목록(/v)으로 보낸다.
 export const DM_LINE = "요청하신 정리본이에요.";
 export function buildDmPack(data, { site = SITE, url = null } = {}) {
   const problems = [];

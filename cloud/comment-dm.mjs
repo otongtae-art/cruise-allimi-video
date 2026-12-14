@@ -19,18 +19,27 @@ const readJson = (f, d) => { try { return JSON.parse(fs.readFileSync(f, "utf8"))
 export const dmState = () => readJson(STATE, { ok: false });
 function saveState(st) { const cur = dmState(); if (cur.ok === st.ok && (cur.why || "") === (st.why || "")) return; fs.mkdirSync(path.dirname(STATE), { recursive: true }); fs.writeFileSync(STATE, JSON.stringify({ ...cur, ...st, changed_at: new Date().toISOString() }, null, 1) + "\n"); }
 // 게시물 id → 그 편의 정리본(영상과 같은 정보 파일로 만든다). 모르는 게시물이면 fallbackText(캡션 첫 줄 + 정리본 목록)
-function packFor(mediaId) {
+// 끝 링크(2026-12-14 대장): 그 편 정리본 페이지 SITE/v/<slug> — slug 는 정보 파일의 slug 칸, 없으면 파일 이름. 페이지가 없으면 /v 목록
+async function packFor(mediaId, { pageCheck = pageExists } = {}) {
   const led = readJson(path.join(QUEUE, "ledger", "posts.json"), []).find((l) => !l.practice && l.ig_media_id === mediaId);
   if (!led) return null;
   const data = readJson(path.join(QUEUE, led.data_file), null) ?? readJson(path.join(HERE, "..", led.data_file), null);
   if (!data) return null;
-  const r = buildDmPack(data, { url: summaryPage(led.data_file) });
+  const url = summaryUrl(led.data_file, data);
+  const r = buildDmPack(data, { url: (await pageCheck(url)) ? url : null });
   return r.problems.length ? null : r.text;
 }
-// 편별 정리본 페이지: cloud/summary-links.json { "data": { "정보파일 이름.json": "/v/6" } } — 홈페이지 세션이 페이지를 만들 때 한 줄 더한다
-export function summaryPage(dataFile, file = path.join(HERE, "summary-links.json")) {
-  const m = readJson(file, {}).data || {};
-  return m[path.basename(String(dataFile || ""))] || null;
+export const summaryUrl = (dataFile, data = {}) => `${SITE}/v/${encodeURIComponent(String(data.slug || path.basename(String(dataFile || ""), ".json")))}`;
+// 없는 slug 도 사이트가 목록을 200 으로 보여 주므로, 200 + canonical 이 그 주소로 끝나는지까지 본다
+export async function pageExists(url, fetchFn = fetch) {
+  try {
+    const r = await fetchFn(url, { redirect: "follow" });
+    if (r.status !== 200) return false;
+    const html = await r.text();
+    const slug = url.split("/v/")[1];
+    const canon = html.match(/<link[^>]+rel="canonical"[^>]+href="([^"]+)"/i)?.[1] || "";
+    return !!slug && canon.endsWith(`/v/${slug}`);
+  } catch { return false; }
 }
 // 정리본을 못 만들 때: 그 릴스 캡션 첫 줄(사실) + 한 줄 + 정리본 목록
 export function fallbackText(caption) {
@@ -104,7 +113,7 @@ export async function run({ token = process.env.INSTAGRAM_ACCESS_TOKEN, igUserId
   let sent = 0, failed = 0;
   const packs = new Map();
   for (const { id, mid, caption } of todo.slice(0, MAX_PER_RUN)) {
-    if (!packs.has(mid)) packs.set(mid, packFor(mid));
+    if (!packs.has(mid)) packs.set(mid, await packFor(mid));
     const text = packs.get(mid) || fallbackText(caption);
     try {
       const bad = checkDm(text);
@@ -130,7 +139,13 @@ export async function run({ token = process.env.INSTAGRAM_ACCESS_TOKEN, igUserId
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   if (process.argv[2] === "--self-test") {
     const fb = fallbackText("다이아몬드 프린세스 2027년 7월 2일 요코하마 출발 9박, 1인 US$1,249부터\n\n본문\n#크루즈");
-    const ok = [matches("정리본"), matches("정리 본!!"), matches("정리본 주세요"), !matches("정리해주세요"),
+    const fake = (html, status = 200) => async () => ({ status, text: async () => html });
+    const u = summaryUrl("data/pick-diamond-princess-japan-2027-07.json", { slug: "pick-diamond-princess-japan-9n" });
+    const pages = [u === `${SITE}/v/pick-diamond-princess-japan-9n`, summaryUrl("data/a-b.json") === `${SITE}/v/a-b`,
+      await pageExists(u, fake('<link rel="canonical" href="https://x/v/pick-diamond-princess-japan-9n">')),
+      !(await pageExists(u, fake('<link rel="canonical" href="https://x/v">'))), !(await pageExists(u, fake("", 404)))];
+    if (!pages.every(Boolean)) console.log("pages", pages);
+    const ok = [...pages, matches("정리본"), matches("정리 본!!"), matches("정리본 주세요"), !matches("정리해주세요"),
       fb.startsWith("다이아몬드 프린세스 2027년") && fb.endsWith(`${SITE}/v`), checkDm(fb).length === 0, checkDm(PUBLIC_REPLY).length === 0].every(Boolean);
     console.log(ok ? "self-test ok" : "self-test FAIL"); process.exit(ok ? 0 : 1);
   }
