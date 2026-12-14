@@ -9,8 +9,8 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { apiBase } from "./instagram.mjs";
-import { buildDmPack } from "./dm-pack.mjs";
+import { apiBase, checkDm } from "./instagram.mjs";
+import { buildDmPack, DM_LINE, SITE } from "./dm-pack.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const QUEUE = process.env.CRUISE_QUEUE || path.join(HERE, "..", "queue");
@@ -18,25 +18,30 @@ const STATE = path.join(QUEUE, "state", "dm.json"); // { ok, since, checked_at, 
 const readJson = (f, d) => { try { return JSON.parse(fs.readFileSync(f, "utf8")); } catch { return d; } };
 export const dmState = () => readJson(STATE, { ok: false });
 function saveState(st) { const cur = dmState(); if (cur.ok === st.ok && (cur.why || "") === (st.why || "")) return; fs.mkdirSync(path.dirname(STATE), { recursive: true }); fs.writeFileSync(STATE, JSON.stringify({ ...cur, ...st, changed_at: new Date().toISOString() }, null, 1) + "\n"); }
-// 게시물 id → 그 편의 정리본(영상과 같은 정보 파일로 만든다). 모르는 게시물이면 기본 안내(DM_TEXT)
+// 게시물 id → 그 편의 정리본(영상과 같은 정보 파일로 만든다). 모르는 게시물이면 fallbackText(캡션 첫 줄 + 정리본 목록)
 function packFor(mediaId) {
   const led = readJson(path.join(QUEUE, "ledger", "posts.json"), []).find((l) => !l.practice && l.ig_media_id === mediaId);
   if (!led) return null;
   const data = readJson(path.join(QUEUE, led.data_file), null) ?? readJson(path.join(HERE, "..", led.data_file), null);
   if (!data) return null;
-  const r = buildDmPack(data);
+  const r = buildDmPack(data, { url: summaryPage(led.data_file) });
   return r.problems.length ? null : r.text;
+}
+// 편별 정리본 페이지: cloud/summary-links.json { "data": { "정보파일 이름.json": "/v/6" } } — 홈페이지 세션이 페이지를 만들 때 한 줄 더한다
+export function summaryPage(dataFile, file = path.join(HERE, "summary-links.json")) {
+  const m = readJson(file, {}).data || {};
+  return m[path.basename(String(dataFile || ""))] || null;
+}
+// 정리본을 못 만들 때: 그 릴스 캡션 첫 줄(사실) + 한 줄 + 정리본 목록
+export function fallbackText(caption) {
+  const fact = String(caption || "").split("\n").map((x) => x.trim()).find((x) => x && !x.startsWith("[광고]") && !x.startsWith("#"));
+  return [fact || "크루즈알리미 정리본", DM_LINE, `정리본: ${SITE}/v`].join("\n");
 }
 // 권한·개발 모드 때문에 막힌 오류(이때는 다음 실행에서 다시 시도, 같은 실행에선 더 안 보냄)
 const NOT_ALLOWED = /\(#(3|10|200|230|190)\)|permission|capability|not allowed|2534022|2018278|development/i;
 export const KEYWORD = "정리본";
-export const PUBLIC_REPLY = "DM으로 정리본 보내드렸어요 🚢";
-// 그 편의 정리본을 못 만들 때만 쓰는 기본 안내
-export const DM_TEXT = [
-  "정리본 요청 고마워요 🚢 한국인이 갈 수 있는 크루즈 출발 일정·가격·준비물을 한곳에 모았어요.",
-  "👇 지금 바로 보기",
-  "https://cruise-allimi.vercel.app",
-].join("\n");
+// 2026-12-14 휴머나이즈(인스타 세션): 이모지·감탄 없이 짧게
+export const PUBLIC_REPLY = "DM으로 보냈어요. 메시지함 확인해 주세요.";
 const WINDOW_MS = 7 * 24 * 3600 * 1000 - 3600 * 1000; // 7일보다 1시간 짧게(경계 실패 방지)
 const MAX_PER_RUN = 30;
 
@@ -89,7 +94,7 @@ export async function run({ token = process.env.INSTAGRAM_ACCESS_TOKEN, igUserId
         if (now - Date.parse(c.timestamp) > WINDOW_MS) continue;
         if (!matches(c.text)) continue;
         if ((c.replies?.data || []).some((x) => x.username === me.username)) continue; // 이미 처리
-        todo.push({ id: c.id, mid: m.id });
+        todo.push({ id: c.id, mid: m.id, caption: m.caption });
       }
       after = r.paging?.next ? r.paging?.cursors?.after : null;
     } while (after);
@@ -98,10 +103,12 @@ export async function run({ token = process.env.INSTAGRAM_ACCESS_TOKEN, igUserId
   if (!live) return { todo: todo.length, sent: 0 };
   let sent = 0, failed = 0;
   const packs = new Map();
-  for (const { id, mid } of todo.slice(0, MAX_PER_RUN)) {
+  for (const { id, mid, caption } of todo.slice(0, MAX_PER_RUN)) {
     if (!packs.has(mid)) packs.set(mid, packFor(mid));
-    const text = packs.get(mid) || DM_TEXT;
+    const text = packs.get(mid) || fallbackText(caption);
     try {
+      const bad = checkDm(text);
+      if (bad.length) throw new Error(`DM 문구 검사: ${bad.join(", ")}`);
       try {
         if (fbLogin) await api("POST", `${base}/${page.id}/messages`, { recipient: { comment_id: id }, message: { text } }, page.access_token);
         else await api("POST", `${base}/me/messages`, { recipient: { comment_id: id }, message: { text } }, token);
@@ -122,7 +129,9 @@ export async function run({ token = process.env.INSTAGRAM_ACCESS_TOKEN, igUserId
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   if (process.argv[2] === "--self-test") {
-    const ok = [matches("정리본"), matches("정리 본!!"), matches("정리본 주세요"), !matches("정리해주세요")].every(Boolean);
+    const fb = fallbackText("다이아몬드 프린세스 2027년 7월 2일 요코하마 출발 9박, 1인 US$1,249부터\n\n본문\n#크루즈");
+    const ok = [matches("정리본"), matches("정리 본!!"), matches("정리본 주세요"), !matches("정리해주세요"),
+      fb.startsWith("다이아몬드 프린세스 2027년") && fb.endsWith(`${SITE}/v`), checkDm(fb).length === 0, checkDm(PUBLIC_REPLY).length === 0].every(Boolean);
     console.log(ok ? "self-test ok" : "self-test FAIL"); process.exit(ok ? 0 : 1);
   }
   await run();

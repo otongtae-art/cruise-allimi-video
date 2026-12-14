@@ -7,8 +7,8 @@ import { BANNED, HYPE, EVIDENCE } from "../kit/gate.mjs";
 
 export const API_VERSION = "v27.0";
 export const BRAND_TAG = "#크루즈알리미";
-// 영상 끝 안내와 같은 말. 자동 DM 이 켜지기 전이라 "메시지로 자동으로 가요" 같은 약속은 하지 않는다
-export const COMMENT_CTA = "정리본은 댓글에 '정리본'이라고 남겨 주세요.";
+// 캡션 끝 안내. 댓글 DM 이 켜진 편(card.dm !== false, write.mjs 가 정함)에만 붙는다 — 그래서 DM 약속을 해도 된다(2026-12-14 휴머나이즈)
+export const COMMENT_CTA = "댓글에 '정리본'이라고 남기면 DM으로 보내 드려요.";
 export const AFFILIATE_LINE = "[광고] 제휴 링크가 있으며, 이를 통해 예약하면 크루즈알리미가 수수료를 받습니다.";
 const CAPTION_MAX = 2200;
 const TAG_MIN = 3, TAG_MAX = 5;
@@ -66,8 +66,19 @@ export function checkCaption(caption, data = {}) {
     if (!ok) problems.push(`센 말(${kind}) 근거 없음`);
   }
   if (/https?:\/\/|www\./i.test(caption)) problems.push("캡션에 링크(인스타 캡션 링크는 눌리지 않음)");
-  if (/DM\s*으로|보내\s*드(려|릴)/.test(caption)) problems.push("DM 약속 문구");
+  // DM 약속은 정해 둔 끝 안내(COMMENT_CTA)로만 — 다른 곳에서 약속하면 막는다
+  if (/DM\s*으로|보내\s*드(려|릴)/.test(caption.split(COMMENT_CTA).join(""))) problems.push("DM 약속 문구");
   if (caption.length > CAPTION_MAX) problems.push(`캡션 ${caption.length}자(최대 ${CAPTION_MAX})`);
+  return problems;
+}
+
+// 댓글 DM 문안 검사: 캡션과 같은 금지 문구·센 말, 이모지·길이(짧게)
+export function checkDm(text) {
+  const problems = [];
+  for (const b of BANNED) if (text.includes(b)) problems.push(`금지 문구 '${b}'`);
+  for (const [re, kind] of HYPE) if (re.test(text)) problems.push(`센 말(${kind})`);
+  if (/\p{Extended_Pictographic}/u.test(text)) problems.push("이모지");
+  if (text.length > 1000) problems.push(`DM ${text.length}자(인스타 DM 1000자 이하)`);
   return problems;
 }
 

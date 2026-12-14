@@ -1,0 +1,4 @@
+{
+ "_설명": "댓글 DM 끝 링크: 정보 파일 이름 → 그 편 정리본 페이지. 없으면 https://cruise-allimi.vercel.app/v (정리본 목록). 홈페이지 세션이 편별 페이지를 만들 때 한 줄 더한다. 예: \"pick-diamond-princess-japan-2027-07.json\": \"/v/6\"",
+ "data": {}
+}
