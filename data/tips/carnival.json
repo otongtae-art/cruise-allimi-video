@@ -18,9 +18,9 @@
       "url": "https://www.carnival.com/help/gratuities",
       "quote_en": "Standard Staterooms: $17.00 USD per day",
       "verified": true,
-      "checked_at": "2026-12-10",
-      "sha256": "926974a8e4558c71459f58b7c7acfb870ac91faa4a2b000f9fa4f380ce531e81",
-      "page_changed_at": "2026-12-10",
+      "checked_at": "2026-12-14",
+      "sha256": "208b032380ef251fb1929a2867d17dc3edbe0d56de94aed4a7282805af7c0a6c",
+      "page_changed_at": "2026-12-14",
       "say": "카니발 팁은 보통 방이면 한 사람 하루 17달러예요."
     },
     {
@@ -33,9 +33,9 @@
       "url": "https://www.carnival.com/help/gratuities",
       "quote_en": "Suites: $19.00 USD per day",
       "verified": true,
-      "checked_at": "2026-12-10",
-      "sha256": "926974a8e4558c71459f58b7c7acfb870ac91faa4a2b000f9fa4f380ce531e81",
-      "page_changed_at": "2026-12-10",
+      "checked_at": "2026-12-14",
+      "sha256": "208b032380ef251fb1929a2867d17dc3edbe0d56de94aed4a7282805af7c0a6c",
+      "page_changed_at": "2026-12-14",
       "say": "카니발 스위트는 팁이 한 사람 하루 19달러예요."
     },
     {
@@ -48,9 +48,9 @@
       "url": "https://www.carnival.com/help/gratuities",
       "quote_en": "(per guest, ages 2 and older)",
       "verified": true,
-      "checked_at": "2026-12-10",
-      "sha256": "926974a8e4558c71459f58b7c7acfb870ac91faa4a2b000f9fa4f380ce531e81",
-      "page_changed_at": "2026-12-10",
+      "checked_at": "2026-12-14",
+      "sha256": "208b032380ef251fb1929a2867d17dc3edbe0d56de94aed4a7282805af7c0a6c",
+      "page_changed_at": "2026-12-14",
       "say": "카니발 팁은 만 2세부터 한 사람씩 붙어요."
     },
     {
@@ -63,10 +63,10 @@
       "url": "https://www.carnival.com/help/gratuities",
       "quote_en": "automatically added to your Sail & Sign® account during the voyage",
       "verified": false,
-      "checked_at": "2026-12-10",
-      "sha256": "926974a8e4558c71459f58b7c7acfb870ac91faa4a2b000f9fa4f380ce531e81",
+      "checked_at": "2026-12-14",
+      "sha256": "208b032380ef251fb1929a2867d17dc3edbe0d56de94aed4a7282805af7c0a6c",
       "note": "근거 문구가 지금 페이지에 없음(값이 바뀌었을 수 있음, 사람이 다시 봄)",
-      "page_changed_at": "2026-12-10",
+      "page_changed_at": "2026-12-14",
       "why_manual": "도움말 페이지가 답을 접어 두고 따로 불러와 수집기가 못 봄 → 사람이 carnival.com/help 에서 확인"
     },
     {
@@ -79,9 +79,9 @@
       "url": "https://www.carnival.com/help/gratuities",
       "quote_en": "up to 11:59 p.m. ET, two days before sailing",
       "verified": true,
-      "checked_at": "2026-12-10",
-      "sha256": "926974a8e4558c71459f58b7c7acfb870ac91faa4a2b000f9fa4f380ce531e81",
-      "page_changed_at": "2026-12-10",
+      "checked_at": "2026-12-14",
+      "sha256": "208b032380ef251fb1929a2867d17dc3edbe0d56de94aed4a7282805af7c0a6c",
+      "page_changed_at": "2026-12-14",
       "say": "카니발 팁을 미리 내려면 배가 떠나기 2일 전까지 내야 해요."
     },
     {
@@ -94,9 +94,9 @@
       "url": "https://www.carnival.com/help/gratuities",
       "quote_en": "A 20% Service Charge is added to:",
       "verified": true,
-      "checked_at": "2026-12-10",
-      "sha256": "926974a8e4558c71459f58b7c7acfb870ac91faa4a2b000f9fa4f380ce531e81",
-      "page_changed_at": "2026-12-10",
+      "checked_at": "2026-12-14",
+      "sha256": "208b032380ef251fb1929a2867d17dc3edbe0d56de94aed4a7282805af7c0a6c",
+      "page_changed_at": "2026-12-14",
       "say": "카니발 음료와 유료 식당에는 20% 봉사료가 따로 붙어요."
     },
     {
@@ -109,7 +109,7 @@
       "url": "https://www.carnival.com/drink-packages/cheers-package/cheers-SUM",
       "quote_en": "Starting at $59.99 / Person per Day",
       "verified": false,
-      "checked_at": "2026-12-10",
+      "checked_at": "2026-12-14",
       "sha256": "5bb67fe54d35bfc695dc2f2db17b5afc28ca0deb708f5c153cc381977ed57ff2",
       "page_changed_at": "2026-12-10",
       "say": "카니발 CHEERS! 음료 패키지는 한 사람 하루 59.99달러부터예요.",
@@ -128,14 +128,14 @@
       "url": "https://www.carnival.com/help/gratuities",
       "quote_en": "Starting at $59.95 USD per person, per day plus a 20% service charge",
       "verified": false,
-      "checked_at": "2026-12-10",
-      "sha256": "926974a8e4558c71459f58b7c7acfb870ac91faa4a2b000f9fa4f380ce531e81",
-      "page_changed_at": "2026-12-10",
+      "checked_at": "2026-12-14",
+      "sha256": "208b032380ef251fb1929a2867d17dc3edbe0d56de94aed4a7282805af7c0a6c",
+      "page_changed_at": "2026-12-14",
       "say": "카니발 CHEERS!를 미리 사면 하루 59.95달러부터예요.",
       "conflict": "cheers-price",
       "held": "cheers-price",
       "changed_at": "2026-12-10",
-      "note": "공식 페이지끼리 값이 다름(59.99 / 59.95) → 같아질 때까지 안 씀"
+      "note": "근거 문구가 지금 페이지에 없음(값이 바뀌었을 수 있음, 사람이 다시 봄)"
     },
     {
       "id": "carnival-drink_package-9",
@@ -147,7 +147,7 @@
       "url": "https://www.carnival.com/drink-packages/cheers-package/cheers-SUM",
       "quote_en": "Each adult assigned to the same stateroom must purchase the program",
       "verified": true,
-      "checked_at": "2026-12-10",
+      "checked_at": "2026-12-14",
       "sha256": "5bb67fe54d35bfc695dc2f2db17b5afc28ca0deb708f5c153cc381977ed57ff2",
       "page_changed_at": "2026-12-10"
     },
@@ -161,7 +161,7 @@
       "url": "https://www.carnival.com/drink-packages/cheers-package/cheers-SUM",
       "quote_en": "up to 15 alcoholic drinks, per 24-hour period",
       "verified": true,
-      "checked_at": "2026-12-10",
+      "checked_at": "2026-12-14",
       "sha256": "5bb67fe54d35bfc695dc2f2db17b5afc28ca0deb708f5c153cc381977ed57ff2",
       "page_changed_at": "2026-12-10",
       "say": "카니발 CHEERS!로는 술을 24시간에 15잔까지 마실 수 있어요."
@@ -176,9 +176,9 @@
       "url": "https://www.carnival.com/help/gratuities",
       "quote_en": "Guests must purchase the program for the entire cruise",
       "verified": true,
-      "checked_at": "2026-12-10",
-      "sha256": "926974a8e4558c71459f58b7c7acfb870ac91faa4a2b000f9fa4f380ce531e81",
-      "page_changed_at": "2026-12-10"
+      "checked_at": "2026-12-14",
+      "sha256": "208b032380ef251fb1929a2867d17dc3edbe0d56de94aed4a7282805af7c0a6c",
+      "page_changed_at": "2026-12-14"
     },
     {
       "id": "carnival-drink_package-12",
@@ -190,9 +190,9 @@
       "url": "https://www.carnival.com/help/gratuities",
       "quote_en": "with a $20.00 USD or lower menu price, per serving",
       "verified": true,
-      "checked_at": "2026-12-10",
-      "sha256": "926974a8e4558c71459f58b7c7acfb870ac91faa4a2b000f9fa4f380ce531e81",
-      "page_changed_at": "2026-12-10",
+      "checked_at": "2026-12-14",
+      "sha256": "208b032380ef251fb1929a2867d17dc3edbe0d56de94aed4a7282805af7c0a6c",
+      "page_changed_at": "2026-12-14",
       "say": "카니발 CHEERS!에는 메뉴 가격 20달러 이하 음료가 들어가요."
     },
     {
@@ -204,11 +204,13 @@
       "unit": "USD/인/일",
       "url": "https://www.carnival.com/help/gratuities",
       "quote_en": "Starting at $29.99 USD (plus 20% service charge) per person, per day",
-      "verified": true,
-      "checked_at": "2026-12-10",
-      "sha256": "926974a8e4558c71459f58b7c7acfb870ac91faa4a2b000f9fa4f380ce531e81",
-      "page_changed_at": "2026-12-10",
-      "say": "카니발 무알코올 패키지는 한 사람 하루 29.99달러부터예요."
+      "verified": false,
+      "checked_at": "2026-12-14",
+      "sha256": "208b032380ef251fb1929a2867d17dc3edbe0d56de94aed4a7282805af7c0a6c",
+      "page_changed_at": "2026-12-14",
+      "say": "카니발 무알코올 패키지는 한 사람 하루 29.99달러부터예요.",
+      "note": "근거 문구가 지금 페이지에 없음(값이 바뀌었을 수 있음, 사람이 다시 봄)",
+      "changed_at": "2026-12-14"
     },
     {
       "id": "carnival-drink_package-14",
@@ -219,11 +221,13 @@
       "unit": "USD/인/일",
       "url": "https://www.carnival.com/help/gratuities",
       "quote_en": "Starting at $6.99 USD per person, per day",
-      "verified": true,
-      "checked_at": "2026-12-10",
-      "sha256": "926974a8e4558c71459f58b7c7acfb870ac91faa4a2b000f9fa4f380ce531e81",
-      "page_changed_at": "2026-12-10",
-      "say": "카니발 탄산음료 패키지는 17세 이하가 하루 6.99달러부터예요."
+      "verified": false,
+      "checked_at": "2026-12-14",
+      "sha256": "208b032380ef251fb1929a2867d17dc3edbe0d56de94aed4a7282805af7c0a6c",
+      "page_changed_at": "2026-12-14",
+      "say": "카니발 탄산음료 패키지는 17세 이하가 하루 6.99달러부터예요.",
+      "note": "근거 문구가 지금 페이지에 없음(값이 바뀌었을 수 있음, 사람이 다시 봄)",
+      "changed_at": "2026-12-14"
     },
     {
       "id": "carnival-drink_package-15",
@@ -234,11 +238,13 @@
       "unit": "USD/인/일",
       "url": "https://www.carnival.com/help/gratuities",
       "quote_en": "Starting at $11.99 USD per person, per day",
-      "verified": true,
-      "checked_at": "2026-12-10",
-      "sha256": "926974a8e4558c71459f58b7c7acfb870ac91faa4a2b000f9fa4f380ce531e81",
-      "page_changed_at": "2026-12-10",
-      "say": "카니발 어른 탄산음료 패키지는 하루 11.99달러부터예요."
+      "verified": false,
+      "checked_at": "2026-12-14",
+      "sha256": "208b032380ef251fb1929a2867d17dc3edbe0d56de94aed4a7282805af7c0a6c",
+      "page_changed_at": "2026-12-14",
+      "say": "카니발 어른 탄산음료 패키지는 하루 11.99달러부터예요.",
+      "note": "근거 문구가 지금 페이지에 없음(값이 바뀌었을 수 있음, 사람이 다시 봄)",
+      "changed_at": "2026-12-14"
     },
     {
       "id": "carnival-wifi-16",
@@ -249,11 +255,13 @@
       "unit": "USD/일",
       "url": "https://www.carnival.com/help/gratuities",
       "quote_en": "Pre-cruise: $20.40 USD per day",
-      "verified": true,
-      "checked_at": "2026-12-10",
-      "sha256": "926974a8e4558c71459f58b7c7acfb870ac91faa4a2b000f9fa4f380ce531e81",
-      "page_changed_at": "2026-12-10",
-      "say": "카니발 와이파이 Social은 미리 사면 하루 20.40달러예요."
+      "verified": false,
+      "checked_at": "2026-12-14",
+      "sha256": "208b032380ef251fb1929a2867d17dc3edbe0d56de94aed4a7282805af7c0a6c",
+      "page_changed_at": "2026-12-14",
+      "say": "카니발 와이파이 Social은 미리 사면 하루 20.40달러예요.",
+      "note": "근거 문구가 지금 페이지에 없음(값이 바뀌었을 수 있음, 사람이 다시 봄)",
+      "changed_at": "2026-12-14"
     },
     {
       "id": "carnival-wifi-17",
@@ -264,11 +272,13 @@
       "unit": "USD/일",
       "url": "https://www.carnival.com/help/gratuities",
       "quote_en": "Onboard: $25.00 USD per day",
-      "verified": true,
-      "checked_at": "2026-12-10",
-      "sha256": "926974a8e4558c71459f58b7c7acfb870ac91faa4a2b000f9fa4f380ce531e81",
-      "page_changed_at": "2026-12-10",
-      "say": "카니발 와이파이 Social을 배에서 사면 하루 25달러예요."
+      "verified": false,
+      "checked_at": "2026-12-14",
+      "sha256": "208b032380ef251fb1929a2867d17dc3edbe0d56de94aed4a7282805af7c0a6c",
+      "page_changed_at": "2026-12-14",
+      "say": "카니발 와이파이 Social을 배에서 사면 하루 25달러예요.",
+      "note": "근거 문구가 지금 페이지에 없음(값이 바뀌었을 수 있음, 사람이 다시 봄)",
+      "changed_at": "2026-12-14"
     },
     {
       "id": "carnival-wifi-18",
@@ -279,11 +289,13 @@
       "unit": "USD/일",
       "url": "https://www.carnival.com/help/gratuities",
       "quote_en": "Pre-cruise: $25.50 USD per day",
-      "verified": true,
-      "checked_at": "2026-12-10",
-      "sha256": "926974a8e4558c71459f58b7c7acfb870ac91faa4a2b000f9fa4f380ce531e81",
-      "page_changed_at": "2026-12-10",
-      "say": "카니발 와이파이 Premium은 미리 사면 하루 25.50달러예요."
+      "verified": false,
+      "checked_at": "2026-12-14",
+      "sha256": "208b032380ef251fb1929a2867d17dc3edbe0d56de94aed4a7282805af7c0a6c",
+      "page_changed_at": "2026-12-14",
+      "say": "카니발 와이파이 Premium은 미리 사면 하루 25.50달러예요.",
+      "note": "근거 문구가 지금 페이지에 없음(값이 바뀌었을 수 있음, 사람이 다시 봄)",
+      "changed_at": "2026-12-14"
     },
     {
       "id": "carnival-wifi-19",
@@ -294,11 +306,13 @@
       "unit": "USD/일",
       "url": "https://www.carnival.com/help/gratuities",
       "quote_en": "Onboard: $35.00 USD per day",
-      "verified": true,
-      "checked_at": "2026-12-10",
-      "sha256": "926974a8e4558c71459f58b7c7acfb870ac91faa4a2b000f9fa4f380ce531e81",
-      "page_changed_at": "2026-12-10",
-      "say": "카니발 와이파이 Premium을 배에서 사면 하루 35달러예요."
+      "verified": false,
+      "checked_at": "2026-12-14",
+      "sha256": "208b032380ef251fb1929a2867d17dc3edbe0d56de94aed4a7282805af7c0a6c",
+      "page_changed_at": "2026-12-14",
+      "say": "카니발 와이파이 Premium을 배에서 사면 하루 35달러예요.",
+      "note": "근거 문구가 지금 페이지에 없음(값이 바뀌었을 수 있음, 사람이 다시 봄)",
+      "changed_at": "2026-12-14"
     },
     {
       "id": "carnival-wifi-20",
@@ -309,11 +323,13 @@
       "unit": "USD/일",
       "url": "https://www.carnival.com/help/gratuities",
       "quote_en": "can only be purchased online prior to sailing for $90.00 USD per day",
-      "verified": true,
-      "checked_at": "2026-12-10",
-      "sha256": "926974a8e4558c71459f58b7c7acfb870ac91faa4a2b000f9fa4f380ce531e81",
-      "page_changed_at": "2026-12-10",
-      "say": "카니발 기기 4대 와이파이는 미리 사야 하고 하루 90달러예요."
+      "verified": false,
+      "checked_at": "2026-12-14",
+      "sha256": "208b032380ef251fb1929a2867d17dc3edbe0d56de94aed4a7282805af7c0a6c",
+      "page_changed_at": "2026-12-14",
+      "say": "카니발 기기 4대 와이파이는 미리 사야 하고 하루 90달러예요.",
+      "note": "근거 문구가 지금 페이지에 없음(값이 바뀌었을 수 있음, 사람이 다시 봄)",
+      "changed_at": "2026-12-14"
     },
     {
       "id": "carnival-embarkation-21",
@@ -325,9 +341,9 @@
       "url": "https://www.carnival.com/help/gratuities",
       "quote_en": "no later than midnight (Eastern time) prior to their sailing date",
       "verified": true,
-      "checked_at": "2026-12-10",
-      "sha256": "926974a8e4558c71459f58b7c7acfb870ac91faa4a2b000f9fa4f380ce531e81",
-      "page_changed_at": "2026-12-10"
+      "checked_at": "2026-12-14",
+      "sha256": "208b032380ef251fb1929a2867d17dc3edbe0d56de94aed4a7282805af7c0a6c",
+      "page_changed_at": "2026-12-14"
     },
     {
       "id": "carnival-embarkation-22",
@@ -339,9 +355,9 @@
       "url": "https://www.carnival.com/help/gratuities",
       "quote_en": "only available until 2 hours before the ship's published departure time",
       "verified": true,
-      "checked_at": "2026-12-10",
-      "sha256": "926974a8e4558c71459f58b7c7acfb870ac91faa4a2b000f9fa4f380ce531e81",
-      "page_changed_at": "2026-12-10",
+      "checked_at": "2026-12-14",
+      "sha256": "208b032380ef251fb1929a2867d17dc3edbe0d56de94aed4a7282805af7c0a6c",
+      "page_changed_at": "2026-12-14",
       "say": "카니발은 짐 부치기가 배가 떠나기 2시간 전에 끝나요."
     },
     {
@@ -354,9 +370,9 @@
       "url": "https://www.carnival.com/help/gratuities",
       "quote_en": "by the Final Boarding time printed on your boarding pass",
       "verified": true,
-      "checked_at": "2026-12-10",
-      "sha256": "926974a8e4558c71459f58b7c7acfb870ac91faa4a2b000f9fa4f380ce531e81",
-      "page_changed_at": "2026-12-10"
+      "checked_at": "2026-12-14",
+      "sha256": "208b032380ef251fb1929a2867d17dc3edbe0d56de94aed4a7282805af7c0a6c",
+      "page_changed_at": "2026-12-14"
     },
     {
       "id": "carnival-documents-24",
@@ -368,9 +384,9 @@
       "url": "https://www.carnival.com/help/gratuities",
       "quote_en": "required of all guests 16 years of age and older",
       "verified": true,
-      "checked_at": "2026-12-10",
-      "sha256": "926974a8e4558c71459f58b7c7acfb870ac91faa4a2b000f9fa4f380ce531e81",
-      "page_changed_at": "2026-12-10",
+      "checked_at": "2026-12-14",
+      "sha256": "208b032380ef251fb1929a2867d17dc3edbe0d56de94aed4a7282805af7c0a6c",
+      "page_changed_at": "2026-12-14",
       "say": "카니발은 16세 이상이면 사진이 있는 신분증을 들고 가야 해요."
     },
     {
@@ -383,9 +399,9 @@
       "url": "https://www.carnival.com/help/gratuities",
       "quote_en": "valid for at least six months beyond the completion of travel",
       "verified": true,
-      "checked_at": "2026-12-10",
-      "sha256": "926974a8e4558c71459f58b7c7acfb870ac91faa4a2b000f9fa4f380ce531e81",
-      "page_changed_at": "2026-12-10",
+      "checked_at": "2026-12-14",
+      "sha256": "208b032380ef251fb1929a2867d17dc3edbe0d56de94aed4a7282805af7c0a6c",
+      "page_changed_at": "2026-12-14",
       "say": "카니발은 여권이 여행 끝난 날에서 6개월 넘게 남아 있어야 해요."
     },
     {
@@ -398,9 +414,9 @@
       "url": "https://www.carnival.com/help/gratuities",
       "quote_en": "a Mobile/Digital version of a photo ID is not an acceptable form",
       "verified": true,
-      "checked_at": "2026-12-10",
-      "sha256": "926974a8e4558c71459f58b7c7acfb870ac91faa4a2b000f9fa4f380ce531e81",
-      "page_changed_at": "2026-12-10"
+      "checked_at": "2026-12-14",
+      "sha256": "208b032380ef251fb1929a2867d17dc3edbe0d56de94aed4a7282805af7c0a6c",
+      "page_changed_at": "2026-12-14"
     },
     {
       "id": "carnival-dress_code-27",
@@ -412,9 +428,9 @@
       "url": "https://www.carnival.com/help/gratuities",
       "quote_en": "Select 5 days or shorter cruises will have one Cruise Elegant evening",
       "verified": true,
-      "checked_at": "2026-12-10",
-      "sha256": "926974a8e4558c71459f58b7c7acfb870ac91faa4a2b000f9fa4f380ce531e81",
-      "page_changed_at": "2026-12-10",
+      "checked_at": "2026-12-14",
+      "sha256": "208b032380ef251fb1929a2867d17dc3edbe0d56de94aed4a7282805af7c0a6c",
+      "page_changed_at": "2026-12-14",
       "say": "카니발 5일 이하 일정 중 일부는 정장 입는 밤이 1번 있어요."
     },
     {
@@ -427,9 +443,9 @@
       "url": "https://www.carnival.com/help/gratuities",
       "quote_en": "6 days or longer cruises will have two Cruise Elegant evenings",
       "verified": true,
-      "checked_at": "2026-12-10",
-      "sha256": "926974a8e4558c71459f58b7c7acfb870ac91faa4a2b000f9fa4f380ce531e81",
-      "page_changed_at": "2026-12-10",
+      "checked_at": "2026-12-14",
+      "sha256": "208b032380ef251fb1929a2867d17dc3edbe0d56de94aed4a7282805af7c0a6c",
+      "page_changed_at": "2026-12-14",
       "say": "카니발 6일 이상 일정에는 정장 입는 밤이 2번 있어요."
     },
     {
@@ -442,9 +458,9 @@
       "url": "https://www.carnival.com/help/gratuities",
       "quote_en": "lounges and gift shops is 21 years of age",
       "verified": true,
-      "checked_at": "2026-12-10",
-      "sha256": "926974a8e4558c71459f58b7c7acfb870ac91faa4a2b000f9fa4f380ce531e81",
-      "page_changed_at": "2026-12-10",
+      "checked_at": "2026-12-14",
+      "sha256": "208b032380ef251fb1929a2867d17dc3edbe0d56de94aed4a7282805af7c0a6c",
+      "page_changed_at": "2026-12-14",
       "say": "카니발 배에서 술은 21세부터 살 수 있어요."
     },
     {
@@ -457,7 +473,7 @@
       "url": "https://www.carnival.com/Registration/Promotions/casino-funmatch",
       "quote_en": "Must be 18+ to play in the casino.",
       "verified": true,
-      "checked_at": "2026-12-10",
+      "checked_at": "2026-12-14",
       "sha256": "62a55eb16601b4c9eb7ef57fd031c8e4826f5f56ecd9e34cf84f1134e0c3c5f4",
       "page_changed_at": "2026-12-10",
       "say": "카니발 카지노는 18세부터 들어갈 수 있어요."
@@ -472,7 +488,7 @@
       "url": "https://www.carnival.com/about-carnival/legal-notice/ticket-contract",
       "quote_en": "Carnival may deny boarding to any Guest under twenty-one (21) years of age",
       "verified": true,
-      "checked_at": "2026-12-10",
+      "checked_at": "2026-12-14",
       "sha256": "a983dc5c307ab36ca0c25c5084b5df5fa504135a859a5f84ae9cad843c0519d0",
       "page_changed_at": "2026-12-10",
       "say": "카니발은 21세가 안 되면 25세 이상 보호자와 함께 가야 해요."
@@ -487,7 +503,7 @@
       "url": "https://www.carnival.com/about-carnival/legal-notice/ticket-contract",
       "quote_en": "Infants must be at least 6 months of age at the time of embarkation",
       "verified": true,
-      "checked_at": "2026-12-10",
+      "checked_at": "2026-12-14",
       "sha256": "a983dc5c307ab36ca0c25c5084b5df5fa504135a859a5f84ae9cad843c0519d0",
       "page_changed_at": "2026-12-10",
       "say": "카니발은 아기가 배에 타는 날 생후 6개월이 넘어야 해요."
@@ -502,9 +518,9 @@
       "url": "https://www.carnival.com/help/gratuities",
       "quote_en": "on cruises of 3-5 days, please limit your luggage to a maximum of one bag",
       "verified": true,
-      "checked_at": "2026-12-10",
-      "sha256": "926974a8e4558c71459f58b7c7acfb870ac91faa4a2b000f9fa4f380ce531e81",
-      "page_changed_at": "2026-12-10",
+      "checked_at": "2026-12-14",
+      "sha256": "208b032380ef251fb1929a2867d17dc3edbe0d56de94aed4a7282805af7c0a6c",
+      "page_changed_at": "2026-12-14",
       "say": "카니발 5일 이하 일정은 가방을 한 사람 1개로 줄여 달라고 해요."
     },
     {
@@ -517,9 +533,9 @@
       "url": "https://www.carnival.com/help/gratuities",
       "quote_en": "On cruises of 6 days or longer, no more than two bags, per person.",
       "verified": true,
-      "checked_at": "2026-12-10",
-      "sha256": "926974a8e4558c71459f58b7c7acfb870ac91faa4a2b000f9fa4f380ce531e81",
-      "page_changed_at": "2026-12-10",
+      "checked_at": "2026-12-14",
+      "sha256": "208b032380ef251fb1929a2867d17dc3edbe0d56de94aed4a7282805af7c0a6c",
+      "page_changed_at": "2026-12-14",
       "say": "카니발 6일 이상 일정은 가방이 한 사람 2개까지예요."
     },
     {
@@ -532,9 +548,9 @@
       "url": "https://www.carnival.com/help/gratuities",
       "quote_en": "Luggage should weigh no more than 50 pounds",
       "verified": true,
-      "checked_at": "2026-12-10",
-      "sha256": "926974a8e4558c71459f58b7c7acfb870ac91faa4a2b000f9fa4f380ce531e81",
-      "page_changed_at": "2026-12-10",
+      "checked_at": "2026-12-14",
+      "sha256": "208b032380ef251fb1929a2867d17dc3edbe0d56de94aed4a7282805af7c0a6c",
+      "page_changed_at": "2026-12-14",
       "say": "카니발 가방은 하나에 50파운드, 약 23킬로까지예요."
     },
     {
@@ -547,9 +563,9 @@
       "url": "https://www.carnival.com/help/gratuities",
       "quote_en": "such as weapons, candles, irons, alcohol",
       "verified": true,
-      "checked_at": "2026-12-10",
-      "sha256": "926974a8e4558c71459f58b7c7acfb870ac91faa4a2b000f9fa4f380ce531e81",
-      "page_changed_at": "2026-12-10"
+      "checked_at": "2026-12-14",
+      "sha256": "208b032380ef251fb1929a2867d17dc3edbe0d56de94aed4a7282805af7c0a6c",
+      "page_changed_at": "2026-12-14"
     },
     {
       "id": "carnival-wine-37",
@@ -561,9 +577,9 @@
       "url": "https://www.carnival.com/help/gratuities",
       "quote_en": "one 750-ml bottle of sealed/unopened wine or champagne, per person",
       "verified": true,
-      "checked_at": "2026-12-10",
-      "sha256": "926974a8e4558c71459f58b7c7acfb870ac91faa4a2b000f9fa4f380ce531e81",
-      "page_changed_at": "2026-12-10",
+      "checked_at": "2026-12-14",
+      "sha256": "208b032380ef251fb1929a2867d17dc3edbe0d56de94aed4a7282805af7c0a6c",
+      "page_changed_at": "2026-12-14",
       "say": "카니발은 와인을 어른 한 사람당 1병까지 가지고 탈 수 있어요."
     },
     {
@@ -576,9 +592,9 @@
       "url": "https://www.carnival.com/help/gratuities",
       "quote_en": "a $15.00 USD corkage fee, per 750-ml bottle, will be charged",
       "verified": true,
-      "checked_at": "2026-12-10",
-      "sha256": "926974a8e4558c71459f58b7c7acfb870ac91faa4a2b000f9fa4f380ce531e81",
-      "page_changed_at": "2026-12-10",
+      "checked_at": "2026-12-14",
+      "sha256": "208b032380ef251fb1929a2867d17dc3edbe0d56de94aed4a7282805af7c0a6c",
+      "page_changed_at": "2026-12-14",
       "say": "카니발에서 가져온 와인을 식당에서 마시면 1병에 15달러를 내요."
     },
     {
@@ -591,15 +607,15 @@
       "url": "https://www.carnival.com/help/gratuities",
       "quote_en": "a maximum of 12 sealed, unopened cans/cartons",
       "verified": true,
-      "checked_at": "2026-12-10",
-      "sha256": "926974a8e4558c71459f58b7c7acfb870ac91faa4a2b000f9fa4f380ce531e81",
-      "page_changed_at": "2026-12-10",
+      "checked_at": "2026-12-14",
+      "sha256": "208b032380ef251fb1929a2867d17dc3edbe0d56de94aed4a7282805af7c0a6c",
+      "page_changed_at": "2026-12-14",
       "say": "카니발은 탄산음료 캔을 한 사람 12개까지 가지고 탈 수 있어요."
     }
   ],
-  "checked_at": "2026-12-10",
+  "checked_at": "2026-12-14",
   "fill": {
-    "verified": 36,
+    "verified": 28,
     "total": 39
   }
 }
