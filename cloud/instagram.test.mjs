@@ -113,7 +113,7 @@ test("릴스 음원: 지금 뜨는 음악 중 영상보다 긴 첫 곡을 고르
   const calls = [];
   const fetchFn = async (url, opt = {}) => {
     const u = new URL(url); calls.push({ method: opt.method || "GET", path: u.pathname, body: opt.body ? String(opt.body) : "", q: u.search });
-    const j = u.pathname.endsWith("/ig_audio") ? { data: [{ audio_id: "1", title: "짧은 곡", duration_in_ms: 15000 }, { audio_id: "2", title: "긴 곡", display_artist: "가수", duration_in_ms: 60000 }] }
+    const j = u.pathname.endsWith("/ig_audio") ? { audio: [{ audio_id: "1", title: "짧은 곡", duration_in_ms: 15000 }, { audio_id: "2", title: "긴 곡", display_artist: "가수", duration_in_ms: 60000 }] }
       : u.pathname.endsWith("/media") ? { id: "C1" } : u.pathname.endsWith("/media_publish") ? { id: "M1" } : { status_code: "FINISHED" };
     return { ok: true, status: 200, json: async () => j, text: async () => JSON.stringify(j) };
   };

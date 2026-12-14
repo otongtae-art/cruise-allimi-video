@@ -112,7 +112,8 @@ export async function pickTrendingAudio({ fetchFn = fetch, token, igUserId, minM
   if (!String(token).startsWith("EAA")) return { audio: null, why: "인스타 로그인 토큰이라 릴스 음원 API(ig_audio)를 쓸 수 없음 — 페이스북 로그인 토큰 필요" };
   const base = apiBase(token);
   const r = await call(fetchFn, "GET", `${base}/ig_audio`, { audio_type: "music", user_id: igUserId, access_token: token });
-  const list = (r.data || []).filter((a) => a.audio_id && !skip.includes(a.audio_id));
+  // 실제 응답은 { audio: [...] }(2026-12-14 확인). 예전 가정 data 도 받는다
+  const list = (r.audio || r.data || []).filter((a) => a.audio_id && !skip.includes(a.audio_id));
   const a = list.find((x) => !x.duration_in_ms || x.duration_in_ms >= minMs) || null;
   return a ? { audio: { audio_id: a.audio_id, title: a.title || "", artist: a.display_artist || "" }, why: "" } : { audio: null, why: `지금 뜨는 음악 ${list.length}곡 중 영상보다 긴 곡이 없음` };
 }
