@@ -34,6 +34,7 @@ on:
         required: false
 permissions:
   contents: write
+  issues: write     # 보류 알림(cloud/alert.mjs)
   actions: read     # B 쓰기: cruise-collect 실행의 수집 결과(artifact) 받기
 concurrency: cruise-video
 jobs:
@@ -193,6 +194,10 @@ jobs:
         if: success() && (needs.check.outputs.publish == '1' || inputs.step == 'publish')
         env: { CRUISE_PUBLISH: "${{ vars.CRUISE_PUBLISH }}", GH_TOKEN: "${{ github.token }}", INSTAGRAM_ACCESS_TOKEN: "${{ secrets.INSTAGRAM_ACCESS_TOKEN }}", INSTAGRAM_USER_ID: "${{ secrets.INSTAGRAM_USER_ID }}" }
         run: node cloud/run.mjs publish
+      - name: 보류 알림(오늘 편이 보류·게시 실패면 이슈로)
+        if: ${{ !cancelled() }}
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: node cloud/alert.mjs
       - name: 목소리 견본 지우기
         if: always()
         run: rm -rf "$RUNNER_TEMP/voice" "$RUNNER_TEMP/a/voice-prompt.enc" "$RUNNER_TEMP/assets_key" "$RUNNER_TEMP/assets"

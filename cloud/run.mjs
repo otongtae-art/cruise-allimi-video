@@ -167,7 +167,8 @@ const PUBLISH_MAX_PER_DAY = 1, PUBLISH_MAX_ATTEMPTS = 3;
 async function publish() {
   const now = seoulNow();
   const day = readDay(now.date) ?? [];
-  const live = process.env.CRUISE_PUBLISH === "1";
+  // 실제 게시 스위치: 저장소 변수 CRUISE_PUBLISH=1 또는 cloud/autopublish.on(같은 파일이 due.mjs 의 게시 시각 판단도 켬)
+  const live = process.env.CRUISE_PUBLISH === "1" || fs.existsSync(path.join(ROOT, "cloud", "autopublish.on"));
   const ledgerF = path.join(QUEUE, "ledger", "posts.json");
   const ledger = readJson(ledgerF, []);
   const save = () => {
