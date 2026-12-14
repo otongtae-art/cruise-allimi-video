@@ -331,7 +331,7 @@ const B = {
       const its = ctx.s.items, mid = its[Math.floor(its.length / 2)];
       perDayEv(mid);
       return { ...base, alert: { ...base.alert, line: `배 ${its.length}척 비교`, sub: `1박 약 ${krwWords(pn(its[0])).text.replace(" 원", "")}~${krwWords(pn(its.at(-1))).text}` }, num_title: `같은 돈, 다른 배 ${its.length}척`, num: mid.perDay.text, num_badge: "1박에", num_sub: [`${mid.c.ship} 1인 ${usd(mid.fare.amount)} ÷ ${mid.n}박`, fxSub(mid)],
-        say: `1박 약 ${mid.perDay.text} 안팎으로 탈 수 있는 배를 골라 봤어요.` };
+        say: `1박 약 ${mid.perDay.text} 안팎인 배 ${KO_N[its.length]} 척이에요.` }; // 12-14: 245자 → 240자 안
     }
     if (hk === "month") {
       const lo = ctx.s.items[0], N = ctx.s.items.length; perDayEv(lo);
@@ -421,7 +421,7 @@ const B = {
   item(ctx, line) {
     const its = ctx.s.items, rank = /위$/.test(line), i = +line.match(/\d/)[0], q = its[i - 1];
     if (!q) throw new Error(`${line}: 묶음에 ${i}번째 배가 없음`);
-    const head = rank ? `${i}위는` : ["첫 배는", "둘째는", "셋째는", "넷째는", "다섯째는"][i - 1];
+    const head = rank ? `${i}위는` : i === 1 ? "먼저" : i === its.length ? "끝으로" : "다음은"; // 12-14: 첫째·둘째 대신(기계적 순서), 대본도 짧게
     const showFx = !ctx.fxShown; ctx.fxShown = true; // 환율 줄은 처음 나오는 칸에만
     if (!ctx.facts.some((x) => x.id === `f-pd-${q.k}`)) ctx.facts.push({ id: `f-pd-${q.k}`, label: `${q.c.ship} ${q.c.depart_date} 1박 값(1인 요금 ÷ ${q.n}박 × 1달러 ${q.fxb.rate}원)`, text: `1박 약 ${q.perDay.text}`, value: q.perDay.claim, src: q.src.id });
     return { use: "v3", src: q.src.id, enter: ["stamp", "rise"], broll: BROLL[i % 4],
