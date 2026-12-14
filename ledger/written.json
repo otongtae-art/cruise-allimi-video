@@ -13,5 +13,13 @@
    "카니발 미러클|2027-06-28"
   ],
   "data_file": "data/auto-month-top3-2027-06-09.json"
+ },
+ {
+  "date": "2026-12-15",
+  "format": "tip-table",
+  "layout": "a",
+  "line": null,
+  "ships": [],
+  "data_file": "data/tip-table-lines-2026-12-15.json"
  }
 ]

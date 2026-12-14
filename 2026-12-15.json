@@ -1,0 +1,10 @@
+[
+  {
+    "slot": "evening",
+    "time": "19:50",
+    "data_file": "data/tip-table-lines-2026-12-15.json",
+    "format": "tip-table",
+    "status": "held",
+    "note": "만들기 실패: 최소 검사 보류(episodes/run-tip-table-lines-2026-12-15/out/gate.json)"
+  }
+]
