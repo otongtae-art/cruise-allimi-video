@@ -56,6 +56,8 @@ export function fallbackText(caption) {
 const NOT_ALLOWED = /\(#(3|10|200|230|190)\)|permission|capability|not allowed|2534022|2018278|development/i;
 // 2026-12-14 대표: 키워드 '정리본' → '크루즈'. 우리 계정 댓글은 빼고, '크루즈'가 들어간 댓글이면 보낸다
 export const KEYWORD = "크루즈";
+// 이미 올린 릴스(캡션을 API 로 고칠 수 없음)에는 우리 계정이 안내 댓글을 한 번 단다. DM 이 실제로 나가는 실행(live)에서만 — 약속과 발송이 같이 켜지게
+export const CTA_COMMENT = "댓글에 '크루즈' 남기면 이 일정 정리 페이지를 DM으로 보내 드려요.";
 // 2026-12-14 휴머나이즈(인스타 세션): 이모지·감탄 없이 짧게
 export const PUBLIC_REPLY = "DM으로 보냈어요. 메시지함 확인해 주세요.";
 const WINDOW_MS = 7 * 24 * 3600 * 1000 - 3600 * 1000; // 7일보다 1시간 짧게(경계 실패 방지)
@@ -99,8 +101,9 @@ export async function run({ token = process.env.INSTAGRAM_ACCESS_TOKEN, igUserId
   if (live === null) live = fs.existsSync(path.join(HERE, "comment-dm.on")) || !fbLogin || !!page;
   const media = (await api("GET", `${base}/${igUserId}/media`, { fields: "id,timestamp", limit: "15" }, token)).data || [];
   const recent = media.filter((m) => now - Date.parse(m.timestamp) < 37 * 24 * 3600 * 1000);
-  let todo = [], seen = 0;
+  let todo = [], seen = 0, needCta = [];
   for (const m of recent) {
+    let hasCta = false;
     let after = null;
     do {
       const p = { fields: "id,text,timestamp,username,replies{username}", limit: "50" };
@@ -108,7 +111,7 @@ export async function run({ token = process.env.INSTAGRAM_ACCESS_TOKEN, igUserId
       const r = await api("GET", `${base}/${m.id}/comments`, p, token);
       for (const c of r.data || []) {
         seen++;
-        if (c.username === me.username) continue;
+        if (c.username === me.username) { if (String(c.text || "").includes("'크루즈' 남기면")) hasCta = true; continue; }
         if (now - Date.parse(c.timestamp) > WINDOW_MS) continue;
         if (!matches(c.text)) continue;
         if ((c.replies?.data || []).some((x) => x.username === me.username)) continue; // 이미 처리
@@ -116,9 +119,16 @@ export async function run({ token = process.env.INSTAGRAM_ACCESS_TOKEN, igUserId
       }
       after = r.paging?.next ? r.paging?.cursors?.after : null;
     } while (after);
+    if (!hasCta) needCta.push(m.id);
   }
   console.log(`[dm] 릴스 ${recent.length}개 · 댓글 ${seen}개 확인 · 보낼 대상 ${todo.length}개 · ${live ? "실제 보냄" : "점검 모드(보내지 않음)"}`);
   if (!live) return { todo: todo.length, sent: 0 };
+  let cta = 0;
+  for (const mid of needCta) {
+    try { await api("POST", `${base}/${mid}/comments`, { message: CTA_COMMENT }, token); cta++; }
+    catch (e) { console.log(`::warning::안내 댓글 못 담 — ${String(e.message).replace(/\d{10,}/g, "…")}`); break; }
+  }
+  if (cta) console.log(`[dm] 안내 댓글 ${cta}개 달았음`);
   let sent = 0, failed = 0;
   const packs = new Map();
   for (const { id, mid, caption } of todo.slice(0, MAX_PER_RUN)) {
@@ -157,7 +167,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
       !(await pageExists(u, fake('<link rel="canonical" href="https://x/v">'))), !(await pageExists(u, fake("", 404)))];
     if (!pages.every(Boolean)) console.log("pages", pages);
     const ok = [...pages, matches("크루즈"), matches("크 루 즈!!"), matches("크루즈 정보 주세요"), !matches("정리본"),
-      fb.startsWith("다이아몬드 프린세스 2027년") && fb.endsWith(`${SITE}/v`), checkDm(fb).length === 0, checkDm(PUBLIC_REPLY).length === 0].every(Boolean);
+      fb.startsWith("다이아몬드 프린세스 2027년") && fb.endsWith(`${SITE}/v`), checkDm(fb).length === 0, checkDm(PUBLIC_REPLY).length === 0, checkDm(CTA_COMMENT).length === 0, !matches("좋아요")].every(Boolean);
     console.log(ok ? "self-test ok" : "self-test FAIL"); process.exit(ok ? 0 : 1);
   }
   await run();
