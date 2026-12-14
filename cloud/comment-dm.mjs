@@ -90,10 +90,12 @@ export async function run({ token = process.env.INSTAGRAM_ACCESS_TOKEN, igUserId
       const acc = (await api("GET", `${base}/me/accounts`, { fields: "id,access_token,instagram_business_account", limit: "50" }, token)).data || [];
       page = acc.find((a) => (pageId && a.id === pageId) || a.instagram_business_account?.id === igUserId) || null;
     } catch (e) { console.log(`::warning::페이지 목록을 못 읽음 — ${String(e.message).replace(/\d{10,}/g, "…")}`); }
-    if (!page) console.log("[dm] 인스타 계정에 연결된 페이스북 페이지 없음 — DM 을 보낼 수 없어 점검 모드");
+    // 페이지가 없으면: 통합 로그인(Facebook Login for Business) EAA 토큰은 페이지 없이 POST /{ig-user-id}/messages 로 비공개 답장을 보낸다
+    // (developers.facebook.com/docs/instagram-platform/private-replies, instagram_manage_messages 필요). 검수 전이라 이 길은 comment-dm.on 이 있을 때만 쓴다
+    if (!page) console.log("[dm] 연결된 페이스북 페이지 없음 — 통합 로그인 길(/{ig-user-id}/messages)로 보냄(comment-dm.on 있을 때만)");
   }
   // 보내기: comment-dm.on 이 있거나, 보낼 길(연결된 페이지)이 있으면 자동으로 시도한다. 메타가 막으면(개발 모드·검수 전) 그 실행은 멈추고 다음에 다시
-  if (live === null) live = fs.existsSync(path.join(HERE, "comment-dm.on")) || (!fbLogin || !!page);
+  if (live === null) live = fs.existsSync(path.join(HERE, "comment-dm.on")) || !fbLogin || !!page;
   const media = (await api("GET", `${base}/${igUserId}/media`, { fields: "id,timestamp", limit: "15" }, token)).data || [];
   const recent = media.filter((m) => now - Date.parse(m.timestamp) < 37 * 24 * 3600 * 1000);
   let todo = [], seen = 0;
@@ -125,7 +127,8 @@ export async function run({ token = process.env.INSTAGRAM_ACCESS_TOKEN, igUserId
       const bad = checkDm(text);
       if (bad.length) throw new Error(`DM 문구 검사: ${bad.join(", ")}`);
       try {
-        if (fbLogin) await api("POST", `${base}/${page.id}/messages`, { recipient: { comment_id: id }, message: { text } }, page.access_token);
+        if (fbLogin && page) await api("POST", `${base}/${page.id}/messages`, { recipient: { comment_id: id }, message: { text } }, page.access_token);
+        else if (fbLogin) await api("POST", `${base}/${igUserId}/messages`, { recipient: { comment_id: id }, message: { text } }, token);
         else await api("POST", `${base}/me/messages`, { recipient: { comment_id: id }, message: { text } }, token);
       } catch (e) { if (!/already|once|10903|2534023/i.test(String(e.message))) throw e; } // 이미 비공개 답장을 보낸 댓글이면 공개 답글만 단다
       await api("POST", `${base}/${id}/replies`, { message: PUBLIC_REPLY }, token);

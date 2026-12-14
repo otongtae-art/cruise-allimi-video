@@ -27,6 +27,8 @@ export async function check() {
   const media = await get(`${UID}/media?fields=id&limit=1`);
   const limit = await get(`${UID}/content_publish_limit?fields=config,quota_usage`);
   const audio = await get(`ig_audio?audio_type=music&user_id=${UID}`);
+  const perms = String(T).startsWith("EAA") ? await get("me/permissions") : {};
+  const granted = Array.isArray(perms.data) ? perms.data.filter((p) => p.status === "granted").map((p) => p.permission) : [];
   const checks = {
     계정: acct.username ? `됨(${acct.username})` : `안 됨 ${clean(acct.error?.message)}`,
     미디어: Array.isArray(media.data) ? "됨" : `안 됨 ${clean(media.error?.message)}`,
@@ -35,6 +37,7 @@ export async function check() {
   };
   const ok = !!acct.username && Array.isArray(media.data) && (!expiry || expiry.valid);
   const why = ok ? "" : Object.entries(checks).filter(([k, v]) => v.startsWith("안 됨") && k !== "게시한도" && k !== "음원").map(([k, v]) => `${k} ${v}`).join(" / ") || "토큰이 더 이상 유효하지 않음";
+  if (granted.length) checks.권한 = granted.join(",");
   return { ok, why, checks, expiry, debugNote: dbg.error ? `만료일 확인 안 됨(${clean(dbg.error.message).slice(0, 60)}) — 실제 호출로 판정` : "" };
 }
 
