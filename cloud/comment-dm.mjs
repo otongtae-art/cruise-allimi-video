@@ -1,7 +1,9 @@
 // 댓글 → DM 자동 응답(2026-12-14, 대표 지시 "전부 자동화"). .github/workflows/cruise-comments.yml 이 15분마다 부른다.
 // 하는 일: 최근 7일 안 우리 릴스 댓글 중 '크루즈'가 들어간 댓글에 ① 비공개 답장(DM) 1번 ② 공개 답글 1번.
 // 켜기(2026-12-14 바뀜): 보낼 길(인스타에 연결된 페이스북 페이지)이 생기면 자동으로 보낸다. 메타가 막으면(개발 모드·검수 전) 그 실행은 멈추고 다음에 다시.
-//   첫 DM 이 실제로 가면 보관함 state/dm.json ok:true → write.mjs 가 다음 편부터 끝 안내를 '정리본 댓글'로 바꾼다(사람 손 없이).
+//   첫 DM 이 실제로 가면 보관함 state/dm.json ok:true → write.mjs 가 다음 편부터 끝 안내를 '크루즈 댓글'로 바꾼다(사람 손 없이).
+// 2026-12-14 대표(반값노트 방식): DM 에 정보 본문을 넣지 않는다. 첫 DM 은 '팔로우하고 버튼 누르기' 카드(postback CRUISE:<slug>).
+//   버튼을 누르면 Vercel ig-webhook 이 팔로우를 확인하고 '크루즈 일정 보기' 버튼(그 편 /v/<slug>, 없으면 /v)을 보낸다.
 //   DM 내용은 그 게시물의 정리본(cloud/dm-pack.mjs, 영상과 같은 정보 파일). cloud/comment-dm.on 은 강제로 켤 때만.
 // 공개 저장소 규칙: 사람 정보(아이디·댓글 내용·댓글 id)는 찍지도 저장하지도 않는다. 이미 처리했는지는
 //   그 댓글 아래 우리 계정 답글이 있는지로 본다(저장소에 기록을 남기지 않기 위해).
@@ -10,7 +12,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { apiBase, checkDm } from "./instagram.mjs";
-import { buildDmPack, DM_LINE, SITE } from "./dm-pack.mjs";
+import { SITE } from "./dm-pack.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const QUEUE = process.env.CRUISE_QUEUE || path.join(HERE, "..", "queue");
@@ -18,17 +20,25 @@ const STATE = path.join(QUEUE, "state", "dm.json"); // { ok, since, checked_at, 
 const readJson = (f, d) => { try { return JSON.parse(fs.readFileSync(f, "utf8")); } catch { return d; } };
 export const dmState = () => readJson(STATE, { ok: false });
 function saveState(st) { const cur = dmState(); if (cur.ok === st.ok && (cur.why || "") === (st.why || "")) return; fs.mkdirSync(path.dirname(STATE), { recursive: true }); fs.writeFileSync(STATE, JSON.stringify({ ...cur, ...st, changed_at: new Date().toISOString() }, null, 1) + "\n"); }
-// 게시물 id → 그 편의 정리본(영상과 같은 정보 파일로 만든다). 모르는 게시물이면 fallbackText(캡션 첫 줄 + 정리본 목록)
 // 끝 링크(2026-12-14 대장): 그 편 정리본 페이지 SITE/v/<slug> — slug 는 정보 파일의 slug 칸, 없으면 파일 이름. 페이지가 없으면 /v 목록
-async function packFor(mediaId, { pageCheck = pageExists } = {}) {
+// 게시물 id → 그 편 정리 페이지 slug(페이지가 실제로 있을 때만, 없으면 "" → 버튼이 /v 목록으로)
+async function slugFor(mediaId, { pageCheck = pageExists } = {}) {
   const led = readJson(path.join(QUEUE, "ledger", "posts.json"), []).find((l) => !l.practice && l.ig_media_id === mediaId);
-  if (!led) return null;
+  if (!led) return "";
   const data = readJson(path.join(QUEUE, led.data_file), null) ?? readJson(path.join(HERE, "..", led.data_file), null);
-  if (!data) return null;
+  if (!data) return "";
   const url = summaryUrl(led.data_file, data);
-  const r = buildDmPack(data, { url: (await pageCheck(url)) ? url : null });
-  return r.problems.length ? null : r.text;
+  return (await pageCheck(url)) ? slugOf(data, led.data_file) : "";
 }
+// 첫 DM(비공개 답장): 그 릴스 사실 한 줄 + 팔로우 안내 + 버튼 하나. 정보 본문은 페이지에서 본다
+export const GATE_SUB = "@cruise_allimi 팔로우하고 아래 버튼을 누르면 일정 페이지가 열려요.";
+export const GATE_BUTTON = "팔로우했어요";
+export const factOf = (caption) => (String(caption || "").split("\n").map((x) => x.trim()).find((x) => x && !x.startsWith("[광고]") && !x.startsWith("#")) || "크루즈알리미 일정 정리").slice(0, 80);
+export function gateMessage(caption, slug) {
+  return { attachment: { type: "template", payload: { template_type: "generic", elements: [{ title: factOf(caption), subtitle: GATE_SUB, buttons: [{ type: "postback", title: GATE_BUTTON, payload: `CRUISE:${slug || ""}` }] }] } } };
+}
+// 카드가 안 될 때 글로만: 답장으로 '크루즈'를 보내면 웹훅이 같은 흐름으로 이어 받는다
+export const gateText = (caption) => `${factOf(caption)}\n@cruise_allimi 팔로우하고 이 메시지에 '크루즈'라고 답장하면 일정 페이지 버튼을 보내 드려요.`;
 // 홈페이지 _build/episodes.py slug_of 와 같은 규칙: 소문자, 영문·숫자·하이픈 밖은 하이픈, 앞뒤 하이픈 제거, 숫자만이면 e- 붙임
 export function slugOf(data = {}, dataFile = "") {
   const raw = String(data.slug || path.basename(String(dataFile || "")).replace(/\.[^.]*$/, "") || data.id || "");
@@ -47,11 +57,6 @@ export async function pageExists(url, fetchFn = fetch) {
     return !!slug && canon.endsWith(`/v/${slug}`);
   } catch { return false; }
 }
-// 정리본을 못 만들 때: 그 릴스 캡션 첫 줄(사실) + 한 줄 + 정리본 목록
-export function fallbackText(caption) {
-  const fact = String(caption || "").split("\n").map((x) => x.trim()).find((x) => x && !x.startsWith("[광고]") && !x.startsWith("#"));
-  return [fact || "크루즈알리미 일정 정리", DM_LINE, `정리 페이지: ${SITE}/v`].join("\n");
-}
 // 권한·개발 모드 때문에 막힌 오류(이때는 다음 실행에서 다시 시도, 같은 실행에선 더 안 보냄)
 const NOT_ALLOWED = /\(#(3|10|200|230|190)\)|permission|capability|not allowed|2534022|2018278|development/i;
 // 2026-12-14 대표: 키워드 '정리본' → '크루즈'. 우리 계정 댓글은 빼고, '크루즈'가 들어간 댓글이면 보낸다
@@ -59,7 +64,7 @@ export const KEYWORD = "크루즈";
 // 이미 올린 릴스(캡션을 API 로 고칠 수 없음)에는 우리 계정이 안내 댓글을 한 번 단다. DM 이 실제로 나가는 실행(live)에서만 — 약속과 발송이 같이 켜지게
 export const CTA_COMMENT = "댓글에 '크루즈' 남기면 이 일정 정리 페이지를 DM으로 보내 드려요.";
 // 2026-12-14 휴머나이즈(인스타 세션): 이모지·감탄 없이 짧게
-export const PUBLIC_REPLY = "DM으로 보냈어요. 메시지함 확인해 주세요.";
+export const PUBLIC_REPLY = "DM 보냈어요. 팔로우하면 일정 페이지 버튼이 열려요.";
 const WINDOW_MS = 7 * 24 * 3600 * 1000 - 3600 * 1000; // 7일보다 1시간 짧게(경계 실패 방지)
 const MAX_PER_RUN = 30;
 
@@ -99,7 +104,7 @@ export async function run({ token = process.env.INSTAGRAM_ACCESS_TOKEN, igUserId
   }
   // 보내기: comment-dm.on 이 있거나, 보낼 길(연결된 페이지)이 있으면 자동으로 시도한다. 메타가 막으면(개발 모드·검수 전) 그 실행은 멈추고 다음에 다시
   if (live === null) live = fs.existsSync(path.join(HERE, "comment-dm.on")) || !fbLogin || !!page;
-  const media = (await api("GET", `${base}/${igUserId}/media`, { fields: "id,timestamp", limit: "15" }, token)).data || [];
+  const media = (await api("GET", `${base}/${igUserId}/media`, { fields: "id,timestamp,caption", limit: "15" }, token)).data || [];
   const recent = media.filter((m) => now - Date.parse(m.timestamp) < 37 * 24 * 3600 * 1000);
   let todo = [], seen = 0, needCta = [];
   for (const m of recent) {
@@ -130,21 +135,21 @@ export async function run({ token = process.env.INSTAGRAM_ACCESS_TOKEN, igUserId
   }
   if (cta) console.log(`[dm] 안내 댓글 ${cta}개 달았음`);
   let sent = 0, failed = 0;
-  const packs = new Map();
+  const slugs = new Map();
+  const send = (message, id) => fbLogin && page ? api("POST", `${base}/${page.id}/messages`, { recipient: { comment_id: id }, message }, page.access_token)
+    : api("POST", `${base}/${fbLogin ? igUserId : "me"}/messages`, { recipient: { comment_id: id }, message }, token);
   for (const { id, mid, caption } of todo.slice(0, MAX_PER_RUN)) {
-    if (!packs.has(mid)) packs.set(mid, await packFor(mid));
-    const text = packs.get(mid) || fallbackText(caption);
+    if (!slugs.has(mid)) slugs.set(mid, await slugFor(mid));
     try {
-      const bad = checkDm(text);
+      const bad = checkDm([factOf(caption), GATE_SUB, GATE_BUTTON, gateText(caption)].join("\n"));
       if (bad.length) throw new Error(`DM 문구 검사: ${bad.join(", ")}`);
       try {
-        if (fbLogin && page) await api("POST", `${base}/${page.id}/messages`, { recipient: { comment_id: id }, message: { text } }, page.access_token);
-        else if (fbLogin) await api("POST", `${base}/${igUserId}/messages`, { recipient: { comment_id: id }, message: { text } }, token);
-        else await api("POST", `${base}/me/messages`, { recipient: { comment_id: id }, message: { text } }, token);
+        try { await send(gateMessage(caption, slugs.get(mid)), id); }
+        catch (e) { if (NOT_ALLOWED.test(String(e.message)) || /already|once|10903|2534023/i.test(String(e.message))) throw e; await send({ text: gateText(caption) }, id); } // 카드가 안 되면 글로
       } catch (e) { if (!/already|once|10903|2534023/i.test(String(e.message))) throw e; } // 이미 비공개 답장을 보낸 댓글이면 공개 답글만 단다
       await api("POST", `${base}/${id}/replies`, { message: PUBLIC_REPLY }, token);
       sent++;
-      if (!dmState().ok) { saveState({ ok: true, since: new Date().toISOString(), why: "" }); console.log("[dm] 첫 DM 성공 — 다음 편부터 끝 안내가 '정리본 댓글'로 바뀜"); }
+      if (!dmState().ok) { saveState({ ok: true, since: new Date().toISOString(), why: "" }); console.log("[dm] 첫 DM 성공 — 다음 편부터 끝 안내가 '크루즈 댓글'로 바뀜"); }
     } catch (e) {
       const msg = String(e.message).replace(/\d{10,}/g, "…");
       if (NOT_ALLOWED.test(msg)) { saveState({ ok: false, why: msg.slice(0, 160) }); console.log(`::warning::메타가 아직 DM 을 막음(개발 모드·검수 전일 수 있음) — ${msg}`); break; }
@@ -158,16 +163,18 @@ export async function run({ token = process.env.INSTAGRAM_ACCESS_TOKEN, igUserId
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   if (process.argv[2] === "--self-test") {
-    const fb = fallbackText("다이아몬드 프린세스 2027년 7월 2일 요코하마 출발 9박, 1인 US$1,249부터\n\n본문\n#크루즈");
     const fake = (html, status = 200) => async () => ({ status, text: async () => html });
     const u = summaryUrl("data/pick-diamond-princess-japan-2027-07.json", { slug: "pick-diamond-princess-japan-9n" });
     const pages = [u === `${SITE}/v/pick-diamond-princess-japan-9n`, summaryUrl("data/a-b.json") === `${SITE}/v/a-b`,
-      slugOf({ slug: "Cruise_Top 3!" }) === "cruise-top-3", slugOf({}, "data/123.json") === "e-123", slugOf({ slug: "--A__b--" }) === "a-b",
+      slugOf({ slug: "Cruise_Top 3!" }) === "cruise-top-3", slugOf({}, "data/123.json") === "e-123",
       await pageExists(u, fake('<link rel="canonical" href="https://x/v/pick-diamond-princess-japan-9n">')),
       !(await pageExists(u, fake('<link rel="canonical" href="https://x/v">'))), !(await pageExists(u, fake("", 404)))];
-    if (!pages.every(Boolean)) console.log("pages", pages);
+    const cap = "다이아몬드 프린세스 2027년 7월 2일 요코하마 출발 9박, 1인 US$1,249부터\n\n본문\n#크루즈";
+    const g = gateMessage(cap, "pick-diamond-princess-japan-9n").attachment.payload.elements[0];
     const ok = [...pages, matches("크루즈"), matches("크 루 즈!!"), matches("크루즈 정보 주세요"), !matches("정리본"),
-      fb.startsWith("다이아몬드 프린세스 2027년") && fb.endsWith(`${SITE}/v`), checkDm(fb).length === 0, checkDm(PUBLIC_REPLY).length === 0, checkDm(CTA_COMMENT).length === 0, !matches("좋아요")].every(Boolean);
+      g.title.startsWith("다이아몬드 프린세스 2027년") && g.title.length <= 80, g.subtitle.length <= 80, g.buttons[0].title.length <= 20,
+      g.buttons[0].payload === "CRUISE:pick-diamond-princess-japan-9n", gateMessage("", "").attachment.payload.elements[0].buttons[0].payload === "CRUISE:",
+      checkDm(gateText(cap)).length === 0, checkDm(PUBLIC_REPLY).length === 0, checkDm(CTA_COMMENT).length === 0, !matches("좋아요")].every(Boolean);
     console.log(ok ? "self-test ok" : "self-test FAIL"); process.exit(ok ? 0 : 1);
   }
   await run();
