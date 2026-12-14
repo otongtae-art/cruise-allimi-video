@@ -11,12 +11,13 @@ async function info() {
   const r = await fetch(u).then((x) => x.json()).catch((e) => ({ error: { message: String(e) } }));
   if (r.error || !r.data) return { ok: false, why: `확인 실패: ${(r.error?.message || "응답 없음").slice(0, 120)}` };
   const d = r.data;
-  return { ok: !!d.is_valid, why: d.is_valid ? "" : "토큰이 더 이상 유효하지 않음", expires_at: d.expires_at || 0, data_access_expires_at: d.data_access_expires_at || 0, scopes: (d.scopes || []).length };
+  return { ok: !!d.is_valid, why: d.is_valid ? "" : "토큰이 더 이상 유효하지 않음", expires_at: d.expires_at || 0, data_access_expires_at: d.data_access_expires_at || 0, scopes: (d.scopes || []).length, scopeNames: d.scopes || [] };
 }
 const i = await info();
 const now = Date.now() / 1000;
 const left = (s) => (s ? Math.floor((s - now) / 86400) : Infinity);
 const minLeft = Math.min(left(i.expires_at), left(i.data_access_expires_at));
+if (i.scopeNames?.length) console.log(`권한 이름: ${i.scopeNames.join(",")}`);
 console.log(`토큰 유효: ${i.ok} · 만료 ${day(i.expires_at)} (남은 ${left(i.expires_at)}일) · 데이터 접근 만료 ${day(i.data_access_expires_at)} (남은 ${left(i.data_access_expires_at)}일) · 권한 ${i.scopes ?? "?"}개 ${i.why || ""}`);
 if (process.env.GITHUB_STEP_SUMMARY) execFileSync("bash", ["-c", `echo "토큰 만료 ${day(i.expires_at)}, 남은 ${left(i.expires_at)}일" >> "$GITHUB_STEP_SUMMARY"`]);
 // 쓰는 기능도 같이 확인(읽기만): 계정 조회, 릴스 음원 목록. 사람 정보는 안 찍는다
