@@ -139,11 +139,11 @@ const whipIn = (id) => `tl.fromTo("#${id}-tr", { x: ${W} }, { x: 0, duration: .3
   tl.fromTo("#${id}-seam", { opacity: 1 }, { opacity: 0, duration: .34, ease: "power1.in" }, 0);`;
 const whipOut = (id, at) => `tl.to("#${id}-tr", { x: -${Math.round(W * 0.4)}, duration: ${TR3}, ease: "power3.in" }, ${at});`;
 const trWrap = (id, inner, on) => `
-    <div id="${id}-tr" data-layout-allow-overflow style="position:absolute;inset:0;overflow:hidden;background:#000${on ? ";box-shadow:-30px 0 50px rgba(0,0,0,.55)" : ""}">${inner}
+    <div id="${id}-tr" data-layout-allow-overflow style="position:absolute;inset:0;overflow:hidden;background:${isV4() ? "linear-gradient(180deg,#0B1F3A 0%,#12305a 100%)" : "#000"}${on ? ";box-shadow:-30px 0 50px rgba(0,0,0,.55)" : ""}">${inner}
     </div>${on ? `<div id="${id}-seam" data-layout-ignore style="position:absolute;left:0;top:0;width:10px;height:${H}px;background:${C.yellow};opacity:0"></div>` : ""}`;
 const bgVideos = (id, b, md) => {
   const broll = b.broll || [];
-  const nSeg = broll.length ? Math.max(1, Math.ceil(md / (isV4() ? 1.6 : 2.0))) : 0, seg = nSeg ? +(md / nSeg).toFixed(3) : 0;
+  const nSeg = broll.length ? (isV4() ? Math.min(broll.length, Math.max(1, Math.ceil(md / 1.6))) : Math.max(1, Math.ceil(md / 2.0))) : 0, /* v4: 같은 클립을 돌려 쓰지 않음(대장 12-14) */ seg = nSeg ? +(md / nSeg).toFixed(3) : 0;
   return {
     html: `<div id="${id}-bgv" data-layout-ignore style="position:absolute;inset:0;overflow:hidden">${Array.from({ length: nSeg }, (_, k) => broll[k % broll.length]).map((c, k) => `<video id="${id}-v${k}" class="clip" data-start="${(k * seg).toFixed(3)}" data-hf-media-start-basis="local" data-duration="${seg}" data-media-start="0" muted playsinline src="assets/bg/${c.split("/").pop()}" style="position:absolute;left:0;top:0;width:${W}px;height:${H}px;object-fit:cover"></video>`).join("")}</div>`,
     js: Array.from({ length: nSeg }).map((_, k) => { const [a, z] = isV4() && k % 2 ? [1.0, 1.07] : [1.08, 1.0]; return `tl.fromTo("#${id}-v${k}", { scale: ${a} }, { scale: ${z}, duration: ${seg}, ease: "none" }, ${(k * seg).toFixed(3)});`; }).join("\n  "),
@@ -167,7 +167,7 @@ export function titleLines(t) {
   for (const i of sp) { const c = Math.abs(widthEm(s.slice(0, i)) - widthEm(s.slice(i + 1))); if (c < cost) { cost = c; best = i; } }
   return [s.slice(0, best), s.slice(best + 1)];
 }
-export const hookNote = (b) => { const ns = [].concat(b.numSub || []); return ns.find((x) => /1달러/.test(x)) || ns[0] || ""; };
+export const hookNote = (b) => { const ns = [].concat(b.numSub || []), tax = ns.find((x) => /^세금 별도$/.test(x)); const main = ns.find((x) => /1달러/.test(x)) || ns.find((x) => x !== tax) || ""; return [main, tax].filter(Boolean).join(" · "); }; // 세금 별도는 작은 줄 끝에(대장 12-14)
 function hookV4(b) {
   const id = b.id, md = (b.mdur || b.dur) + (b.tail || 0);
   const num = String(b.num || ""), tl2 = titleLines(b.numTitle), note = hookNote(b);

@@ -22,7 +22,10 @@ function pickShip(p) {
   const names = [...new Set(p.beats.flatMap((b) => [b.clip, ...(b.broll || [])]).filter(Boolean).map((c) => basename(c)))];
   // 배 바깥 모습이 다 보이는 컷을 먼저(갑판·물결만 보이는 컷은 뒤로)
   const OUTSIDE = ["ship-aerial-dock", "anthem-docked", "ship-open-sea", "msc-splendida-sea", "ship-blue-day", "ship-sunrise-harbor", "ship-cloudy", "ship-dusk-lit", "sea-travel-ship"];
-  const ship = OUTSIDE.map((o) => o + ".mp4").find((o) => names.includes(o)) || names.find((n) => /^(ship|anthem|msc|sea-travel)/.test(n)) || OUTSIDE[0] + ".mp4";
+  // 2026-12-14 대장: 편에 clip_scope 가 있으면 장면 클립은 이미 그 편에서 써도 되는 것만 → 그 안에서 고른다(다른 선사 배 사진을 표지에 쓰지 않음)
+  const ship = p.clipScope ? (OUTSIDE.map((o) => o + ".mp4").find((o) => names.includes(o)) || names[0] || "deck-horizon.mp4")
+    : OUTSIDE.map((o) => o + ".mp4").find((o) => names.includes(o)) || names.find((n) => /^(ship|anthem|msc|sea-travel)/.test(n)) || OUTSIDE[0] + ".mp4";
+  pickShip.last = ship;
   const graded = join(ROOT, "sources/pexels-graded", ship);
   return existsSync(graded) ? graded : join(ROOT, "sources/pexels", ship);
 }
@@ -83,7 +86,7 @@ export function buildCovers(p, outDir) {
   <div class="v4n" style="font-size:${s3}px">${esc(L[2])}</div>
 </div>
 <div class="stock" style="left:192px;top:${y0 + H + 20}px">사진은 자료화면</div>`), 1080, 1920, join(dir, "reels-cover.jpg"), tmp);
-    out.push({ ...r, lines: L, box, crop: COVER_CROP });
+    out.push({ ...r, lines: L, box, crop: COVER_CROP, clip: pickShip.last });
   } else
   // 1) 릴스 표지 1080×1920 — 글자는 가운데 696px 칸(3줄 재료가 없는 예전 편)
   {

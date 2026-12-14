@@ -2,6 +2,7 @@
 // 다섯 틀: schedule(일정 정리) · ship(배 소개) · compare(둘 비교) · question(질문 하나) · steps(순서 안내)
 // data.video.scenes 가 있으면 그 순서대로, 없으면 틀의 기본 순서로 만든다.
 // 장면의 내용은 되도록 데이터 칸에서 끌어온다(from). 그래야 화면 글자가 검증된 데이터와 어긋나지 않는다.
+import { allowedClips, clipOk } from "./clips.mjs";
 const ymd = (s) => String(s || "").replace(/-/g, ".");
 const md = (s) => { const [, m, d] = String(s).split("-"); return `${+m}/${+d}`; };
 const WD = ["일", "월", "화", "수", "목", "금", "토"];
@@ -156,12 +157,15 @@ export function plan(data) {
   // 그래픽 장면 뒤에 깔 자료화면 묶음: data.video.broll(파일 이름 목록) 또는 틀별 기본값
   const pool = data.video?.broll || { schedule: [...BROLL.ports, ...BROLL.sea], question: [...BROLL.sea, ...BROLL.food], ship: BROLL.sea, compare: BROLL.sea, steps: [...BROLL.sea, ...BROLL.people] }[tpl] || BROLL.sea;
   let k = 0;
-  const nextClips = (n, own) => (own?.length ? own : Array.from({ length: n }, () => pool[k++ % pool.length]));
+  // 2026-12-14 대장: video.clip_scope(선사·항구)가 있으면 그 편에서 써도 되는 클립만, 한 편 안에서 같은 클립은 한 번만(아래에서 나눠 줌)
+  const scope = data.video?.clip_scope;
+  const nextClips = (n, own) => (scope ? [] : own?.length ? own : Array.from({ length: n }, () => pool[k++ % pool.length]));
   const beats = [], cards = [], dropped = [];
   scenes.forEach((sc, i) => {
     if (sc.use === "v3") { beats.push({ dur: sc.dur || 3, say: sc.say, v3: sc, broll: nextClips(3, sc.broll).map((c) => `clips/${c}`) }); return; }
     if (sc.use === "hook" || sc.use === "media") {
       const m = { ...stock, ...sc };
+      if (scope && !m.img && !clipOk(m.clip, scope)) m.clip = allowedClips(scope)[0] || m.clip; // 훅 클립도 같은 규칙
       beats.push({ dur: sc.dur || 2.4, say: sc.say, num: sc.num, numLabel: sc.num_label, numSub: sc.num_sub, numTitle: sc.num_title, numBadge: sc.num_badge, numArrow: sc.num_arrow, clip: m.img ? undefined : `clips/${m.clip}`, img: m.img, pos: m.pos, zoom: m.zoom || [1.15, 1.02], strip: sc.strip, key: sc.key, keyMax: sc.keyMax, keyColor: sc.keyColor, lines: sc.lines, log: sc.log, alert: sc.alert, _src: m });
       return;
     }
@@ -171,6 +175,14 @@ export function plan(data) {
     beats.push({ dur: sc.dur || 3, say: sc.say, gfx, kicker: sc.kicker, title: sc.title, srcId: sourceId(data, sc.src), big: sc.big, bigSub: sc.big_sub, broll: nextClips(3, sc.broll).map((c) => `clips/${c}`) });
     if (sc.card !== false) cards.push({ kicker: sc.kicker, title: sc.card_title || sc.title, gfx: sc.card_gfx ? resolve(sc.card_gfx, data) : gfx });
   });
+  if (scope) {
+    // 배경 클립 나누기: 훅 클립은 빼고, 장면마다 먼저 하나씩, 남으면 긴 장면부터 1.6초에 하나꼴로 더. 모자라면 그 장면은 남색 바탕(반복·다른 배 화면 대신)
+    const used = new Set(beats.map((b) => b.clip && b.clip.split("/").pop()).filter(Boolean));
+    const left = allowedClips(scope).filter((c) => !used.has(c)), bg = beats.filter((b) => Array.isArray(b.broll));
+    const want = (b) => Math.max(1, Math.ceil((b.dur || 3) / 1.6));
+    for (const b of bg) if (left.length) b.broll.push(`clips/${left.shift()}`);
+    for (let more = true; more && left.length; ) { more = false; for (const b of [...bg].sort((x, y) => (y.dur || 3) - (x.dur || 3))) if (left.length && b.broll.length < want(b)) { b.broll.push(`clips/${left.shift()}`); more = true; } }
+  }
   const c = data.card || {};
   // 제휴 칸이 채워지면 카드 표지에 광고 표시를 찍는다(문구는 affiliate.disclosure, 없으면 기본 문구)
   const aff = data.affiliate && (data.affiliate.partner || data.affiliate.url) ? data.affiliate : null;
@@ -178,6 +190,7 @@ export function plan(data) {
   return {
     template: tpl,
     beats,
+    clipScope: scope || null,
     // 위쪽에 줄곧 떠 있는 제목(크달식 고정 제목의 형식만 가져옴). 두 줄, [ ] 안은 강조
     headline: data.video?.headline || [c.cover_kicker || data.scope_note || "", data.title].filter(Boolean).slice(-2),
     endLine: data.video?.end_line || "자세한 내용은 설명란 링크",

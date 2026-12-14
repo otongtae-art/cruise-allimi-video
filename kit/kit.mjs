@@ -139,7 +139,7 @@ function gfxBeatHtml(b, i, fsFit, partsOnly = false) {
   const g = gfxHtml(b.gfx, id, COL);
   // 배경 자료화면: 장면 길이를 2.6~3.2초 조각으로 나눠 조각마다 다른 화면(레퍼런스 컷 평균 2~3초)
   const broll = b.broll || [];
-  const nSeg = broll.length ? Math.max(1, Math.ceil(md / 2.0)) : 0; // 2026-12-05: 분양통 실측 컷 평균 1.5~2.0초에 맞춰 2초 넘지 않게(예전 3.2초), 모자라면 돌려 쓴다
+  const nSeg = broll.length ? (isV4() ? Math.min(broll.length, Math.max(1, Math.ceil(md / 1.6))) : Math.max(1, Math.ceil(md / 2.0))) : 0; /* v4: 돌려 쓰지 않음(대장 12-14) */ // 2026-12-05: 분양통 실측 컷 평균 1.5~2.0초에 맞춰 2초 넘지 않게(예전 3.2초), 모자라면 돌려 쓴다
   const seg = nSeg ? +(md / nSeg).toFixed(3) : 0;
   const T = b.tr ? 0.16 : 0; // 전환이 반쯤 열린 뒤부터 판이 들어온다
   // 핵심 숫자 한 방(2026-12-05 A-5 '숫자 하나 전체 화면'): 판 없이 숫자만 크게, 0 에서 세어 올라간 뒤 판이 들어온다
@@ -779,5 +779,5 @@ ${voAudio}
   // v3: 줄바꿈·넘침·겹침은 kit/frames.mjs 가 완성 합성을 프레임마다 재서 본다(gate 9)
   const wrapRes = v3 ? { pass: true, skipped: "v3 — kit/frames.mjs 프레임 검사로", issues: [] } : auditWrap(out, beats, { caps, headline: badge ? (headline || []).slice(-1) : headline, endLine });
   console.log(`built ${total}s, ${beats.length} beats + end card, ${sfx.length + 1} audio clips, 줄바꿈 검사 ${wrapRes.pass ? "통과" : "문제 " + wrapRes.issues.length + "건"}`);
-  return { wrap: wrapRes, design, font: dispKey, body_font: v3 ? bodyKey : "noto", endDur, total, beats: beats.map((b) => ({ id: b.id, start: b.start, dur: b.dur, ...(b.reveal ? { reveal: b.reveal } : {}), say: b.say || "", texts: beatTexts(b) })), endLine };
+  return { wrap: wrapRes, design, font: dispKey, body_font: v3 ? bodyKey : "noto", endDur, total, beats: beats.map((b) => ({ id: b.id, start: b.start, dur: b.dur, ...(b.reveal ? { reveal: b.reveal } : {}), say: b.say || "", texts: beatTexts(b), clips: [b.clip, ...(b.broll || [])].filter(Boolean).map((c) => String(c).split("/").pop()) })), endLine }; // clips: gate 17·18(선사 불일치·반복)
 }

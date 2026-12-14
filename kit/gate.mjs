@@ -18,6 +18,7 @@
 //  12) 정보 없는 장면: 알리미 카드 말고 모든 장면의 말에 숫자나 이 편의 고유 이름(배·항구·선사·나라·서류)이 있어야 함(2026-12-10)
 //  6) 길이 30~40초(쇼츠·릴스 두 판 모두), 말 속도 5.5~7.0자/초(대본 글자 수, 띄어쓰기 포함 ÷ 목소리 길이. 2026-12-09 대장: 배속 없는 1.0 묶음 합성 A안 기준)
 // 사용: node kit/gate.mjs <data.json> <편 폴더 이름>   → episodes/<편>/out/gate.json, 실패면 exit 1
+import { clipOk, clipWhy } from "./clips.mjs";
 import { readFileSync, writeFileSync, existsSync, readdirSync } from "node:fs";
 import { CAP_OPEN_END } from "./v3.mjs";
 import { join, dirname, resolve } from "node:path";
@@ -225,6 +226,19 @@ export function gate(data, manifest, voDurations, frameFiles = {}, capTexts = []
       const [cx0, cy0, cx1, cy1] = rc.crop, [x0, y0, x1, y1] = rc.box, m = 60;
       if (x0 < cx0 + m || y0 < cy0 + m || x1 > cx1 - m || y1 > cy1 - m) fails.push(`표지 글자가 3:4 잘림 안전 영역 밖: [${rc.box}] / 잘림 [${rc.crop}]`);
     } else if (manifest?.covers?.length && L) fails.push("표지 글자 상자 좌표가 manifest 에 없음(3:4 검사 못 함)");
+  }
+  // 17) 선사 불일치 클립(2026-12-14 대장): 배 이름·선사가 나오는 편에는 그 선사 화면이나 배가 특정되지 않는 바다·항구(일정 항구)만. 표지 사진도 같음
+  // 18) 같은 배경 클립을 한 편 안에서 두 번 쓰지 않음. 둘 다 video.clip_scope 가 있는 편(2026-12-14 이후 쓰기 엔진)만 본다
+  const scope = data.video?.clip_scope;
+  if (scope && manifest?.beats) {
+    const seen = new Map();
+    for (const b of manifest.beats) for (const c of b.clips || []) {
+      if (!clipOk(c, scope)) fails.push(`선사 불일치 클립 ${b.id}: ${c} — ${clipWhy(c, scope)}`);
+      if (seen.has(c) && seen.get(c) !== b.id + "#") fails.push(`배경 클립 반복: ${c}(${seen.get(c)} · ${b.id})`);
+      seen.set(c, b.id);
+    }
+    const cc = (manifest.covers || []).find((c) => c.clip);
+    if (cc && !clipOk(cc.clip, scope)) fails.push(`선사 불일치 표지 사진: ${cc.clip} — ${clipWhy(cc.clip, scope)}`);
   }
   return { pass: !fails.length, fails, warns, measured: { duration_s: dur, chars, voice_s: +voSec.toFixed(2), rate, facts: nFacts, frames }, limits: LIMITS };
 }

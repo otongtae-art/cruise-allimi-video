@@ -157,14 +157,18 @@ function budgetGroups(P, size) {
   }
   return out;
 }
+// 2026-12-14 대장: TOP3 에 같은 배는 한 번만(싼 순서는 그대로, 다음 후보로 채움)
+const distinctShips = (sorted, size) => { const g = []; for (const q of sorted) if (!g.some((x) => x.c.ship === q.c.ship) && g.length < size) g.push(q); return g; };
+const regionWord = (r) => (r === "한국 출발" ? "한국 출발" : `${r}`);
 function monthGroups(P, size) {
-  const by = {}; for (const p of P) (by[p.c.depart_date.slice(0, 7)] ||= []).push(p);
-  const months = Object.keys(by).sort(), out = [];
-  const take = (list, label) => { const g = [...list].sort((x, y) => pn(x) - pn(y)).slice(0, size); if (g.length >= size) out.push({ items: g, label }); };
-  for (const m of months) take(by[m], `${+m.slice(5)}월`);
-  if (!out.length) for (let i = 0; i + 1 < months.length; i++) { // 한 달에 모자라면 붙은 두 달
-    const [a, b] = [months[i], months[i + 1]]; if (addDays(`${a}-01`, 32).slice(0, 7) !== b) continue;
-    take([...by[a], ...by[b]], `${+a.slice(5)}~${+b.slice(5)}월`);
+  // 2026-12-14 대장: 훅에 연도·지역("2027년 6월 유럽 크루즈 TOP3"). 묶음도 연도·월·지역으로(지역이 섞인 'n월 TOP3' 없음)
+  const by = {}; for (const p of P) if (p.region && p.region !== "기타") (by[`${p.c.depart_date.slice(0, 7)}|${p.region}`] ||= []).push(p);
+  const keys = Object.keys(by).sort(), out = [];
+  const take = (list, label) => { const g = distinctShips([...list].sort((x, y) => pn(x) - pn(y)), size); if (g.length >= size) out.push({ items: g, label }); };
+  for (const k of keys) { const [ym, r] = k.split("|"); take(by[k], `${ym.slice(0, 4)}년 ${+ym.slice(5)}월 ${regionWord(r)}`); }
+  if (!out.length) for (let i = 0; i + 1 < keys.length; i++) { // 한 달에 모자라면 같은 지역의 붙은 두 달
+    const [a, ra] = keys[i].split("|"), [b, rb] = (keys[i + 1] || "").split("|"); if (ra !== rb || addDays(`${a}-01`, 32).slice(0, 7) !== b) continue;
+    take([...by[keys[i]], ...by[keys[i + 1]]], `${a.slice(0, 4)}년 ${+a.slice(5)}~${+b.slice(5)}월 ${regionWord(ra)}`);
   }
   return out;
 }
@@ -174,8 +178,9 @@ function cheapGroups(P, size) {
   const out = [];
   for (const [r, list] of Object.entries(by)) {
     const sorted = [...list].sort((a, b) => a.fare.amount - b.fare.amount), pick = [];
-    for (const q of sorted) if (pick.length < size) pick.push(q); // 1인 요금 싼 순 그대로(같은 배의 다른 날짜도 그 순서대로)
-    if (pick.length >= size) out.push({ items: pick.sort((a, b) => a.fare.amount - b.fare.amount), label: r === "한국 출발" ? "한국 출발" : `${r} 크루즈` });
+    pick.push(...distinctShips(sorted, size)); // 1인 요금 싼 순, 같은 배는 한 번(대장 12-14)
+    const ys = [...new Set(pick.map((q) => q.y))].sort(), yr = ys.length > 1 ? `${ys[0]}~${ys.at(-1)}년` : `${ys[0]}년`; // 훅에 연도(대장 12-14)
+    if (pick.length >= size) out.push({ items: pick.sort((a, b) => a.fare.amount - b.fare.amount), label: `${yr} ${r === "한국 출발" ? "한국 출발" : `${r} 크루즈`}` });
   }
   return out;
 }
@@ -253,6 +258,13 @@ function blocked() {
 const BROLL = [["sea-travel-ship.mp4", "ship-night-sea.mp4"], ["deck-aerial-wake.mp4", "ship-night-calm.mp4"], ["sunset-sea.mp4", "wake-blue.mp4"], ["deck-view-sea.mp4", "sea-travel-ship.mp4"]];
 const B = {
   hook(ctx, line) {
+    const h = B.hook0(ctx, line), hk = hookKind(line), its = ctx.s.items || [];
+    const q = hk === "month" || hk === "cheap" ? its[0] : hk === "budget" ? its[Math.floor(its.length / 2)] : hk === "size" ? null : ctx.lead;
+    if (q && /원|US\$|달러/.test(String(h.num || "")) && !q.fare.tax_included && ![].concat(h.num_sub || []).some((x) => /세금 별도/.test(x)))
+      h.num_sub = [...[].concat(h.num_sub || []), "세금 별도"]; // 대장 12-14: 세금 별도 선사는 훅 숫자 아래 작게
+    return h;
+  },
+  hook0(ctx, line) {
     const { lead: p } = ctx, hk = hookKind(line);
     const base = { use: "hook", alert: { kind: ctx.alertKind, line: p.c.ship, sub: `${p.y}.${p.m}.${p.d} ${p.c.embark_port} 출발` }, clip: "deck-horizon.mp4", dur: 3.4 };
     const perDayEv = (q) => ctx.ev.push({ kind: "숫자 충격", claim: `하루로 치면 약 ${q.perDay.text}`, calc: { usd: q.fare.amount, rate: q.fxb.rate, divide_by: q.n, claim_krw: q.perDay.claim }, src: [q.src.id, ctx.fx.id], note: `US$${q.fare.amount} × ${q.fxb.rate}원 ÷ ${q.n}박` });
@@ -275,8 +287,8 @@ const B = {
     }
     if (hk === "month") {
       const lo = ctx.s.items[0], N = ctx.s.items.length; perDayEv(lo);
-      return { ...base, alert: { ...base.alert, line: `${ctx.s.label} 출발 TOP${N}`, sub: "1박 값 낮은 순" }, num_title: `${ctx.s.label} 출발 크루즈 TOP${N}`, num: lo.perDay.text, num_badge: "1박 최저", num_sub: [`${lo.c.ship} 1인 ${usd(lo.fare.amount)} ÷ ${lo.n}박`, fxSub(lo)],
-        say: `1박 최저 약 ${lo.perDay.text}, ${ctx.s.label}에 떠나는 크루즈 TOP${N}예요.` };
+      return { ...base, alert: { ...base.alert, line: `${ctx.s.label} TOP${N}`, sub: "1박 값 낮은 순" }, num_title: `${ctx.s.label} 크루즈 TOP${N}`, num: lo.perDay.text, num_badge: "1박 최저", num_sub: [`${lo.c.ship} 1인 ${usd(lo.fare.amount)} ÷ ${lo.n}박`, fxSub(lo)],
+        say: `1박 최저 약 ${lo.perDay.text}, ${ctx.s.label} 크루즈 TOP${N}예요.` };
     }
     if (hk === "cheap") {
       const lo = ctx.s.items[0], N = ctx.s.items.length;
@@ -780,7 +792,7 @@ function buildTip(f, s) {
     tip_items: tipItems.map((t) => ({ id: t.id, topic: t.topic, ...(t.days ? { days: t.days } : {}), line: t.line, ...(t.line_ko ? { line_ko: t.line_ko } : {}), label: t.label, country: t.country, need: t.need, amount: t.amount, value: t.value, unit: t.unit, currency: t.currency, per: t.per, basis: t.basis, src: t.src.id, checked_at: t.checked_at })),
     facts,
     allimi: { kind: "꿀팁 알림", columns: ["항목", "금액", "기준", "출처일"], rows, foot: [shorts, `${dot(checked)} 확인`] }, // 출처 줄(대장 12-10)
-    video: { template: "schedule", badge: "꿀팁 알림", design: "v4", layout: layoutFor(f.id), font: "blackhan", body_font: "pretendard", speed: SPEED_OF(f), stock: { clip: "deck-horizon.mp4" }, headline: ["", titleKey],
+    video: { template: "schedule", badge: "꿀팁 알림", design: "v4", layout: layoutFor(f.id), clip_scope: { lines: [...new Set([...tipItems.map((t) => t.line_ko || t.line), p?.c.line, p?.c.ship].filter(Boolean))], places: p ? [...new Set(p.c.route)] : [] }, font: "blackhan", body_font: "pretendard", speed: SPEED_OF(f), stock: { clip: "deck-horizon.mp4" }, headline: ["", titleKey],
       end_line: "이런 꿀팁 받으려면 구독, 정리본은 설명란", end_say: "정리본은 설명란에 있어요.", hook_evidence: ctx.ev, scenes },
     // 표지 3줄(대장 12-12): ① 선사+주제 ② 날짜·출발 항구·박수(일정이 없으면 박수 기준·확인일) ③ 핵심 숫자
     card: { dm: DM_ON, cover_kicker: `꿀팁 알림 · ${s.line_ko || "선사 비교"}`, cover_title: titleKey, cover_sub: `${shorts} 기준 · ${dot(checked)}`,
@@ -814,8 +826,24 @@ function splitTwo(t) {
 }
 
 // ── 포맷 + 주제 → 정보 파일 ──
+// '이런 분께'(대장 12-14): 일정의 실제 특징(항구 수·박수·1박 값·출발 달·한국 출발·직항)에서 고르고, 같은 종류는 3일 안에 다시 쓰지 않음
+function fitOf(p) {
+  const recent = new Set(ledger.filter((e) => e.date >= addDays(TODAY, -3) && e.fit_kind).map((e) => e.fit_kind));
+  const C = [
+    p.c.korea_departure && ["korea", `비행기 없이 ${p.c.embark_port}에서 타고 싶은 분`],
+    p.calls.length >= 4 && ["ports", `항구 ${p.calls.length}곳을 한 번에 들르고 싶은 분`],
+    p.n <= 5 && ["short", `${p.n}박으로 짧게 다녀오고 싶은 분`],
+    p.n >= 10 && ["long", `${p.n}박 동안 넉넉하게 쉬고 싶은 분`],
+    // 1박 원화 값은 뺌: 원화를 말하면 화면에 환율 줄이 있어야 하는데(gate 4) 끝 카드에는 없음
+    ["month", `${p.m}월에 떠나고 싶은 분`],
+    ...(p.c.fits || []).filter((x) => p.accessOk || !/직항|비행기로/.test(x)).map((x) => ["fits:" + x.replace(/[^가-힣 ]/g, "").replace(/^\S+까지 /, ""), x]),
+  ].filter(Boolean);
+  const [kind, text] = C.find(([k]) => !recent.has(k)) || C[0];
+  return { kind, text };
+}
 function build(f, s) {
   const lead = s.items[0], fxb = lead.fxb, fx = FX_SRC[fxb.src]?.(fxb);
+  { const ft = fitOf(lead); lead.fit = ft.text; lead.fitKind = ft.kind; }
   if (!fx) throw new Error(`환율 출처 모름: ${fxb.src}`);
   if (s.items.some((q) => q.fxb.rate !== fxb.rate)) throw new Error("묶음 안 환율이 서로 다름");
   const badFare = s.items.find((q) => !q.fareOk); if (badFare) throw new Error(`${badFare.c.ship} ${badFare.c.depart_date}: ${badFare.fareWhy}`);
@@ -869,7 +897,7 @@ function build(f, s) {
       { k: "이런 분께", v: p.fit, who: true, v3: splitTwo(p.fit) },
     ], foot: [shorts, `${dot(p.c.checked_at)} 확인`] }, // 출처는 끝 카드 한 줄만(v4)
     video: {
-      template: "schedule", badge: ctx.alertKind, design: "v4", layout: layoutFor(f.id), font: "blackhan", body_font: "pretendard", speed: SPEED_OF(f),
+      template: "schedule", badge: ctx.alertKind, design: "v4", layout: layoutFor(f.id), clip_scope: { lines: [...new Set(s.items.flatMap((q) => [q.c.line, q.c.ship]))], places: [...new Set(s.items.flatMap((q) => q.c.route))] }, // 대장 12-14(kit/clips.mjs) font: "blackhan", body_font: "pretendard", speed: SPEED_OF(f),
       stock: { clip: "deck-horizon.mp4" }, headline: ["", titleKey],
       end_line: "이런 알림 받으려면 구독, 정리본은 설명란", end_say: "정리본은 설명란에 있어요.",
       hook_evidence: ctx.ev, scenes,
@@ -1016,7 +1044,7 @@ if (!done) { log(`${MAX_TRIES}번 안에 통과한 후보가 없어 오늘은 �
 const lead = done.s.items[0];
 if (!flag("--no-ledger")) {
   const all = readJson(ledF, []);
-  all.push({ date: TODAY, format: done.f.id, layout: readJson(done.out, {}).video?.layout, line: lead.line, region: lead.region, ship: lead.c.ship, depart_date: lead.c.depart_date, ships: done.s.items.map((q) => q.key), data_file: path.relative(ROOT, done.out).replace(/\\/g, "/") });
+  all.push({ date: TODAY, format: done.f.id, layout: readJson(done.out, {}).video?.layout, fit_kind: done.s.items?.[0]?.fitKind, line: lead.line, region: lead.region, ship: lead.c.ship, depart_date: lead.c.depart_date, ships: done.s.items.map((q) => q.key), data_file: path.relative(ROOT, done.out).replace(/\\/g, "/") });
   fs.mkdirSync(path.dirname(ledF), { recursive: true });
   fs.writeFileSync(ledF, JSON.stringify(all, null, 1) + "\n");
 }
