@@ -9,5 +9,14 @@
   "permalink": "https://www.instagram.com/reel/DgxXfsCo9Eq/",
   "posted_at": "2026-12-10T14:28:01Z",
   "note": "첫 실게시(수동). 대표 PC에서 실행"
+ },
+ {
+  "date": "2026-12-14",
+  "slot": "evening",
+  "data_file": "data/auto-month-top3-2027-06-09.json",
+  "release": "cruise-2026-12-14-evening-r49241916636-1",
+  "practice": false,
+  "ig_media_id": "18144436342625214",
+  "posted_at": "2026-12-14T11:00:49.712Z"
  }
 ]

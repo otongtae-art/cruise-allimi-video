@@ -4,12 +4,18 @@
     "time": "19:50",
     "data_file": "data/auto-month-top3-2027-06-09.json",
     "format": "month-top3",
-    "status": "made",
+    "status": "posted",
     "episode": "run-auto-month-top3-2027-06-09",
     "verifier": "skipped",
     "prev_release": "cruise-2026-12-14-evening-r49145392907-1",
-    "note": "음원 목록 읽기 고쳐 다시 게시(12-14 20시)",
     "made_at": "2026-12-14T08:47:24.728Z",
-    "release": "cruise-2026-12-14-evening-r49241916636-1"
+    "release": "cruise-2026-12-14-evening-r49241916636-1",
+    "ig_audio_id": "2381012525969013",
+    "ig_audio": "Vulfmon, Jacob Jeffries - Le Pain qui chante",
+    "publish_attempts": 1,
+    "ig_container": "18042346829683367",
+    "practice": false,
+    "posted_at": "2026-12-14T11:00:49.712Z",
+    "ig_media_id": "18144436342625214"
   }
 ]
