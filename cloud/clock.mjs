@@ -1,0 +1,62 @@
+// 크루즈 시계(2026-12-14, 대표 "문제 해결해서 다 돌라고 해").
+// GitHub 예약(cron)이 이 저장소에서 거의 안 돌아서(cruise-video 15시간 동안 0번, cruise-comments 1번),
+// 이 작업 하나가 깨어 있으면서 정해진 한국 시각에 다른 워크플로를 workflow_dispatch 로 직접 부른다.
+// GITHUB_TOKEN 으로 부른 workflow_dispatch 는 새 실행을 만든다(GitHub 문서의 예외). 5시간 40분이 되면 자기 자신을 다시 부르고 끝낸다(사슬).
+// cruise-clock.yml 의 예약은 사슬이 끊겼을 때 다시 잇는 백업이다. 사람 정보는 다루지 않는다.
+import { execFileSync } from "node:child_process";
+
+const REPO = process.env.GITHUB_REPOSITORY;
+const LIMIT_MIN = Number(process.env.CLOCK_LIMIT_MIN || 340);
+const DRY = process.env.CLOCK_DRY === "1";
+const started = Date.now();
+
+function kst() {
+  const p = Object.fromEntries(new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Seoul", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", weekday: "short", hourCycle: "h23" }).formatToParts(new Date()).map((x) => [x.type, x.value]));
+  return { date: `${p.year}-${p.month}-${p.day}`, h: Number(p.hour), m: Number(p.minute), wd: p.weekday, hm: `${p.hour}:${p.minute}` };
+}
+
+// 할 일: 한국 시각에 맞으면 [워크플로, 입력]
+export function jobsAt({ h, m, wd }) {
+  const out = [];
+  // 영상(쓰기·만들기·게시 점검): 아침 07~10시·저녁 19~20시 17·47분, 12:47·15:47·22:47, 그리고 19:52(19:50 게시 칸 바로 뒤)
+  if (([7, 8, 9, 10, 19, 20].includes(h) && (m === 17 || m === 47)) || ([12, 15, 22].includes(h) && m === 47) || (h === 19 && m === 52))
+    out.push(["cruise-video.yml", { step: "auto" }]);
+  // 댓글 확인(보내기는 cloud/comment-dm.on 있을 때만): 15분마다
+  if ([7, 22, 37, 52].includes(m)) out.push(["cruise-comments.yml", {}]);
+  // 꿀팁 사실 확인: 월요일 06:40
+  if (wd === "Mon" && h === 6 && m === 40) out.push(["cruise-tips.yml", {}]);
+  return out;
+}
+
+function dispatch(wf, inputs) {
+  const args = ["workflow", "run", wf, "-R", REPO, "--ref", "main", ...Object.entries(inputs).flatMap(([k, v]) => ["-f", `${k}=${v}`])];
+  if (DRY) return console.log(`(연습) gh ${args.join(" ")}`);
+  for (let i = 1; i <= 3; i++) {
+    try { execFileSync("gh", args, { stdio: "inherit" }); return true; }
+    catch { console.log(`::warning::${wf} 부르기 실패(${i}/3)`); execFileSync("sleep", ["10"]); }
+  }
+  return false;
+}
+
+if (process.argv[1]?.endsWith("clock.mjs")) {
+  if (process.argv[2] === "--self-test") {
+    const t = (h, m, wd = "Tue") => jobsAt({ h, m, wd }).map((x) => x[0]).join(",");
+    const ok = t(7, 17) === "cruise-video.yml" && t(19, 52) === "cruise-video.yml,cruise-comments.yml" && t(19, 50) === "" && t(6, 40, "Mon") === "cruise-tips.yml" && t(3, 7) === "cruise-comments.yml" && t(12, 47) === "cruise-video.yml";
+    console.log(ok ? "self-test ok" : "self-test FAIL"); process.exit(ok ? 0 : 1);
+  }
+  const fired = new Set();
+  console.log(`시계 시작 ${kst().date} ${kst().hm} KST, ${LIMIT_MIN}분 뒤 다음 시계로 넘김`);
+  for (;;) {
+    const now = kst(), key = `${now.date} ${now.hm}`;
+    if (!fired.has(key)) {
+      fired.add(key);
+      for (const [wf, inputs] of jobsAt(now)) { console.log(`${key} KST → ${wf}`); dispatch(wf, inputs); }
+    }
+    if ((Date.now() - started) / 60000 >= LIMIT_MIN) {
+      console.log("다음 시계 부르고 끝냄");
+      if (!dispatch("cruise-clock.yml", {})) process.exit(1);
+      break;
+    }
+    execFileSync("sleep", ["15"]);
+  }
+}

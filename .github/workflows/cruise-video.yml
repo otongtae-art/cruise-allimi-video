@@ -20,14 +20,14 @@
 name: cruise-video
 on:
   # 예약은 cloud/run.mjs(2026-12-09 작성)로 연습 모드 한 편 시험이 끝난 뒤에 켠다(2026-12-07). 지금은 수동 실행만.
-  # 2026-12-14 대표 지시("전부 자동화")로 켬(16시 KST 예약 재등록): 아침 07~10시대 = 쓰기·만들기(오늘 편이 없을 때만), 저녁 19~20시대 = 게시(autopublish.on 있을 때만)
+  # 2026-12-14 대표 지시("전부 자동화")로 켬(cron 이 거의 안 돌아 cruise-clock 이 같은 시각에 step=auto 로 부름): 아침 07~10시대 = 쓰기·만들기(오늘 편이 없을 때만), 저녁 19~20시대 = 게시(autopublish.on 있을 때만)
   schedule:
     - cron: "17,47 22,23,0,1,10,11 * * *"   # 한국 07~10시 · 19~20시대에 30분마다(점검은 1분, 할 일 있을 때만 무거운 작업)
     - cron: "47 3,6,13 * * *"
   workflow_dispatch:
     inputs:
       step:
-        description: "write | make | publish | all (비우면 check 결과대로). all = 쓰기+만들기(게시는 안 함)"
+        description: "write | make | publish | all | auto (auto = 시계가 부름, check 결과대로만). all = 쓰기+만들기(게시는 안 함)"
         required: false
       data_file:
         description: "한 편만 만들 때 정보 파일(예: data/pick-diamond-princess-japan-2027-07.json). 보관함은 건드리지 않음"
@@ -62,7 +62,7 @@ jobs:
 
   run:
     needs: check
-    if: needs.check.outputs.find == '1' || needs.check.outputs.make == '1' || needs.check.outputs.publish == '1' || github.event_name == 'workflow_dispatch'
+    if: needs.check.outputs.find == '1' || needs.check.outputs.make == '1' || needs.check.outputs.publish == '1' || (github.event_name == 'workflow_dispatch' && inputs.step != 'auto')
     runs-on: ubuntu-latest
     timeout-minutes: 150
     env:

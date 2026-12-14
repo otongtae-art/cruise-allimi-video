@@ -1,0 +1,26 @@
+# 크루즈 시계(2026-12-14). GitHub 예약(cron)이 이 저장소에서 거의 안 돌아서, 깨어 있는 작업 하나가
+# 정해진 한국 시각에 cruise-video·cruise-comments·cruise-tips 를 직접 부른다(cloud/clock.mjs).
+# 5시간 40분마다 자기 자신을 다시 부르는 사슬. 아래 예약은 사슬이 끊겼을 때 다시 잇는 백업.
+name: cruise-clock
+on:
+  schedule:
+    - cron: "3 */2 * * *"
+  workflow_dispatch:
+permissions:
+  actions: write
+  contents: read
+concurrency:
+  group: cruise-clock
+  cancel-in-progress: false
+jobs:
+  tick:
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          sparse-checkout: cloud
+      - run: node cloud/clock.mjs --self-test
+      - run: node cloud/clock.mjs
+        env:
+          GH_TOKEN: ${{ github.token }}
