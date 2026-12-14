@@ -25,6 +25,7 @@ if (i.ok && process.env.INSTAGRAM_USER_ID) {
   const uid = process.env.INSTAGRAM_USER_ID, tk = encodeURIComponent(T);
   const acct = await fetch(`${base}/${uid}?fields=username&access_token=${tk}`).then((x) => x.json()).catch(() => ({}));
   const aud = await fetch(`${base}/ig_audio?audio_type=music&user_id=${uid}&access_token=${tk}`).then((x) => x.json()).catch(() => ({}));
+  if (Array.isArray(aud.audio) && aud.audio[0]) console.log(`음원 항목 칸: ${Object.keys(aud.audio[0]).join(",")} · 길이 예: ${JSON.stringify(Object.fromEntries(Object.entries(aud.audio[0]).filter(([k]) => /dur|len|time/i.test(k))))}`);
   console.log(`계정 조회: ${acct.username ? "됨(" + acct.username + ")" : "안 됨 " + (acct.error?.message || "").slice(0, 100)} · 릴스 음원: ${Array.isArray(aud.audio) ? aud.audio.length + "곡" : "안 됨 " + (aud.error?.message || "").slice(0, 100)}`);
 }
 if (i.ok && minLeft > WARN_DAYS && process.env.GH_TOKEN && process.env.GITHUB_REPOSITORY) {
