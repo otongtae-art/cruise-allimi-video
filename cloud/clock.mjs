@@ -23,6 +23,8 @@ export function jobsAt({ h, m, wd }) {
     out.push(["cruise-video.yml", { step: "auto" }]);
   // 댓글 확인(보내기는 cloud/comment-dm.on 있을 때만): 15분마다
   if ([7, 22, 37, 52].includes(m)) out.push(["cruise-comments.yml", {}]);
+  // 인스타 토큰 만료 확인: 매일 09:05(7일 안에 끝나면 저장소 이슈로 알림)
+  if (h === 9 && m === 5) out.push(["cruise-token.yml", {}]);
   // 꿀팁 사실 확인: 월요일 06:40
   if (wd === "Mon" && h === 6 && m === 40) out.push(["cruise-tips.yml", {}]);
   return out;
@@ -41,7 +43,7 @@ function dispatch(wf, inputs) {
 if (process.argv[1]?.endsWith("clock.mjs")) {
   if (process.argv[2] === "--self-test") {
     const t = (h, m, wd = "Tue") => jobsAt({ h, m, wd }).map((x) => x[0]).join(",");
-    const ok = t(7, 17) === "cruise-video.yml" && t(19, 52) === "cruise-video.yml,cruise-comments.yml" && t(19, 50) === "" && t(6, 40, "Mon") === "cruise-tips.yml" && t(3, 7) === "cruise-comments.yml" && t(12, 47) === "cruise-video.yml";
+    const ok = t(7, 17) === "cruise-video.yml" && t(19, 52) === "cruise-video.yml,cruise-comments.yml" && t(19, 50) === "" && t(6, 40, "Mon") === "cruise-tips.yml" && t(3, 7) === "cruise-comments.yml" && t(12, 47) === "cruise-video.yml" && t(9, 5) === "cruise-token.yml";
     console.log(ok ? "self-test ok" : "self-test FAIL"); process.exit(ok ? 0 : 1);
   }
   const fired = new Set();

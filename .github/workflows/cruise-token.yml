@@ -1,0 +1,22 @@
+# 인스타 토큰 만료 확인(2026-12-14). 시계(cruise-clock)가 매일 09:05 KST 에 부른다. 토큰 값은 찍지 않는다.
+# 7일 안에 끝나면 저장소 이슈로 알린다(cloud/token-check.mjs).
+name: cruise-token
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+  issues: write
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          sparse-checkout: cloud
+      - uses: actions/setup-node@v5
+        with: { node-version: 22 }
+      - run: node cloud/token-check.mjs
+        env:
+          INSTAGRAM_ACCESS_TOKEN: ${{ secrets.INSTAGRAM_ACCESS_TOKEN }}
+          GH_TOKEN: ${{ github.token }}
