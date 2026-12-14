@@ -4,10 +4,10 @@
     "time": "19:50",
     "data_file": "data/auto-month-top3-2027-06-09.json",
     "format": "month-top3",
-    "status": "made",
-    "made_at": "2026-12-13T18:43:46.993Z",
-    "release": "cruise-2026-12-14-evening-r49145392907-1",
+    "status": "planned",
     "episode": "run-auto-month-top3-2027-06-09",
-    "verifier": "skipped"
+    "verifier": "skipped",
+    "prev_release": "cruise-2026-12-14-evening-r49145392907-1",
+    "note": "DM 꺼짐: 끝 안내를 프로필 링크로 바꿔 다시 만듦(12-14)"
   }
 ]
