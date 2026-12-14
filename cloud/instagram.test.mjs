@@ -2,7 +2,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { apiBase, assetUrls, buildCaption, checkCaption, publishReel, BRAND_TAG, COMMENT_CTA } from "./instagram.mjs";
+import { apiBase, assetUrls, buildCaption, checkCaption, publishReel, pickTrendingAudio, BRAND_TAG, COMMENT_CTA } from "./instagram.mjs";
 
 const EP_F = JSON.parse(readFileSync(new URL("../data/pick-diamond-princess-japan-2027-07.json", import.meta.url), "utf8"));
 const base = () => ({
@@ -107,4 +107,27 @@ test("댓글 DM 을 끈 편(card.dm: false)은 '정리본' 안내를 캡션에 �
   const { caption, problems } = buildCaption(d);
   assert.deepEqual(problems, []);
   assert.ok(!caption.includes("정리본"));
+});
+
+test("릴스 음원: 지금 뜨는 음악 중 영상보다 긴 첫 곡을 고르고, 게시 컨테이너에 audio_configuration 으로 붙인다", async () => {
+  const calls = [];
+  const fetchFn = async (url, opt = {}) => {
+    const u = new URL(url); calls.push({ method: opt.method || "GET", path: u.pathname, body: opt.body ? String(opt.body) : "", q: u.search });
+    const j = u.pathname.endsWith("/ig_audio") ? { data: [{ audio_id: "1", title: "짧은 곡", duration_in_ms: 15000 }, { audio_id: "2", title: "긴 곡", display_artist: "가수", duration_in_ms: 60000 }] }
+      : u.pathname.endsWith("/media") ? { id: "C1" } : u.pathname.endsWith("/media_publish") ? { id: "M1" } : { status_code: "FINISHED" };
+    return { ok: true, status: 200, json: async () => j, text: async () => JSON.stringify(j) };
+  };
+  const { audio } = await pickTrendingAudio({ fetchFn, token: "EAAx", igUserId: "9" });
+  assert.equal(audio.audio_id, "2");
+  const r = await publishReel({ fetchFn, token: "EAAx", igUserId: "9", videoUrl: "https://x/v.mp4", caption: "c", audioId: audio.audio_id, sleepFn: async () => {} });
+  assert.equal(r.media_id, "M1");
+  const create = calls.find((c) => c.method === "POST" && c.path.endsWith("/media"));
+  assert.match(decodeURIComponent(create.body + create.q), /audio_configuration/);
+  assert.match(decodeURIComponent(create.body + create.q), /"audio_id":"2"/);
+});
+
+test("릴스 음원: 인스타 로그인 토큰이면 고르지 않는다(ig_audio 는 페이스북 로그인 전용)", async () => {
+  const { audio, why } = await pickTrendingAudio({ fetchFn: async () => { throw new Error("부르면 안 됨"); }, token: "IGAAx", igUserId: "9" });
+  assert.equal(audio, null);
+  assert.match(why, /페이스북 로그인/);
 });

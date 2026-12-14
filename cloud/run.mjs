@@ -186,7 +186,7 @@ async function publish() {
     return save();
   }
 
-  const { buildCaption, publishReel, assetUrls } = await import("./instagram.mjs");
+  const { buildCaption, publishReel, assetUrls, pickTrendingAudio } = await import("./instagram.mjs");
   const token = process.env.INSTAGRAM_ACCESS_TOKEN, igUserId = process.env.INSTAGRAM_USER_ID;
   if (!token || !igUserId) { console.error("[run] INSTAGRAM_ACCESS_TOKEN·INSTAGRAM_USER_ID 없음 — 게시하지 않음"); process.exit(1); }
   const repo = process.env.GITHUB_REPOSITORY || "otongtae-art/cruise-allimi-video";
@@ -226,9 +226,25 @@ async function publish() {
       save();
       continue;
     }
+    // 배경음악은 항상 릴스 음원(대표 2026-12-14). 릴스판 영상에는 코드 음악을 넣지 않았으니(make CRUISE_IG_MUSIC) 못 붙이면 올리지 않는다
+    let audioId = e.ig_audio_id || null;
+    if (!audioId && !e.ig_container && process.env.CRUISE_IG_MUSIC !== "0") {
+      let pick;
+      try { pick = await pickTrendingAudio({ token, igUserId }); } catch (err) { pick = { audio: null, why: String(err.message).split("\n")[0].slice(0, 160) }; }
+      if (!pick.audio) {
+        failed++;
+        Object.assign(e, { status: "held", note: `릴스 음원을 못 붙여 게시 보류: ${pick.why}` });
+        console.error(`[run] ${e.note}`);
+        save();
+        continue;
+      }
+      audioId = pick.audio.audio_id;
+      Object.assign(e, { ig_audio_id: audioId, ig_audio: `${pick.audio.artist} - ${pick.audio.title}`.slice(0, 120) });
+      log(`릴스 음원: ${e.ig_audio}`);
+    }
     e.publish_attempts = (e.publish_attempts || 0) + 1;
     try {
-      const r = await publishReel({ token, igUserId, videoUrl, coverUrl, caption, resume: { container: e.ig_container },
+      const r = await publishReel({ token, igUserId, videoUrl, coverUrl, caption, audioId, resume: { container: e.ig_container },
         onContainer: (c) => { e.ig_container = c; save(); } });
       const at = new Date().toISOString();
       Object.assign(e, { status: "posted", practice: false, posted_at: at, ig_media_id: r.media_id });

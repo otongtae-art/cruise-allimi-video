@@ -68,6 +68,7 @@ jobs:
     env:
       CRUISE_QUEUE: ${{ github.workspace }}/queue
       HYPERFRAMES_NO_TELEMETRY: "1"
+      CRUISE_IG_MUSIC: "1"             # 대표 12-14: 릴스 배경음악은 항상 인스타 릴스 음원(게시할 때 붙임). 릴스판 영상에는 코드 음악을 안 깐다
       CHROME: /usr/bin/google-chrome
       PYTHON: python3
       CRUISE_CPU_THREADS: "4"

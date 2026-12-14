@@ -314,7 +314,11 @@ if (!flag("--no-reels")) variants.push({ key: "reels", line: p.lastLine, file: p
 const timing = {}, audioReport = {}, scores = {}, checks = {}, wraps = {}, frameRes = {};
 let checkErrors = 0;
 const endLines = [];
+// 릴스판은 배경음악을 인스타 릴스 음원으로 게시할 때 붙인다(2026-12-14 대표 결정, cloud/instagram.mjs pickTrendingAudio).
+// 그래서 CRUISE_IG_MUSIC=1 이면 릴스판에는 코드 음악을 깔지 않는다(목소리·효과음만). 유튜브판은 그대로 코드 음악
+const IG_MUSIC = process.env.CRUISE_IG_MUSIC === "1", BGM = join(EP, "assets/bgm.wav"), BGM_KEEP = join(EP, "assets/.bgm-youtube.wav");
 for (const v of variants) {
+  if (IG_MUSIC && v.key === "reels" && existsSync(BGM)) { renameSync(BGM, BGM_KEEP); log("[reels] 코드 배경음악 뺌 — 게시할 때 릴스 음원을 붙임"); }
   ({ p, r } = assemble(v.line));
   endLines.push(r.endLine);
   wraps[v.key] = r.wrap;
@@ -364,6 +368,7 @@ for (const v of variants) {
     timing[`${v.key}_score_s`] = +((Date.now() - t0) / 1000).toFixed(1);
   }
 }
+if (existsSync(BGM_KEEP)) renameSync(BGM_KEEP, BGM); // 유튜브판 코드 음악 되돌림
 // 장면 목록·카드·최종 검사는 유튜브판 기준으로 다시 맞춰 둔다(장면은 두 판이 같다)
 ({ p, r } = assemble(p.endLine));
 audioReport.final = audioReport.youtube;

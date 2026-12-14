@@ -104,7 +104,20 @@ export async function waitFinished({ fetchFn, base, token, container, tries = 40
 // 릴스 1편 게시. resume.container 가 있으면(지난 실행이 만든 것) 그것부터 확인한다.
 // onContainer(id) 는 컨테이너 id 를 바로 기록하라고 부른다(재시도 때 같은 영상을 두 번 올리지 않게).
 // 반환 { media_id, container }
-export async function publishReel({ fetchFn = fetch, token, igUserId, videoUrl, coverUrl, caption, resume = {}, onContainer = () => {}, sleepFn }) {
+// 릴스 음원(2026-12-14 대표: "배경음악은 항상 릴스 음원으로"): Instagram Audio API(GET /ig_audio)로 지금 뜨는 음악을 골라
+// 게시할 때 audio_configuration 으로 붙인다. 음원 파일은 받지도 영상에 넣지도 않는다(인스타가 붙이는 방식, 제3자 사용이 허락된 곡만 나옴).
+// 페이스북 로그인 토큰(EAA…)만 된다 — 인스타 로그인 토큰은 이 API 를 못 씀. 못 고르면 null → run.mjs 가 게시를 보류한다.
+export const IG_AUDIO = { audio_volume: 30, video_volume: 100 }; // 목소리는 그대로, 음악은 배경으로
+export async function pickTrendingAudio({ fetchFn = fetch, token, igUserId, minMs = 31000, skip = [] }) {
+  if (!String(token).startsWith("EAA")) return { audio: null, why: "인스타 로그인 토큰이라 릴스 음원 API(ig_audio)를 쓸 수 없음 — 페이스북 로그인 토큰 필요" };
+  const base = apiBase(token);
+  const r = await call(fetchFn, "GET", `${base}/ig_audio`, { audio_type: "music", user_id: igUserId, access_token: token });
+  const list = (r.data || []).filter((a) => a.audio_id && !skip.includes(a.audio_id));
+  const a = list.find((x) => !x.duration_in_ms || x.duration_in_ms >= minMs) || null;
+  return a ? { audio: { audio_id: a.audio_id, title: a.title || "", artist: a.display_artist || "" }, why: "" } : { audio: null, why: `지금 뜨는 음악 ${list.length}곡 중 영상보다 긴 곡이 없음` };
+}
+
+export async function publishReel({ fetchFn = fetch, token, igUserId, videoUrl, coverUrl, caption, audioId = null, resume = {}, onContainer = () => {}, sleepFn }) {
   if (!token || !igUserId) throw new Error("INSTAGRAM_ACCESS_TOKEN·INSTAGRAM_USER_ID 없음");
   const base = apiBase(token);
   let container = resume.container || null;
@@ -117,6 +130,7 @@ export async function publishReel({ fetchFn = fetch, token, igUserId, videoUrl, 
   if (!container) {
     const params = { media_type: "REELS", video_url: videoUrl, caption, share_to_feed: "true", access_token: token };
     if (coverUrl) params.cover_url = coverUrl;
+    if (audioId) params.audio_configuration = JSON.stringify({ audio_id: audioId, ...IG_AUDIO });
     container = (await call(fetchFn, "POST", `${base}/${igUserId}/media`, params)).id;
     if (!container) throw new Error("컨테이너 id 없음");
     onContainer(container);
