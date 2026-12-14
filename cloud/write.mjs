@@ -845,7 +845,7 @@ function buildTip(f, s) {
     // 표지 3줄(대장 12-12): ① 선사+주제 ② 날짜·출발 항구·박수(일정이 없으면 박수 기준·확인일) ③ 핵심 숫자
     card: { dm: DM_ON, cover_kicker: `꿀팁 알림 · ${s.line_ko || "선사 비교"}`, cover_title: titleKey, cover_sub: `${shorts} 기준 · ${dot(checked)}`,
       cover_lines: [s.groups ? `${s.groups[0].rows.map((r) => r.line_ko).join("·")} ${s.groups.map((g) => g.label).join("·")} 비교` : titleKey.replace(/\[|\]/g, ""), p ? `${p.y}.${p.m}.${p.d} ${p.c.embark_port} 출발 ${p.n}박` : `${s.nights || 7}박 기준 · ${dot(checked)} 확인`, /만 원/.test(scenes[0].num) ? `1인 ${scenes[0].num}` : `${scenes[0].num_badge || ""} ${scenes[0].num}`.trim()],
-      last_line: "이런 꿀팁 받으려면 팔로우, 정리본은 댓글에 '정리본'", last_say: "정리본은 댓글에 '정리본'이라고 남겨 주세요." },
+      last_line: "이런 꿀팁 받으려면 팔로우, 일정 정리는 댓글에 '크루즈'", last_say: "일정 정리는 댓글에 '크루즈'라고 남겨 주세요." },
     posts: {
       youtube_title: `${titleKey} #크루즈꿀팁`,
       youtube_description: `꿀팁 알림 · ${shorts} 기준(확인 ${dot(checked)}).\n${tipItems.map((t) => `${name(t)}: ${t.topic === "check" ? t.say : val(t)}(${t.basis})`).join("\n")}${p ? `\n예시 일정: ${p.c.ship} ${p.y}년 ${p.m}월 ${p.d}일 ${p.c.embark_port} 출발 ${p.n}박` : ""}\n출처: ${[...new Set(sources.map((x) => new URL(x.url).hostname))].join(", ")}`,
@@ -952,7 +952,7 @@ function build(f, s) {
     },
     // 표지 3줄(대장 12-12): ① 배 이름 ② 날짜·출발 항구·박수 ③ 핵심 숫자(가격이 내렸으면 ▼인하폭, 아니면 1인 US$부터)
     card: { dm: DM_ON, cover_lines: [p.c.ship, `${p.y}.${p.m}.${p.d} ${p.c.embark_port} 출발 ${p.n}박`, hk === "wow" ? `1박 ${p.perDay.text}` : p.drop && (hk === "drop" || hk === "best") ? `1인 ▼약 ${p.dropKrw.text} 내림` : `1인 ${usd(p.fare.amount)}부터`], cover_kicker: `${ctx.alertKind} · ${p.y}년 ${p.m}월`, cover_title: multi || s.question ? titleKey : `${p.c.embark_port} 출발 [${p.n}박]`, cover_sub: `${p.c.ship} · 1인 ${usd(p.fare.amount)}부터(${p.fare.occupancy}, ${p.taxWord})`,
-      last_line: "이런 알림 받으려면 팔로우, 정리본은 댓글에 '정리본'", last_say: "정리본은 댓글에 '정리본'이라고 남겨 주세요." },
+      last_line: "이런 알림 받으려면 팔로우, 일정 정리는 댓글에 '크루즈'", last_say: "일정 정리는 댓글에 '크루즈'라고 남겨 주세요." },
     posts: {
       youtube_title: `${multi || s.question ? titleKey : `${titleKey} ${p.c.ship}`}, 1인 ${usd(p.fare.amount)}부터 #크루즈`,
       youtube_description: `${ctx.alertKind} · ${shorts} 기준(확인 ${dot(p.c.checked_at)}).\n${s.items.map((q) => `${q.c.ship} ${q.y}년 ${q.m}월 ${q.d}일 ${q.c.embark_port} 출발 ${q.n}박, ${q.cabinWord} ${q.fare.occupancy} 1인 ${usd(q.fare.amount)}부터(${q.taxWord})`).join("\n")}\n${scenes.some((x) => /만 원/.test(x.say)) ? `원화는 1달러 ${comma(fxb.rate)}원(${fx.short} ${fxb.date}) 기준.\n` : ""}출처: ${[...new Set(sources.map((x) => new URL(x.url).hostname))].join(", ")}`,

@@ -24,7 +24,7 @@ function fareLine(f) {
 
 // 2026-12-14 휴머나이즈(인스타 세션, 대장 지시): 짧게. 첫 줄은 그 편의 사실(배·날짜·항구·가격), 이모지·인사말 없음,
 // 끝은 그 편 정리본 페이지(comment-dm 이 SITE/v/<slug> 를 확인해 넘김). 페이지가 없을 때만 공식 주소를 넣고 정리본 목록(/v)으로 보낸다.
-export const DM_LINE = "요청하신 정리본이에요.";
+export const DM_LINE = "요청하신 크루즈 일정 정리예요.";
 export function buildDmPack(data, { site = SITE, url = null } = {}) {
   const problems = [];
   const sailings = data.sailings?.length ? data.sailings : (data.ship ? [{ ship: data.ship, depart_date: data.depart_date, nights: data.nights, embark_port: data.embark_port, route: data.route, src: data.fares?.[0]?.source }] : []);
@@ -46,7 +46,7 @@ export function buildDmPack(data, { site = SITE, url = null } = {}) {
     const p = (it) => it.fare?.price || "", c = (it) => it.fare?.cond || "";
     if (one) out.push(`${items[0].head}, ${p(items[0])}`, DM_LINE, "", `조건: ${c(items[0])}`, ...(route && items[0].route ? [items[0].route] : []), ...(official && items[0].url ? [`공식: ${items[0].url}`] : []));
     else out.push(`${data.title ? `${data.title}: ` : ""}${items[0].head}, ${p(items[0])} 외 ${items.length - 1}개`, DM_LINE, "", ...items.flatMap((it, i) => [`${i + 1}) ${it.head}, ${p(it)}`, `   ${c(it)}`, ...(official && it.url ? [`   공식: ${it.url}`] : [])]));
-    out.push(`${checked} ${who} 공식 사이트 기준이에요.`, "", `정리본: ${link}`);
+    out.push(`${checked} ${who} 공식 사이트 기준이에요.`, "", `정리 페이지: ${link}`);
     return out.filter((l, i, a) => !(l === "" && a[i - 1] === "")).join("\n");
   };
   let text = make(true, !page);

@@ -1,5 +1,5 @@
 // 댓글 → DM 자동 응답(2026-12-14, 대표 지시 "전부 자동화"). .github/workflows/cruise-comments.yml 이 15분마다 부른다.
-// 하는 일: 최근 7일 안 우리 릴스 댓글 중 '정리본'이 들어간 댓글에 ① 비공개 답장(DM) 1번 ② 공개 답글 1번.
+// 하는 일: 최근 7일 안 우리 릴스 댓글 중 '크루즈'가 들어간 댓글에 ① 비공개 답장(DM) 1번 ② 공개 답글 1번.
 // 켜기(2026-12-14 바뀜): 보낼 길(인스타에 연결된 페이스북 페이지)이 생기면 자동으로 보낸다. 메타가 막으면(개발 모드·검수 전) 그 실행은 멈추고 다음에 다시.
 //   첫 DM 이 실제로 가면 보관함 state/dm.json ok:true → write.mjs 가 다음 편부터 끝 안내를 '정리본 댓글'로 바꾼다(사람 손 없이).
 //   DM 내용은 그 게시물의 정리본(cloud/dm-pack.mjs, 영상과 같은 정보 파일). cloud/comment-dm.on 은 강제로 켤 때만.
@@ -50,11 +50,12 @@ export async function pageExists(url, fetchFn = fetch) {
 // 정리본을 못 만들 때: 그 릴스 캡션 첫 줄(사실) + 한 줄 + 정리본 목록
 export function fallbackText(caption) {
   const fact = String(caption || "").split("\n").map((x) => x.trim()).find((x) => x && !x.startsWith("[광고]") && !x.startsWith("#"));
-  return [fact || "크루즈알리미 정리본", DM_LINE, `정리본: ${SITE}/v`].join("\n");
+  return [fact || "크루즈알리미 일정 정리", DM_LINE, `정리 페이지: ${SITE}/v`].join("\n");
 }
 // 권한·개발 모드 때문에 막힌 오류(이때는 다음 실행에서 다시 시도, 같은 실행에선 더 안 보냄)
 const NOT_ALLOWED = /\(#(3|10|200|230|190)\)|permission|capability|not allowed|2534022|2018278|development/i;
-export const KEYWORD = "정리본";
+// 2026-12-14 대표: 키워드 '정리본' → '크루즈'. 우리 계정 댓글은 빼고, '크루즈'가 들어간 댓글이면 보낸다
+export const KEYWORD = "크루즈";
 // 2026-12-14 휴머나이즈(인스타 세션): 이모지·감탄 없이 짧게
 export const PUBLIC_REPLY = "DM으로 보냈어요. 메시지함 확인해 주세요.";
 const WINDOW_MS = 7 * 24 * 3600 * 1000 - 3600 * 1000; // 7일보다 1시간 짧게(경계 실패 방지)
@@ -155,7 +156,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
       await pageExists(u, fake('<link rel="canonical" href="https://x/v/pick-diamond-princess-japan-9n">')),
       !(await pageExists(u, fake('<link rel="canonical" href="https://x/v">'))), !(await pageExists(u, fake("", 404)))];
     if (!pages.every(Boolean)) console.log("pages", pages);
-    const ok = [...pages, matches("정리본"), matches("정리 본!!"), matches("정리본 주세요"), !matches("정리해주세요"),
+    const ok = [...pages, matches("크루즈"), matches("크 루 즈!!"), matches("크루즈 정보 주세요"), !matches("정리본"),
       fb.startsWith("다이아몬드 프린세스 2027년") && fb.endsWith(`${SITE}/v`), checkDm(fb).length === 0, checkDm(PUBLIC_REPLY).length === 0].every(Boolean);
     console.log(ok ? "self-test ok" : "self-test FAIL"); process.exit(ok ? 0 : 1);
   }

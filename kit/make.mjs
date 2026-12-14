@@ -41,7 +41,7 @@ export const BANNED = [
 ];
 // cruise_line_kr_agent = 선사가 공식 파트너로 지정한 한국 판매사(DATA_FORMAT.md 1장). partner_basis 근거가 있어야 한다
 const OFFICIAL_KINDS = ["cruise_line", "cruise_line_kr_agent", "port", "government"];
-const DM_WORD = "정리본";
+const DM_WORD = "'크루즈'"; // 2026-12-14 대표: 댓글 키워드 '정리본' → '크루즈'
 
 const args = process.argv.slice(2);
 const flag = (f) => args.includes(f);

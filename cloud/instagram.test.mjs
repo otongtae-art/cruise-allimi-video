@@ -106,7 +106,7 @@ test("댓글 DM 을 끈 편(card.dm: false)은 '정리본' 안내를 캡션에 �
   const d = base(); d.card = { ...(d.card || {}), dm: false };
   const { caption, problems } = buildCaption(d);
   assert.deepEqual(problems, []);
-  assert.ok(!caption.includes("정리본"));
+  assert.ok(!caption.includes(COMMENT_CTA));
 });
 
 test("릴스 음원: 지금 뜨는 음악 중 영상보다 긴 첫 곡을 고르고, 게시 컨테이너에 audio_configuration 으로 붙인다", async () => {
