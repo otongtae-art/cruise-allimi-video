@@ -1,7 +1,7 @@
 // 인스타 토큰 확인(2026-12-14). 토큰 값은 절대 찍지 않는다.
 // 판정(2026-12-14 인스타 세션 고침): debug_token 은 앱 토큰(앱ID|시크릿)이 있어야 해서 통합 로그인 EAA 토큰으로는 (#100) 으로 실패한다.
 //   그래서 유효성은 실제로 쓰는 호출로 본다: ① 계정 조회 ② 미디어 목록 ③ 게시 한도(content_publish_limit) ④ 릴스 음원 목록.
-//   ①②③ 이 되면 게시가 되는 토큰. debug_token 이 되면(앱 토큰이 필요 없는 종류) 만료일도 같이 본다.
+//   ①② 가 되면 쓸 수 있는 토큰. ③ 은 이 토큰 종류에서 경로가 없을 수 있어(Unknown path) 참고로만 찍는다. debug_token 이 되면(앱 토큰이 필요 없는 종류) 만료일도 같이 본다.
 // 안 되거나 7일 안에 끝나면 저장소 이슈를 하나 연다(같은 제목이 열려 있으면 새로 안 연다). 되면 열린 알림 이슈를 닫는다.
 import { execFileSync } from "node:child_process";
 const T = process.env.INSTAGRAM_ACCESS_TOKEN;
@@ -33,8 +33,8 @@ export async function check() {
     게시한도: Array.isArray(limit.data) ? `됨(오늘 ${limit.data[0]?.quota_usage ?? "?"}/${limit.data[0]?.config?.quota_total ?? "?"}편)` : `안 됨 ${clean(limit.error?.message)}`,
     음원: Array.isArray(audio.audio) ? `${audio.audio.length}곡` : `안 됨 ${clean(audio.error?.message)}`,
   };
-  const ok = !!acct.username && Array.isArray(media.data) && Array.isArray(limit.data) && (!expiry || expiry.valid);
-  const why = ok ? "" : Object.entries(checks).filter(([, v]) => v.startsWith("안 됨")).map(([k, v]) => `${k} ${v}`).join(" / ") || "토큰이 더 이상 유효하지 않음";
+  const ok = !!acct.username && Array.isArray(media.data) && (!expiry || expiry.valid);
+  const why = ok ? "" : Object.entries(checks).filter(([k, v]) => v.startsWith("안 됨") && k !== "게시한도" && k !== "음원").map(([k, v]) => `${k} ${v}`).join(" / ") || "토큰이 더 이상 유효하지 않음";
   return { ok, why, checks, expiry, debugNote: dbg.error ? `만료일 확인 안 됨(${clean(dbg.error.message).slice(0, 60)}) — 실제 호출로 판정` : "" };
 }
 
@@ -54,7 +54,7 @@ if (process.argv[1]?.endsWith("token-check.mjs")) {
   if (i.ok && minLeft > WARN_DAYS && can) {
     try {
       const nums = gh(["issue", "list", "--state", "open", "--search", `"${TITLE}" in:title`, "--json", "number", "-q", ".[].number"]).split(/\s+/).filter(Boolean);
-      for (const n of nums) gh([...ISSUE_ARGS("close"), n, "-c", "토큰 확인: 계정·미디어·게시 한도 조회가 정상이에요."]);
+      for (const n of nums) gh([...ISSUE_ARGS("close"), n, "-c", "토큰 확인: 계정·미디어 조회가 정상이에요(debug_token 은 이 토큰 종류에서 앱 토큰이 필요해 건너뜀)."]);
     } catch { console.log("::warning::알림 이슈를 못 닫았어요"); }
   }
   if (!i.ok || minLeft <= WARN_DAYS) {
