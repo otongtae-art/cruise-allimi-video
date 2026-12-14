@@ -1,6 +1,8 @@
 // 댓글 → DM 자동 응답(2026-12-14, 대표 지시 "전부 자동화"). .github/workflows/cruise-comments.yml 이 15분마다 부른다.
 // 하는 일: 최근 7일 안 우리 릴스 댓글 중 '정리본'이 들어간 댓글에 ① 비공개 답장(DM) 1번 ② 공개 답글 1번.
-// 켜기: cloud/comment-dm.on 파일이 있을 때만 실제로 보낸다. 없으면 읽기만 하고 "보낼 대상 N개"만 찍는다(점검 모드).
+// 켜기(2026-12-14 바뀜): 보낼 길(인스타에 연결된 페이스북 페이지)이 생기면 자동으로 보낸다. 메타가 막으면(개발 모드·검수 전) 그 실행은 멈추고 다음에 다시.
+//   첫 DM 이 실제로 가면 보관함 state/dm.json ok:true → write.mjs 가 다음 편부터 끝 안내를 '정리본 댓글'로 바꾼다(사람 손 없이).
+//   DM 내용은 그 게시물의 정리본(cloud/dm-pack.mjs, 영상과 같은 정보 파일). cloud/comment-dm.on 은 강제로 켤 때만.
 // 공개 저장소 규칙: 사람 정보(아이디·댓글 내용·댓글 id)는 찍지도 저장하지도 않는다. 이미 처리했는지는
 //   그 댓글 아래 우리 계정 답글이 있는지로 본다(저장소에 기록을 남기지 않기 위해).
 // 인스타 규칙: 댓글 하나에 비공개 답장은 1번, 댓글 단 지 7일 안에만.
@@ -8,10 +10,28 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { apiBase } from "./instagram.mjs";
+import { buildDmPack } from "./dm-pack.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
+const QUEUE = process.env.CRUISE_QUEUE || path.join(HERE, "..", "queue");
+const STATE = path.join(QUEUE, "state", "dm.json"); // { ok, since, checked_at, why } — 사람 정보 없음. write.mjs 가 끝 안내를 고를 때 읽는다
+const readJson = (f, d) => { try { return JSON.parse(fs.readFileSync(f, "utf8")); } catch { return d; } };
+export const dmState = () => readJson(STATE, { ok: false });
+function saveState(st) { const cur = dmState(); if (cur.ok === st.ok && (cur.why || "") === (st.why || "")) return; fs.mkdirSync(path.dirname(STATE), { recursive: true }); fs.writeFileSync(STATE, JSON.stringify({ ...cur, ...st, changed_at: new Date().toISOString() }, null, 1) + "\n"); }
+// 게시물 id → 그 편의 정리본(영상과 같은 정보 파일로 만든다). 모르는 게시물이면 기본 안내(DM_TEXT)
+function packFor(mediaId) {
+  const led = readJson(path.join(QUEUE, "ledger", "posts.json"), []).find((l) => !l.practice && l.ig_media_id === mediaId);
+  if (!led) return null;
+  const data = readJson(path.join(QUEUE, led.data_file), null) ?? readJson(path.join(HERE, "..", led.data_file), null);
+  if (!data) return null;
+  const r = buildDmPack(data);
+  return r.problems.length ? null : r.text;
+}
+// 권한·개발 모드 때문에 막힌 오류(이때는 다음 실행에서 다시 시도, 같은 실행에선 더 안 보냄)
+const NOT_ALLOWED = /\(#(3|10|200|230|190)\)|permission|capability|not allowed|2534022|2018278|development/i;
 export const KEYWORD = "정리본";
 export const PUBLIC_REPLY = "DM으로 정리본 보내드렸어요 🚢";
+// 그 편의 정리본을 못 만들 때만 쓰는 기본 안내
 export const DM_TEXT = [
   "정리본 요청 고마워요 🚢 한국인이 갈 수 있는 크루즈 출발 일정·가격·준비물을 한곳에 모았어요.",
   "👇 지금 바로 보기",
@@ -33,7 +53,7 @@ async function api(method, url, params, token) {
   return j;
 }
 
-export async function run({ token = process.env.INSTAGRAM_ACCESS_TOKEN, igUserId = process.env.INSTAGRAM_USER_ID, pageId = process.env.INSTAGRAM_PAGE_ID, live = fs.existsSync(path.join(HERE, "comment-dm.on")), now = Date.now() } = {}) {
+export async function run({ token = process.env.INSTAGRAM_ACCESS_TOKEN, igUserId = process.env.INSTAGRAM_USER_ID, pageId = process.env.INSTAGRAM_PAGE_ID, live = null, now = Date.now() } = {}) {
   if (!token || !igUserId) { console.log("::warning::INSTAGRAM_ACCESS_TOKEN·INSTAGRAM_USER_ID 없음 — 댓글 확인을 건너뜀"); return { todo: 0, sent: 0, blocked: true }; }
   const base = apiBase(token), fbLogin = String(token).startsWith("EAA");
   let me;
@@ -43,6 +63,17 @@ export async function run({ token = process.env.INSTAGRAM_ACCESS_TOKEN, igUserId
     console.log(`::warning::인스타 토큰을 쓸 수 없어 댓글 확인을 건너뜀 — ${String(e.message).replace(/\d{10,}/g, "…")}`);
     return { todo: 0, sent: 0, blocked: true };
   }
+  // 페이스북 로그인 토큰은 인스타 계정에 연결된 페이지로 보낸다. 페이지는 /me/accounts 에서 자동으로 찾는다(INSTAGRAM_PAGE_ID 가 있으면 그것)
+  let page = null;
+  if (fbLogin) {
+    try {
+      const acc = (await api("GET", `${base}/me/accounts`, { fields: "id,access_token,instagram_business_account", limit: "50" }, token)).data || [];
+      page = acc.find((a) => (pageId && a.id === pageId) || a.instagram_business_account?.id === igUserId) || null;
+    } catch (e) { console.log(`::warning::페이지 목록을 못 읽음 — ${String(e.message).replace(/\d{10,}/g, "…")}`); }
+    if (!page) console.log("[dm] 인스타 계정에 연결된 페이스북 페이지 없음 — DM 을 보낼 수 없어 점검 모드");
+  }
+  // 보내기: comment-dm.on 이 있거나, 보낼 길(연결된 페이지)이 있으면 자동으로 시도한다. 메타가 막으면(개발 모드·검수 전) 그 실행은 멈추고 다음에 다시
+  if (live === null) live = fs.existsSync(path.join(HERE, "comment-dm.on")) || (!fbLogin || !!page);
   const media = (await api("GET", `${base}/${igUserId}/media`, { fields: "id,timestamp", limit: "15" }, token)).data || [];
   const recent = media.filter((m) => now - Date.parse(m.timestamp) < 37 * 24 * 3600 * 1000);
   let todo = [], seen = 0;
@@ -58,7 +89,7 @@ export async function run({ token = process.env.INSTAGRAM_ACCESS_TOKEN, igUserId
         if (now - Date.parse(c.timestamp) > WINDOW_MS) continue;
         if (!matches(c.text)) continue;
         if ((c.replies?.data || []).some((x) => x.username === me.username)) continue; // 이미 처리
-        todo.push(c.id);
+        todo.push({ id: c.id, mid: m.id });
       }
       after = r.paging?.next ? r.paging?.cursors?.after : null;
     } while (after);
@@ -66,15 +97,23 @@ export async function run({ token = process.env.INSTAGRAM_ACCESS_TOKEN, igUserId
   console.log(`[dm] 릴스 ${recent.length}개 · 댓글 ${seen}개 확인 · 보낼 대상 ${todo.length}개 · ${live ? "실제 보냄" : "점검 모드(보내지 않음)"}`);
   if (!live) return { todo: todo.length, sent: 0 };
   let sent = 0, failed = 0;
-  for (const id of todo.slice(0, MAX_PER_RUN)) {
+  const packs = new Map();
+  for (const { id, mid } of todo.slice(0, MAX_PER_RUN)) {
+    if (!packs.has(mid)) packs.set(mid, packFor(mid));
+    const text = packs.get(mid) || DM_TEXT;
     try {
-      const target = fbLogin ? pageId : igUserId;
-      if (!target) throw new Error("페이스북 로그인 토큰은 INSTAGRAM_PAGE_ID 가 필요해요");
-      try { await api("POST", `${base}/${fbLogin ? target : "me"}/messages`, { recipient: { comment_id: id }, message: { text: DM_TEXT } }, token); }
-      catch (e) { if (!/already|once|10903|2534023/i.test(String(e.message))) throw e; } // 이미 비공개 답장을 보낸 댓글이면 공개 답글만 단다
+      try {
+        if (fbLogin) await api("POST", `${base}/${page.id}/messages`, { recipient: { comment_id: id }, message: { text } }, page.access_token);
+        else await api("POST", `${base}/me/messages`, { recipient: { comment_id: id }, message: { text } }, token);
+      } catch (e) { if (!/already|once|10903|2534023/i.test(String(e.message))) throw e; } // 이미 비공개 답장을 보낸 댓글이면 공개 답글만 단다
       await api("POST", `${base}/${id}/replies`, { message: PUBLIC_REPLY }, token);
       sent++;
-    } catch (e) { failed++; console.error(`[dm] 실패: ${String(e.message).replace(/\d{10,}/g, "…")}`); }
+      if (!dmState().ok) { saveState({ ok: true, since: new Date().toISOString(), why: "" }); console.log("[dm] 첫 DM 성공 — 다음 편부터 끝 안내가 '정리본 댓글'로 바뀜"); }
+    } catch (e) {
+      const msg = String(e.message).replace(/\d{10,}/g, "…");
+      if (NOT_ALLOWED.test(msg)) { saveState({ ok: false, why: msg.slice(0, 160) }); console.log(`::warning::메타가 아직 DM 을 막음(개발 모드·검수 전일 수 있음) — ${msg}`); break; }
+      failed++; console.error(`[dm] 실패: ${msg}`);
+    }
   }
   console.log(`[dm] 보냄 ${sent} · 실패 ${failed}`);
   if (failed && !sent) process.exit(1);

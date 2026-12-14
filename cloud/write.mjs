@@ -955,7 +955,8 @@ const tipRecent = ledger.filter((e) => e.kind === "tip" && e.date >= addDays(TOD
 log(`수집 결과 ${path.basename(recsFile)} · 후보 ${P.length}개 · 이미 다룬 일정 ${used.size}개 · 꿀팁 사실 ${TIPS.length}개 · 3일 연속 막기 ${JSON.stringify(blk)}`);
 
 // 댓글 DM(cloud/comment-dm.on)이 켜졌을 때만 '정리본' 편으로 쓴다. 꺼져 있으면 끝 안내·캡션이 프로필 링크를 가리킨다(2026-12-14)
-const DM_ON = fs.existsSync(path.join(ROOT, "cloud", "comment-dm.on"));
+// 2026-12-14: 첫 DM 이 실제로 가면(cruise-comments 가 보관함 state/dm.json ok:true 를 남김) 자동으로 켜진다 — 사람 손 없이
+const DM_ON = fs.existsSync(path.join(ROOT, "cloud", "comment-dm.on")) || (() => { try { return JSON.parse(fs.readFileSync(path.join(QUEUE, "state", "dm.json"), "utf8")).ok === true; } catch { return false; } })();
 const only = arg("--format");
 const avoid = String(arg("--avoid", "") || "").split(",").filter(Boolean);
 const formats = loadFormats().filter((f) => ["주력", "시험중"].includes(f.status));

@@ -249,6 +249,15 @@ async function publish() {
         onContainer: (c) => { e.ig_container = c; save(); } });
       const at = new Date().toISOString();
       Object.assign(e, { status: "posted", practice: false, posted_at: at, ig_media_id: r.media_id });
+      // 댓글 '정리본' → DM 으로 갈 그 편의 정리본을 보관함에 남겨 둔다(cloud/dm-pack.mjs, 같은 정보 파일). 보낼 때도 같은 함수로 다시 만든다
+      try {
+        const { buildDmPack } = await import("./dm-pack.mjs");
+        const pk = buildDmPack(data);
+        const pf = path.join("packs", path.basename(e.data_file, ".json") + ".txt");
+        fs.mkdirSync(path.join(QUEUE, "packs"), { recursive: true });
+        fs.writeFileSync(path.join(QUEUE, pf), pk.text + "\n");
+        Object.assign(e, { dm_pack: pf, ...(pk.problems.length ? { dm_pack_problems: pk.problems.join("; ").slice(0, 200) } : {}) });
+      } catch (err) { console.error(`[run] 정리본 못 만듦: ${String(err.message).slice(0, 160)}`); }
       delete e.note;
       ledger.push({ date: now.date, slot: e.slot, data_file: e.data_file, release: e.release, practice: false,
         ig_media_id: r.media_id, ...(r.media_id ? {} : { ig_container: r.container }), posted_at: at });
