@@ -4,11 +4,11 @@
     "time": "19:50",
     "data_file": "data/auto-month-top3-2027-06-09.json",
     "format": "month-top3",
-    "status": "made",
+    "status": "held",
     "episode": "run-auto-month-top3-2027-06-09",
     "verifier": "skipped",
     "prev_release": "cruise-2026-12-14-evening-r49145392907-1",
-    "note": "끝 안내를 두 줄로 고쳐 다시 만듦(12-14, 화면 검사 보류 뒤)",
+    "note": "릴스 음원을 못 붙여 게시 보류: 지금 뜨는 음악 0곡 중 영상보다 긴 곡이 없음",
     "made_at": "2026-12-14T08:47:24.728Z",
     "release": "cruise-2026-12-14-evening-r49241916636-1"
   }
