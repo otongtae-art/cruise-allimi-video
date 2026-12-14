@@ -13,6 +13,8 @@ export const DM_LINE = "댓글에 '정리본'이라고 남기면 링크가 메�
 export const END_SAY = "자세한 내용은 설명란에 정리해 뒀어요.";
 export const DM_SAY = DM_LINE;
 export const PROFILE_SAY = "자세한 내용은 프로필 링크에 정리해 뒀어요";
+// 화면용: 쉼표에서 두 줄로 나뉜다(한 줄 14자 이하, 릴스 UI 자리 안 침범). 읽는 말은 PROFILE_SAY
+export const PROFILE_LINE = "자세한 내용은, 프로필 링크에 정리해 뒀어요";
 export const TEMPLATE_OF ={ schedule: "schedule", ship: "ship", line: "compare", guide: "question", prep: "steps" };
 
 // 화면에는 출처를 적지 않는다(2026-12-02 대표 지시). 출처는 데이터(sources[], src)에 남고 사이트·유튜브 설명란에만 나간다.
@@ -184,7 +186,7 @@ export function plan(data) {
     dropped, // 칸이 비어 뺀 장면(콘텐츠 기준 1장). 핵심 칸이면 brief 검사에서 보류
     // DM 을 켠 편(card.dm: true)은 확정 안내 문구를 기본으로 쓴다. 직접 쓰더라도 '정리본'이 들어가야 한다(make.mjs 사전 검사)
     // 릴스 기본은 정리본 편(card.dm 생략 = 켜짐, 2026-12-02 대장 결정). dm: false 로 끈 편만 프로필 링크
-    lastLine: c.last_line || (c.dm === false ? PROFILE_SAY : DM_LINE),
+    lastLine: c.last_line || (c.dm === false ? PROFILE_LINE : DM_LINE),
     lastSay: c.last_say || c.last_line || (c.dm === false ? PROFILE_SAY : DM_SAY), // 따로 안 주면 화면 글자를 그대로 읽는다
     scope: data.scope_note || "",
     badge: data.video?.badge || "",
