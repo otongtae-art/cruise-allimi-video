@@ -38,7 +38,7 @@
     "design": "v4",
     "font": "blackhan",
     "body_font": "pretendard",
-    "screen": "R2형(표·숫자 그래픽) — 이 배의 실사 자료화면이 없으면 바다 클립 + 그래픽만(kit/clips.mjs)"
+    "screen": "화면 재료 순서(대표 12-16 \"추천 고\"): ① 그 배 선사의 공식 미디어 자료실 영상(사용 조건 확인·출처 표기, kit/clips.mjs 에 조건과 함께 등록된 것만) ② Pexels·Pixabay 무료 영상(지금 assets 묶음 포함). 남이 찍은 크루즈·후기 영상은 쓰지 않음. 둘 다 없으면 바다 클립 + 표·숫자 그래픽(R2형)"
   },
   "status_note": "2026-12-16 대장 지시로 추가. 자동 쓰기는 주력·시험중만 고르므로 대표 확인 뒤 시험중으로 올린다(node kit/formats.mjs check --write 금지 — 주간 자동 승격 전에 대장 확인)"
 }
