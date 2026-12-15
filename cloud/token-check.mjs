@@ -25,7 +25,7 @@ export async function check() {
   const expiry = dbg.error ? null : { expires_at: d.expires_at || 0, data_access_expires_at: d.data_access_expires_at || 0, scopes: d.scopes || [], valid: !!d.is_valid };
   const acct = await get(`${UID}?fields=username`);
   const media = await get(`${UID}/media?fields=id&limit=1`);
-  const limit = await get(`${UID}/content_publish_limit?fields=config,quota_usage`);
+  const limit = await get(`${UID}/content_publishing_limit?fields=config,quota_usage`);
   const audio = await get(`ig_audio?audio_type=music&user_id=${UID}`);
   const perms = String(T).startsWith("EAA") ? await get("me/permissions") : {};
   const granted = Array.isArray(perms.data) ? perms.data.filter((p) => p.status === "granted").map((p) => p.permission) : [];

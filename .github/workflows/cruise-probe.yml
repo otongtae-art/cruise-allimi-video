@@ -1,0 +1,24 @@
+# 게시 리허설(2026-12-16 대장). 실제 게시 직전(컨테이너 FINISHED)까지만 돌린다. media_publish 는 부르지 않는다.
+name: cruise-probe
+on:
+  workflow_dispatch:
+    inputs:
+      tag: { description: "릴리스 태그(비우면 최신)", required: false, default: "" }
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          sparse-checkout: cloud
+      - uses: actions/setup-node@v5
+        with: { node-version: 22 }
+      - run: node cloud/publish-probe.mjs
+        env:
+          INSTAGRAM_ACCESS_TOKEN: ${{ secrets.INSTAGRAM_ACCESS_TOKEN }}
+          INSTAGRAM_USER_ID: ${{ secrets.INSTAGRAM_USER_ID }}
+          GH_TOKEN: ${{ github.token }}
+          PROBE_TAG: ${{ inputs.tag }}
