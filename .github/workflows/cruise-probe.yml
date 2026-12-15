@@ -13,7 +13,9 @@ jobs:
     steps:
       - uses: actions/checkout@v5
         with:
-          sparse-checkout: cloud
+          sparse-checkout: |
+            cloud
+            kit
       - uses: actions/setup-node@v5
         with: { node-version: 22 }
       - run: node cloud/publish-probe.mjs
