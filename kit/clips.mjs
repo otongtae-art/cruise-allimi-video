@@ -11,9 +11,9 @@ export const CLIPS = {
   "jeju-coast.mp4": { kind: "port", place: ["제주"] },
   "shanghai-night.mp4": { kind: "port", place: ["상하이"] },
   "tokyo-night-aerial.mp4": { kind: "port", place: ["도쿄"] },
-  "anthem-docked.mp4": { kind: "ship", line: "로열캐리비안" },   // 앤섬 오브 더 시즈
-  "ship-blue-day.mp4": { kind: "ship", line: "로열캐리비안" },   // '…of the Seas' 글자
-  "msc-splendida-sea.mp4": { kind: "ship", line: "MSC" },        // 배에 MSC 글자
+  "anthem-docked.mp4": { kind: "ship", line: "로열캐리비안", ship: "앤썸 오브 더 시즈" },   // 앤섬 오브 더 시즈
+  "ship-blue-day.mp4": { kind: "ship", line: "로열캐리비안", ship: "유토피아 오브 더 시즈" },   // '…of the Seas' 글자
+  "msc-splendida-sea.mp4": { kind: "ship", line: "MSC", ship: "MSC 스플렌디다" },        // 배에 MSC 글자
   "ship-cloudy.mp4": { kind: "ship" }, "ship-dusk-lit.mp4": { kind: "ship" }, "ship-open-sea.mp4": { kind: "ship" }, "ship-sunrise-harbor.mp4": { kind: "ship" },
   "ship-aerial-dock.mp4": { kind: "ship" }, "sea-travel-ship.mp4": { kind: "ship" }, "ship-pool-mountain.mp4": { kind: "ship" }, "ship-night-sea.mp4": { kind: "ship" },
   "deck-aerial-wake.mp4": { kind: "ship" }, "deck-view-sea.mp4": { kind: "ship" }, "deck-scenic.mp4": { kind: "ship" }, "man-deck-walk.mp4": { kind: "ship" },
@@ -30,7 +30,8 @@ export function clipOk(c, scope) {
   if (!m) return false;
   if (m.kind === "sea") return true;
   if (m.kind === "port") return placeOk(m.place, scope.places);
-  if (m.kind === "ship") return !!m.line && lineOk(m.line, scope.lines);
+  // 12-16: 배 이름이 알아보이는 클립(ship)은 그 배가 나오는 편에서만 — gate 8(SHIP_CLIPS)과 같은 기준. 벨리시마 편에 스플렌디다 클립이 들어가 보류된 일
+  if (m.kind === "ship") return !!m.line && lineOk(m.line, scope.lines) && (!m.ship || (scope.lines || []).includes(m.ship));
   return !(scope.lines || []).length; // food·people: 선사·배 이름이 없는 편에서만
 }
 // 쓸 수 있는 클립 순서: 그 선사 배 → 그 항구 → 바다
@@ -43,6 +44,7 @@ export function clipWhy(c, scope) {
   const m = CLIPS[name(c)];
   if (!m) return `목록(kit/clips.mjs)에 없는 클립`;
   if (m.kind === "port") return `항구 화면(${m.place.join("·")})인데 일정 항구에 없음`;
+  if (m.kind === "ship" && m.ship && lineOk(m.line, scope.lines)) return `${m.ship}이(가) 알아보이는 화면인데 이 편의 배가 아님`;
   if (m.kind === "ship") return m.line ? `${m.line} 배 화면인데 이 편 선사(${(scope.lines || []).join("·")})와 다름` : `어느 배인지 모르는 배·갑판 화면인데 이 편에 선사·배 이름이 나옴`;
   return `${m.kind} 화면은 선사·배 이름이 나오는 편에 쓰지 않음`;
 }
