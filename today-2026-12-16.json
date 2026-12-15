@@ -1,0 +1,121 @@
+{
+  "date": "2026-12-16",
+  "first_run": false,
+  "new_sailings": [],
+  "price_changes": [],
+  "removed": [],
+  "new_deals": [],
+  "deal_price_changes": [],
+  "news": [
+    {
+      "text": "Antarctica21’s Magellan Discoverer Ready for Maiden Voyage",
+      "topics": [
+        "새 배"
+      ],
+      "url": "https://cruiseindustrynews.com/cruise-news/2026/12/antarctica21s-magellan-discoverer-ready-for-maiden-voyage/",
+      "published": "2026-12-15",
+      "feed": "Cruise Industry News"
+    },
+    {
+      "text": "First Tokyo Call Marks Japan Homecoming for Sapphire Princess",
+      "topics": [],
+      "url": "https://cruiseindustrynews.com/cruise-news/2026/12/first-tokyo-call-marks-japan-homecoming-for-sapphire-princess/",
+      "published": "2026-12-14",
+      "feed": "Cruise Industry News"
+    },
+    {
+      "text": "MSC Opens Sales for First-Ever Singapore Homeport Season",
+      "topics": [
+        "새 항로·배치",
+        "특가·요금"
+      ],
+      "url": "https://cruiseindustrynews.com/cruise-news/2026/12/msc-opens-sales-for-first-ever-singapore-homeport-season/",
+      "published": "2026-12-14",
+      "feed": "Cruise Industry News"
+    },
+    {
+      "text": "Luxe experiences in Scenic Ikon's 2028 inaugural season",
+      "topics": [
+        "새 항로·배치"
+      ],
+      "url": "https://www.seatrade-cruise.com/ports-destinations/luxe-experiences-in-scenic-ikon-s-2028-inaugural-season",
+      "published": "2026-12-15",
+      "feed": "Seatrade Cruise News"
+    },
+    {
+      "text": "Sapphire Princess calls Tokyo terminal for the first time",
+      "topics": [],
+      "url": "https://www.seatrade-cruise.com/ports-destinations/sapphire-princess-calls-tokyo-terminal-for-the-first-time",
+      "published": "2026-12-14",
+      "feed": "Seatrade Cruise News"
+    },
+    {
+      "text": "Carnival Luminosa Back in Brisbane After 18-Day Singapore Dry Dock",
+      "topics": [],
+      "url": "https://www.cruisehive.com/carnival-luminosa-back-in-brisbane-after-18-day-singapore-dry-dock/228194",
+      "published": "2026-12-14",
+      "feed": "Cruise Hive"
+    },
+    {
+      "text": "Royal Caribbean Extends Icon Class Into 2032 With Two New Ship Orders",
+      "topics": [
+        "새 배"
+      ],
+      "url": "https://www.cruisehive.com/royal-caribbean-extends-icon-class-into-2032-with-two-new-ship-orders/228165",
+      "published": "2026-12-14",
+      "feed": "Cruise Hive"
+    }
+  ],
+  "info_files": [
+    {
+      "file": "info/sch-korea-departures-2026-2027.json",
+      "type": 3,
+      "title": "2026~27년 한국에서 출발하는 크루즈 10개",
+      "pass": true,
+      "missing": []
+    },
+    {
+      "file": "info/sch-deals-2026-12.json",
+      "type": 4,
+      "title": "이번 달 한국인 대상 크루즈 특가",
+      "pass": false,
+      "missing": [
+        "금액",
+        "조건(1인/객실·기준 인원·선실·세금)",
+        "포함 항목",
+        "불포함 항목",
+        "해당 날짜",
+        "알려 줄 사실 3개 이상"
+      ]
+    },
+    {
+      "file": "info/sch-picks-2026-12.json",
+      "type": 2,
+      "title": "앞으로 3달, 한국에서 짧게 타는 크루즈 3개",
+      "pass": true,
+      "missing": []
+    },
+    {
+      "file": "info/shp-msc-bellissima-2026-12.json",
+      "type": 5,
+      "title": "MSC 벨리시마, 숫자로 보고 한국에서 타는 날까지",
+      "pass": true,
+      "missing": []
+    }
+  ],
+  "errors": [],
+  "notes": [
+    "부산시 선석스케줄 API: 인증키(DATA_GO_KR_KEY) 없음 — 건너뜀"
+  ],
+  "names_missing": {
+    "port": [
+      "Stavanger",
+      "Olden",
+      "Riga",
+      "Panama Canal Full Transit New Locks",
+      "Fuerte Amador",
+      "Tenerife"
+    ],
+    "ship": []
+  }
+}
