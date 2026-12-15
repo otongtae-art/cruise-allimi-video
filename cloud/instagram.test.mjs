@@ -131,3 +131,15 @@ test("릴스 음원: 인스타 로그인 토큰이면 고르지 않는다(ig_aud
   assert.equal(audio, null);
   assert.match(why, /페이스북 로그인/);
 });
+
+test("캡션 순서(2026-12-16): 첫 줄 사실 → 둘째 줄 '크루즈' 안내 → 📅·✔️·💰 카드(있는 칸만)", async () => {
+  const { buildCaption: bc, captionCard: cc, COMMENT_CTA: cta } = await import("./instagram.mjs");
+  const d = JSON.parse((await import("node:fs")).readFileSync(new URL("../data/pick-diamond-princess-japan-2027-07.json", import.meta.url), "utf8"));
+  const { caption, problems } = bc(d);
+  const L = caption.split("\n");
+  assert.deepEqual(problems, []);
+  assert.equal(L[1], cta);
+  assert.ok(L[3].startsWith("📅 ") && L[4].startsWith("✔️ ") && L[5].startsWith("💰 "));
+  assert.deepEqual(cc({ title: "가이드" }), []);
+  assert.deepEqual(cc({ ship: "배", depart_date: "2027-01-02" }), ["📅 2027.1.2"]);
+});

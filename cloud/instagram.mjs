@@ -27,6 +27,33 @@ const normTag = (t) => {
   return s ? `#${s}` : null;
 };
 
+// 이모지 줄머리 요약 카드(2026-12-16 대표 레퍼런스 릴스, 레퍼런스_릴스_2026-12-16.md 3장): 📅 날짜·항구 / ✔️ 기항지 / 💰 가격·조건.
+// 정보 파일에 있는 칸만 쓴다(일정 최대 2개). 일정·요금이 없는 편(가이드·팁)은 빈 배열 → 카드 없이 예전과 같다.
+const ymdDot = (v) => { const m = String(v || "").match(/^(\d{4})-(\d{2})-(\d{2})/); return m ? `${m[1]}.${+m[2]}.${+m[3]}` : ""; };
+const money = (f) => f.currency === "USD" ? `US$${Number(f.amount).toLocaleString("en-US")}` : f.currency === "KRW" ? `${Number(f.amount).toLocaleString("en-US")}원` : `${Number(f.amount).toLocaleString("en-US")} ${f.currency || ""}`.trim();
+export function captionCard(data = {}) {
+  const top = typeof data.ship === "string" && data.depart_date ? [{ ship: data.ship, depart_date: data.depart_date, nights: data.nights, embark_port: data.embark_port, route: data.route, src: data.fares?.[0]?.source }] : [];
+  const sailings = (Array.isArray(data.sailings) && data.sailings.length ? data.sailings : top).slice(0, 2);
+  const fares = Array.isArray(data.fares) ? data.fares : [];
+  const out = [];
+  for (const s of sailings) {
+    const lines = [];
+    const when = [ymdDot(s.depart_date), s.embark_port ? `${s.embark_port} 출발` : "", s.nights ? `${s.nights}박` : ""].filter(Boolean).join(" ");
+    if (when) lines.push(`📅 ${sailings.length > 1 && s.ship ? `${s.ship} ` : ""}${when}`);
+    const stops = Array.isArray(s.route) ? s.route.filter((x, i, a) => x && !((i === 0 || i === a.length - 1) && x === s.embark_port)) : [];
+    if (stops.length) lines.push(`✔️ ${[...new Set(stops)].join(" · ")}`);
+    const f = fares.find((x) => x.source === s.src && (!x.valid_for || x.valid_for === s.depart_date)) || (sailings.length === 1 ? fares[0] : null);
+    if (f && f.amount != null) {
+      // 선실 이름에 센 말('최저가 선실' 등)이 있으면 빼고 쓴다 — 캡션 검사(HYPE)에 걸리지 않게
+      const cabin = f.cabin && !HYPE.some(([re]) => re.test(f.cabin)) ? f.cabin : "";
+      const cond = [f.occupancy, cabin, f.tax_included == null ? "" : `세금 ${f.tax_included ? "포함" : "별도"}`, f.tip_included == null ? "" : `팁 ${f.tip_included ? "포함" : "별도"}`].filter(Boolean).join(", ");
+      lines.push(`💰 ${f.per || "1인"} ${money(f)}${f.price_kind === "from" ? "부터" : ""}${cond ? ` (${cond})` : ""}`);
+    }
+    if (lines.length) out.push(...(out.length ? [""] : []), ...lines);
+  }
+  return out;
+}
+
 // 편 data → 캡션. 반환 { caption, problems[] } — problems 가 있으면 게시하지 않는다
 export function buildCaption(data) {
   const p = data.posts || {};
@@ -47,8 +74,10 @@ export function buildCaption(data) {
 
   const lines = [];
   if (data.affiliate?.url) lines.push(AFFILIATE_LINE);
-  // '정리본' 댓글 안내는 댓글 DM 이 켜진 편(card.dm !== false)에만 — DM 이 안 가는데 댓글을 부르면 답을 못 받는다(2026-12-14)
-  lines.push(first, "", body, "", ...(data.card?.dm === false ? [] : [COMMENT_CTA, ""]), hashtags.join(" "));
+  // '크루즈' 댓글 안내는 댓글 DM 이 켜진 편(card.dm !== false)에만 — DM 이 안 가는데 댓글을 부르면 답을 못 받는다(2026-12-14)
+  // 2026-12-16 대장(레퍼런스 릴스): 첫 줄 사실 → 둘째 줄 댓글 '크루즈' 안내 → 이모지 요약 카드 → 본문 → 해시태그
+  const card = captionCard(data);
+  lines.push(first, ...(data.card?.dm === false ? [] : [COMMENT_CTA]), "", ...(card.length ? [...card, ""] : []), body, "", hashtags.join(" "));
   const caption = lines.join("\n");
 
   problems.push(...checkCaption(caption, data));
