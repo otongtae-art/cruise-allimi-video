@@ -20,10 +20,11 @@
     "time": "19:50",
     "data_file": "data/tip-warning-carnival-2026-12-15.json",
     "format": "tip-warning",
-    "status": "made",
+    "status": "held",
     "made_at": "2026-12-15T00:43:18.705Z",
     "release": "cruise-2026-12-15-evening-r49427606562-1",
     "episode": "run-tip-warning-carnival-2026-12-15",
-    "verifier": "skipped"
+    "verifier": "skipped",
+    "note": "캡션 검사: 첫 줄에 구체적 사실(배·날짜·항구·금액) 없음"
   }
 ]
