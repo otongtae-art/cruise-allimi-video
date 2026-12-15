@@ -193,6 +193,43 @@ function shipSrcId(ctx, q) {
   return sid;
 }
 // 배 크기 비교(2026-12-12): 수집 결과의 ship_facts(총톤수·승객, 출처 파일) 가 있는 서로 다른 배 N척
+// 2026-12-16 레퍼런스 포맷 주제: ship_hype(배 자료 파일이 있는 배, 배마다 1인 최저 일정) / korea_deal(한국 출발) / same_ship_dates:N(같은 배·같은 박수, 출발일만 다른 N개)
+const sdOf = (p) => (p.c.ship_facts?.src_file ? readJson(path.join(ROOT, p.c.ship_facts.src_file), null) : null);
+function whoOf(p) {
+  const port = p.c.embark_port.replace(/\s*\(.*\)/, "");
+  if (p.c.korea_departure) return { word: "효도 여행", why: `비행기 없이 ${port}에서 바로`, say: `효도 여행으로 좋아요. 비행기 없이 ${port}에서 바로 타요.` };
+  if (p.n >= 7) return { word: "신혼여행", why: p.calls.length ? `${p.n}박 · 항구 ${p.calls.length}곳` : `${p.n}박 바다 위 일정`, say: p.calls.length ? `신혼여행으로 좋아요. ${p.n}박 동안 항구 ${p.calls.length}곳에 들러요.` : `신혼여행으로 좋아요. ${p.n}박 동안 바다 위에서 쉬어요.` };
+  return { word: "첫 크루즈", why: `${p.n}박 짧은 일정`, say: `첫 크루즈로 좋아요. ${p.n}박이라 짧게 다녀와요.` };
+}
+function refSubjects(na) {
+  const krOk = (p) => p.src?.official_kind !== "cruise_line_kr_agent" || ["url", "partner", "operator_evidence", "checked_at"].every((k) => p.src?.partner_basis?.[k]);
+  const pool = PS.filter((p) => p.fareOk && krOk(p)), has = (k) => na.some((x) => x.k === k);
+  if (has("ship_hype") || has("korea_deal")) {
+    const best = new Map();
+    for (const p of pool) {
+      if (has("korea_deal") && !p.c.korea_departure) continue;
+      const sd = sdOf(p);
+      if (has("ship_hype") && !(sd?.gross_tonnage && sd?.length_m && sd?.passengers)) continue;
+      const o = best.get(p.c.ship);
+      if (!o || p.fare.amount < o.fare.amount) best.set(p.c.ship, { ...p, sd });
+    }
+    return [...best.values()].sort((a, b) => a.won - b.won).map((q) => ({ items: [q] }));
+  }
+  const n = na.find((x) => x.k === "same_ship_dates")?.n || 3, g = new Map();
+  for (const p of pool) {
+    const key = `${p.c.ship}|${p.n}|${p.fxb.rate}|${p.c.embark_port}|${p.c.disembark_port}|${p.calls.join(">")}`, m = g.get(key) || new Map(); g.set(key, m); // 같은 일정(출발·도착 항구, 들르는 항구 순서)만 — 날짜만 다른 것
+    const o = m.get(p.c.depart_date); if (!o || p.fare.amount < o.fare.amount) m.set(p.c.depart_date, p);
+  }
+  const out = [];
+  for (const m of g.values()) {
+    const a = [...m.values()].sort((x, y) => x.fare.amount - y.fare.amount);
+    if (a.length < n) continue;
+    const lo = a[0], hi = a.at(-1), mid = a.slice(1, -1).slice(0, n - 2);
+    if (krwWords((hi.fare.amount - lo.fare.amount) * lo.fxb.rate).claim < 2e4) continue;
+    out.push({ items: [lo, ...[...mid, hi].sort((x, y) => x.c.depart_date.localeCompare(y.c.depart_date))], label: lo.c.ship, spread: hi.fare.amount / lo.fare.amount });
+  }
+  return out.sort((a, b) => b.spread - a.spread);
+}
 function sizeGroups(P, size) {
   // 2026-12-12 대장: 비교는 총톤수·길이가 기본. 승객 수는 같은 선사끼리만(MSC는 최대 정원, 나머지는 2인 1실 기준이라 다름)
   const ships = new Map();
@@ -213,9 +250,10 @@ function subjectsFor(f, P, used) {
   for (const { k } of na) if (UNSUPPORTED[k]) why.push(`${k}: ${UNSUPPORTED[k]}`);
   if (why.length) return { subjects: [], why };
   let subjects;
-  const budget = na.find((x) => x.k === "compare_budget"), month = na.find((x) => x.k === "month_departures"), cheap = na.find((x) => x.k === "cheap_departures"), shipSize = na.find((x) => x.k === "ship_size");
+  const budget = na.find((x) => x.k === "compare_budget"), month = na.find((x) => x.k === "month_departures"), cheap = na.find((x) => x.k === "cheap_departures"), shipSize = na.find((x) => x.k === "ship_size"), refK = na.some((x) => ["ship_hype", "korea_deal", "same_ship_dates"].includes(x.k));
   const sizeN = (f.scenes || []).filter((x) => sceneKind(x) === "size").length;
   if (shipSize) { subjects = sizeGroups(PS, Math.max(shipSize.n, sizeN)); if (!subjects.length) why.push(`같은 선사에서 배 크기(총톤수·승객, 출처 파일)가 있는 서로 다른 배 ${Math.max(shipSize.n, sizeN)}척이 수집 결과에 없음`); }
+  else if (refK) { subjects = refSubjects(na); if (!subjects.length) why.push(na.some((x) => x.k === "korea_deal") ? "요금 꼬리표를 통과한 한국 출발 일정이 없음" : na.some((x) => x.k === "ship_hype") ? "배 자료 파일(총톤수·길이·승객)이 있는 배의 일정이 없음" : "같은 배·같은 박수에 출발일만 다른 일정(1인 2만 원 이상 차이)이 없음"); }
   else if (cheap) { subjects = cheapGroups(P, Math.max(cheap.n, size)); if (!subjects.length) why.push(`같은 지역 일정 ${Math.max(cheap.n, size)}개가 없음`); }
   else if (size || budget || month) {
     const need = Math.max(size, budget?.n || 0, month?.n || 0);
@@ -231,7 +269,8 @@ function subjectsFor(f, P, used) {
     itinerary_ports: (s, n) => s.items.every((p) => p.ports >= n),
     price_drop: (s) => !!s.items[0].drop,
     price_history: (s, n) => (s.items[0].c.price_history?.days_recorded || 0) >= n,
-    compare_budget: () => true, month_departures: () => true, faq: (s) => !!s.question, cheap_departures: () => true, ship_size: () => true, cheapest_per_day: () => true };
+    compare_budget: () => true, month_departures: () => true, faq: (s) => !!s.question, cheap_departures: () => true, ship_size: () => true, cheapest_per_day: () => true,
+    ship_hype: (s) => !!s.items[0].sd, korea_deal: (s) => !!s.items[0].c.korea_departure, same_ship_dates: (s, n) => s.items.length >= n };
   const before = subjects.length;
   for (const { k, n } of na) { if (!test[k]) { why.push(`모르는 사실 칸: ${k}`); return { subjects: [], why }; } subjects = subjects.filter((s) => test[k](s, n)); }
   if (before && !subjects.length) why.push(`사실 칸 ${f.needs.join(", ")} 을 모두 채운 후보가 없음`);
@@ -299,6 +338,7 @@ const B = {
       tryMake(own, (c) => B.hook0(c, line), () => (own === "drop" || (own === "best" && p.drop) ? dropScore(p) : pdScore(p)));
       if (p.drop && own === "wow") tryMake("drop", (c) => B.hook0(c, "가격 내림"), () => dropScore(p));
       if (own !== "best") tryMake("best", (c) => B.hook0({ ...c, lead: { ...p, drop: null } }, "가장 센 숫자"), () => pdScore(p));
+      tryMake("deal", (c) => B.hook0(c, "1인 가격"), () => ({ size: lv(p.total, [3e5, 1e6, 3e6]), surprise: p.total <= 5e5 ? 3 : p.total <= 1e6 ? 2 : 1, loss: 0, compare: 0 })); // 2026-12-16 공통 규칙(레퍼런스 릴스)
       if (p.calls.length >= 5) tryMake("ports", (c) => B.hook0(c, "항구 N곳"), () => ({ size: 0, surprise: lv(p.calls.length, [5, 7, 9]), loss: 0, compare: 0 }));
     }
     if (!cands.length || cands[0].kind !== own) { // 다른 포맷(꿀팁·크기·묶음 등)이나 본래 훅이 근거가 없으면 예전대로
@@ -361,6 +401,22 @@ const B = {
       ctx.ev.push({ kind: "반전", claim: `항구 ${p.calls.length}곳 · ${p.n}박`, fact: `${p.c.ship} ${p.c.depart_date} 일정표의 들르는 항구 ${p.calls.length}곳: ${p.calls.join(", ")}`, src: p.src.id });
       return { ...base, num_title: `${p.c.embark_port.replace(/\s*\(.*\)/, "")} 출발 ${p.n}박`, num: `${p.calls.length}곳`, num_badge: "항구", num_sub: [p.calls.slice(0, 3).join(" · ") + (p.calls.length > 3 ? " …" : ""), `${p.n}박 · ${p.c.ship}`],
         say: `항구 ${p.calls.length}곳에 들르는 ${p.n}박 크루즈예요. ${p.m}월 ${p.d}일에 떠나요.` };
+    }
+    // 2026-12-16 레퍼런스 릴스(레퍼런스_릴스_2026-12-16.md): 큰 글씨 두 줄(출발지·배) + '1인 약 OO만 원?!'. 금액은 이 일정의 확인된 1인 시작 요금 × 환율
+    if (hk === "deal") {
+      ctx.ev.push({ kind: "숫자 충격", claim: `1인 약 ${p.total / 1e4}만 원`, calc: { usd: p.fare.amount, rate: p.fxb.rate, divide_by: 1, claim_krw: p.total }, src: [p.src.id, ctx.fx.id], note: `US$${p.fare.amount} × ${p.fxb.rate}원` });
+      return { ...base, num_title: `${p.c.embark_port.replace(/\s*\(.*\)/, "")} 출발 ${p.c.ship}`, num: `약 ${p.total / 1e4}만 원?!`, num_badge: "1인", num_sub: [`1인 ${usd(p.fare.amount)}부터 · ${p.n}박`, fxSub(p)],
+        say: `1인 약 ${p.total / 1e4}만 원, ${p.c.ship} ${p.n}박이에요.` };
+    }
+    // 같은 배·같은 박수, 출발일만 다른 일정 사이의 1인 요금 차이(우리가 모은 가격으로만)
+    if (hk === "dategap") {
+      const its = ctx.s.items, lo = [...its].sort((a, b) => a.fare.amount - b.fare.amount)[0], hi = [...its].sort((a, b) => b.fare.amount - a.fare.amount)[0];
+      const gap = krwWords((hi.fare.amount - lo.fare.amount) * lo.fxb.rate);
+      ctx.ev.push({ kind: "비교 충격", claim: `날짜만 바꿔도 1인 약 ${gap.text} 차이`, fact: its.map((q) => `${q.c.ship} ${q.c.depart_date} ${q.n}박 1인 ${usd(q.fare.amount)}부터`).join(", "),
+        compare: { target: `${hi.c.ship} ${hi.c.depart_date}`, amount: hi.fare.amount, currency: "USD", src: hi.src.id }, calc: { usd: [lo.fare.amount, hi.fare.amount], rate: lo.fxb.rate, claim_krw: gap.claim }, src: [lo.src.id, hi.src.id, ctx.fx.id] });
+      ctx.facts.push({ id: "f-dategap", label: `같은 배·같은 ${lo.n}박, 출발일만 다름(1인 요금 차이 × 1달러 ${lo.fxb.rate}원)`, text: `1인 약 ${gap.text} 차이`, value: gap.claim, src: lo.src.id });
+      return { ...base, alert: { ...base.alert, line: `${lo.c.ship} 날짜 비교`, sub: `${lo.n}박 · 출발일 ${its.length}개` }, num_title: `${lo.c.ship} 날짜만 바꾸면`, num: `약 ${gap.text}?!`, num_badge: "1인 차이",
+        num_sub: [`${usd(lo.fare.amount)} ~ ${usd(hi.fare.amount)} · ${lo.n}박`, fxSub(lo)], say: `1인 약 ${gap.text} 차이, 같은 ${lo.c.ship} ${lo.n}박인데 날짜만 달라요.` };
     }
     if (hk === "question") {
       const q = ctx.s.question;
@@ -463,8 +519,40 @@ const B = {
     return { use: "v3", src: p.src.id, enter: ["stamp", "rise"], broll: BROLL[0], say,
       chunks: [{ label: "실제 일정", big: p.c.ship.replace(/ /, "\n"), max: 120, sub: `${p.y}.${p.m}.${p.d} ${p.c.embark_port} 출발 · ${p.n}박` }, { big: usd(p.fare.amount), wheel: true, max: 150, sub: `1인부터 · ${p.taxWord}` }] };
   },
+  // 2026-12-16 레퍼런스 포맷 장면 ─ 배 숫자 N: 배 자료 파일(data/ship-*.json, 선사 공식)의 숫자 하나씩. 비유는 우리 자료로 계산되는 것만(승객 몇 명당 승무원 1명)
+  shipnum(ctx, line) {
+    const p = ctx.lead, sd = p.sd || sdOf(p), i = +line.match(/\d/)[0], ship = p.c.ship;
+    if (!sd) throw new Error(`${ship}: 배 자료 파일이 없음`);
+    const sid = shipSrcId(ctx, p), paxWord = /MSC/.test(`${p.c.line} ${ship}`) ? "최대 승객" : "승객", ratio = sd.crew && sd.passengers ? Math.round(sd.passengers / sd.crew) : 0;
+    const N = [
+      sd.gross_tonnage && sd.length_m && { id: "f-sn-size", label: `${ship} 배 크기·길이`, text: `${comma(sd.gross_tonnage)}톤 · ${sd.length_m}m`, value: sd.gross_tonnage,
+        say: `배 크기 ${comma(sd.gross_tonnage)}톤, 길이는 ${sd.length_m}미터예요.`, ch: { label: "얼마나 커요?", big: `${comma(sd.gross_tonnage)}톤`, sub: `길이 ${sd.length_m}m` } },
+      sd.passengers && { id: "f-sn-pax", label: `${ship} ${paxWord}`, text: `${comma(sd.passengers)}명`, value: sd.passengers,
+        say: `${paxWord} ${comma(sd.passengers)}명이 함께 타는 배예요.`, ch: { label: "몇 명 타요?", big: `${comma(sd.passengers)}명`, sub: paxWord } },
+      ratio >= 1 && { id: "f-sn-crew", label: `${ship} 승무원(${paxWord} ÷ 승무원)`, text: `${comma(sd.crew)}명 · ${paxWord} 약 ${ratio}명당 1명`, value: sd.crew,
+        say: `승무원은 ${comma(sd.crew)}명, 승객 약 ${ratio}명에 한 명꼴이에요.`, ch: { label: "승무원은?", big: `${comma(sd.crew)}명`, sub: `승객 약 ${ratio}명당 1명` } },
+    ].filter(Boolean);
+    const x = N[i - 1]; if (!x) throw new Error(`${line}: ${ship} 배 숫자 ${i}번째가 자료에 없음`);
+    ctx.facts.push({ id: x.id, label: x.label, text: x.text, value: x.value, src: sid });
+    return { use: "v3", src: sid, enter: [["stamp", "rise", "slide"][(i - 1) % 3]], broll: BROLL[i % 4], say: x.say, chunks: [{ ...x.ch, max: 150 }] };
+  },
+  // 누구에게 한 단어 + 그 까닭이 되는 이 일정의 사실 하나
+  who(ctx) {
+    const p = ctx.lead, w = whoOf(p);
+    ctx.facts.push({ id: "f-who", label: `누구에게(${w.word})`, text: w.why, src: p.src.id });
+    return { use: "v3", src: p.src.id, enter: ["stamp", "rise"], broll: BROLL[3], say: w.say, chunks: [{ label: "누구에게?", big: w.word, max: 130, sub: w.why }] };
+  },
+  // 증거 표: 같은 배·같은 박수의 출발일별 1인 요금(우리가 모은 공식 가격) + 가장 낮은 줄에 빨간 동그라미
+  evidence(ctx) {
+    const its = [...ctx.s.items].sort((a, b) => a.c.depart_date.localeCompare(b.c.depart_date)), lo = [...its].sort((a, b) => a.fare.amount - b.fare.amount)[0];
+    for (const q of its) if (!ctx.facts.some((x) => x.id === `f-krw-${q.k}`)) ctx.facts.push({ id: `f-krw-${q.k}`, label: `${q.c.ship} ${q.c.depart_date} 원화(1달러 ${comma(q.fxb.rate)}원)`, text: `1인 약 ${q.total / 1e4}만 원`, value: q.total / 1e4, src: ctx.fx.id });
+    return { use: "v3", src: lo.src.id, enter: ["rise"], broll: BROLL[2], say: `${lo.m}월 ${lo.d}일 출발이 1인 ${comma(lo.fare.amount)}달러로 가장 낮아요.`,
+      chunks: [{ label: `${lo.c.ship} · ${lo.n}박`, big: "출발일별 1인 요금", max: 80 }], table: { head: ["출발", "1인", "원화(약)"], rows: its.map((q) => [`${q.m}.${q.d}`, usd(q.fare.amount), `${q.total / 1e4}만 원`]), hi: its.indexOf(lo), hiCol: 1 } };
+  },
   allimi(ctx) {
     const p = ctx.lead;
+    // 레퍼런스 포맷은 끝 장면을 행동 한 줄로(설명은 캡션·일정 페이지로)
+    if (/^ref-/.test(ctx.f.id)) return { use: "allimi", src: p.src.id, broll: ["deck-view-sea.mp4", "sunset-sea.mp4"], dur: 4.2, say: "일정 정리는 댓글에 '크루즈'라고 남겨 주세요." };
     return { use: "allimi", src: p.src.id, broll: ["deck-view-sea.mp4", "sunset-sea.mp4"], dur: 4.2, say: `${p.fit}께 맞아요.` };
   },
 };
@@ -891,6 +979,8 @@ function fitOf(p) {
   const [kind, text] = C.find(([k]) => !recent.has(k)) || C[0];
   return { kind, text };
 }
+// 캡션 요약 카드(12-16 레퍼런스 릴스 공통 규칙): 줄머리 이모지로 날짜·배·항구·금액
+const captionCard = (q, krw) => { const sd = q.sd || sdOf(q); return [`📅 ${q.y}.${q.m}.${q.d} ${q.c.embark_port} 출발 · ${q.n}박`, `🚢 ${q.c.ship}${sd?.gross_tonnage ? ` · ${comma(sd.gross_tonnage)}톤` : ""}`, ...(q.calls.length ? [`✔️ ${q.calls.slice(0, 4).join(" · ")}${q.calls.length > 4 ? " 등" : ""}`] : []), `💰 1인 ${usd(q.fare.amount)}부터(${q.taxWord})${krw ? ` · 약 ${q.total / 1e4}만 원` : ""}`].join("\n"); }; // 원화는 영상 화면에 환율 줄이 있을 때만(gate 4)
 function build(f, s) {
   const lead = s.items[0], fxb = lead.fxb, fx = FX_SRC[fxb.src]?.(fxb);
   { const ft = fitOf(lead); lead.fit = ft.text; lead.fitKind = ft.kind; }
@@ -922,6 +1012,7 @@ function build(f, s) {
   const sources = [...srcMap.values()];
   const facts = ctx.facts.filter((x, i, a) => a.findIndex((y) => y.id === x.id) === i);
   const p = lead, multi = s.items.length > 1;
+  const krwOn = scenes.some((x) => /만 원/.test([x.say, x.num, ...(x.chunks || []).flatMap((c) => [c.big, c.sub].flat())].join(" "))); // 화면·말에 원화가 나오는 편만 캡션에도 원화
   const slug = `auto-${multi ? `${f.id}-${p.c.depart_date}` : `${String(p.c.ship_en || p.c.ship).replace(/\s+/g, "-")}-${p.c.depart_date}`}`.replace(/[^\w가-힣-]/g, "").toLowerCase();
   const titleKey = multi || s.question ? scenes[0].num_title : `${p.c.embark_port} 출발 ${p.n}박`;
   const brType = s.question ? 6 : p.drop && hk !== "budget" && hk !== "month" ? 4 : 1;
@@ -958,8 +1049,9 @@ function build(f, s) {
     posts: {
       youtube_title: `${multi || s.question ? titleKey : `${titleKey} ${p.c.ship}`}, 1인 ${usd(p.fare.amount)}부터 #크루즈`,
       youtube_description: `${ctx.alertKind} · ${shorts} 기준(확인 ${dot(p.c.checked_at)}).\n${s.items.map((q) => `${q.c.ship} ${q.y}년 ${q.m}월 ${q.d}일 ${q.c.embark_port} 출발 ${q.n}박, ${q.cabinWord} ${q.fare.occupancy} 1인 ${usd(q.fare.amount)}부터(${q.taxWord})`).join("\n")}\n${scenes.some((x) => /만 원/.test(x.say)) ? `원화는 1달러 ${comma(fxb.rate)}원(${fx.short} ${fxb.date}) 기준.\n` : ""}출처: ${[...new Set(sources.map((x) => new URL(x.url).hostname))].join(", ")}`,
-      instagram_first_line: `${scenes[0].num_title}, ${p.c.ship} ${p.y}년 ${p.m}월 ${p.d}일 ${p.c.embark_port} 출발 ${p.n}박`,
-      instagram_caption: s.items.map((q) => `${q.c.ship} ${q.m}월 ${q.d}일 ${q.c.embark_port} 출발 ${q.n}박, 1인 ${usd(q.fare.amount)}부터(${q.taxWord})`).join(". ") + `. ${shorts} 기준(확인 ${dot(p.c.checked_at)}).`,
+      instagram_first_line: hk === "dategap" ? `${p.c.ship} ${p.n}박, 날짜만 바꿔도 1인 ${String(scenes[0].num).replace(/\?!$/, "")} 차이` : multi || s.question || !krwOn ? `${scenes[0].num_title}, ${p.c.ship} ${p.y}년 ${p.m}월 ${p.d}일 ${p.c.embark_port} 출발 ${p.n}박`
+        : `1인 약 ${p.total / 1e4}만 원 ${p.n}박 ${p.c.embark_port.replace(/\s*\(.*\)/, "")}${p.calls.length ? `→${p.calls[0]}` : " 출발"} ${p.c.ship}`, // 12-16 공통 규칙: 첫 줄은 1인 금액·박수·항로·배
+      instagram_caption: s.items.slice(0, 3).map((q) => captionCard(q, krwOn)).join("\n\n") + `\n\n${shorts} 기준(확인 ${dot(p.c.checked_at)}).${krwOn ? ` 원화는 1달러 ${comma(fxb.rate)}원(${fxb.date}) 기준.` : ""}`, // 12-16: 이모지 줄머리 카드
       instagram_hashtags: ["크루즈", "크루즈여행", p.c.korea_departure ? "부산크루즈" : "해외크루즈"],
     },
     brief: {
@@ -1039,7 +1131,7 @@ log(`수집 결과 ${path.basename(recsFile)} · 후보 ${P.length}개 · 이미
 const DM_ON = fs.existsSync(path.join(ROOT, "cloud", "comment-dm.on")) || (() => { try { return JSON.parse(fs.readFileSync(path.join(QUEUE, "state", "dm.json"), "utf8")).ok === true; } catch { return false; } })();
 const only = arg("--format");
 const avoid = String(arg("--avoid", "") || "").split(",").filter(Boolean);
-const formats = loadFormats().filter((f) => ["주력", "시험중"].includes(f.status));
+const formats = loadFormats().filter((f) => ["주력", "시험중"].includes(f.status) || (only && f.id === only && f.status === "후보")); // 후보는 --format 으로 이름을 댄 수동 실행에서만(자동 고르기에는 안 들어감)
 const live = [];
 for (const f of formats) {
   if (only && f.id !== only) continue;

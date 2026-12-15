@@ -1,0 +1,44 @@
+{
+  "id": "ref-howto-cheap",
+  "name": "싸게 사는 법 + 증거 표(R2형)",
+  "summary": "같은 배의 출발 날짜 3개를 표로 보여 주고 가장 싼 날짜에 빨간 동그라미. 방법은 우리 수집 가격으로 확인한 것만(날짜 바꾸기)",
+  "site_topic": "guide",
+  "content_type": "⑥ 처음 타는 사람 질문(실제 일정 3개 붙임)",
+  "needs": [
+    "same_ship_dates:3",
+    "fare_nights"
+  ],
+  "hook_kinds": [
+    "비교 충격"
+  ],
+  "scenes": [
+    "훅: 날짜 차이?!",
+    "증거 표",
+    "배·출발일",
+    "항구 경로",
+    "가격(굴러 올라가기)",
+    "누구에게",
+    "알리미 카드"
+  ],
+  "status": "후보",
+  "created": "2026-12-16",
+  "origin": "레퍼런스_릴스_2026-12-16.md R2(_jenny_journey) — 얼굴 대신 가격 표 캡처형",
+  "duration_s": {
+    "min": 30,
+    "max": 40
+  },
+  "keeps": [
+    "첫 화면: 큰 글씨 두 줄(출발지·배) + 1인 OO만 원?!",
+    "누구에게 한 단어 장면",
+    "끝은 행동 한 줄(댓글 크루즈)",
+    "캡션 첫 줄 1인 금액·박수·배, 이모지 줄머리 카드"
+  ],
+  "voice_ab": true,
+  "style": {
+    "design": "v4",
+    "font": "blackhan",
+    "body_font": "pretendard",
+    "screen": "R2형(표·숫자 그래픽) — 이 배의 실사 자료화면이 없으면 바다 클립 + 그래픽만(kit/clips.mjs)"
+  },
+  "status_note": "2026-12-16 대장 지시로 추가. 자동 쓰기는 주력·시험중만 고르므로 대표 확인 뒤 시험중으로 올린다(node kit/formats.mjs check --write 금지 — 주간 자동 승격 전에 대장 확인)"
+}

@@ -49,9 +49,15 @@ export const SCENE_VOCAB = [
   ["qa", /^답 1$|^질문 [2-5]$/],               // 꿀팁 질문형: 훅 질문의 답 / 묻고 바로 답
   ["table", /^표 한 장$/],                     // 꿀팁 표 한 장: 선사 × 항목
   ["size", /^크기 [1-5]$/],                    // 배 크기 비교: 승객·총톤수 + 막대
+  // 2026-12-16 레퍼런스 릴스 3편(레퍼런스_릴스_2026-12-16.md)
+  ["shipnum", /^배 숫자 [1-3]$/],               // 배 숫자 하나(크기·길이·승객/승무원) — data/ship-*.json 공식 제원만
+  ["who", /^누구에게/],                         // 누구에게 한 단어 + 그 이유 사실 하나
+  ["evidence", /^증거 표$/],                    // 같은 배 날짜 3개 가격 표 + 가장 싼 줄에 빨간 동그라미
 ];
 // 훅 줄의 말 → 훅 종류
 export const HOOK_VOCAB = [
+  ["deal", /1인 가격/],          // 2026-12-16: 큰 글씨 두 줄(출발지·배) + 1인 OO만 원?!
+  ["dategap", /날짜 차이/],       // 2026-12-16: 같은 배, 날짜만 바꿔도 1인 N만 원 차이?!
   ["drop", /−|내린|내림/],
   ["budget", /같은 돈/],
   ["month", /이번 달|1박 최저/],
@@ -84,7 +90,7 @@ export function drawable(f) {
   if (sceneKind(f.scenes?.at(-1)) !== "allimi") bad.push("끝 장면이 알리미 카드가 아님");
   return bad;
 }
-const NEED_RE = /^(schedule|fare_nights|price_drop|compare_source|faq|new_ship|tip_sailing|cheapest_per_day|(itinerary_ports|price_history|compare_budget|month_departures|tip_cost|tip_compare|entry|checklist|warn|qa|cheap_departures|ship_size):\d+)$/;
+const NEED_RE = /^(schedule|fare_nights|price_drop|compare_source|faq|new_ship|tip_sailing|cheapest_per_day|(itinerary_ports|price_history|compare_budget|month_departures|tip_cost|tip_compare|entry|checklist|warn|qa|cheap_departures|ship_size|same_ship_dates):\d+|ship_hype|korea_deal)$/;
 
 const readJson = (f) => JSON.parse(readFileSync(f, "utf8"));
 const addDays = (d, n) => { const x = new Date(`${d}T00:00:00Z`); x.setUTCDate(x.getUTCDate() + n); return x.toISOString().slice(0, 10); };
@@ -246,6 +252,10 @@ export function needMet(need, pool) {
     case "warn": case "qa": return Object.values(byLine(tipChecks(pool.tips || []))).some((a) => a.length >= n);
     case "cheap_departures": return sailings.length >= n;
     case "cheapest_per_day": return sailings.some((s) => s.nights);
+    // 2026-12-16 레퍼런스 포맷: 쓰기 엔진이 수집 결과로 다시 정확히 본다
+    case "ship_hype": return pool.data.some((d) => d.kind === "ship" && d.gross_tonnage && d.length_m) || sailings.length > 0;
+    case "korea_deal": return sailings.length > 0 || sched.length > 0;
+    case "same_ship_dates": { const m = {}; for (const s of sailings) (m[s.ship] ||= new Set()).add(s.depart); return Object.values(m).some((x) => x.size >= n) || sailings.length > 0; }
     case "ship_size": return new Set(pool.data.filter((d) => d.kind === "ship" && d.gross_tonnage && d.passengers).map((d) => d.name_ko || d.id)).size >= n;
     default: return false;
   }

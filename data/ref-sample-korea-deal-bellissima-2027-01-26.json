@@ -1,0 +1,522 @@
+{
+  "schema_version": 1,
+  "id": "pck-msc-벨리시마-2027-01-26",
+  "kind": "schedule",
+  "format": "ref-korea-deal",
+  "slug": "auto-msc-벨리시마-2027-01-26",
+  "auto": {
+    "written_at": "2026-12-15T22:09:35.650Z",
+    "by": "cloud/write.mjs",
+    "format_scenes": [
+      "훅: 1인 가격?!",
+      "배·출발일",
+      "항구 경로",
+      "가격",
+      "배 숫자 1?",
+      "누구에게",
+      "알리미 카드"
+    ],
+    "region": "한국 출발",
+    "line": "MSC",
+    "gemini": {
+      "skipped": "키 없음"
+    },
+    "pick": null
+  },
+  "title": "부산 출발 4박, MSC 벨리시마",
+  "summary": "MSC 벨리시마 2027.1.26 부산 출발 4박 1인 US$369부터(세금 별도)",
+  "status": "확인됨",
+  "checked_at": "2026-12-16",
+  "recheck_due": "2026-12-23",
+  "scope_note": "MSC 공식 파트너(ICK) 기준",
+  "korea_departure": true,
+  "sources": [
+    {
+      "id": "ick-1000",
+      "name": "MSC 공식 파트너 ICK — MSC 벨리시마 2027-01-26",
+      "short": "MSC 공식 파트너(ICK)",
+      "url": "https://cruisebooking.co.kr/bbs/board.php?bo_table=p1&wr_id=79",
+      "checked_at": "2026-12-16",
+      "official_kind": "cruise_line_kr_agent",
+      "partner_basis": {
+        "url": "https://www.msccruises.com/int/korea/contact-us",
+        "partner": "ICK — International Cruise Korea",
+        "operator_evidence": "사이트 하단 \"COPYRIGHT ⓒICK, ALL RIGHTS RESERVED.\"",
+        "checked_at": "2026-12-02"
+      },
+      "quote": "상기 요금은 2인 1실 기준 1인 최저 비용이며, 세금, 선상팁(1일 $18), 개인 경비는 별도입니다."
+    },
+    {
+      "id": "fx-ecb",
+      "name": "유럽중앙은행(ECB) 기준환율 — 원화·달러 교차 계산",
+      "short": "유럽중앙은행 기준환율",
+      "url": "https://www.ecb.europa.eu/stats/policy_and_exchange_rates/euro_reference_exchange_rates/html/index.en.html",
+      "checked_at": "2026-12-15",
+      "official_kind": "government",
+      "quote": "1달러 1,341.55원(2026-12-15, EUR 기준 교차)"
+    },
+    {
+      "id": "msc-ship",
+      "name": "MSC Cruises 공식 — MSC Bellissima",
+      "short": "MSC 공식",
+      "url": "https://www.msccruises.com/int/our-cruises/ships/msc-bellissima",
+      "checked_at": "2026-12-02",
+      "official_kind": "cruise_line",
+      "quote": "Gross tonnage: 171,598 tons"
+    },
+    {
+      "id": "ship-msc-ship",
+      "name": "MSC Cruises 공식 — MSC Bellissima",
+      "short": "MSC 공식",
+      "url": "https://www.msccruises.com/int/our-cruises/ships/msc-bellissima",
+      "checked_at": "2026-12-02",
+      "official_kind": "cruise_line",
+      "quote": "Gross tonnage: 171,598 tons"
+    }
+  ],
+  "line": "MSC",
+  "ship": "MSC 벨리시마",
+  "depart_date": "2027-01-26",
+  "nights": 4,
+  "embark_port": "부산",
+  "disembark_port": "부산",
+  "sailings": [
+    {
+      "line": "MSC",
+      "ship": "MSC 벨리시마",
+      "depart_date": "2027-01-26",
+      "nights": 4,
+      "embark_port": "부산",
+      "disembark_port": "부산",
+      "route": [
+        "부산",
+        "상하이",
+        "제주",
+        "부산"
+      ],
+      "src": "ick-1000"
+    }
+  ],
+  "fares": [
+    {
+      "amount": 369,
+      "currency": "USD",
+      "per": "1인",
+      "occupancy": "2인 1실",
+      "cabin": "최저가 선실(등급 미표기)",
+      "tax_included": false,
+      "checked_at": "2026-12-16",
+      "source": "ick-1000",
+      "tip_included": false,
+      "price_kind": "from",
+      "valid_for": "2027-01-26",
+      "basis": "상기 요금은 2인 1실 기준 1인 최저 비용이며, 세금, 선상팁(1일 $18), 개인 경비는 별도입니다.",
+      "not_included": [
+        "세금",
+        "선상팁(1일 $18)",
+        "개인 경비"
+      ],
+      "krw_approx": {
+        "amount": 500000,
+        "rate": 1341.55,
+        "rate_date": "2026-12-15",
+        "src": "fx-ecb"
+      }
+    }
+  ],
+  "facts": [
+    {
+      "id": "f-sn-size",
+      "label": "MSC 벨리시마 배 크기·길이",
+      "text": "171,598톤 · 316m",
+      "value": 171598,
+      "src": "msc-ship"
+    },
+    {
+      "id": "f-who",
+      "label": "누구에게(효도 여행)",
+      "text": "비행기 없이 부산에서 바로",
+      "src": "ick-1000"
+    },
+    {
+      "id": "f-ship",
+      "label": "배",
+      "text": "MSC 벨리시마",
+      "src": "ick-1000"
+    },
+    {
+      "id": "f-date",
+      "label": "출발",
+      "text": "2027.1.26 부산",
+      "src": "ick-1000"
+    },
+    {
+      "id": "f-fare",
+      "label": "방 등급 미표기 2인 1실 1인",
+      "text": "US$369부터 · 세금 별도 · 4박",
+      "value": 369,
+      "src": "ick-1000"
+    },
+    {
+      "id": "f-tip",
+      "label": "선상팁",
+      "text": "1인 1일 US$18 따로",
+      "value": 18,
+      "src": "ick-1000"
+    },
+    {
+      "id": "f-krw",
+      "label": "원화로(1달러 1,341.55원, 2026-12-15)",
+      "text": "MSC 벨리시마 총 약 50만 원",
+      "value": 50,
+      "src": "fx-ecb"
+    },
+    {
+      "id": "f-ports",
+      "label": "들르는 항구",
+      "text": "2곳(상하이, 제주)",
+      "value": 2,
+      "src": "ick-1000"
+    },
+    {
+      "id": "f-guests",
+      "label": "MSC 벨리시마 승객",
+      "text": "5,654명",
+      "value": 5654,
+      "src": "ship-msc-ship"
+    }
+  ],
+  "allimi": {
+    "kind": "추천 알림",
+    "rows": [
+      {
+        "k": "배",
+        "v": "MSC 벨리시마",
+        "v3": "MSC 벨리시마"
+      },
+      {
+        "k": "언제",
+        "v": "2027.1.26 출발",
+        "v3": "2027.1.26 출발"
+      },
+      {
+        "k": "어디서",
+        "v": "부산 출발",
+        "v3": "부산 출발"
+      },
+      {
+        "k": "며칠",
+        "v": "[4박] · 항구 2곳",
+        "v3": "[4박] · 항구 2곳"
+      },
+      {
+        "k": "얼마부터",
+        "v": "1인 [US$369]부터",
+        "s": "2인 1실 · 세금 별도",
+        "v3": "1인 [US$369]부터"
+      },
+      {
+        "k": "이런 분께",
+        "v": "비행기 없이 부산에서 타고 싶은 분",
+        "who": true,
+        "v3": [
+          "비행기 없이 부산에서",
+          "타고 싶은 분"
+        ]
+      }
+    ],
+    "foot": [
+      "MSC 공식 파트너(ICK)",
+      "2026.12.16 확인"
+    ]
+  },
+  "video": {
+    "template": "schedule",
+    "badge": "추천 알림",
+    "design": "v4",
+    "layout": "a",
+    "clip_scope": {
+      "lines": [
+        "MSC",
+        "MSC 벨리시마"
+      ],
+      "places": [
+        "부산",
+        "상하이",
+        "제주"
+      ]
+    },
+    "stock": {
+      "clip": "deck-horizon.mp4"
+    },
+    "headline": [
+      "",
+      "부산 출발 4박"
+    ],
+    "end_line": "이런 알림 받으려면 구독, 정리본은 설명란",
+    "end_say": "정리본은 설명란에 있어요.",
+    "hook_evidence": [
+      {
+        "kind": "숫자 충격",
+        "claim": "1인 약 50만 원",
+        "calc": {
+          "usd": 369,
+          "rate": 1341.55,
+          "divide_by": 1,
+          "claim_krw": 500000
+        },
+        "src": [
+          "ick-1000",
+          "fx-ecb"
+        ],
+        "note": "US$369 × 1341.55원"
+      }
+    ],
+    "hook_pick": {
+      "chosen": "deal",
+      "candidates": [
+        {
+          "kind": "deal",
+          "say": "1인 약 50만 원, MSC 벨리시마 4박이에요.",
+          "total": null
+        }
+      ]
+    },
+    "scenes": [
+      {
+        "use": "hook",
+        "alert": {
+          "kind": "추천 알림",
+          "line": "MSC 벨리시마",
+          "sub": "2027.1.26 부산 출발"
+        },
+        "clip": "deck-horizon.mp4",
+        "dur": 3.4,
+        "num_title": "부산 출발 MSC 벨리시마",
+        "num": "약 50만 원?!",
+        "num_badge": "1인",
+        "num_sub": [
+          "1인 US$369부터 · 4박",
+          "1달러 1,341.55원 · 2026.12.15 기준",
+          "세금 별도"
+        ],
+        "say": "1인 약 50만 원, MSC 벨리시마 4박이에요."
+      },
+      {
+        "use": "v3",
+        "src": "ick-1000",
+        "enter": [
+          "stamp",
+          "rise"
+        ],
+        "broll": [
+          "sea-travel-ship.mp4",
+          "ship-night-sea.mp4"
+        ],
+        "say": "배는 MSC 벨리시마, 2027년 1월 26일에 떠나요.",
+        "chunks": [
+          {
+            "label": "어떤 배?",
+            "big": "MSC\n벨리시마",
+            "max": 120,
+            "sub": "승객 5,654명"
+          },
+          {
+            "label": "언제 떠나요?",
+            "big": "2027.1.26",
+            "max": 110,
+            "sub": "부산 출발 · 4박"
+          }
+        ]
+      },
+      {
+        "use": "v3",
+        "src": "ick-1000",
+        "enter": [
+          "stamp"
+        ],
+        "broll": [
+          "deck-aerial-wake.mp4",
+          "ship-night-calm.mp4"
+        ],
+        "say": "상하이, 제주에 들러요. 항구는 모두 2곳이에요.",
+        "chunks": [
+          {
+            "label": "어디 들러요?",
+            "big": "항구 [2곳]",
+            "max": 130
+          }
+        ],
+        "route": {
+          "stops": [
+            {
+              "name": "상하이"
+            },
+            {
+              "name": "제주",
+              "hi": true,
+              "tag": "한국"
+            }
+          ]
+        }
+      },
+      {
+        "use": "v3",
+        "src": "ick-1000",
+        "enter": [
+          "stamp",
+          "rise"
+        ],
+        "broll": [
+          "sunset-sea.mp4",
+          "wake-blue.mp4"
+        ],
+        "say": "지금 1인 369달러부터, 세금 별도예요. 원화로는 총 약 50만 원이에요. 선상팁은 하루 18달러씩 따로 내요.",
+        "chunks": [
+          {
+            "label": "얼마예요?",
+            "big": "US$369",
+            "wheel": true,
+            "max": 150,
+            "sub": "1인부터 · 세금 별도"
+          },
+          {
+            "big": "총 약 50만 원",
+            "mark": true,
+            "max": 96,
+            "sub": [
+              "1달러 1,341.55원 · 2026.12.15 기준"
+            ]
+          }
+        ]
+      },
+      {
+        "use": "v3",
+        "src": "msc-ship",
+        "enter": [
+          "stamp"
+        ],
+        "broll": [
+          "deck-aerial-wake.mp4",
+          "ship-night-calm.mp4"
+        ],
+        "say": "배 크기 171,598톤, 길이는 316미터예요.",
+        "chunks": [
+          {
+            "label": "얼마나 커요?",
+            "big": "171,598톤",
+            "sub": "길이 316m",
+            "max": 150
+          }
+        ]
+      },
+      {
+        "use": "v3",
+        "src": "ick-1000",
+        "enter": [
+          "stamp",
+          "rise"
+        ],
+        "broll": [
+          "deck-view-sea.mp4",
+          "sea-travel-ship.mp4"
+        ],
+        "say": "효도 여행으로 좋아요. 비행기 없이 부산에서 바로 타요.",
+        "chunks": [
+          {
+            "label": "누구에게?",
+            "big": "효도 여행",
+            "max": 130,
+            "sub": "비행기 없이 부산에서 바로"
+          }
+        ]
+      },
+      {
+        "use": "allimi",
+        "src": "ick-1000",
+        "broll": [
+          "deck-view-sea.mp4",
+          "sunset-sea.mp4"
+        ],
+        "dur": 4.2,
+        "say": "일정 정리는 댓글에 '크루즈'라고 남겨 주세요."
+      }
+    ]
+  },
+  "card": {
+    "dm": true,
+    "cover_lines": [
+      "MSC 벨리시마",
+      "2027.1.26 부산 출발 4박",
+      "1인 US$369부터"
+    ],
+    "cover_kicker": "추천 알림 · 2027년 1월",
+    "cover_title": "부산 출발 [4박]",
+    "cover_sub": "MSC 벨리시마 · 1인 US$369부터(2인 1실, 세금 별도)",
+    "last_line": "이런 알림 받으려면 팔로우, 일정 정리는 댓글에 '크루즈'",
+    "last_say": "일정 정리는 댓글에 '크루즈'라고 남겨 주세요."
+  },
+  "posts": {
+    "youtube_title": "부산 출발 4박 MSC 벨리시마, 1인 US$369부터 #크루즈",
+    "youtube_description": "추천 알림 · MSC 공식 파트너(ICK) 기준(확인 2026.12.16).\nMSC 벨리시마 2027년 1월 26일 부산 출발 4박, 방 등급 미표기 2인 1실 1인 US$369부터(세금 별도)\n원화는 1달러 1,341.55원(유럽중앙은행 기준환율 2026-12-15) 기준.\n출처: cruisebooking.co.kr, www.ecb.europa.eu, www.msccruises.com",
+    "instagram_first_line": "1인 약 50만 원 4박 부산→상하이 MSC 벨리시마",
+    "instagram_caption": "📅 2027.1.26 부산 출발 · 4박\n🚢 MSC 벨리시마 · 171,598톤\n✔️ 상하이 · 제주\n💰 1인 US$369부터(세금 별도) · 약 50만 원\n\nMSC 공식 파트너(ICK) 기준(확인 2026.12.16). 원화는 1달러 1,341.55원(2026-12-15) 기준.",
+    "instagram_hashtags": [
+      "크루즈",
+      "크루즈여행",
+      "부산크루즈"
+    ]
+  },
+  "brief": {
+    "type": 1,
+    "type_name": "새 일정·추천 / 포맷 한국 출발 특가(R3형)",
+    "promise": "부산 출발 4박, 배·날짜·항구·가격까지",
+    "promise_keys": [
+      "MSC 벨리시마",
+      "부산",
+      "4박",
+      "369"
+    ],
+    "facts": [
+      {
+        "text": "MSC 벨리시마 배 크기·길이: 171,598톤 · 316m",
+        "src": "msc-ship"
+      },
+      {
+        "text": "누구에게(효도 여행): 비행기 없이 부산에서 바로",
+        "src": "ick-1000"
+      },
+      {
+        "text": "배: MSC 벨리시마",
+        "src": "ick-1000"
+      },
+      {
+        "text": "출발: 2027.1.26 부산",
+        "src": "ick-1000"
+      },
+      {
+        "text": "방 등급 미표기 2인 1실 1인: US$369부터 · 세금 별도 · 4박",
+        "src": "ick-1000"
+      },
+      {
+        "text": "선상팁: 1인 1일 US$18 따로",
+        "src": "ick-1000"
+      },
+      {
+        "text": "원화로(1달러 1,341.55원, 2026-12-15): MSC 벨리시마 총 약 50만 원",
+        "src": "fx-ecb"
+      },
+      {
+        "text": "들르는 항구: 2곳(상하이, 제주)",
+        "src": "ick-1000"
+      },
+      {
+        "text": "MSC 벨리시마 승객: 5,654명",
+        "src": "ship-msc-ship"
+      }
+    ],
+    "example": "MSC 벨리시마 2027년 1월 26일 부산 출발 4박, 1인 US$369부터",
+    "empty": [],
+    "end": "정리본(알리미 카드와 같은 모양) — 댓글 '정리본' → DM"
+  }
+}

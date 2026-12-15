@@ -1,0 +1,44 @@
+{
+  "id": "ref-ship-hype",
+  "name": "배 한 척 가성비(R1형)",
+  "summary": "배 한 척을 1인 금액 훅으로 열고 배 숫자 3개(크기·길이·승객/승무원)를 장면마다 하나씩, 이 배를 탈 수 있는 실제 일정까지",
+  "site_topic": "line",
+  "content_type": "⑤ 배 한 척 소개",
+  "needs": [
+    "ship_hype",
+    "fare_nights"
+  ],
+  "hook_kinds": [
+    "숫자 충격"
+  ],
+  "scenes": [
+    "훅: 1인 가격?!",
+    "배 숫자 1",
+    "배 숫자 2",
+    "배 숫자 3",
+    "배·출발일",
+    "누구에게",
+    "알리미 카드"
+  ],
+  "status": "후보",
+  "created": "2026-12-16",
+  "origin": "레퍼런스_릴스_2026-12-16.md R1(travel_zip_zzang) — 구조와 리듬만",
+  "duration_s": {
+    "min": 30,
+    "max": 40
+  },
+  "keeps": [
+    "첫 화면: 큰 글씨 두 줄(출발지·배) + 1인 OO만 원?!",
+    "누구에게 한 단어 장면",
+    "끝은 행동 한 줄(댓글 크루즈)",
+    "캡션 첫 줄 1인 금액·박수·배, 이모지 줄머리 카드"
+  ],
+  "voice_ab": true,
+  "style": {
+    "design": "v4",
+    "font": "blackhan",
+    "body_font": "pretendard",
+    "screen": "R2형(표·숫자 그래픽) — 이 배의 실사 자료화면이 없으면 바다 클립 + 그래픽만(kit/clips.mjs)"
+  },
+  "status_note": "2026-12-16 대장 지시로 추가. 자동 쓰기는 주력·시험중만 고르므로 대표 확인 뒤 시험중으로 올린다(node kit/formats.mjs check --write 금지 — 주간 자동 승격 전에 대장 확인)"
+}

@@ -123,7 +123,9 @@ function routeHtml(id, r) {
 function tableHtml(id, t) {
   const n = t.head.length;
   const head = t.head.map((h) => `<div data-label style="font-size:${TOK.label}px;font-weight:800;opacity:.78;white-space:nowrap">${esc(h)}</div>`).join("");
-  const rows = t.rows.map((r) => r.map((x, k) => (k ? `<div class="bg pr" style="font-size:${TOK.body + 8}px;line-height:${TOK.lh};text-align:left">${esc(x)}</div>` : `<div style="font-size:${TOK.body}px;font-weight:800;line-height:${TOK.lh};white-space:nowrap">${esc(x)}</div>`)).join("")).join("");
+  // 12-16 증거 표: t.hi 줄의 t.hiCol 칸에 빨간 동그라미(레퍼런스 R2형 — 실제 가격 표에 표시)
+  const isHi = (i, k) => t.hi === i && (t.hiCol || 1) === k; // 동그라미는 칸 자체의 그림자 테두리(상자 폭을 늘리지 않음)
+  const rows = t.rows.map((r, i) => r.map((x, k) => (k ? `<div class="bg pr" style="font-size:${TOK.body + 8}px;line-height:${TOK.lh};text-align:left${isHi(i, k) ? ";padding:0 12px;border-radius:999px;box-shadow:0 0 0 7px rgba(229,50,45,0)" : ""}"${isHi(i, k) ? ` id="${id}-ring"` : ""}>${esc(x)}</div>` : `<div style="font-size:${TOK.body}px;font-weight:800;line-height:${TOK.lh};white-space:nowrap">${esc(x)}</div>`)).join("")).join("");
   return `<div id="${id}-tb" class="pl" data-box style="align-items:stretch"><div style="display:grid;grid-template-columns:repeat(${n},auto);column-gap:${TOK.gap * 2}px;row-gap:${TOK.gap / 2}px;align-items:center">${head}${rows}</div></div>`;
 }
 const wrap = (id, css, body, js) => `<template>
@@ -296,6 +298,7 @@ export function infoV3(b, i) {
   tl.fromTo("#${id}-rl", { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: rdur, ease: "none" }, rat);
   gsap.utils.toArray("#${id}-route .rd").forEach((d, k, all) => tl.fromTo(d, { scale: 0, transformOrigin: "50% 50%" }, { scale: 1, duration: .24, ease: "back.out(2.6)" }, rat + rdur * k / Math.max(1, all.length - 1)));` : ""}
   ${v.table ? `tl.fromTo("#${id}-tb", { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: .3, ease: "power3.out" }, ${(T + 0.4).toFixed(2)});` : ""}
+  ${v.table && v.table.hi != null ? `tl.fromTo("#${id}-ring", { boxShadow: "0 0 0 24px rgba(229,50,45,0)" }, { boxShadow: "0 0 0 7px rgba(229,50,45,1)", duration: .3, ease: "power3.out" }, ${(T + 1.0).toFixed(2)});` : ""}
   gsap.utils.toArray("#${id}-stack .bri").forEach((el) => tl.fromTo(el, { scaleX: 0, transformOrigin: "0% 50%" }, { scaleX: 1, duration: .9, ease: "power2.out" }, ${(T + 0.35).toFixed(2)})); // 막대가 자람
   ${b.reveal ? `tl.fromTo("#${id}-stack .sb", { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: .3, ease: "power3.out" }, ${b.reveal}); // 둘째 문장에 보조 줄` : ""}
   ${b.tail ? whipOut(id, b.dur) : ""}

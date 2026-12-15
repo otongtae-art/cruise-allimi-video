@@ -96,7 +96,9 @@ export function textsOf(data) {
   for (const h of data.video?.headline || []) out.push({ where: "video.headline", text: h.replace(/\[|\]/g, ""), kind: "screen" });
   const c = data.card || {};
   for (const k of ["cover_kicker", "cover_title", "cover_sub"]) if (c[k]) out.push({ where: `card.${k}`, text: c[k], kind: "screen" });
-  for (const k of ["youtube_title", "youtube_description", "instagram_caption", "instagram_first_line", "threads_text"]) if (data.posts?.[k]) out.push({ where: `posts.${k}`, text: data.posts[k], kind: "post" });
+  // 12-16 레퍼런스 릴스 공통 규칙(대표 지시): 인스타 캡션 요약 카드의 줄머리 이모지 넷(📅 🚢 ✔️ 💰)만 허용. 줄 맨 앞이 아니거나 다른 이모지면 그대로 걸린다
+  const head = (k, t) => (k === "instagram_caption" ? String(t).replace(/^(📅|🚢|✔️|💰) /gmu, "") : t);
+  for (const k of ["youtube_title", "youtube_description", "instagram_caption", "instagram_first_line", "threads_text"]) if (data.posts?.[k]) out.push({ where: `posts.${k}`, text: head(k, data.posts[k]), kind: "post" });
   return out;
 }
 
