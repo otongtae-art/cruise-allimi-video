@@ -38,5 +38,13 @@
    "카니발 스피릿|2027-03-29"
   ],
   "data_file": "data/auto-same-money-2027-04-18.json"
+ },
+ {
+  "date": "2026-12-15",
+  "format": "tip-warning",
+  "layout": "a",
+  "line": "carnival",
+  "ships": [],
+  "data_file": "data/tip-warning-carnival-2026-12-15.json"
  }
 ]
