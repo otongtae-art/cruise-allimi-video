@@ -21,5 +21,22 @@
   "line": null,
   "ships": [],
   "data_file": "data/tip-table-lines-2026-12-15.json"
+ },
+ {
+  "date": "2026-12-15",
+  "format": "same-money",
+  "layout": "a",
+  "fit_kind": "month",
+  "hook_kind": "budget",
+  "line": "카니발 크루즈",
+  "region": "카리브",
+  "ship": "카니발 피렌체",
+  "depart_date": "2027-04-18",
+  "ships": [
+   "카니발 피렌체|2027-04-18",
+   "카니발 미러클|2027-11-05",
+   "카니발 스피릿|2027-03-29"
+  ],
+  "data_file": "data/auto-same-money-2027-04-18.json"
  }
 ]
