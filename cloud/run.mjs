@@ -9,7 +9,7 @@ import path from "node:path";
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { fileURLToPath } from "node:url";
-import { seoulNow, addDays, readDay } from "./due.mjs";
+import { seoulNow, addDays, readDay, CATCHUP } from "./due.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const QUEUE = process.env.CRUISE_QUEUE || path.join(ROOT, "cloud", "queue");
@@ -176,7 +176,9 @@ async function publish() {
     fs.mkdirSync(path.dirname(ledgerF), { recursive: true });
     fs.writeFileSync(ledgerF, JSON.stringify(ledger, null, 1) + "\n");
   };
-  const due = day.filter((x) => x.status === "made" && x.time <= now.time);
+  const cu = CATCHUP[now.date], postedToday = day.filter((x) => x.status === "posted" && !x.practice).length; // 하루 몫 보충(12-16)
+  const due = day.filter((x) => x.status === "made" && (x.time <= now.time || (cu && postedToday < 1 && now.time >= cu.from)));
+  const MAX_TODAY = cu?.max || PUBLISH_MAX_PER_DAY;
   if (!live) {
     for (const e of due) {
       // 연습 모드: 게시하지 않고 기록만. 게시물 id·사람 정보는 없다
@@ -199,9 +201,9 @@ async function publish() {
       log(`건너뜀(이미 게시): ${e.data_file}`);
       continue;
     }
-    if (ledger.filter((l) => realPost(l) && l.date === now.date).length >= PUBLISH_MAX_PER_DAY && !e.ig_container) {
-      Object.assign(e, { status: "held", note: `하루 최대 ${PUBLISH_MAX_PER_DAY}편: 오늘 이미 게시함` });
-      log(`보류(하루 ${PUBLISH_MAX_PER_DAY}편): ${e.data_file}`);
+    if (ledger.filter((l) => realPost(l) && l.date === now.date).length >= MAX_TODAY && !e.ig_container) {
+      Object.assign(e, { status: "held", note: `하루 최대 ${MAX_TODAY}편: 오늘 이미 게시함` });
+      log(`보류(하루 ${MAX_TODAY}편): ${e.data_file}`);
       continue;
     }
     if (!["pass", "skipped"].includes(e.verifier ?? "skipped")) {

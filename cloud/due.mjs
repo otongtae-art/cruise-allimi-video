@@ -11,6 +11,8 @@ import { fileURLToPath } from "node:url";
 
 const QUEUE = process.env.CRUISE_QUEUE || path.join(path.dirname(fileURLToPath(import.meta.url)), "queue");
 export const DEADLINE = { morning: "19:30", evening: "23:59" };
+// 하루 몫 보충(12-16 대표 "오늘아침에 어제못한거 게시하고"): 그날만 from 시각부터 만든 편을 올리고, 하루 max 편까지 올린다. 지난 날짜는 효과 없음
+export const CATCHUP = { "2026-12-16": { from: "09:00", max: 2 } };
 
 export function seoulNow() {
   const p = Object.fromEntries(new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Seoul", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).formatToParts(new Date()).map((x) => [x.type, x.value]));
@@ -25,11 +27,13 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
   // 만들기 검사에서 보류된 편만 있으면(하루 5번까지, 21:30 전) 다른 포맷으로 다시 쓴다 — 보류된 포맷은 workflow 가 --avoid 로 넘긴다
   const day = readDay(now.date);
   const retry = !!day && day.length > 0 && day.length < 5 && day.every((e) => e.status === "held") && now.time <= "21:30"; // 12-16: 게시 단계(19:52)에서 보류돼도 20:17·20:47 칸에서 다시 쓰고 만들어 22:47 칸에 게시(12-15 하루 빈 일) // 19:17 시계 칸까지(12-14: 16:58 보류 뒤 다음 칸이 19:17이라 재시도 못 함) — 만들기 ~40분, 게시는 20:17·20:47 칸
-  const find = now.time >= "07:00" && (!day || retry);
+  const cu = CATCHUP[now.date], posted = today.filter((e) => e.status === "posted" && !e.practice).length;
+  const extra = !!cu && !!day && posted > 0 && posted < cu.max && now.time <= "21:30" && !today.some((e) => ["planned", "made"].includes(e.status)) && today.filter((e) => e.status === "held").length < 5; // 보충하는 날: 아침 편을 올린 뒤 저녁 편을 하나 더 쓰고 만든다
+  const find = now.time >= "07:00" && (!day || retry || extra);
   const make = [...today, ...tomorrow].some((e) => e.status === "planned");
   // 실제 게시는 cloud/autopublish.on 이 있을 때만(대표가 첫 영상을 보고 켬). 없으면 만든 편은 made 로 남는다
   const autopublish = fs.existsSync(path.join(path.dirname(fileURLToPath(import.meta.url)), "autopublish.on"));
-  const publish = autopublish && today.some((e) => e.status === "made" && e.time <= now.time && now.time <= (DEADLINE[e.slot] ?? "23:59"));
+  const publish = autopublish && today.some((e) => e.status === "made" && (e.time <= now.time || (cu && posted < 1 && now.time >= cu.from)) && now.time <= (DEADLINE[e.slot] ?? "23:59")); // 보충하는 날은 첫 편을 from 시각부터
   const empty = now.time >= "23:00" && !today.some((e) => e.status === "made" || e.status === "posted");
   const out = { find: +find, make: +make, publish: +publish, empty: +empty };
   console.log(`${now.date} ${now.time} 점검: ${JSON.stringify(out)}`);
