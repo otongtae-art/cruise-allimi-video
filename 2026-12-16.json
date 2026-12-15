@@ -1,0 +1,13 @@
+[
+  {
+    "slot": "evening",
+    "time": "19:50",
+    "data_file": "data/auto-cheap-top3-2027-04-27.json",
+    "format": "cheap-top3",
+    "status": "made",
+    "made_at": "2026-12-15T23:01:47.417Z",
+    "release": "cruise-2026-12-16-evening-r49661339143-1",
+    "episode": "run-auto-cheap-top3-2027-04-27",
+    "verifier": "skipped"
+  }
+]
