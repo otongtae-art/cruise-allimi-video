@@ -230,15 +230,16 @@ function synth(ids, single = false) {
 }
 // 다듬기(원본 vo-raw 에서 매번 새로): 앞뒤 무음 자르기 → 1.15배 → 80Hz 아래 웅웅 소리 빼기
 // → 1.8kHz 부근 -3dB(earshot critique 가 짚은 "거슬리는 중음") → 6kHz 부근 -3dB(치찰음) → 음량 맞춤(-16 LUFS) → 48kHz 모노
-const VOICE_AF = [
+let speedNow = data.video?.speed || SPEED; // 말 속도 맞춤(12-16)으로 바뀔 수 있음
+const VOICE_AF = () => [
   "silenceremove=start_periods=1:start_threshold=-45dB:start_silence=0.05",
   "areverse", "silenceremove=start_periods=1:start_threshold=-45dB:start_silence=0.12", "areverse",
-  `atempo=${data.video?.speed || SPEED}`, "highpass=f=80", "equalizer=f=1800:t=q:w=0.9:g=-3", "equalizer=f=6000:t=q:w=1.4:g=-3", "loudnorm=I=-16:TP=-1.5:LRA=11",
+  `atempo=${speedNow}`, "highpass=f=80", "equalizer=f=1800:t=q:w=0.9:g=-3", "equalizer=f=6000:t=q:w=1.4:g=-3", "loudnorm=I=-16:TP=-1.5:LRA=11",
 ].join(",");
 function polish(ids) {
   for (const id of ids) {
     const raw = join(EP, "assets/vo-raw", `${id}.wav`);
-    if (existsSync(raw)) run("ffmpeg", ["-y", "-loglevel", "error", "-i", raw, "-af", VOICE_AF, "-ar", "48000", "-ac", "1", join(EP, "assets/vo", `${id}.wav`)]);
+    if (existsSync(raw)) run("ffmpeg", ["-y", "-loglevel", "error", "-i", raw, "-af", VOICE_AF(), "-ar", "48000", "-ac", "1", join(EP, "assets/vo", `${id}.wav`)]);
   }
 }
 // 고유명사 원문(배·선사·항구 이름) — 화면에서 줄바꿈 안 되게 묶는 데 쓴다(gfx.mjs setNoBreak)
@@ -292,6 +293,21 @@ if (!flag("--no-voice")) {
     todo = fail;
   }
   if (todo.length) problems.push(`받아 적기 대조 미통과(사람이 들어 볼 것): ${todo.join(", ")}`);
+  // 말 속도 맞춤(12-16): gate 와 같은 식(띄어쓰기 뺀 글자 ÷ (장면 목소리 합 + 줄 사이 0.35초))으로 재서 5.6~6.9 밖이면
+  // 원본(vo-raw)에서 빠르기만 바꿔 다시 다듬는다(1.0~1.25배). 12-15 tip-table 5.08·same-money 5.09 로 보류돼 하루가 빈 일
+  {
+    const sc = data.video?.scenes || [], chars = sc.reduce((a, x) => a + (x.say || "").replace(/\s/g, "").length, 0);
+    const durNow = () => sc.map((_, i) => { try { return +execFileSync("ffprobe", ["-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", join(EP, "assets/vo", `b${i + 1}.wav`)]).toString(); } catch { return 0; } }).filter((x) => x > 0);
+    const rateNow = () => { const d = durNow(); const sec = d.reduce((a, b) => a + b, 0) + 0.35 * Math.max(0, d.length - 1); return sec ? chars / sec : null; };
+    for (let k = 0; k < 2; k++) {
+      const rt = rateNow(); if (!rt || (rt >= 5.6 && rt <= 6.9)) break;
+      const next = +Math.min(1.25, Math.max(1, speedNow * (rt < 5.6 ? 5.75 / rt : 6.7 / rt))).toFixed(3);
+      if (next === speedNow) break;
+      log(`말 속도 ${rt.toFixed(2)}자/초 → 빠르기 ${speedNow} → ${next}배로 다시 다듬음`);
+      speedNow = next; polish(Object.keys(voScript));
+    }
+    if (speedNow !== (data.video?.speed || SPEED)) log(`최종 빠르기 ${speedNow}배`);
+  }
   writeFileSync(cacheFile, JSON.stringify(voReport, null, 1));
   ({ p, r } = assemble());
   log(`목소리 길이에 맞춰 다시 조립: ${r.total}초`);

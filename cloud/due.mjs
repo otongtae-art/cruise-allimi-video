@@ -22,9 +22,9 @@ export const readDay = (date) => { try { return JSON.parse(fs.readFileSync(path.
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const now = seoulNow(), today = readDay(now.date) ?? [], tomorrow = readDay(addDays(now.date, 1)) ?? [];
   // 2026-12-14: 하루 한 편 자동 — 오늘 보관함이 아직 없고 아침 수집(06:20) 뒤면 쓰기·만들기. 쓰기가 보류되면 오늘 파일을 [] 로 남겨 다시 돌지 않는다
-  // 만들기 검사에서 보류된 편만 있으면(하루 3번까지, 19:30 전) 다른 포맷으로 다시 쓴다 — 보류된 포맷은 workflow 가 --avoid 로 넘긴다
+  // 만들기 검사에서 보류된 편만 있으면(하루 5번까지, 21:30 전) 다른 포맷으로 다시 쓴다 — 보류된 포맷은 workflow 가 --avoid 로 넘긴다
   const day = readDay(now.date);
-  const retry = !!day && day.length > 0 && day.length < 3 && day.every((e) => e.status === "held") && now.time <= "19:30"; // 19:17 시계 칸까지(12-14: 16:58 보류 뒤 다음 칸이 19:17이라 재시도 못 함) — 만들기 ~40분, 게시는 20:17·20:47 칸
+  const retry = !!day && day.length > 0 && day.length < 5 && day.every((e) => e.status === "held") && now.time <= "21:30"; // 12-16: 게시 단계(19:52)에서 보류돼도 20:17·20:47 칸에서 다시 쓰고 만들어 22:47 칸에 게시(12-15 하루 빈 일) // 19:17 시계 칸까지(12-14: 16:58 보류 뒤 다음 칸이 19:17이라 재시도 못 함) — 만들기 ~40분, 게시는 20:17·20:47 칸
   const find = now.time >= "07:00" && (!day || retry);
   const make = [...today, ...tomorrow].some((e) => e.status === "planned");
   // 실제 게시는 cloud/autopublish.on 이 있을 때만(대표가 첫 영상을 보고 켬). 없으면 만든 편은 made 로 남는다

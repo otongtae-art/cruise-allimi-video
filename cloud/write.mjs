@@ -12,6 +12,7 @@
 //  - 쓰고 나서 kit/brief.mjs·kit/lint-ko.mjs, 대본 165~240자를 통과해야 한다. 못 하면 다른 후보로(최대 3번). 그래도 안 되면 그날은 보류(종료 코드 3)
 //  - 이미 다룬 배·출항일(장부 ledger/written.json 30일, 저장소 data/*.json)은 다시 주인공으로 쓰지 않는다
 // 결과: 쓴 파일 경로를 표준 출력 마지막 줄과 $GITHUB_ENV(CRUISE_WRITTEN)에 남긴다
+import { buildCaption } from "./instagram.mjs"; // 게시 때와 같은 캡션 검사를 쓰기에서 먼저(12-16, 읽기만)
 import fs from "node:fs";
 import path from "node:path";
 import { execFileSync } from "node:child_process";
@@ -293,7 +294,7 @@ const B = {
       }, () => ({ size: lv(gap.claim, [1e5, 3e5, 1e6]), surprise: 1, loss: 2, compare: lv((pn(hi) - pn(lo)) / pn(lo), [0.15, 0.3, 0.5]) }));
       // 값이 내린 배가 있으면(손실 회피)
       const dq = its.find((q) => q.drop);
-      if (dq) tryMake("drop", (c) => { const h = B.hook0({ ...c, lead: dq }, "가격 내림"); return { ...h, alert: B.hook0({ ...c, ev: [], facts: [] }, line).alert, say: `${dq.c.ship}, 1인 약 ${dq.dropKrw.text} 내렸어요. ${tail}` }; }, () => dropScore(dq));
+      if (dq) tryMake("drop", (c) => { const h = B.hook0({ ...c, lead: dq }, "가격 내림"), o = B.hook0({ ...c, ev: [], facts: [] }, line); return { ...h, alert: o.alert, num_title: o.num_title, say: `${dq.c.ship}, 1인 약 ${dq.dropKrw.text} 내렸어요. ${tail}` }; }, () => dropScore(dq));
     } else if (["drop", "best", "wow"].includes(own)) {
       tryMake(own, (c) => B.hook0(c, line), () => (own === "drop" || (own === "best" && p.drop) ? dropScore(p) : pdScore(p)));
       if (p.drop && own === "wow") tryMake("drop", (c) => B.hook0(c, "가격 내림"), () => dropScore(p));
@@ -313,7 +314,7 @@ const B = {
   },
   hook0(ctx, line) {
     const { lead: p } = ctx, hk = hookKind(line);
-    const base = { use: "hook", alert: { kind: ctx.alertKind, line: p.c.ship, sub: `${p.y}.${p.m}.${p.d} ${p.c.embark_port} 출발` }, clip: "deck-horizon.mp4", dur: 3.4 };
+    const base = { use: "hook", alert: { kind: ctx.alertKind, line: p.c.ship, sub: `${p.y}.${p.m}.${p.d} ${p.c.embark_port.replace(/\s*\(.*\)/, "")} 출발` }, clip: "deck-horizon.mp4", dur: 3.4 };
     const perDayEv = (q) => ctx.ev.push({ kind: "숫자 충격", claim: `하루로 치면 약 ${q.perDay.text}`, calc: { usd: q.fare.amount, rate: q.fxb.rate, divide_by: q.n, claim_krw: q.perDay.claim }, src: [q.src.id, ctx.fx.id], note: `US$${q.fare.amount} × ${q.fxb.rate}원 ÷ ${q.n}박` });
     const fxSub = (q) => `1달러 ${comma(q.fxb.rate)}원 · ${dot(q.fxb.date)} 기준`;
     if (hk === "drop" || (hk === "best" && p.drop)) {
@@ -323,10 +324,10 @@ const B = {
         calc: { usd: d.diff, rate: p.fxb.rate, divide_by: 1, claim_krw: p.dropKrw.claim }, src: [p.src.id, ctx.fx.id], file: p.c.price_history?.file, note: `${cabinLabeled({ cabin: d.cabin }) ? d.cabin : "방 등급 미표기"} ${p.fare.occupancy} 1인. US$${d.diff} × ${p.fxb.rate}원(${p.fxb.date})` });
       ctx.facts.push({ id: "f-drop", label: `${md(d.from_date)}보다(${cabinLabeled({ cabin: d.cabin }) ? d.cabin : "방 등급 미표기"})`, text: `US$${d.diff} 내림(${usd(d.from)} → ${comma(d.latest)})`, value: d.diff, src: p.src.id });
       ctx.facts.push({ id: `f-drop-krw-${p.k}`, label: `${md(d.from_date)}보다 내린 폭(1달러 ${p.fxb.rate}원)`, text: `1인 약 ${p.dropKrw.text} 내림`, value: p.dropKrw.claim, src: p.src.id });
-      return { ...base, num_title: `${p.c.embark_port} 출발 ${p.n}박 크루즈`, num: p.dropKrw.text, num_arrow: "down", num_badge: "내렸어요", num_sub: [`${usd(d.from)} → ${comma(d.latest)}`, `${md(d.from_date)} → ${md(d.latest_date)}, 1인 기준`],
+      return { ...base, num_title: `${p.c.embark_port.replace(/\s*\(.*\)/, "")} 출발 ${p.n}박 크루즈`, num: p.dropKrw.text, num_arrow: "down", num_badge: "내렸어요", num_sub: [`${usd(d.from)} → ${comma(d.latest)}`, `${md(d.from_date)} → ${md(d.latest_date)}, 1인 기준`],
         say: `1인 약 ${p.dropKrw.text} 내렸어요. ${ctx.where(p)} ${p.n}박 크루즈예요.` };
     }
-    if (hk === "best") { perDayEv(p); return { ...base, num_title: `${p.c.embark_port} 출발 ${p.n}박 크루즈`, num: p.perDay.text, num_badge: "하루에", num_sub: [`1인 ${usd(p.fare.amount)} ÷ ${p.n}박`, fxSub(p)], say: `하루 약 ${p.perDay.text}꼴이에요. ${ctx.where(p)} ${p.n}박 크루즈예요.` }; }
+    if (hk === "best") { perDayEv(p); return { ...base, num_title: `${p.c.embark_port.replace(/\s*\(.*\)/, "")} 출발 ${p.n}박 크루즈`, num: p.perDay.text, num_badge: "하루에", num_sub: [`1인 ${usd(p.fare.amount)} ÷ ${p.n}박`, fxSub(p)], say: `하루 약 ${p.perDay.text}꼴이에요. ${ctx.where(p)} ${p.n}박 크루즈예요.` }; }
     if (hk === "budget") {
       const its = ctx.s.items, mid = its[Math.floor(its.length / 2)];
       perDayEv(mid);
@@ -346,7 +347,7 @@ const B = {
     }
     if (hk === "wow") { // 놀라운 숫자 하나: 모은 일정 중 1박 값이 가장 낮은 것
       perDayEv(p); ctx.facts.push({ id: "f-pd-lead", label: `${p.c.ship} ${p.c.depart_date} 1박 값(1인 요금 ÷ ${p.n}박 × 1달러 ${p.fxb.rate}원)`, text: `1박 약 ${p.perDay.text}`, value: p.perDay.claim, src: p.src.id });
-      return { ...base, num_title: `${p.c.embark_port} 출발 ${p.n}박 크루즈`, num: `1박 ${p.perDay.text.replace(/^약 /, "")}?`, num_badge: "하루에", num_sub: [fxSub(p)],
+      return { ...base, num_title: `${p.c.embark_port.replace(/\s*\(.*\)/, "")} 출발 ${p.n}박 크루즈`, num: `1박 ${p.perDay.text.replace(/^약 /, "")}?`, num_badge: "하루에", num_sub: [fxSub(p)],
         say: `하루 약 ${p.perDay.text}, ${p.c.ship} ${p.n}박 요금을 박수로 나눈 값이에요.` };
     }
     if (hk === "size") {
@@ -358,13 +359,13 @@ const B = {
     if (hk === "ports") {
       if (!p.calls.length) throw new Error("들르는 항구 없음");
       ctx.ev.push({ kind: "반전", claim: `항구 ${p.calls.length}곳 · ${p.n}박`, fact: `${p.c.ship} ${p.c.depart_date} 일정표의 들르는 항구 ${p.calls.length}곳: ${p.calls.join(", ")}`, src: p.src.id });
-      return { ...base, num_title: `${p.c.embark_port} 출발 ${p.n}박`, num: `${p.calls.length}곳`, num_badge: "항구", num_sub: [p.calls.slice(0, 3).join(" · ") + (p.calls.length > 3 ? " …" : ""), `${p.n}박 · ${p.c.ship}`],
+      return { ...base, num_title: `${p.c.embark_port.replace(/\s*\(.*\)/, "")} 출발 ${p.n}박`, num: `${p.calls.length}곳`, num_badge: "항구", num_sub: [p.calls.slice(0, 3).join(" · ") + (p.calls.length > 3 ? " …" : ""), `${p.n}박 · ${p.c.ship}`],
         say: `항구 ${p.calls.length}곳에 들르는 ${p.n}박 크루즈예요. ${p.m}월 ${p.d}일에 떠나요.` };
     }
     if (hk === "question") {
       const q = ctx.s.question;
       if (q.calc) perDayEv(p); else ctx.ev.push({ kind: "반전", claim: q.title, fact: q.fact(p), src: p.src.id });
-      return { ...base, num_title: q.title, num: q.num(p), num_badge: "질문", num_sub: [p.c.ship, `${p.y}.${p.m}.${p.d} ${p.c.embark_port} 출발`], say: q.hook(p) };
+      return { ...base, num_title: q.title, num: q.num(p), num_badge: "질문", num_sub: [p.c.ship, `${p.y}.${p.m}.${p.d} ${p.c.embark_port.replace(/\s*\(.*\)/, "")} 출발`], say: q.hook(p) };
     }
     throw new Error(`훅 종류를 모름: ${line}`);
   },
@@ -426,7 +427,7 @@ const B = {
     if (!ctx.facts.some((x) => x.id === `f-pd-${q.k}`)) ctx.facts.push({ id: `f-pd-${q.k}`, label: `${q.c.ship} ${q.c.depart_date} 1박 값(1인 요금 ÷ ${q.n}박 × 1달러 ${q.fxb.rate}원)`, text: `1박 약 ${q.perDay.text}`, value: q.perDay.claim, src: q.src.id });
     return { use: "v3", src: q.src.id, enter: ["stamp", "rise"], broll: BROLL[i % 4],
       say: `${head} ${q.c.ship}, ${q.m}월 ${q.d}일에 떠나요. ${q.n}박에 한 명 ${comma(q.fare.amount)}달러부터예요.`,
-      chunks: [{ label: rank ? `${i}위` : `배 ${i}`, big: q.c.ship.replace(/ /, "\n"), max: 120, sub: `${q.m}.${q.d} ${q.c.embark_port} 출발 · ${q.n}박` },
+      chunks: [{ label: rank ? `${i}위` : `배 ${i}`, big: q.c.ship.replace(/ /, "\n"), max: 120, sub: `${q.m}.${q.d} ${q.c.embark_port.replace(/\s*\(.*\)/, "")} 출발 · ${q.n}박` }, // 괄호 뺌(12-16: 로마(치비타베키아) 16자로 프레임 줄 검사 보류)
         { big: `1박 약 ${q.perDay.text}`, mark: true, max: 96, sub: [`1인 ${usd(q.fare.amount)}부터 · ${q.taxWord}`, ...(showFx ? [`1달러 ${comma(q.fxb.rate)}원 · ${dot(q.fxb.date)} 기준`] : [])] }] };
   },
   // 크기 N: 배 한 척의 승객·총톤수 + 가장 큰 배 대비 막대
@@ -849,7 +850,8 @@ function buildTip(f, s) {
     posts: {
       youtube_title: `${titleKey} #크루즈꿀팁`,
       youtube_description: `꿀팁 알림 · ${shorts} 기준(확인 ${dot(checked)}).\n${tipItems.map((t) => `${name(t)}: ${t.topic === "check" ? t.say : val(t)}(${t.basis})`).join("\n")}${p ? `\n예시 일정: ${p.c.ship} ${p.y}년 ${p.m}월 ${p.d}일 ${p.c.embark_port} 출발 ${p.n}박` : ""}\n출처: ${[...new Set(sources.map((x) => new URL(x.url).hostname))].join(", ")}`,
-      instagram_first_line: `${titleKey}, ${shorts} 기준`,
+      // 12-15 게시 보류(캡션 첫 줄에 구체적 사실 없음) → 숫자가 든 사실 하나를 붙인다(콘텐츠_기준: 무엇이 얼마)
+      instagram_first_line: `${titleKey.replace(/\[|\]/g, "")}, ${(tipItems.map((t) => `${name(t)} ${val(t)}`.trim()).find((x) => /\d/.test(x) && x.length <= 30)) || `${shorts} 기준(확인 ${dot(checked)})`}`,
       instagram_caption: `${lineEx}. ${shorts} 기준(확인 ${dot(checked)}).`,
       instagram_hashtags: ["크루즈", "크루즈여행", "크루즈꿀팁"],
     },
@@ -1081,6 +1083,17 @@ for (let t = 0; t < MAX_TRIES && live.length; t++) {
     data.video.scenes.forEach((x, k) => { x.say = p.say[k]; });
     data.auto.gemini = p.used ? { changed: p.changed ?? 0 } : { skipped: p.why };
     data.auto.pick = pick ? { why: pick.why, side: pick.side, draw: pick.draw } : null;
+    { // 캡션 검사(게시 단계와 같은 함수) — 12-15 꿀팁 편이 게시 때 처음 걸려 하루가 비었음
+      let cap = buildCaption(data);
+      if (cap.problems.some((x) => /첫 줄/.test(x))) {
+        const head = String(data.posts.instagram_first_line || data.title || "").split(",")[0];
+        for (const f of (data.facts || []).map((x) => x.text).filter((x) => /\d/.test(x) && x.length <= 30)) {
+          data.posts.instagram_first_line = `${head}, ${f}`; cap = buildCaption(data);
+          if (!cap.problems.some((x) => /첫 줄/.test(x))) { log(`캡션 첫 줄 다시 씀: ${data.posts.instagram_first_line}`); break; }
+        }
+      }
+      if (cap.problems.length) throw new Error(`캡션 검사 보류: ${cap.problems.join(" / ")}`);
+    }
     const out = arg("--out", path.join(ROOT, "data", `${data.slug}.json`));
     fs.writeFileSync(out, JSON.stringify(data, null, 2) + "\n");
     const chk = checkFile(out), chars = data.video.scenes.reduce((a, x) => a + x.say.length, 0);
