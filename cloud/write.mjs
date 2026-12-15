@@ -979,8 +979,8 @@ function fitOf(p) {
   const [kind, text] = C.find(([k]) => !recent.has(k)) || C[0];
   return { kind, text };
 }
-// 캡션 요약 카드(12-16 레퍼런스 릴스 공통 규칙): 줄머리 이모지로 날짜·배·항구·금액
-const captionCard = (q, krw) => { const sd = q.sd || sdOf(q); return [`📅 ${q.y}.${q.m}.${q.d} ${q.c.embark_port} 출발 · ${q.n}박`, `🚢 ${q.c.ship}${sd?.gross_tonnage ? ` · ${comma(sd.gross_tonnage)}톤` : ""}`, ...(q.calls.length ? [`✔️ ${q.calls.slice(0, 4).join(" · ")}${q.calls.length > 4 ? " 등" : ""}`] : []), `💰 1인 ${usd(q.fare.amount)}부터(${q.taxWord})${krw ? ` · 약 ${q.total / 1e4}만 원` : ""}`].join("\n"); }; // 원화는 영상 화면에 환율 줄이 있을 때만(gate 4)
+// 캡션 본문(12-16): 이모지 요약 카드(📅·✔️·💰)는 cloud/instagram.mjs buildCaption 이 정보 파일에서 만든다(인스타 세션 452d79e). 여기서는 카드에 없는 것만 — 배 크기·원화
+const captionLine = (q, krw) => { const sd = q.sd || sdOf(q); return `${q.c.ship} ${q.m}월 ${q.d}일 출발${sd?.gross_tonnage ? `, 배 크기 ${comma(sd.gross_tonnage)}톤` : ""}${krw ? `, 원화로 1인 약 ${q.total / 1e4}만 원` : ""}.`; };
 function build(f, s) {
   const lead = s.items[0], fxb = lead.fxb, fx = FX_SRC[fxb.src]?.(fxb);
   { const ft = fitOf(lead); lead.fit = ft.text; lead.fitKind = ft.kind; }
@@ -1051,7 +1051,7 @@ function build(f, s) {
       youtube_description: `${ctx.alertKind} · ${shorts} 기준(확인 ${dot(p.c.checked_at)}).\n${s.items.map((q) => `${q.c.ship} ${q.y}년 ${q.m}월 ${q.d}일 ${q.c.embark_port} 출발 ${q.n}박, ${q.cabinWord} ${q.fare.occupancy} 1인 ${usd(q.fare.amount)}부터(${q.taxWord})`).join("\n")}\n${scenes.some((x) => /만 원/.test(x.say)) ? `원화는 1달러 ${comma(fxb.rate)}원(${fx.short} ${fxb.date}) 기준.\n` : ""}출처: ${[...new Set(sources.map((x) => new URL(x.url).hostname))].join(", ")}`,
       instagram_first_line: hk === "dategap" ? `${p.c.ship} ${p.n}박, 날짜만 바꿔도 1인 ${String(scenes[0].num).replace(/\?!$/, "")} 차이` : multi || s.question || !krwOn ? `${scenes[0].num_title}, ${p.c.ship} ${p.y}년 ${p.m}월 ${p.d}일 ${p.c.embark_port} 출발 ${p.n}박`
         : `1인 약 ${p.total / 1e4}만 원 ${p.n}박 ${p.c.embark_port.replace(/\s*\(.*\)/, "")}${p.calls.length ? `→${p.calls[0]}` : " 출발"} ${p.c.ship}`, // 12-16 공통 규칙: 첫 줄은 1인 금액·박수·항로·배
-      instagram_caption: s.items.slice(0, 3).map((q) => captionCard(q, krwOn)).join("\n\n") + `\n\n${shorts} 기준(확인 ${dot(p.c.checked_at)}).${krwOn ? ` 원화는 1달러 ${comma(fxb.rate)}원(${fxb.date}) 기준.` : ""}`, // 12-16: 이모지 줄머리 카드
+      instagram_caption: s.items.slice(0, 3).map((q) => captionLine(q, krwOn)).join("\n") + `\n\n${shorts} 기준(확인 ${dot(p.c.checked_at)}).${krwOn ? ` 원화는 1달러 ${comma(fxb.rate)}원(${fxb.date}) 기준.` : ""}`, // 12-16: 카드는 buildCaption, 여기는 덧붙임
       instagram_hashtags: ["크루즈", "크루즈여행", p.c.korea_departure ? "부산크루즈" : "해외크루즈"],
     },
     brief: {
