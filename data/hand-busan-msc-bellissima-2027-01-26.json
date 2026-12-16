@@ -5,7 +5,7 @@
   "format": "ref-korea-deal",
   "slug": "busan-msc-bellissima-2027-01-26",
   "auto": {
-    "written_at": "2026-12-16T05:56:38.505Z",
+    "written_at": "2026-12-16T06:45:02.705Z",
     "by": "hand",
     "note": "클로드 세션이 직접 쓴 예시 편(템플릿 자동 대본 아님). 사실·출처는 cloud/write.mjs 가 쓴 ref-sample 파일과 같다",
     "format_scenes": [
@@ -308,13 +308,31 @@
           "ship-night-sea.mp4",
           "sea-travel-ship.mp4"
         ],
-        "say": "2027년 1월 26일 출발, 4박이에요.",
+        "say": "2027년 1월 26일에 떠나요.",
         "chunks": [
           {
             "label": "언제 떠나요?",
             "big": "2027.1.26",
             "max": 120,
-            "sub": "부산 출발 · 4박"
+            "sub": "부산 출발"
+          }
+        ]
+      },
+      {
+        "use": "v3",
+        "src": "ick-1000",
+        "enter": [
+          "rise"
+        ],
+        "broll": [
+          "sea-travel-ship.mp4"
+        ],
+        "say": "모두 4박 일정이에요.",
+        "chunks": [
+          {
+            "label": "며칠?",
+            "big": "4박",
+            "max": 170
           }
         ]
       },
@@ -404,7 +422,7 @@
           "deck-aerial-wake.mp4",
           "wake-blue.mp4"
         ],
-        "say": "171,598톤 배예요.",
+        "say": "배 크기는 171,598톤이에요.",
         "chunks": [
           {
             "label": "얼마나 커요?",
