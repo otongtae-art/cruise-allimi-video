@@ -66,7 +66,7 @@ document.fonts.ready.then(() => {
   const leaves = [];
   for (const h of HOSTS) {
     const host = document.getElementById("H-" + h.id);
-    host.querySelectorAll("*").forEach((e) => { if (e.closest("pre,script,style,[data-roll]") || !ownText(e)) return; /* 굴러 지나가는 숫자는 재지 않음(마지막 숫자만) */ leaves.push({ el: e, h, k: leaves.length, text: e.textContent.replace(/\\s+/g, " ").trim().slice(0, 40), run: 0, best: 0, last: null, seenAt: null, once: false }); });
+    host.querySelectorAll("*").forEach((e) => { if (e.closest("pre,script,style,[data-roll],[data-credit]") || !ownText(e)) return; /* 굴러 지나가는 숫자는 재지 않음(마지막 숫자만). data-credit = 사진 출처 한 줄(12-16, CC 조건이라 작게 둠) */ leaves.push({ el: e, h, k: leaves.length, text: e.textContent.replace(/\\s+/g, " ").trim().slice(0, 40), run: 0, best: 0, last: null, seenAt: null, once: false }); });
   }
   const clips = [...document.querySelectorAll(".host .clip[data-start]")].map((e) => ({ e, h: HOSTS.find((h) => e.closest("#H-" + h.id)), s: +e.dataset.start, d: +e.dataset.duration }));
   const opac = (e) => { let o = 1; for (let x = e; x && !x.classList?.contains("host"); x = x.parentElement) { const cs = getComputedStyle(x); if (cs.display === "none" || cs.visibility === "hidden") return 0; o *= +cs.opacity; } return o; };

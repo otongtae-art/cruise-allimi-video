@@ -8,6 +8,7 @@
 //    (hyperframes-registry 의 number-wheel·marker-highlight·whip-pan-cut 을 이 장면 합성에 맞게 옮김)
 //  - 글자는 나타난 뒤 1.2초 이상 멈춰 있다(검사: kit/frames.mjs)
 import { C, esc, bell } from "./gfx.mjs";
+import { photoOf, photoCredit } from "./photos.mjs";
 
 export const W = 1080, H = 1920;
 export const SAFE3 = { l: 140, r: 940, t: 240, b: 1540 }; // 오른쪽 140·위 220·아래 380 을 비우고 가운데 정렬(540 기준 좌우 400)
@@ -144,6 +145,15 @@ const trWrap = (id, inner, on) => `
     <div id="${id}-tr" data-layout-allow-overflow style="position:absolute;inset:0;overflow:hidden;background:${isV4() ? "linear-gradient(180deg,#0B1F3A 0%,#12305a 100%)" : "#000"}${on ? ";box-shadow:-30px 0 50px rgba(0,0,0,.55)" : ""}">${inner}
     </div>${on ? `<div id="${id}-seam" data-layout-ignore style="position:absolute;left:0;top:0;width:10px;height:${H}px;background:${C.yellow};opacity:0"></div>` : ""}`;
 const bgVideos = (id, b, md) => {
+  if (!(b.broll || []).length && b.photo) { // 12-16: 그 배의 위키미디어 사진 — 높이를 화면보다 조금 크게 채우고 좌우로 천천히 이동 + 살짝 확대(켄번스). 출처는 화면 아래 작게(CC 조건)
+    const p = photoOf(b.photo), h = Math.round(H * 1.1), w = Math.round((p?.w || 3000) * h / (p?.h || 2200)), x0 = -Math.round((w - W) / 2), d = Math.min(Math.round((w - W) / 2) - 10, 260);
+    const dir = (id.charCodeAt(id.length - 1) % 2) ? 1 : -1;
+    return {
+      html: `<div id="${id}-bgv" data-layout-ignore style="position:absolute;inset:0;overflow:hidden"><img id="${id}-ph" src="assets/bg/${b.photo.split("/").pop()}" alt="" style="position:absolute;left:${x0}px;top:${-Math.round((h - H) / 2)}px;width:${w}px;height:${h}px;max-width:none"></div>`
+        + (p ? `<div id="${id}-cr" data-credit data-layout-ignore style="position:absolute;left:60px;top:1474px;width:880px;font:500 23px/1.3 'Pretendard','Noto Sans KR',sans-serif;color:rgba(255,255,255,.9);text-shadow:0 1px 4px rgba(0,0,0,.9)">${esc(photoCredit(p))}</div>` : ""),
+      js: `tl.fromTo("#${id}-ph", { x: ${dir * d}, scale: 1.0 }, { x: ${-dir * d}, scale: 1.06, duration: ${md}, ease: "none" }, 0);`,
+    };
+  }
   if (!(b.broll || []).length && (b.reuse || []).length) { // 12-16: 남색 단색 장면 대신 바다 클립 다른 구간을 다시 씀(templates.mjs)
     const rs = b.reuse, n = rs.length, sg = +(md / n).toFixed(3);
     return {

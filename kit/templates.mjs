@@ -3,6 +3,7 @@
 // data.video.scenes 가 있으면 그 순서대로, 없으면 틀의 기본 순서로 만든다.
 // 장면의 내용은 되도록 데이터 칸에서 끌어온다(from). 그래야 화면 글자가 검증된 데이터와 어긋나지 않는다.
 import { allowedClips, clipOk, CLIPS } from "./clips.mjs";
+import { photosFor } from "./photos.mjs";
 const clipKind = (c) => CLIPS[String(c).split("/").pop()]?.kind || "";
 const ymd = (s) => String(s || "").replace(/-/g, ".");
 const md = (s) => { const [, m, d] = String(s).split("-"); return `${+m}/${+d}`; };
@@ -185,9 +186,12 @@ export function plan(data) {
     for (let more = true; more && left.length; ) { more = false; for (const b of [...bg].sort((x, y) => (y.dur || 3) - (x.dur || 3))) if (left.length && b.broll.length < want(b)) { b.broll.push(`clips/${left.shift()}`); more = true; } }
     // 12-16 대장: 남색 단색 장면을 남기지 않는다 — 클립이 모자란 장면은 이 편이 쓴 바다 클립을 다른 구간(뒤쪽 시작)·좌우 반전·반대 확대로 다시 쓴다.
     //   b.reuse 로 따로 적어 gate 18(같은 클립 반복)의 '그대로 반복'과 구분하고, manifest 에는 reuse 로 남긴다. 바다(sea) 클립만(항구·배 화면은 다시 안 씀)
+    // 12-16 대표("2번과 3번으로"): 클립이 모자란 장면에는 먼저 그 배의 위키미디어 사진(kit/photos.mjs)을 켄번스로. 사진마다 한 번만, 배 안 사진은 뒤쪽 장면에
+    const ph = photosFor(scope).sort((a, b) => (a.kind === "onboard") - (b.kind === "onboard"));
+    for (const b of bg) if (!b.broll.length && ph.length) b.photo = `photos/${ph.shift().file}`;
     const sea = allowedClips(scope).filter((c) => /sea/.test(clipKind(c)));
     let r = 0;
-    for (const b of bg) if (!b.broll.length && sea.length) {
+    for (const b of bg) if (!b.broll.length && !b.photo && sea.length) {
       const prev = new Set((beats[beats.indexOf(b) - 1]?.broll || []).map((c) => c.split("/").pop()));
       b.reuse = Array.from({ length: want(b) }, (_, k) => { let c = sea[r++ % sea.length]; if (prev.has(c) && sea.length > 1) c = sea[r++ % sea.length]; return { clip: `clips/${c}`, at: 1.6, flip: (r + k) % 2 === 0 }; });
     }

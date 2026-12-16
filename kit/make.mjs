@@ -13,6 +13,7 @@ import { dirname, join, resolve, basename } from "node:path";
 import { fileURLToPath } from "node:url";
 import { createHash } from "node:crypto";
 import { buildReel } from "./kit.mjs";
+import { photoOf } from "./photos.mjs";
 import { auditFrames } from "./frames.mjs";
 import { plan, fareOk } from "./templates.mjs";
 import { toSpeech, normalizeKo } from "./konum.mjs";
@@ -141,6 +142,11 @@ function beatsNow() {
       const name = basename(c), gl = join(ROOT, "sources/pexels-bg-graded", name), lite = join(ROOT, "sources/pexels-bg", name), src = existsSync(gl) ? gl : existsSync(lite) ? lite : join(ROOT, "sources/pexels", name);
       if (!existsSync(src)) throw new Error(`자료화면이 없음: ${src}`);
       mkdirSync(join(EP, "assets/bg"), { recursive: true }); copyFileSync(src, join(EP, "assets/bg", name));
+    }
+    if (b.photo) { // 12-16 위키미디어 사진(kit/photos.mjs) — 러너에는 비공개 저장소 tar 의 photos/ 로 들어옴
+      const src = join(ROOT, "sources", b.photo);
+      if (!existsSync(src)) throw new Error(`사진이 없음: ${src}`);
+      mkdirSync(join(EP, "assets/bg"), { recursive: true }); copyFileSync(src, join(EP, "assets/bg", basename(b.photo)));
     }
     if (b.img) {
       const src = join(ROOT, "sources", b.img);
@@ -442,6 +448,7 @@ const manifest = {
   wrap: wraps,
   frames: frameRes,
   stock: { provider: "Pexels", license: "Pexels License (무료·상업 사용 가능·저작자 표시 의무 없음, https://www.pexels.com/license/)", clips: [...new Set(p.beats.flatMap((b) => [b.clip, ...(b.broll || [])]).filter(Boolean).map((c) => basename(c)))], note: "특정 배·선사의 시설로 소개하지 않음, 로고·배 이름이 크게 보이는 컷 제외" },
+  photos: [...new Set(p.beats.map((b) => b.photo).filter(Boolean))].map((f) => { const q = photoOf(f); return q ? { file: q.file, ship: q.ship, author: q.author, license: q.license, license_url: q.license_url, page: q.page, changes: "세로 화면에 맞춰 자르고 천천히 확대·이동" } : { file: f }; }),
   voice: voReport,
   audio: { ...audioReport, target: TARGET, music: flag("--no-music") ? null : `kit/bgm.mjs 코드 합성(씨앗 ${data.id}), 내레이션 동안 0.35배`, sfx: "kit/sfx/SOURCES.md (earshot make, MIT)" },
   sound_score: score,
