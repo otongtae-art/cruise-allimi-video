@@ -1,0 +1,25 @@
+{
+ "ready": true,
+ "data_file": "data/ship-sapphire-princess.json",
+ "by": "대장",
+ "note": "대장 새 엔진(알림+탑승권) 10-princess-twins — 대표 2026-12-17 \"다 되면 바로 예약함에 넣으세요 썸네일도 넣어서\"",
+ "checked": {
+  "run_id": "local-hyperframes",
+  "frames": "video-gate FAIL 0 + thumb.py PASS + 눈 검사 서명 2026-12-17 01:42:47"
+ },
+ "video": {
+  "url": "https://github.com/otongtae-art/cruise-allimi-video/releases/download/prerendered/sapphire-princess-v1217.mp4",
+  "sha256": "e745cb8b82ea321886b7baaa48c599a897587d52bf168b90f8120798c0689652",
+  "gate": "video-gate PASS 2026-12-17 01:42:47 FAIL 0 WARN 0 (eyes signed)"
+ },
+ "cover": {
+  "reels": {
+   "url": "https://github.com/otongtae-art/cruise-allimi-video/releases/download/prerendered/sapphire-princess-reels-cover.jpg",
+   "sha256": "d71993444c984db2588df4ae3947a50314e05de3ff9a0627798e6a0732acf10e"
+  },
+  "thumb": {
+   "url": "https://github.com/otongtae-art/cruise-allimi-video/releases/download/prerendered/sapphire-princess-thumb.jpg",
+   "sha256": "0a9c276565660348a29e6ffac9359bf7a9e69cb6bf6b217c4addaa20257e3be4"
+  }
+ }
+}

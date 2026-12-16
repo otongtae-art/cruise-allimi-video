@@ -1,0 +1,25 @@
+{
+ "ready": true,
+ "data_file": "data/ship-carnival-firenze.json",
+ "by": "대장",
+ "note": "대장 새 엔진(알림+탑승권) 09-firenze-vs — 대표 2026-12-17 \"다 되면 바로 예약함에 넣으세요 썸네일도 넣어서\"",
+ "checked": {
+  "run_id": "local-hyperframes",
+  "frames": "video-gate FAIL 0 + thumb.py PASS + 눈 검사 서명 2026-12-17 01:42:45"
+ },
+ "video": {
+  "url": "https://github.com/otongtae-art/cruise-allimi-video/releases/download/prerendered/carnival-firenze-v1217.mp4",
+  "sha256": "a9efbf281c564538d267cb03d2ef2c515b2337e0e285c98d6b719f2717ca7cba",
+  "gate": "video-gate PASS 2026-12-17 01:42:45 FAIL 0 WARN 0 (eyes signed)"
+ },
+ "cover": {
+  "reels": {
+   "url": "https://github.com/otongtae-art/cruise-allimi-video/releases/download/prerendered/carnival-firenze-reels-cover.jpg",
+   "sha256": "fd0d443382bf25f44cec57d4a05b706303a1298c957b94915f8d6a5de57d7ccb"
+  },
+  "thumb": {
+   "url": "https://github.com/otongtae-art/cruise-allimi-video/releases/download/prerendered/carnival-firenze-thumb.jpg",
+   "sha256": "3ac3ddc22048319e622840d81a271da6c9650780e79eb4b7def9d0000e42bed7"
+  }
+ }
+}

@@ -1,0 +1,25 @@
+{
+ "ready": true,
+ "data_file": "data/guide-cabin-types.json",
+ "by": "대장",
+ "note": "대장 새 엔진(알림+탑승권) 08-cabins — 대표 2026-12-17 \"다 되면 바로 예약함에 넣으세요 썸네일도 넣어서\"",
+ "checked": {
+  "run_id": "local-hyperframes",
+  "frames": "video-gate FAIL 0 + thumb.py PASS + 눈 검사 서명 2026-12-17 01:42:41"
+ },
+ "video": {
+  "url": "https://github.com/otongtae-art/cruise-allimi-video/releases/download/prerendered/cabin-types-v1217.mp4",
+  "sha256": "93e92898a3c19c7313be9d5d0063bd0a65043746a8cb3dff92ba0ccbef8999db",
+  "gate": "video-gate PASS 2026-12-17 01:42:41 FAIL 0 WARN 0 (eyes signed)"
+ },
+ "cover": {
+  "reels": {
+   "url": "https://github.com/otongtae-art/cruise-allimi-video/releases/download/prerendered/cabin-types-reels-cover.jpg",
+   "sha256": "061ad4eb1807d050822dd750b64257fa99ff554762878c39332717334f8cb9cf"
+  },
+  "thumb": {
+   "url": "https://github.com/otongtae-art/cruise-allimi-video/releases/download/prerendered/cabin-types-thumb.jpg",
+   "sha256": "7764a52ff3daa964ada1d66590f252a65dec9ca101182cac4bca54ff9edae392"
+  }
+ }
+}
