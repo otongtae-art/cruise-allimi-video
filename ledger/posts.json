@@ -18,5 +18,14 @@
   "practice": false,
   "ig_media_id": "18144436342625214",
   "posted_at": "2026-12-14T11:00:49.712Z"
+ },
+ {
+  "date": "2026-12-16",
+  "slot": "evening",
+  "data_file": "data/auto-cheap-top3-2027-04-27.json",
+  "release": "cruise-2026-12-16-evening-r49661339143-1",
+  "practice": false,
+  "ig_media_id": "17988173729898740",
+  "posted_at": "2026-12-16T00:25:08.405Z"
  }
 ]

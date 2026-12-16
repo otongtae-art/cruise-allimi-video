@@ -4,10 +4,18 @@
     "time": "19:50",
     "data_file": "data/auto-cheap-top3-2027-04-27.json",
     "format": "cheap-top3",
-    "status": "made",
+    "status": "posted",
     "made_at": "2026-12-15T23:01:47.417Z",
     "release": "cruise-2026-12-16-evening-r49661339143-1",
     "episode": "run-auto-cheap-top3-2027-04-27",
-    "verifier": "skipped"
+    "verifier": "skipped",
+    "ig_audio_id": "1307348543705122",
+    "ig_audio": "브라운아이드걸스, SG 워너비 - Must Have Love (Inst.)",
+    "publish_attempts": 1,
+    "ig_container": "18042819173683367",
+    "practice": false,
+    "posted_at": "2026-12-16T00:25:08.405Z",
+    "ig_media_id": "17988173729898740",
+    "dm_pack": "packs/auto-cheap-top3-2027-04-27.txt"
   }
 ]
