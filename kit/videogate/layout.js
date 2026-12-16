@@ -1,7 +1,7 @@
-// 원본: ~/.claude/skills/video-gate/layout.js (대장 12-17 판). 크루즈 kit 용으로 seek 부분만 끌 수 있게 하고 굴러가는 숫자 띠(data-roll)는 재지 않음 — 다른 곳은 원본과 같게 둔다
+// 원본: ~/.claude/skills/video-gate/layout.js (대장 12-16 판 + 12-17 W/H). 12-17 판의 가려짐·카드 겹침 검사는 장면을 한 화면에 다 띄워 재는 크루즈 kit 에선 다른 장면끼리 잘못 걸려서 아직 안 옮김(장면별 프레임 검사 kit/frames.mjs 가 겹침을 봄). 크루즈 kit 용으로 seek 부분만 끌 수 있게 고침 — 다른 곳은 원본과 같게 둔다
 // video-gate 배치 검사 — HyperFrames index.html 을 t초 상태로 만들고 글자 배치를 잰다.
 window.__gate = (t, cfg, keep) => {
-  const W = cfg.W || 1080, H = cfg.H || 1920;
+  const W = cfg.W || 1080, H = cfg.H || 1920; // 표지 검사(썸네일 1280x720)도 같은 함수
   // 1) clip 보이기/숨기기 (HyperFrames 런타임 흉내). 크루즈 kit 은 장면(host)마다 따로 감는다(kit/vgate.mjs 가 window.__gateNoSeek 를 켬)
   if (!window.__gateNoSeek) {
   document.querySelectorAll("[data-start]").forEach((el) => {
@@ -9,10 +9,10 @@ window.__gate = (t, cfg, keep) => {
     const s = +el.dataset.start, d = +(el.dataset.duration || 1e9);
     el.style.visibility = t >= s && t < s + d ? "" : "hidden";
   });
-  const tl = Object.values(window.__timelines || {})[0];
-  if (tl) tl.seek(t, false);
-  }
+  const tl = Object.values(window.__timelines)[0];
+  tl.seek(t, false);
   document.querySelectorAll("video").forEach((v) => { try { v.currentTime = Math.max(0, t - (+v.dataset.start || 0)); } catch (e) {} });
+  }
 
   const fails = [];
   let maxFont = 0;
@@ -29,7 +29,7 @@ window.__gate = (t, cfg, keep) => {
   const items = [];
   document.querySelectorAll("body *").forEach((el) => {
     if (["SCRIPT", "STYLE", "VIDEO", "AUDIO", "IMG", "svg"].includes(el.tagName)) return;
-    if (el.closest("[data-roll]")) return; // 크루즈 kit: 굴러가는 숫자 띠(창 밖 숫자는 안 보임). 마지막 숫자는 따로 있는 글자라 그대로 잰다 — kit/frames.mjs 와 같은 예외
+    if (el.closest("[data-roll]")) return; // 크루즈 kit: 0→목표로 굴러가는 숫자 띠(overflow:hidden 창 밖 숫자는 안 보임). 마지막 숫자는 따로 있는 글자라 그대로 잰다 — kit/frames.mjs 와 같은 예외
     const own = [...el.childNodes].filter((n) => n.nodeType === 3 && n.textContent.trim());
     if (!own.length) return;
     const op = vis(el);
@@ -59,14 +59,14 @@ window.__gate = (t, cfg, keep) => {
           if (prevTop !== null && !brSince) natural++;
           if (prevTop !== null && !brSince && prevChar && !/\s/.test(prevChar) && !/\s/.test(ch) && !/[·,.)\]~!?]/.test(prevChar))
             wordBreaks.push((prevChar + "|" + ch));
-          const fsz = Math.min(parseFloat(getComputedStyle(n.parentElement).fontSize), (rc.bottom - rc.top) / 1.15), cy = (rc.top + rc.bottom) / 2;
+          const fsz = parseFloat(getComputedStyle(n.parentElement).fontSize), cy = (rc.top + rc.bottom) / 2;
           lines.push({ top: rc.top, bottom: rc.bottom, left: rc.left, right: rc.right, text: "", gt: cy - fsz * 0.42, gb: cy + fsz * 0.42 });
           prevTop = rc.top; brSince = false;
         }
         const L = lines[lines.length - 1];
         L.left = Math.min(L.left, rc.left); L.right = Math.max(L.right, rc.right);
         L.bottom = Math.max(L.bottom, rc.bottom); L.text += ch;
-        { const f2 = Math.min(parseFloat(getComputedStyle(n.parentElement).fontSize), (rc.bottom - rc.top) / 1.15), c2 = (rc.top + rc.bottom) / 2; L.gt = Math.min(L.gt, c2 - f2 * 0.42); L.gb = Math.max(L.gb, c2 + f2 * 0.42); }
+        { const f2 = parseFloat(getComputedStyle(n.parentElement).fontSize), c2 = (rc.top + rc.bottom) / 2; L.gt = Math.min(L.gt, c2 - f2 * 0.42); L.gb = Math.max(L.gb, c2 + f2 * 0.42); }
         prevChar = ch;
       }
     }
@@ -91,21 +91,6 @@ window.__gate = (t, cfg, keep) => {
       if (l.left < cfg.safe.x0 || l.right > cfg.safe.x1 || l.top < cfg.safe.y0 || l.bottom > cfg.safe.y1) {
         fails.push({ check: "배치", why: `글자가 안전 영역(가로 ${cfg.safe.x0}~${cfg.safe.x1}, 세로 ${cfg.safe.y0}~${cfg.safe.y1}) 밖 → 인스타 UI에 가려짐`, text: txt }); break;
       }
-    }
-    // 다른 것(영상·사진·카드)에 가려져 안 보이는 글자
-    {
-      let hidden = 0, tot = 0;
-      for (const l of lns) {
-        const cx = (l.left + l.right) / 2, cy = (l.top + l.bottom) / 2;
-        if (cx < 0 || cx > W || cy < 0 || cy > H) continue;
-        tot++;
-        const top = document.elementsFromPoint(cx, cy).find((e) => e.nodeType === 1 && !e.classList.contains("__gate") && vis(e) >= cfg.min_opacity && (e.textContent.trim() || getComputedStyle(e).backgroundColor !== "rgba(0, 0, 0, 0)" || ["VIDEO", "IMG"].includes(e.tagName)));
-        if (top && !(el.contains(top) || top.contains(el) || top.closest(".__gate"))) {
-          // 같은 카드 안의 형제 요소는 괜찮다
-          if (!(block && block !== document.body && block.contains(top))) hidden++;
-        }
-      }
-      if (tot && hidden === tot) fails.push({ check: "가려짐", why: "글자가 다른 요소(영상·사진·카드) 밑에 깔려 안 보임 → z-index 확인", text: txt });
     }
     if (fs < cfg.min_font_px) fails.push({ check: "가독성", why: `글자 크기 ${fs}px(최소 ${cfg.min_font_px}px)`, text: txt, level: "WARN" });
   });
@@ -153,63 +138,6 @@ window.__gate = (t, cfg, keep) => {
     const o = inter(A.b, B.b), g = gap(A.b, B.b);
     if (o > 0) fails.push({ check: "겹침", why: "카드끼리 겹침", text: `[${A.txt}] ↔ [${B.txt}]` });
     else if (g < cfg.min_gap_px) fails.push({ check: "간격", why: `카드 사이가 ${Math.round(g)}px`, text: `[${A.txt}] ↔ [${B.txt}]` });
-  }
-  // 그림끼리·그림과 글자 (대표 2026-12-16: "요소요소 겹치는 디자인" — 글자만 보던 검사가 그림 겹침을 놓침)
-  // 그림 = svg·img·canvas 를 품은 절대 위치 요소(글자 없는 것). 일부러 겹친 것은 data-layout-allow-overlap 를 그 요소(또는 조상)에.
-  {
-    const allow = (el) => !!el.closest("[data-layout-allow-overlap]");
-    const clip = (b) => ({ x0: Math.max(0, b.x0), x1: Math.min(W, b.x1), y0: Math.max(0, b.y0), y1: Math.min(H, b.y1) });
-    const area = (b) => Math.max(0, b.x1 - b.x0) * Math.max(0, b.y1 - b.y0);
-    const name = (el) => {
-      const cls = [...el.classList].find((c) => !["abs", "boil", "t", "clip"].includes(c) && document.getElementsByClassName(c).length > 1);
-      return cls ? `.${cls}` : el.id ? `#${el.id}` : el.tagName.toLowerCase();
-    };
-    const graphics = [];
-    document.querySelectorAll("body *").forEach((el) => {
-      if (el.classList.contains("__gate") || ["SCRIPT", "STYLE", "AUDIO", "svg", "SVG"].includes(el.tagName) || el.closest("svg")) return;
-      const cs = getComputedStyle(el);
-      if (!["absolute", "fixed"].includes(cs.position)) return;
-      if (!el.querySelector("svg, img, canvas") && !["IMG", "CANVAS", "VIDEO"].includes(el.tagName)) return;
-      if (el.textContent.trim()) return; // 글자 품은 상자는 위 카드 검사가 본다
-      if (vis(el) < cfg.min_opacity) return;
-      // 실제 그림 크기: 안의 svg/img 들의 화면 사각형 합
-      const parts = [...el.querySelectorAll("svg, img, canvas")].filter((s) => !s.parentElement.closest("svg"));
-      let b = null;
-      for (const s of parts.length ? parts : [el]) {
-        const r = s.getBoundingClientRect();
-        if (r.width < 2 || r.height < 2) continue;
-        b = b ? { x0: Math.min(b.x0, r.left), x1: Math.max(b.x1, r.right), y0: Math.min(b.y0, r.top), y1: Math.max(b.y1, r.bottom) } : { x0: r.left, x1: r.right, y0: r.top, y1: r.bottom };
-      }
-      if (!b) return;
-      b = clip(b);
-      if (area(b) < 900 || area(b) > W * H * 0.7) return; // 너무 작은 점·화면 전체 배경은 제외
-      graphics.push({ el, b, name: name(el) });
-    });
-    const gmax = cfg.max_graphic_overlap ?? 0.08;
-    for (let i = 0; i < graphics.length; i++) for (let j = i + 1; j < graphics.length; j++) {
-      const A = graphics[i], B = graphics[j];
-      if (A.el.contains(B.el) || B.el.contains(A.el) || (allow(A.el) && allow(B.el)) || allow(A.el) && A.el.contains(B.el)) continue;
-      if (allow(A.el) || allow(B.el)) continue;
-      const o = inter(A.b, B.b) / Math.min(area(A.b), area(B.b));
-      if (o > gmax) fails.push({ check: "겹침", why: `그림끼리 ${Math.round(o * 100)}% 겹침 → 자리를 나누거나, 일부러면 data-layout-allow-overlap`, text: `${A.name} ↔ ${B.name}` });
-    }
-    // 한 물건(부적 위 도장, 카드 위 그림)은 같은 상자 안 — 가장 가까운 위치 조상이 화면 절반보다 작은 상자면 한 덩어리로 본다
-    const owner = (el) => {
-      for (let p = el.parentElement; p && p !== document.body; p = p.parentElement) {
-        if (!["absolute", "fixed", "relative"].includes(getComputedStyle(p).position)) continue;
-        const r = p.getBoundingClientRect();
-        return r.width * r.height < W * H * 0.5 ? p : null;
-      }
-      return null;
-    };
-    for (const G of graphics) for (const it of items) {
-      if (G.el.contains(it.el) || it.el.contains(G.el) || allow(G.el) || allow(it.el)) continue;
-      const o = owner(G.el);
-      if (o && o.contains(it.el)) continue;
-      let over = 0;
-      for (const l of it.lns) { const a = box(l); over = Math.max(over, inter(a, G.b) / Math.max(1, (a.x1 - a.x0) * (a.y1 - a.y0))); }
-      if (over > cfg.max_overlap) fails.push({ check: "겹침", why: `글자가 그림(${G.name})에 ${Math.round(over * 100)}% 걸침`, text: `"${it.txt}" ↔ ${G.name}` });
-    }
   }
   if (keep) {
     // 문제 요소에 빨간 테두리

@@ -254,6 +254,7 @@ export function gate(data, manifest, voDurations, frameFiles = {}, capTexts = []
     if (cc && !clipOk(cc.clip, scope)) fails.push(`선사 불일치 표지 사진: ${cc.clip} — ${clipWhy(cc.clip, scope)}`);
   }
   // 19) 최종 검사(대표 12-16 "최종 테스트까지 진행해야 영상이 끝나는 거야", kit/vgate.mjs): 렌더된 판마다 out/vgate-<판>.json 이 있고 PASS. 결과를 넘겨받은 경우(CLI)만 본다
+  if (vgateFiles) for (const k of ["pre-youtube", "pre-reels"]) { const v = vgateFiles[k]; if (v && v.result !== "PASS") fails.push(`렌더 전 사전검사 실패(${k.slice(4)}): ` + v.fails.slice(0, 4).map((x) => `${x.check} ${x.text ? "「" + String(x.text).slice(0, 30) + "」" : x.why}`).join(" / ")); } // 12-17 대표 "이딴 일 없도록 못박아"
   if (vgateFiles && (manifest?.covers || []).some((c) => c.design === "v5")) { const v = vgateFiles.covers; if (!v) fails.push("표지 검사 결과 없음 — kit/vgate.mjs coverCheck"); else if (v.result !== "PASS") fails.push("표지 검사 실패: " + v.fails.slice(0, 4).map((x) => `${x.where} ${x.check} ${x.text ? "「" + String(x.text).slice(0, 30) + "」" : x.why}`).join(" / ")); }
   if (vgateFiles) for (const k of Object.keys(manifest?.checks || { youtube: 1 })) {
     const v = vgateFiles[k];
@@ -275,7 +276,7 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
     try { return +execFileSync("ffprobe", ["-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", f]).toString(); } catch { return 0; }
   });
   const frameFiles = {};
-  for (const k of ["youtube", "reels", "covers"]) { const f = join(EP, "out", `frames-${k}.json`); if (existsSync(f)) frameFiles[k] = JSON.parse(readFileSync(f, "utf8")); }
+  for (const k of ["youtube", "reels", "covers", "pre-youtube", "pre-reels"]) { const f = join(EP, "out", `frames-${k}.json`); if (existsSync(f)) frameFiles[k] = JSON.parse(readFileSync(f, "utf8")); }
   // 렌더에 들어간 자막 글자(compositions 안 .ct)
   const capTexts = [];
   const compDir = join(EP, "compositions");

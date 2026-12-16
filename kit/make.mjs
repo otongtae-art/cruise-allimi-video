@@ -361,6 +361,8 @@ for (const v of variants) {
   checks[v.key] = { errors: errs, codes: warns, duration_s: r.total, end_s: r.endDur, end_line: r.endLine };
   checkErrors += errs;
   if (errs) problems.push(`hyperframes check 오류 ${errs}건(out/${v.check})`);
+  // 렌더 전 사전검사(12-17 대표 "한 번 한 번이 크다, 이딴 일 없도록 못박아", 대장 gate.py --pre 와 같음): 금지어·html_forbid(릴스 배경음악·사진 작가 줄)·배치·첫 1초 훅. FAIL 이면 이 판은 렌더하지 않고 보류
+  { const pre = videoGate(EP, `pre-${v.key}`, null, [...textsOf(data).filter((x) => x.kind === "say" || x.kind === "post"), { where: "끝 안내", text: v.key === "reels" ? p.lastSay : p.endSay }]); log(`[${v.key}] 사전검사(렌더 전) ${pre.result} (FAIL ${pre.fails.length})`); for (const x of pre.fails.slice(0, 10)) log(`  [${x.check}] ${x.why} | ${x.text || ""} ${x.times || ""}`); vgateRes[`pre_${v.key}`] = { result: pre.result, fails: pre.fails.length }; if (pre.result !== "PASS") { problems.push(`사전검사 실패(${v.key}) — 렌더 안 함, out/vgate-pre-${v.key}.json`); continue; } }
   if (flag("--no-render")) continue;
   log(`[${v.key}] 렌더 시작(${r.total}초, 끝 문구 "${r.endLine}")`);
   const master = join(outDir, "master.mp4");

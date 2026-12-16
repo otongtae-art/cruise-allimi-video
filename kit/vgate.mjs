@@ -124,7 +124,7 @@ export function videoGate(ep, label, mp4, texts = []) {
   const F = mp4 ? fileCheck(mp4, total, sheet) : { fails: [] };
   const fails = [...bannedHits([{ where: "화면", text: L.screenText || "" }, ...texts]), ...(L.fails || []), ...(Array.isArray(F) ? F : F.fails)];
   // html_forbid(12-17 대장 rules.json): 릴스판 배경음악 트랙(인스타 음원을 게시 때 붙임), 화면 사진 작가 줄(credit)
-  for (const r of VG.html_forbid || []) { if (/music|bgm/.test(r.re) && label !== "reels") continue; const m = index.match(new RegExp(r.re)); if (m) fails.push({ check: "금지 HTML", why: r.why, text: m[0].slice(0, 80) }); }
+  for (const r of VG.html_forbid || []) { if (/music|bgm/.test(r.re) && !/reels$/.test(label)) continue; const m = index.match(new RegExp(r.re)); if (m) fails.push({ check: "금지 HTML", why: r.why, text: m[0].slice(0, 80) }); }
   if (!L.skipped && L.maxFont1s < VG.hook.min_font_px) fails.push({ check: "후킹", why: `첫 ${VG.hook.within_s}초 안에 ${VG.hook.min_font_px}px 이상 큰 글자(가격·숫자 훅)가 없음(가장 큰 글자 ${Math.round(L.maxFont1s)}px)` });
   const rep = { label, checked_at: new Date().toISOString(), rules: "kit/videogate/rules.json + layout.js (video-gate 스킬과 같음)", result: fails.length ? "FAIL" : "PASS", fails, warns: L.warns || [], skipped: L.skipped || null, lufs: F.lufs ?? null, max_font_1s: L.maxFont1s, sheet: existsSync(sheet) ? sheet : null };
   writeFileSync(join(ep, "out", `vgate-${label}.json`), JSON.stringify(rep, null, 1));
