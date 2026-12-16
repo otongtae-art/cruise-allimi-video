@@ -5,7 +5,7 @@
   "format": "cheap-top3",
   "slug": "auto-cheap-top3-2027-04-27",
   "auto": {
-    "written_at": "2026-12-16T03:48:56.965Z",
+    "written_at": "2026-12-16T04:47:16.922Z",
     "by": "cloud/write.mjs",
     "format_scenes": [
       "훅: 싼 순 TOP3",
@@ -17,7 +17,7 @@
     "region": "알래스카",
     "line": "카니발 크루즈",
     "gemini": {
-      "changed": 0
+      "changed": 3
     },
     "pick": {
       "why": "새 포맷 3편 채우기",
@@ -472,7 +472,7 @@
           "deck-view-sea.mp4",
           "sea-travel-ship.mp4"
         ],
-        "say": "3위는 카니발 루미노사, 5월 3일에 떠나요. 10박에 한 명 958달러부터예요.",
+        "say": "3위는 카니발 루미노사이고, 5월 3일에 떠나요. 10박에 한 명 958달러부터예요.",
         "chunks": [
           {
             "label": "3위",
@@ -501,7 +501,7 @@
           "sunset-sea.mp4",
           "wake-blue.mp4"
         ],
-        "say": "2위는 카니발 스피릿, 4월 29일에 떠나요. 7박에 한 명 564달러부터예요.",
+        "say": "2위는 카니발 스피릿이고, 4월 29일에 떠나요. 7박에 한 명 564달러부터예요.",
         "chunks": [
           {
             "label": "2위",
@@ -530,7 +530,7 @@
           "deck-aerial-wake.mp4",
           "ship-night-calm.mp4"
         ],
-        "say": "1위는 카니발 레전드, 4월 27일에 떠나요. 7박에 한 명 564달러부터예요.",
+        "say": "1위는 카니발 레전드이고, 4월 27일에 떠나요. 7박에 한 명 564달러부터예요.",
         "chunks": [
           {
             "label": "1위",
