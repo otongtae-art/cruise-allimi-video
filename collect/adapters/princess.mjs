@@ -77,6 +77,9 @@ export function parseDetail(txt, code, url) {
     const a = m[4] ? t24(m[3]) : first ? null : t24(m[3]); const d = m[4] ? t24(m[4]) : first ? t24(m[3]) : null;
     itin.push({ day, date, port, port_en: m[2], arrive: a, depart: d });
   }
+  // 2026-12-16 새 화면: 일정표가 "View Full Itinerary" 앞(8일째)에서 끊긴다. 수집기가 그 버튼을 눌러 다 펼친 뒤 읽는다.
+  // 그래도 끊겨 있으면(마지막 날이 도착일보다 앞) 중간 항구가 빠진 것이라 이 일정은 쓰지 않는다.
+  if (!itin.length || itin[itin.length - 1].date < arrive) return null;
   const route = itin.map((x) => x.port).filter((p) => p !== '바다 위');
   // 매진 표시(공식 화면 "Oceanview Sold Out")와 프로모션 마감일(화면에 날짜가 적혀 있을 때만)
   const soldOut = [...priceBlock.matchAll(/(Mini-Suite|Suite|Balcony|Oceanview|Interior) Sold Out/g)].map((m) => CABIN_KO[m[1]]);
@@ -201,7 +204,7 @@ export async function run({ today, horizonEnd, windowFrom, windowTo, catalog = {
       if (blocked) break;
       const url = `${BASE}/itinerary-details?voyageCode=${code}`;
       try {
-        const txt = await open(url, async () => { await page.waitForSelector('text=Prices are an average', { timeout: 15000 }).catch(() => {}); await page.waitForTimeout(2500); });
+        const txt = await open(url, async () => { await page.waitForSelector('text=Prices are an average', { timeout: 15000 }).catch(() => {}); await page.waitForFunction(() => /DAY 1 /.test(document.body.innerText), null, { timeout: 15000 }).catch(() => {}); /* 2026-12-16 새 화면은 일정표가 늦게 그려짐 */ await page.click('text=View Full Itinerary', { timeout: 5000 }).then(() => page.waitForTimeout(2000)).catch(() => {}); await page.waitForTimeout(2500); });
         const p = parseDetail(txt, code, url);
         const s = toSailing(p, new Date().toISOString(), crypto.createHash('sha256').update(txt).digest('hex'));
         if (!s || !s.fares.length) { unavailable.push(code); catalog[code] = { ...(catalog[code] || {}), status: 'unavailable', checked: today, ...(p?.depart_date ? { depart_date: p.depart_date } : {}) }; continue; }
