@@ -368,7 +368,10 @@ const B = {
         calc: { usd: d.diff, rate: p.fxb.rate, divide_by: 1, claim_krw: p.dropKrw.claim }, src: [p.src.id, ctx.fx.id], file: p.c.price_history?.file, note: `${cabinLabeled({ cabin: d.cabin }) ? d.cabin : "방 등급 미표기"} ${p.fare.occupancy} 1인. US$${d.diff} × ${p.fxb.rate}원(${p.fxb.date})` });
       ctx.facts.push({ id: "f-drop", label: `${md(d.from_date)}보다(${cabinLabeled({ cabin: d.cabin }) ? d.cabin : "방 등급 미표기"})`, text: `US$${d.diff} 내림(${usd(d.from)} → ${comma(d.latest)})`, value: d.diff, src: p.src.id });
       ctx.facts.push({ id: `f-drop-krw-${p.k}`, label: `${md(d.from_date)}보다 내린 폭(1달러 ${p.fxb.rate}원)`, text: `1인 약 ${p.dropKrw.text} 내림`, value: p.dropKrw.claim, src: p.src.id });
-      return { ...base, num_title: `${p.c.embark_port.replace(/\s*\(.*\)/, "")} 출발 ${p.n}박 크루즈`, num: p.dropKrw.text, num_arrow: "down", num_badge: "내렸어요", num_sub: [`${usd(d.from)} → ${comma(d.latest)}`, `${md(d.from_date)} → ${md(d.latest_date)}, 1인 기준`],
+      // 가격 기록에서 지금이 가장 쌀 때만 '역대 최저'(12-16 대표 허용). 수집기가 history 나 lowest 를 주면 쓴다
+      const rec = Array.isArray(d.history) && d.history.length >= 2 ? d.latest <= Math.min(...d.history.map((h) => h.amount)) : d.lowest === true && d.from > d.latest;
+      if (rec) ctx.ev.push({ kind: "역대 최저", claim: "기록상 가장 싼 값", record_since: d.since, price_history: (Array.isArray(d.history) && d.history.length >= 2 ? d.history.map((h) => ({ date: h.date, amount: h.amount, src: p.src.id })) : [{ date: d.from_date, amount: d.from, src: p.src.id }, { date: d.latest_date, amount: d.latest, src: p.src.id }]), src: p.src.id, file: p.c.price_history?.file });
+      return { ...base, num_title: `${p.c.embark_port.replace(/\s*\(.*\)/, "")} 출발 ${p.n}박 크루즈`, num: p.dropKrw.text, num_arrow: "down", num_badge: rec ? "역대 최저" : "내렸어요", num_sub: [`${usd(d.from)} → ${comma(d.latest)}`, `${md(d.from_date)} → ${md(d.latest_date)}, 1인 기준`],
         say: `1인 약 ${p.dropKrw.text} 내렸어요. ${ctx.where(p)} ${p.n}박 크루즈예요.` };
     }
     if (hk === "best") { perDayEv(p); return { ...base, num_title: `${p.c.embark_port.replace(/\s*\(.*\)/, "")} 출발 ${p.n}박 크루즈`, num: p.perDay.text, num_badge: "하루에", num_sub: [`1인 ${usd(p.fare.amount)} ÷ ${p.n}박`, fxSub(p)], say: `하루 약 ${p.perDay.text}꼴이에요. ${ctx.where(p)} ${p.n}박 크루즈예요.` }; }
@@ -408,9 +411,12 @@ const B = {
     }
     // 2026-12-16 레퍼런스 릴스(레퍼런스_릴스_2026-12-16.md): 큰 글씨 두 줄(출발지·배) + '1인 약 OO만 원?!'. 금액은 이 일정의 확인된 1인 시작 요금 × 환율
     if (hk === "deal") {
-      ctx.ev.push({ kind: "숫자 충격", claim: `1인 약 ${p.total / 1e4}만 원`, calc: { usd: p.fare.amount, rate: p.fxb.rate, divide_by: 1, claim_krw: p.total }, src: [p.src.id, ctx.fx.id], note: `US$${p.fare.amount} × ${p.fxb.rate}원` });
-      return { ...base, num_title: `${p.c.embark_port.replace(/\s*\(.*\)/, "")} 출발 ${p.c.ship}`, num: `약 ${p.total / 1e4}만 원?!`, num_badge: "1인", num_sub: [`1인 ${usd(p.fare.amount)}부터 · ${p.n}박`, fxSub(p)],
-        say: `1인 약 ${p.total / 1e4}만 원, ${p.c.ship} ${p.n}박이에요.` };
+      ctx.ev.push({ kind: "숫자 충격", claim: `1인 약 ${p.total / 1e4}만 원`, calc: { usd: p.fare.amount, rate: p.fxb.rate, divide_by: 1, claim_krw: p.total }, src: [p.src.id, ctx.fx.id], note: `US${p.fare.amount} × ${p.fxb.rate}원` });
+      // 12-16 대표 "최저가와 같은 후킹": 이 일정의 가장 싼 방 '…부터' 값이면 '최저가' 배지(근거: 최저 요금)
+      const low = p.fare.price_kind === "from";
+      if (low) ctx.ev.push({ kind: "최저 요금", claim: `최저가 1인 ${usd(p.fare.amount)}부터`, amount: p.fare.amount, price_kind: "from", src: p.src.id, note: "이 일정의 가장 싼 방 시작 요금" });
+      return { ...base, num_title: `${p.c.embark_port.replace(/\s*\(.*\)/, "")} 출발 ${p.c.ship}`, num: `약 ${p.total / 1e4}만 원?!`, num_badge: low ? "최저가" : "1인", num_sub: [`1인 ${usd(p.fare.amount)}부터 · ${p.n}박`, fxSub(p)],
+        say: `${low ? "최저가 " : ""}1인 약 ${p.total / 1e4}만 원, ${p.c.ship} ${p.n}박이에요.` };
     }
     // 같은 배·같은 박수, 출발일만 다른 일정 사이의 1인 요금 차이(우리가 모은 가격으로만)
     if (hk === "dategap") {
@@ -943,8 +949,8 @@ function buildTip(f, s) {
       youtube_title: `${titleKey} #크루즈꿀팁`,
       youtube_description: `꿀팁 알림 · ${shorts} 기준(확인 ${dot(checked)}).\n${tipItems.map((t) => `${name(t)}: ${t.topic === "check" ? t.say : val(t)}(${t.basis})`).join("\n")}${p ? `\n예시 일정: ${p.c.ship} ${p.y}년 ${p.m}월 ${p.d}일 ${p.c.embark_port} 출발 ${p.n}박` : ""}\n출처: ${[...new Set(sources.map((x) => new URL(x.url).hostname))].join(", ")}`,
       // 12-15 게시 보류(캡션 첫 줄에 구체적 사실 없음) → 숫자가 든 사실 하나를 붙인다(콘텐츠_기준: 무엇이 얼마)
-      instagram_first_line: `${titleKey.replace(/\[|\]/g, "")}, ${(tipItems.map((t) => `${name(t)} ${val(t)}`.trim()).find((x) => /\d/.test(x) && x.length <= 30)) || `${shorts} 기준(확인 ${dot(checked)})`}`,
-      instagram_caption: `${lineEx}. ${shorts} 기준(확인 ${dot(checked)}).`,
+      instagram_first_line: `${titleKey.replace(/\[|\]/g, "")}, ${(tipItems.map((t) => `${name(t)} ${val(t)}`.trim()).find((x) => /\d/.test(x) && x.length <= 30)) || lineEx}`,
+      instagram_caption: `${lineEx}.`, // 12-16 대표: 게시글에 출처 문장 빼기
       instagram_hashtags: ["크루즈", "크루즈여행", "크루즈꿀팁"],
     },
     brief: {
@@ -1055,7 +1061,7 @@ function build(f, s) {
       youtube_description: `${ctx.alertKind} · ${shorts} 기준(확인 ${dot(p.c.checked_at)}).\n${s.items.map((q) => `${q.c.ship} ${q.y}년 ${q.m}월 ${q.d}일 ${q.c.embark_port} 출발 ${q.n}박, ${q.cabinWord} ${q.fare.occupancy} 1인 ${usd(q.fare.amount)}부터(${q.taxWord})`).join("\n")}\n${scenes.some((x) => /만 원/.test(x.say)) ? `원화는 1달러 ${comma(fxb.rate)}원(${fx.short} ${fxb.date}) 기준.\n` : ""}출처: ${[...new Set(sources.map((x) => new URL(x.url).hostname))].join(", ")}`,
       instagram_first_line: hk === "dategap" ? `${p.c.ship} ${p.n}박, 날짜만 바꿔도 1인 ${String(scenes[0].num).replace(/\?!$/, "")} 차이` : multi || s.question || !krwOn ? `${scenes[0].num_title}, ${p.c.ship} ${p.y}년 ${p.m}월 ${p.d}일 ${p.c.embark_port} 출발 ${p.n}박`
         : `1인 약 ${p.total / 1e4}만 원 ${p.n}박 ${p.c.embark_port.replace(/\s*\(.*\)/, "")}${p.calls.length ? `→${p.calls[0]}` : " 출발"} ${p.c.ship}`, // 12-16 공통 규칙: 첫 줄은 1인 금액·박수·항로·배
-      instagram_caption: s.items.slice(0, 3).map((q) => captionLine(q, krwOn)).join("\n") + `\n\n${shorts} 기준(확인 ${dot(p.c.checked_at)}).${krwOn ? ` 원화는 1달러 ${comma(fxb.rate)}원(${fxb.date}) 기준.` : ""}`, // 12-16: 카드는 buildCaption, 여기는 덧붙임
+      instagram_caption: s.items.slice(0, 3).map((q) => captionLine(q, krwOn)).join("\n") + (krwOn ? `\n\n원화는 1달러 ${comma(fxb.rate)}원(${fxb.date}) 기준.` : ""), // 12-16: 카드는 buildCaption, 여기는 덧붙임. 출처 문장은 대표 지시로 뺌
       instagram_hashtags: ["크루즈", "크루즈여행", p.c.korea_departure ? "부산크루즈" : "해외크루즈"],
     },
     brief: {

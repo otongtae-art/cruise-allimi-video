@@ -33,13 +33,19 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 export const LIMITS = { minFacts: 3, durMin: 30, durMax: 40, rateMin: 5.5, rateMax: 7.0, gap: 0.35, voiceMin: 0.75 };
 // 근거 없이는 못 쓰는 센 말 → 필요한 근거 종류
 export const HYPE = [
-  [/역대\s?(급|최저)|최저가|제일\s?싸|가장\s?싸|지금이\s?제일|내렸어요|떨어졌어요|가격\s?하락/, "가격 기록"],
+  // 12-16 대표 "최저가와 같은 후킹이 있어야지": 최저가 = 그 일정의 가장 싼 방 '…부터' 값(요금 칸에 같은 금액·price_kind from),
+  //   역대급·역대 최저 = 가격 기록(2번 이상)에서 지금 값이 가장 쌀 때. '100% 보장·무조건'은 계속 금지(kit/videogate/rules.json)
+  [/역대\s?(급|최저)/, "역대 최저"],
+  [/최저가/, "최저 요금"],
+  [/제일\s?싸|가장\s?싸|지금이\s?제일|내렸어요|떨어졌어요|가격\s?하락/, "가격 기록"],
   [/다시\s?(없는|안\s?와)|마감\s?(임박|직전)|곧\s?끝|지나면\s?끝/, "마감"],
   [/(자리|방)\s?(얼마\s?안|거의|마감)|매진\s?직전|남은\s?자리/, "남은 자리"],
 ];
 // hook_evidence 종류별로 꼭 있어야 하는 칸
 export const EVIDENCE = {
   "가격 기록": (e) => Array.isArray(e.price_history) && (!e.file || existsSync(e.file)) && e.price_history.filter((p) => p.date && p.amount != null && p.src).length >= 2 && !!e.record_since,
+  "역대 최저": (e) => EVIDENCE["가격 기록"](e) && e.price_history.at(-1).amount <= Math.min(...e.price_history.map((p) => p.amount)),
+  "최저 요금": (e) => !!e.src && e.amount != null && e.price_kind === "from",
   "마감": (e) => /^\d{4}-\d{2}-\d{2}$/.test(e.deadline || "") && !!e.src,
   "남은 자리": (e) => !!e.capture_date && !!e.src && !!e.availability,
   "비교 충격": (e) => !!e.compare?.target && e.compare?.amount != null && !!e.compare?.src && !!e.src,
@@ -110,6 +116,7 @@ export function gate(data, manifest, voDurations, frameFiles = {}, capTexts = []
     if (!chk) { fails.push(`hook_evidence 종류를 모름: ${e.kind}`); continue; }
     if (!chk(e)) fails.push(`hook_evidence '${e.kind}' 근거 칸이 모자람: ${e.claim || ""}`);
     for (const s of [].concat(e.src || [], e.compare?.src || [])) if (s && !srcIds.has(s)) fails.push(`hook_evidence 가 없는 출처를 가리킴: ${s}`);
+    if (e.kind === "최저 요금" && !(data.fares || []).some((f) => f.amount === e.amount && f.price_kind === "from")) fails.push(`최저가 근거 금액 ${e.amount} 가 요금 칸('…부터')에 없음`);
     // 숫자 충격: calc = { usd, rate, divide_by, claim_krw } → usd×rate÷divide_by 가 claim_krw 와 5% 안
     if (e.calc?.op === "sumprod") { // 꿀팁: Σ(단가 × 횟수) = claim, 단가는 tip_items 의 금액이어야 한다(2026-12-10)
       const c = e.calc, got = (c.terms || []).reduce((a, [x, y]) => a + x * y, 0);
