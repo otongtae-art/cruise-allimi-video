@@ -339,7 +339,7 @@ let checkErrors = 0;
 const endLines = [];
 // 릴스판은 배경음악을 인스타 릴스 음원으로 게시할 때 붙인다(2026-12-14 대표 결정, cloud/instagram.mjs pickTrendingAudio).
 // 그래서 CRUISE_IG_MUSIC=1 이면 릴스판에는 코드 음악을 깔지 않는다(목소리·효과음만). 유튜브판은 그대로 코드 음악
-const IG_MUSIC = process.env.CRUISE_IG_MUSIC === "1", BGM = join(EP, "assets/bgm.wav"), BGM_KEEP = join(EP, "assets/.bgm-youtube.wav");
+const IG_MUSIC = process.env.CRUISE_IG_MUSIC !== "0" /* 12-17 대표 "인스타음원 붙여야하는데 배경음악 넣으면 어떡하냐?": 기본으로 릴스판 음악 뺌(0 일 때만 넣음) */, BGM = join(EP, "assets/bgm.wav"), BGM_KEEP = join(EP, "assets/.bgm-youtube.wav");
 for (const v of variants) {
   if (IG_MUSIC && v.key === "reels" && existsSync(BGM)) { renameSync(BGM, BGM_KEEP); log("[reels] 코드 배경음악 뺌 — 게시할 때 릴스 음원을 붙임"); }
   ({ p, r } = assemble(v.line));
@@ -453,7 +453,9 @@ const manifest = {
   wrap: wraps,
   frames: frameRes,
   cover_check: coverRes && { result: coverRes.result, fails: coverRes.fails.length, seen: coverRes.seen },
-  final_check: vgateRes, // 최종 검사(kit/vgate.mjs) 판마다 결과 — 자세한 건 out/vgate-<판>.json, 시트 out/vgate-<판>-sheet.jpg
+  final_check: vgateRes,
+  // 사진 표기는 화면 밖으로(12-17 대표): 유튜브 설명 맨 아래 '사진' 한 줄. 인스타 캡션에는 넣지 않는다
+  youtube_description: [data.posts?.youtube_description, (() => { const ph = [...new Set([...p.beats.map((b) => b.photo).filter(Boolean), ...covers.map((c) => c.photo).filter(Boolean)])].map((f) => photoOf(f)).filter(Boolean); return ph.length ? "사진: " + ph.map((q) => `${q.author}(${q.license === "Public domain" ? "퍼블릭 도메인" : q.license}, 위키미디어 공용)`).filter((x, i, a) => a.indexOf(x) === i).join(", ") : ""; })()].filter(Boolean).join("\n"), // 최종 검사(kit/vgate.mjs) 판마다 결과 — 자세한 건 out/vgate-<판>.json, 시트 out/vgate-<판>-sheet.jpg
   stock: { provider: "Pexels", license: "Pexels License (무료·상업 사용 가능·저작자 표시 의무 없음, https://www.pexels.com/license/)", clips: [...new Set(p.beats.flatMap((b) => [b.clip, ...(b.broll || [])]).filter(Boolean).map((c) => basename(c)))], note: "특정 배·선사의 시설로 소개하지 않음, 로고·배 이름이 크게 보이는 컷 제외" },
   photos: [...new Set(p.beats.map((b) => b.photo).filter(Boolean))].map((f) => { const q = photoOf(f); return q ? { file: q.file, ship: q.ship, author: q.author, license: q.license, license_url: q.license_url, page: q.page, changes: "세로 화면에 맞춰 자르고 천천히 확대·이동" } : { file: f }; }),
   voice: voReport,

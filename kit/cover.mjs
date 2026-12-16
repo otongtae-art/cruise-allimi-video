@@ -150,8 +150,8 @@ export function buildCovers(p, outDir, data) {
   let bg = join(src, "bg.jpg"), clip = null;
   if (c.photo && existsSync(join(ROOT, "sources/photos", c.photo.file))) copyFileSync(join(ROOT, "sources/photos", c.photo.file), bg);
   else { const k = pickClip(p); clip = k.clip; execFileSync("ffmpeg", ["-y", "-loglevel", "error", "-ss", "1.5", "-i", k.file, "-frames:v", "1", "-q:v", "2", bg]); c.photo = null; }
-  const credit = c.photo ? photoCredit(c.photo) : "";
-  const P = pages(c, bg, credit);
+  const credit = c.photo ? photoCredit(c.photo) : ""; // 기록용(manifest). 12-17 대표: 화면에는 그리지 않음
+  const P = pages(c, bg, "");
   const text = [c.noti, c.kick, c.big + (c.unit || ""), c.stamp, c.pass.route, c.pass.date, c.pass.fare, c.sub].filter(Boolean).join(" / ");
   const meta = { design: "v5", text, stamp: c.stamp || null, photo: c.photo?.file || null, credit: credit || null, crop: COVER_CROP, ...(clip ? { clip } : {}) };
   const out = [

@@ -109,7 +109,7 @@ function resolve(sc, data) {
       // 알리미 카드: data.allimi = { kind, rows:[{k,v,s?,who?}] }(없으면 장면을 뺀다 — 콘텐츠 기준 1장)
       const a = data.allimi;
       if (!a?.rows?.length) return null;
-      return { type: "allimi", kind: a.kind || data.video?.badge, head: a.head, rows: a.rows, foot: a.foot, note: sc.note };
+      return { type: "allimi", kind: a.kind || data.video?.badge, head: a.head, rows: a.rows, foot: [].concat(a.foot || []).filter((x) => !/공식|출처|파트너|위키|기준$/.test(x)) /* 12-17 대표: 화면에 출처 금지 — 확인 날짜만 남김 */, note: sc.note };
     }
     default:
       throw new Error(`모르는 장면 종류: ${t}`);
