@@ -55,6 +55,8 @@ const ledger = readJson(ledF, []).filter((e) => e.date < TODAY).sort((a, b) => a
 function usedKeys() {
   const keys = new Set();
   for (const e of ledger) if (e.date >= addDays(TODAY, -REUSE_DAYS)) keys.add(`${e.ship}|${e.depart_date}`);
+  // 12-16: 하루 2편인 날 저녁 편이 아침에 올린 편(같은 날 장부)을 그대로 다시 써서 저녁 칸이 비었음 → 오늘 이미 쓴 편의 배·출발일도 뺀다
+  for (const e of readJson(ledF, []).filter((x) => x.date === TODAY)) { if (e.ship) keys.add(`${e.ship}|${e.depart_date}`); for (const k of e.ships || []) keys.add(k); }
   for (const f of fs.readdirSync(path.join(ROOT, "data")).filter((x) => x.endsWith(".json"))) {
     for (const s of readJson(path.join(ROOT, "data", f), {}).sailings || []) if (s.ship && s.depart_date) keys.add(`${s.ship}|${s.depart_date}`);
   }
@@ -1131,6 +1133,8 @@ log(`수집 결과 ${path.basename(recsFile)} · 후보 ${P.length}개 · 이미
 const DM_ON = fs.existsSync(path.join(ROOT, "cloud", "comment-dm.on")) || (() => { try { return JSON.parse(fs.readFileSync(path.join(QUEUE, "state", "dm.json"), "utf8")).ok === true; } catch { return false; } })();
 const only = arg("--format");
 const avoid = String(arg("--avoid", "") || "").split(",").filter(Boolean);
+// 12-16: 오늘 보관함에 이미 만들었거나 올린 편의 포맷도 뺀다(하루 2편인 날 같은 포맷·같은 편 반복 방지)
+for (const e of readJson(path.join(QUEUE, `${TODAY}.json`), [])) if (e.format && e.status !== "held" && !avoid.includes(e.format)) avoid.push(e.format);
 const formats = loadFormats().filter((f) => ["주력", "시험중"].includes(f.status) || (only && f.id === only && f.status === "후보")); // 후보는 --format 으로 이름을 댄 수동 실행에서만(자동 고르기에는 안 들어감)
 const live = [];
 for (const f of formats) {
