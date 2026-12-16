@@ -136,7 +136,7 @@ function beatsNow() {
       if (!existsSync(src)) throw new Error(`자료화면이 없음: ${src}`);
       copyFileSync(src, join(EP, "assets/clips", name));
     }
-    for (const c of b.broll || []) {
+    for (const c of [...(b.broll || []), ...(b.reuse || []).map((r) => r.clip)]) {
       // 배경 조각은 미리 4.2초로 잘라 둔 가벼운 파일(sources/pexels-bg, 원본 0.4초부터)을 쓴다 — 원본 그대로면 렌더가 10분 넘게 걸림
       const name = basename(c), gl = join(ROOT, "sources/pexels-bg-graded", name), lite = join(ROOT, "sources/pexels-bg", name), src = existsSync(gl) ? gl : existsSync(lite) ? lite : join(ROOT, "sources/pexels", name);
       if (!existsSync(src)) throw new Error(`자료화면이 없음: ${src}`);

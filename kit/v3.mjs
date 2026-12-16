@@ -144,6 +144,13 @@ const trWrap = (id, inner, on) => `
     <div id="${id}-tr" data-layout-allow-overflow style="position:absolute;inset:0;overflow:hidden;background:${isV4() ? "linear-gradient(180deg,#0B1F3A 0%,#12305a 100%)" : "#000"}${on ? ";box-shadow:-30px 0 50px rgba(0,0,0,.55)" : ""}">${inner}
     </div>${on ? `<div id="${id}-seam" data-layout-ignore style="position:absolute;left:0;top:0;width:10px;height:${H}px;background:${C.yellow};opacity:0"></div>` : ""}`;
 const bgVideos = (id, b, md) => {
+  if (!(b.broll || []).length && (b.reuse || []).length) { // 12-16: 남색 단색 장면 대신 바다 클립 다른 구간을 다시 씀(templates.mjs)
+    const rs = b.reuse, n = rs.length, sg = +(md / n).toFixed(3);
+    return {
+      html: `<div id="${id}-bgv" data-layout-ignore style="position:absolute;inset:0;overflow:hidden">${rs.map((r, k) => `<div style="position:absolute;inset:0;${r.flip ? "transform:scaleX(-1)" : ""}"><video id="${id}-v${k}" class="clip" data-start="${(k * sg).toFixed(3)}" data-hf-media-start-basis="local" data-duration="${sg}" data-media-start="${Math.max(0, Math.min(r.at || 0, 3.7 - sg)).toFixed(2)}" muted playsinline src="assets/bg/${r.clip.split("/").pop()}" style="position:absolute;left:0;top:0;width:${W}px;height:${H}px;object-fit:cover"></video></div>`).join("")}</div>`,
+      js: rs.map((r, k) => `tl.fromTo("#${id}-v${k}", { scale: ${k % 2 ? 1.0 : 1.16}, x: ${k % 2 ? -30 : 30} }, { scale: ${k % 2 ? 1.14 : 1.02}, x: 0, duration: ${sg}, ease: "none" }, ${(k * sg).toFixed(3)});`).join("\n  "),
+    };
+  }
   const broll = b.broll || [];
   const nSeg = broll.length ? (isV4() ? Math.min(broll.length, Math.max(1, Math.ceil(md / 1.6))) : Math.max(1, Math.ceil(md / 2.0))) : 0, /* v4: 같은 클립을 돌려 쓰지 않음(대장 12-14) */ seg = nSeg ? +(md / nSeg).toFixed(3) : 0;
   return {

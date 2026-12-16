@@ -779,5 +779,5 @@ ${voAudio}
   // v3: 줄바꿈·넘침·겹침은 kit/frames.mjs 가 완성 합성을 프레임마다 재서 본다(gate 9)
   const wrapRes = v3 ? { pass: true, skipped: "v3 — kit/frames.mjs 프레임 검사로", issues: [] } : auditWrap(out, beats, { caps, headline: badge ? (headline || []).slice(-1) : headline, endLine });
   console.log(`built ${total}s, ${beats.length} beats + end card, ${sfx.length + 1} audio clips, 줄바꿈 검사 ${wrapRes.pass ? "통과" : "문제 " + wrapRes.issues.length + "건"}`);
-  return { wrap: wrapRes, design, font: dispKey, body_font: v3 ? bodyKey : "noto", endDur, total, beats: beats.map((b) => ({ id: b.id, start: b.start, dur: b.dur, ...(b.reveal ? { reveal: b.reveal } : {}), say: b.say || "", texts: beatTexts(b), clips: [b.clip, ...(b.broll || [])].filter(Boolean).map((c) => String(c).split("/").pop()) })), endLine }; // clips: gate 17·18(선사 불일치·반복)
+  return { wrap: wrapRes, design, font: dispKey, body_font: v3 ? bodyKey : "noto", endDur, total, beats: beats.map((b) => ({ id: b.id, start: b.start, dur: b.dur, ...(b.reveal ? { reveal: b.reveal } : {}), say: b.say || "", texts: beatTexts(b), clips: [b.clip, ...(b.broll || [])].filter(Boolean).map((c) => String(c).split("/").pop()), ...(b.reuse?.length ? { reuse: b.reuse.map((r) => `${r.clip.split("/").pop()}@${r.at}s${r.flip ? " 반전" : ""}`) } : {}) })), endLine }; // clips: gate 17·18(선사 불일치·반복)
 }
