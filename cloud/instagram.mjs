@@ -54,12 +54,22 @@ export function captionCard(data = {}) {
   return out;
 }
 
+// 출처 문장 빼기(2026-12-16 대표 "게시글에서도 출처문장 빼고"): '○○ 기준(확인 날짜).' 문장(대리점·선사 이름 포함)과 '출처:' 줄.
+// 환율 문장('원화는 1달러 …원(날짜) 기준.')과 💰 줄 조건(2인 1실·세금·팁)은 남긴다. write.mjs·손 편 파일 어느 쪽에서 와도 여기서 거른다
+export function stripSources(text) {
+  return String(text || "")
+    .split("\n")
+    .filter((l) => !/^\s*출처\s*[:：]/.test(l))
+    .map((l) => l.replace(/(^|(?<=[.!?]\s)|(?<=,\s?))[^.!?\n]*기준\s*\(확인[^)]*\)\.?\s*/g, "").replace(/[,\s]+$/, "").replace(/^\s+/, ""))
+    .join("\n").replace(/\n{3,}/g, "\n\n").trim();
+}
+
 // 편 data → 캡션. 반환 { caption, problems[] } — problems 가 있으면 게시하지 않는다
 export function buildCaption(data) {
   const p = data.posts || {};
   const problems = [];
-  const first = String(p.instagram_first_line || "").trim();
-  const body = String(p.instagram_caption || "").trim();
+  const first = stripSources(p.instagram_first_line);
+  const body = stripSources(p.instagram_caption);
   if (!first) problems.push("posts.instagram_first_line 없음");
   else if (!hasFact(first, data)) problems.push("첫 줄에 구체적 사실(배·날짜·항구·금액) 없음");
   if (!body) problems.push("posts.instagram_caption 없음");
@@ -88,9 +98,14 @@ export function buildCaption(data) {
 export function checkCaption(caption, data = {}) {
   const problems = [];
   for (const b of BANNED) if (caption.includes(b)) problems.push(`금지 문구 '${b}'`);
+  // 2026-12-16 대표 "약간의 과장은 있어야해 최저가와 같은 후킹": '최저가'는 그 일정의 '…부터' 값(가장 싼 방)이 정보 파일에 있으면 허용.
+  // '역대급·역대 최저'·'제일 싸'·'내렸어요' 등은 그대로 가격 기록 근거(hook_evidence)가 있을 때만. '100% 보장·무조건'은 금지
+  if (/100\s?%\s?보장|무조건/.test(caption)) problems.push("금지 문구 '100% 보장·무조건'");
+  const hasFrom = (data.fares || []).some((f) => f && f.amount != null && (f.price_kind ?? "from") === "from");
+  const hypeText = hasFrom ? caption.replace(/(?<!역대\s?)최저가/g, "") : caption;
   const ev = [].concat(data.video?.hook_evidence || []);
   for (const [re, kind] of HYPE) {
-    if (!re.test(caption)) continue;
+    if (!re.test(hypeText)) continue;
     const ok = ev.some((e) => e && e.kind === kind && EVIDENCE[kind]?.(e));
     if (!ok) problems.push(`센 말(${kind}) 근거 없음`);
   }

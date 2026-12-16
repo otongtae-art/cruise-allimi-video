@@ -2,7 +2,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { apiBase, assetUrls, buildCaption, checkCaption, publishReel, pickTrendingAudio, BRAND_TAG, COMMENT_CTA } from "./instagram.mjs";
+import { apiBase, assetUrls, buildCaption, checkCaption, stripSources, publishReel, pickTrendingAudio, BRAND_TAG, COMMENT_CTA } from "./instagram.mjs";
 
 const EP_F = JSON.parse(readFileSync(new URL("../data/pick-diamond-princess-japan-2027-07.json", import.meta.url), "utf8"));
 const base = () => ({
@@ -142,4 +142,23 @@ test("캡션 순서(2026-12-16): 첫 줄 사실 → 둘째 줄 '크루즈' 안�
   assert.ok(L[3].startsWith("📅 ") && L[4].startsWith("✔️ ") && L[5].startsWith("💰 "));
   assert.deepEqual(cc({ title: "가이드" }), []);
   assert.deepEqual(cc({ ship: "배", depart_date: "2027-01-02" }), ["📅 2027.1.2"]);
+});
+
+test("출처 문장은 캡션에서 빠지고 환율 문장·💰 조건은 남는다(2026-12-16 대표)", () => {
+  const d = base();
+  d.posts.instagram_caption = "MSC 벨리시마 1월 26일 출발, 원화로 1인 약 50만 원.\n\nMSC 공식 파트너(ICK) 기준(확인 2026.12.16). 원화는 1달러 1,341.55원(2026-12-15) 기준.\n출처: msc.com";
+  const { caption } = buildCaption(d);
+  assert.ok(!/기준\(확인|ICK|출처/.test(caption), caption);
+  assert.match(caption, /원화는 1달러 1,341\.55원\(2026-12-15\) 기준\./);
+  assert.equal(stripSources("…165만 원. 프린세스 크루즈 공식 홈페이지 기준(확인 2026.12.09)."), "…165만 원.");
+});
+
+test("최저가는 '…부터' 값이 있으면 허용, 역대급·역대 최저가·100% 보장·무조건은 막는다(2026-12-16 대표)", () => {
+  const from = { fares: [{ amount: 369, price_kind: "from" }] };
+  assert.deepEqual(checkCaption("부산 출발 4박 최저가 1인 약 50만 원 | MSC 벨리시마", from), []);
+  assert.ok(checkCaption("부산 출발 4박 최저가 1인 약 50만 원", {}).some((p) => p.includes("근거 없음")));
+  assert.ok(checkCaption("역대 최저가 1인 50만 원", from).some((p) => p.includes("근거 없음")));
+  assert.ok(checkCaption("역대급 하락 1인 50만 원", from).some((p) => p.includes("근거 없음")));
+  assert.ok(checkCaption("최저가 100% 보장", from).some((p) => p.includes("100% 보장")));
+  assert.ok(checkCaption("무조건 이 배", from).some((p) => p.includes("무조건")));
 });
