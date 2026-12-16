@@ -5,7 +5,7 @@
   "format": "cheap-top3",
   "slug": "auto-cheap-top3-2027-04-27",
   "auto": {
-    "written_at": "2026-12-16T00:47:56.737Z",
+    "written_at": "2026-12-16T01:18:02.657Z",
     "by": "cloud/write.mjs",
     "format_scenes": [
       "훅: 싼 순 TOP3",
@@ -17,7 +17,7 @@
     "region": "알래스카",
     "line": "카니발 크루즈",
     "gemini": {
-      "changed": 0
+      "skipped": "모양이 다름(503)"
     },
     "pick": {
       "why": "새 포맷 3편 채우기",
