@@ -5,7 +5,7 @@
   "format": "ref-korea-deal",
   "slug": "busan-msc-bellissima-2027-01-26",
   "auto": {
-    "written_at": "2026-12-16T05:19:22.449Z",
+    "written_at": "2026-12-16T05:56:38.505Z",
     "by": "hand",
     "note": "클로드 세션이 직접 쓴 예시 편(템플릿 자동 대본 아님). 사실·출처는 cloud/write.mjs 가 쓴 ref-sample 파일과 같다",
     "format_scenes": [
@@ -272,7 +272,7 @@
       "candidates": [
         {
           "kind": "deal",
-          "say": "부산 출발 MSC 벨리시마, 1인 약 50만 원이에요.",
+          "say": "1인 약 50만 원, 부산 출발 MSC 벨리시마예요.",
           "total": null
         }
       ],
@@ -295,7 +295,7 @@
           "1달러 1,341.55원 · 2026.12.15 기준",
           "세금 별도"
         ],
-        "say": "부산 출발 MSC 벨리시마, 1인 약 50만 원이에요."
+        "say": "1인 약 50만 원, 부산 출발 MSC 벨리시마예요."
       },
       {
         "use": "v3",
@@ -401,8 +401,8 @@
           "stamp"
         ],
         "broll": [
-          "ship-aerial-dock.mp4",
-          "deck-aerial-wake.mp4"
+          "deck-aerial-wake.mp4",
+          "wake-blue.mp4"
         ],
         "say": "171,598톤 배예요.",
         "chunks": [
@@ -420,8 +420,8 @@
           "rise"
         ],
         "broll": [
-          "ship-open-sea.mp4",
-          "ship-dusk-lit.mp4"
+          "man-deck-walk.mp4",
+          "ship-night-calm.mp4"
         ],
         "say": "길이는 316미터예요.",
         "chunks": [
@@ -439,7 +439,7 @@
           "stamp"
         ],
         "broll": [
-          "ship-pool-mountain.mp4",
+          "couple-happy.mp4",
           "deck-scenic.mp4"
         ],
         "say": "최대 5,654명이 타요.",
