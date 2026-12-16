@@ -12,6 +12,8 @@
 //  - 쓰고 나서 kit/brief.mjs·kit/lint-ko.mjs, 대본 165~240자를 통과해야 한다. 못 하면 다른 후보로(최대 3번). 그래도 안 되면 그날은 보류(종료 코드 3)
 //  - 이미 다룬 배·출항일(장부 ledger/written.json 30일, 저장소 data/*.json)은 다시 주인공으로 쓰지 않는다
 // 결과: 쓴 파일 경로를 표준 출력 마지막 줄과 $GITHUB_ENV(CRUISE_WRITTEN)에 남긴다
+import { bannedHits } from "../kit/vgate.mjs"; // 최종 검사(12-16)의 금지 문구를 쓰기에서 먼저 — 걸리면 그 후보를 버리고 다른 편
+import { textsOf } from "../kit/lint-ko.mjs";
 import { buildCaption } from "./instagram.mjs"; // 게시 때와 같은 캡션 검사를 쓰기에서 먼저(12-16, 읽기만)
 import fs from "node:fs";
 import path from "node:path";
@@ -626,7 +628,7 @@ const TB = {
     if (hk === "cost") {
       const c = s.costs[0]; if (!p) throw new Error("예로 들 일정 없음");
       const labels = s.costs.map((x) => x.label), T = totalHook(s.costs, p.n, [...s.costs.map((x) => x.src.id), p.src.id], `${s.line_ko} ${labels.join("+")}`);
-      return { ...base, alert: alert(`${s.line_ko} ${p.n}박`, "1인 기준"), num_title: `${s.line_ko} ${p.n}박 숨은 비용`, num: `약 ${T.w1.text}`, num_badge: "1인 따로", num_sub: [labels.join(" + "), fxSub],
+      return { ...base, alert: alert(`${s.line_ko} ${p.n}박`, "1인 기준"), num_title: `${s.line_ko} ${p.n}박 추가 경비` /* 12-16 대표: '숨은 비용' 같은 불리한 말 금지(kit/videogate/rules.json) */, num: `약 ${T.w1.text}`, num_badge: "1인 따로", num_sub: [labels.join(" + "), fxSub],
         say: `약 ${T.w1.text}, ${s.line_ko} ${p.n}박이면 ${andList(labels)}만 한 사람 이만큼 따로 내요.` };
       const tot = +(c.amount * p.n).toFixed(2);
       ctx.ev.push({ kind: "숫자 충격", claim: `${s.line_ko} ${p.n}박이면 ${c.label} 1인 US$${num2(tot)}`, calc: { op: "sumprod", terms: [[c.amount, p.n]], claim: tot, unit: "USD" }, src: [c.src.id, p.src.id], note: `US$${num2(c.amount)} × ${p.n}박(${c.basis})` });
@@ -707,7 +709,7 @@ const TB = {
     const r = g.rows, hi = [...r].sort((a, b) => b.amount - a.amount)[0], lo = [...r].sort((a, b) => a.amount - b.amount)[0];
     const pairs = []; for (let k = 0; k < r.length; k += 2) pairs.push(r.slice(k, k + 2));
     const gap = +(hi.amount - lo.amount).toFixed(2);
-    const say = pairs.map((pr, k) => `${k ? eun(pr[0].line_ko) : `${eun(g.label)} 하루 ${pr[0].line_ko}`} ${money(pr[0].amount)}${pr[1] ? `, ${pr[1].line_ko} ${money(pr[1].amount)}` : ""}예요.`).join(" ") + (gap > 0 ? ` ${eun(hi.line_ko)} ${lo.line_ko}보다 하루 ${money(gap)} 비싸요.` : "");
+    const say = pairs.map((pr, k) => `${k ? eun(pr[0].line_ko) : `${eun(g.label)} 하루 ${pr[0].line_ko}`} ${money(pr[0].amount)}${pr[1] ? `, ${pr[1].line_ko} ${money(pr[1].amount)}` : ""}예요.`).join(" ") + (gap > 0 ? ` ${eun(lo.line_ko)} ${hi.line_ko}보다 하루 ${money(gap)} 덜 들어요.` : "") /* 12-16 대표: '비싸요' 대신 덜 드는 쪽으로 */;
     return { use: "v3", src: hi.src.id, enter: ["stamp"], broll: BROLL[(i + 1) % 4], say,
       chunks: [{ label: `${g.label} · 1인 하루`, big: `차이 US$${num2(+(hi.amount - lo.amount).toFixed(2))}`, max: 110 }],
       route: { plain: true, stops: r.map((x) => ({ name: x.line_ko, tag: `US$${num2(x.amount)}`, ...(x === hi ? { hi: true } : {}) })) } };
@@ -1093,10 +1095,12 @@ ${JSON.stringify(say)}`;
 }
 
 function checkFile(file) {
-  return ["kit/brief.mjs", "kit/lint-ko.mjs"].map((k) => {
+  // 12-16: 최종 검사(kit/vgate.mjs)와 같은 금지 문구를 대사·화면·올릴 글에서 먼저 본다(출처 메모는 빼고)
+  const vg = (() => { try { const h = bannedHits(textsOf(JSON.parse(fs.readFileSync(path.resolve(ROOT, file), "utf8"))).filter((x) => ["say", "screen", "post"].includes(x.kind))); return { k: "최종 검사 금지 문구", ok: !h.length, out: h.slice(0, 3).map((x) => `${x.where}: ${x.text}`).join(" / ") }; } catch (e) { return { k: "최종 검사 금지 문구", ok: false, out: String(e.message).slice(0, 120) }; } })();
+  return [vg, ...["kit/brief.mjs", "kit/lint-ko.mjs"].map((k) => {
     try { execFileSync("node", [k, file], { cwd: ROOT, stdio: "pipe" }); return { k, ok: true }; }
     catch (e) { return { k, ok: false, out: String(e.stdout || "").split("\n").filter((l) => /보류|S1|빠짐|없음|안 나옴|^\s*-\s/.test(l)).slice(0, 4).join(" / ") }; }
-  });
+  })];
 }
 
 // ── 실행 ──

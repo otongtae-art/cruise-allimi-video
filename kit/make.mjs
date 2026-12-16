@@ -14,6 +14,7 @@ import { fileURLToPath } from "node:url";
 import { createHash } from "node:crypto";
 import { buildReel } from "./kit.mjs";
 import { photoOf } from "./photos.mjs";
+import { videoGate } from "./vgate.mjs";
 import { auditFrames } from "./frames.mjs";
 import { plan, fareOk } from "./templates.mjs";
 import { toSpeech, normalizeKo } from "./konum.mjs";
@@ -333,7 +334,7 @@ const phone = join(outDir, `${data.slug}.mp4`), phoneReels = join(outDir, `${dat
 // 판마다 그 플랫폼의 안전 영역으로 검사(유튜브=쇼츠 48~888, 릴스=인스타 65~1015). 틱톡에는 올리지 않으므로 틱톡 오른쪽 780 제한은 쓰지 않는다(2026-12-03 대표: 가운데가 안 맞음)
 const variants = [{ key: "youtube", line: p.endLine, file: phone, sheet: "sheet.jpg", crit: "critique.json", check: "check.json" }];
 if (!flag("--no-reels")) variants.push({ key: "reels", line: p.lastLine, file: phoneReels, sheet: "sheet-reels.jpg", crit: "critique-reels.json", check: "check-reels.json" });
-const timing = {}, audioReport = {}, scores = {}, checks = {}, wraps = {}, frameRes = {};
+const timing = {}, audioReport = {}, scores = {}, checks = {}, wraps = {}, frameRes = {}, vgateRes = {};
 let checkErrors = 0;
 const endLines = [];
 // 릴스판은 배경음악을 인스타 릴스 음원으로 게시할 때 붙인다(2026-12-14 대표 결정, cloud/instagram.mjs pickTrendingAudio).
@@ -378,6 +379,8 @@ for (const v of variants) {
   // 장면표: 장면마다 한 장 + 끝 화면 한 장
   const endShot = { id: "end", start: +(r.total - 1.2).toFixed(2), dur: 1.0 };
   contactSheet(v.file, [...r.beats, endShot], join(outDir, v.sheet));
+  // 최종 검사(대표 12-16, kit/vgate.mjs = video-gate 스킬과 같은 규칙): 줄바꿈·간격·배치·금지 문구·첫 화면 훅·검은 화면·소리. FAIL 이면 gate 19) 가 보류
+  { const vg = videoGate(EP, v.key, v.file, [...textsOf(data).filter((x) => x.kind === "say" || x.kind === "post"), { where: "끝 안내", text: v.key === "reels" ? p.lastSay : p.endSay }]); vgateRes[v.key] = { result: vg.result, fails: vg.fails.length, warns: vg.warns.length }; log(`[${v.key}] 최종 검사 ${vg.result} (FAIL ${vg.fails.length} · WARN ${vg.warns.length})`); for (const x of vg.fails.slice(0, 10)) log(`  [${x.check}] ${x.why} | ${x.text || ""} ${x.times || ""}`); if (vg.result !== "PASS") problems.push(`최종 검사 실패(${v.key}) — out/vgate-${v.key}.json`); }
   // 소리 점수: earshot CLI(MIT, 로컬)가 깔려 있으면 전문 영상 7편 기준과 비교. 없으면 건너뛴다(필수 아님)
   if (!flag("--no-score") && existsSync(EARSHOT)) {
     t0 = Date.now();
@@ -447,6 +450,7 @@ const manifest = {
   lint_screen: { pass: !lintScreen.hold, hits: lintScreen.hits.map((h) => `${h.level} ${h.rule}: ${h.hit} (${h.where})`) },
   wrap: wraps,
   frames: frameRes,
+  final_check: vgateRes, // 최종 검사(kit/vgate.mjs) 판마다 결과 — 자세한 건 out/vgate-<판>.json, 시트 out/vgate-<판>-sheet.jpg
   stock: { provider: "Pexels", license: "Pexels License (무료·상업 사용 가능·저작자 표시 의무 없음, https://www.pexels.com/license/)", clips: [...new Set(p.beats.flatMap((b) => [b.clip, ...(b.broll || [])]).filter(Boolean).map((c) => basename(c)))], note: "특정 배·선사의 시설로 소개하지 않음, 로고·배 이름이 크게 보이는 컷 제외" },
   photos: [...new Set(p.beats.map((b) => b.photo).filter(Boolean))].map((f) => { const q = photoOf(f); return q ? { file: q.file, ship: q.ship, author: q.author, license: q.license, license_url: q.license_url, page: q.page, changes: "세로 화면에 맞춰 자르고 천천히 확대·이동" } : { file: f }; }),
   voice: voReport,

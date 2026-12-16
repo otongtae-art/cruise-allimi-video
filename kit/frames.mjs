@@ -49,7 +49,7 @@ export function auditFrames(ep, label = "main") {
   });
   const html = `<!doctype html><html><head><meta charset="utf-8"><base href="${pathToFileURL(ep).href}/">
 <script src="assets/vendor/gsap.min.js"></script>
-<style>*{margin:0;padding:0;box-sizing:border-box} html,body{width:1080px;height:1920px;overflow:hidden;background:#000} .host{position:absolute;left:0;top:0;width:1080px;height:1920px}
+<style>*{margin:0;padding:0;box-sizing:border-box} *{word-break:keep-all;overflow-wrap:break-word;text-wrap:balance} html,body{width:1080px;height:1920px;overflow:hidden;background:#000} .host{position:absolute;left:0;top:0;width:1080px;height:1920px}
 ${parts.map((p) => p.css).join("\n")}</style></head><body>
 ${parts.map((p) => `<div id="H-${p.id}" class="host" style="z-index:${p.z}">${p.body}</div>`).join("\n")}
 <pre id="frames-out">wait</pre>

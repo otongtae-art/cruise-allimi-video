@@ -150,7 +150,7 @@ const bgVideos = (id, b, md) => {
     const dir = (id.charCodeAt(id.length - 1) % 2) ? 1 : -1;
     return {
       html: `<div id="${id}-bgv" data-layout-ignore style="position:absolute;inset:0;overflow:hidden"><img id="${id}-ph" src="assets/bg/${b.photo.split("/").pop()}" alt="" style="position:absolute;left:${x0}px;top:${-Math.round((h - H) / 2)}px;width:${w}px;height:${h}px;max-width:none"></div>`
-        + (p ? `<div id="${id}-cr" data-credit data-layout-ignore style="position:absolute;left:60px;top:1474px;width:880px;font:500 23px/1.3 'Pretendard','Noto Sans KR',sans-serif;color:rgba(255,255,255,.9);text-shadow:0 1px 4px rgba(0,0,0,.9)">${esc(photoCredit(p))}</div>` : ""),
+        + (p ? `<div id="${id}-cr" data-credit data-layout-ignore style="position:absolute;left:60px;top:1500px;max-width:900px;padding:3px 12px 4px;border-radius:8px;background:rgba(4,18,26,.55);font:500 24px/1.3 'Pretendard','Noto Sans KR',sans-serif;color:rgba(255,255,255,.9);text-shadow:0 1px 4px rgba(0,0,0,.9)">${esc(photoCredit(p))}</div>` : ""),
       js: `tl.fromTo("#${id}-ph", { x: ${dir * d}, scale: 1.0 }, { x: ${-dir * d}, scale: 1.06, duration: ${md}, ease: "none" }, 0);`,
     };
   }

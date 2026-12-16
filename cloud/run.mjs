@@ -47,7 +47,7 @@ function outputsOf(ep) {
 function holdOutputs(ep) {
   const out = path.join(ROOT, "episodes", ep, "out"), held = path.join(ROOT, "episodes", ep, "held");
   fs.mkdirSync(held, { recursive: true });
-  for (const f of fs.readdirSync(out)) if ((/\.mp4$/.test(f) && f !== "master.mp4") || ["covers", "cards", "gate.json"].includes(f)) fs.renameSync(path.join(out, f), path.join(held, f));
+  for (const f of fs.readdirSync(out)) if ((/\.mp4$/.test(f) && f !== "master.mp4") || ["covers", "cards", "gate.json"].includes(f) || /^vgate-/.test(f) /* 최종 검사 결과·시트(12-16)도 보류 기록에 */) fs.renameSync(path.join(out, f), path.join(held, f));
   const art = path.join(TMP, "held-out", ep);
   fs.mkdirSync(art, { recursive: true });
   fs.cpSync(held, art, { recursive: true });

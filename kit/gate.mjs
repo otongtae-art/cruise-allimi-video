@@ -16,6 +16,7 @@
 //  14) 끝 화면 2.5초 이하(판마다, manifest.checks.<판>.end_s)
 //  13) 조건부 사실: 꿀팁의 '5일 이하/6일 이상' 같은 일정 길이 조건이 이 편의 박수와 맞음(2026-12-10)
 //  12) 정보 없는 장면: 알리미 카드 말고 모든 장면의 말에 숫자나 이 편의 고유 이름(배·항구·선사·나라·서류)이 있어야 함(2026-12-10)
+//  19) 최종 검사(kit/vgate.mjs, 대표 12-16): 줄바꿈·간격·배치·금지 문구·첫 화면 훅·검은 화면·소리 — out/vgate-<판>.json PASS
 //  6) 길이 30~40초(쇼츠·릴스 두 판 모두), 말 속도 5.5~7.0자/초(대본 글자 수, 띄어쓰기 포함 ÷ 목소리 길이. 2026-12-09 대장: 배속 없는 1.0 묶음 합성 A안 기준)
 // 사용: node kit/gate.mjs <data.json> <편 폴더 이름>   → episodes/<편>/out/gate.json, 실패면 exit 1
 import { clipOk, clipWhy } from "./clips.mjs";
@@ -67,7 +68,7 @@ export const SHIP_CLIPS = {
 };
 const flat = (v) => (v == null ? [] : Array.isArray(v) ? v.flatMap(flat) : typeof v === "object" ? Object.values(v).flatMap(flat) : [String(v)]);
 
-export function gate(data, manifest, voDurations, frameFiles = {}, capTexts = []) {
+export function gate(data, manifest, voDurations, frameFiles = {}, capTexts = [], vgateFiles) {
   const fails = [];
   const v = data.video || {}, card = data.card || {};
   const speech = [...(v.scenes || []).map((s) => s.say), v.end_say, card.last_say].filter(Boolean);
@@ -240,6 +241,12 @@ export function gate(data, manifest, voDurations, frameFiles = {}, capTexts = []
     const cc = (manifest.covers || []).find((c) => c.clip);
     if (cc && !clipOk(cc.clip, scope)) fails.push(`선사 불일치 표지 사진: ${cc.clip} — ${clipWhy(cc.clip, scope)}`);
   }
+  // 19) 최종 검사(대표 12-16 "최종 테스트까지 진행해야 영상이 끝나는 거야", kit/vgate.mjs): 렌더된 판마다 out/vgate-<판>.json 이 있고 PASS. 결과를 넘겨받은 경우(CLI)만 본다
+  if (vgateFiles) for (const k of Object.keys(manifest?.checks || { youtube: 1 })) {
+    const v = vgateFiles[k];
+    if (!v) { fails.push(`최종 검사 결과 없음(${k}) — kit/vgate.mjs`); continue; }
+    if (v.result !== "PASS") fails.push(`최종 검사 실패(${k}): ` + v.fails.slice(0, 4).map((x) => `${x.check} ${x.text ? "「" + String(x.text).slice(0, 30) + "」" : x.why}`).join(" / ") + (v.fails.length > 4 ? ` 외 ${v.fails.length - 4}건` : ""));
+  }
   return { pass: !fails.length, fails, warns, measured: { duration_s: dur, chars, voice_s: +voSec.toFixed(2), rate, facts: nFacts, frames }, limits: LIMITS };
 }
 
@@ -260,7 +267,9 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
   const capTexts = [];
   const compDir = join(EP, "compositions");
   if (existsSync(compDir)) for (const f of readdirSync(compDir).filter((x) => x.endsWith(".html"))) for (const m of readFileSync(join(compDir, f), "utf8").matchAll(/class="ct"[^>]*>(.*?)<\/span>/g)) capTexts.push(m[1].replace(/<br\s*\/?>/g, " ").replace(/<[^>]+>/g, "").replace(/&nbsp;| /g, " ").replace(/&amp;/g, "&").trim());
-  const r = gate(data, manifest, durs, frameFiles, capTexts);
+  const vgateFiles = {};
+  for (const k of ["youtube", "reels"]) { const f = join(EP, "out", `vgate-${k}.json`); if (existsSync(f)) vgateFiles[k] = JSON.parse(readFileSync(f, "utf8")); }
+  const r = gate(data, manifest, durs, frameFiles, capTexts, vgateFiles);
   if (manifest) writeFileSync(join(EP, "out", "gate.json"), JSON.stringify({ checked_at: new Date().toISOString(), ...r }, null, 1));
   console.log(`최소 검사 ${r.pass ? "통과" : "보류"} — ${JSON.stringify(r.measured)}`);
   for (const f of r.fails) console.log("  - " + f);

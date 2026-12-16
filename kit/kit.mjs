@@ -735,6 +735,8 @@ export function buildReel({ beats, style = "neon", endDur, endLine = "자세한 
     <script src="assets/vendor/gsap.min.js"></script>
     <style>
       * { margin: 0; padding: 0; box-sizing: border-box; }
+      /* 대표 12-16 최종 검사: 한글은 낱말 경계에서만 줄을 바꾸고(넘칠 때만 낱말 안에서), 두 줄 이상이면 줄 길이를 맞춘다 */
+      * { word-break: keep-all; overflow-wrap: break-word; text-wrap: balance; }
       html, body { width: ${W}px; height: ${H}px; overflow: hidden; background: #000; }
     </style>
   </head>
