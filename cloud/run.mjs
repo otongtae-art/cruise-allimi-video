@@ -301,12 +301,12 @@ async function publish() {
       continue;
     }
     // 배경음악은 항상 릴스 음원(대표 2026-12-14). 릴스판 영상에는 코드 음악을 넣지 않았으니(make CRUISE_IG_MUSIC) 못 붙이면 올리지 않는다
-    // 미리 렌더한 예약 편(reserve/ 의 video 칸, 12-16 대장): 자체 음악·효과음·목소리가 이미 섞여 있어 릴스 음원을 붙이지 않는다(겹침)
+    // 미리 렌더한 예약 편도 자동 편과 똑같이 릴스 음원을 붙인다(대표 12-17 "인스타음원 붙여야하는데", 영상엔 목소리·효과음만).
+    // 원본 소리는 IG_AUDIO.video_volume 100 으로 그대로, 음원은 audio_volume 30 으로 깔린다. prerendered 는 기록만
     const prerendered = !!(e.prerendered || prerenderedOf(e.data_file));
     if (prerendered) e.prerendered = true;
-    let audioId = prerendered ? null : (e.ig_audio_id || null);
-    if (prerendered) log(`미리 렌더 편: 릴스 음원 안 붙임 — ${e.data_file}`);
-    if (!prerendered && !audioId && !e.ig_container && process.env.CRUISE_IG_MUSIC !== "0") {
+    let audioId = e.ig_audio_id || null;
+    if (!audioId && !e.ig_container && process.env.CRUISE_IG_MUSIC !== "0") {
       let pick;
       try { pick = await pickTrendingAudio({ token, igUserId }); } catch (err) { pick = { audio: null, why: String(err.message).split("\n")[0].slice(0, 160) }; }
       if (!pick.audio) {
