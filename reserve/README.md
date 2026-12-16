@@ -56,3 +56,17 @@
 - 그 뒤(릴리스 → 게시 → ledger → 댓글 '크루즈' DM·`/v/<slug>`)는 자동 편과 같다. 캡션은 정보 파일의 `posts` 로 만든다.
 - `video` 를 찾을 때는 `ready` 를 보지 않는다(수동 시험 실행용). 게시 여부는 여전히 `ready` 와 날짜가 정한다.
 - 인스타 게시 때 릴스 음원을 붙인다(`cloud/run.mjs` publish, CRUISE_IG_MUSIC). 영상에 이미 음악이 있으면 겹칠 수 있다 — 인스타 세션과 맞출 것.
+
+### 표지(2026-12-17 대표 "썸네일들도 다 중요한거 알지? 후킹 개쩌는 섬네일로")
+
+대장이 만들고 표지 검사(video-gate thumb.py)를 통과한 표지를 쓰려면 `cover` 칸을 더한다. 같은 `prerendered` 릴리스에 `<slug>-reels-cover.jpg`(1080x1920), `<slug>-thumb.jpg`(1280x720)로 올린다.
+
+```json
+"cover": {
+  "reels": { "url": "https://github.com/otongtae-art/cruise-allimi-video/releases/download/prerendered/<slug>-reels-cover.jpg", "sha256": "…" },
+  "thumb": { "url": "https://github.com/otongtae-art/cruise-allimi-video/releases/download/prerendered/<slug>-thumb.jpg", "sha256": "…" }
+}
+```
+
+- 받아서 sha256·크기를 확인하고 `covers/reels-cover.jpg`(인스타 cover_url)·`covers/thumb.jpg`(유튜브 썸네일)로 릴리스에 올린다. 하나라도 틀리면 보류.
+- `cover` 가 없으면 자동 v5 표지(`kit/cover.mjs`)를 쓰고, 그 표지 검사(`out/vgate-covers.json`)가 PASS 여야 한다.

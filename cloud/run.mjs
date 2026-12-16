@@ -44,6 +44,22 @@ function makePrerendered(dataFile, ep, id, pre) {
   const reels = path.join(out, `${data.slug}-reels.mp4`);
   const fails = [];
   try { fetchVideo(pre, reels); } catch (e) { fails.push(String(e.message).split("\n")[0]); }
+  // 표지(12-17 대표 "썸네일들도 다 중요한거 알지?"): 예약에 cover: { reels: {url, sha256}, thumb: {url, sha256} } 가 있으면 대장이 만들고 검사(thumb.py)한 표지를 그대로 쓴다.
+  //  없으면 make 가 만든 v5 표지를 쓰고, 그 표지 검사(out/vgate-covers.json)가 PASS 여야 한다
+  const COVER_DIM = { reels: ["reels-cover.jpg", 1080, 1920], thumb: ["thumb.jpg", 1280, 720] };
+  const supplied = [];
+  for (const [k, [name, w, h]] of Object.entries(COVER_DIM)) {
+    const c = pre.cover?.[k];
+    if (!c) continue;
+    if (!c.url || !c.sha256) { fails.push(`cover.${k} 에 url·sha256 가 없음`); continue; }
+    const dest = path.join(out, "covers", name);
+    try {
+      fs.mkdirSync(path.dirname(dest), { recursive: true }); fetchVideo(c, dest);
+      const dim = execFileSync("ffprobe", ["-v", "error", "-select_streams", "v:0", "-show_entries", "stream=width,height", "-of", "csv=p=0", dest], { encoding: "utf8" }).trim();
+      if (dim !== `${w},${h}`) fails.push(`표지 ${k} 크기 ${dim}(필요 ${w}x${h})`); else supplied.push(k);
+    } catch (e) { fails.push(`표지 ${k}: ${String(e.message).split("\n")[0]}`); }
+  }
+  if (supplied.length < 2) { const cv = readJson(path.join(out, "vgate-covers.json"), null); if (cv && cv.result !== "PASS") fails.push(`표지 검사 실패(자동 표지): ${cv.fails.slice(0, 3).map((x) => x.where + " " + x.check + " " + (x.text || x.why)).join(" / ")}`); }
   if (!/PASS/.test(String(pre.gate || ""))) fails.push(`video.gate 에 PASS 가 없음: ${String(pre.gate || "").slice(0, 80)}`);
   let vg = null;
   if (fs.existsSync(reels)) {
@@ -54,7 +70,7 @@ function makePrerendered(dataFile, ep, id, pre) {
     if (vg?.result !== "PASS") fails.push(`최종 검사 실패(reels): ${(vg?.fails || []).slice(0, 3).map((x) => x.check + " " + (x.text || x.why)).join(" / ")}`);
   }
   const mf = path.join(out, "manifest.json"), m = readJson(mf, {});
-  m.prerendered = { url: pre.url, sha256: pre.sha256, gate: pre.gate, reserve: pre.reserve, final_check: vg && { result: vg.result, fails: vg.fails.length, lufs: vg.lufs } };
+  m.prerendered = { url: pre.url, sha256: pre.sha256, gate: pre.gate, reserve: pre.reserve, covers_supplied: supplied, cover: pre.cover || null, final_check: vg && { result: vg.result, fails: vg.fails.length, lufs: vg.lufs } };
   delete m.duration_s; delete m.voice; delete m.frames; // 렌더를 안 한 조립 값이라 지운다(영상은 위 파일)
   fs.writeFileSync(mf, JSON.stringify(m, null, 1));
   stamp(dataFile, ep, startedAt, dataHash);
@@ -129,7 +145,7 @@ function prerenderedOf(dataFile) {
   if (!fs.existsSync(dir)) return null;
   for (const f of fs.readdirSync(dir).filter((x) => /^\d{4}-\d{2}-\d{2}\.json$/.test(x)).sort().reverse()) {
     const rv = readJson(path.join(dir, f), null);
-    if (rv?.data_file === dataFile && rv.video?.url && rv.video?.sha256) return { ...rv.video, reserve: f };
+    if (rv?.data_file === dataFile && rv.video?.url && rv.video?.sha256) return { ...rv.video, cover: rv.cover || null, reserve: f };
   }
   return null;
 }

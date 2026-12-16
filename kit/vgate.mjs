@@ -127,8 +127,50 @@ export function videoGate(ep, label, mp4, texts = []) {
   return rep;
 }
 
+// 표지 검사(2026-12-17 대장 video-gate thumb.py 이식, 대표 "썸네일들도 다 중요한거 알지?"): out/cover-src/{reels-cover,thumb}.html 을 열어
+//  금지 문구 · 줄바꿈·간격·겹침·가려짐(layout.js) · 안전 영역(릴스 표지 = 프로필 격자 3:4 안 여백 60px, 썸네일 = 가장자리 40px) · 썸네일 오른쪽 아래 재생시간 칸(x>1080, y>610) 비움 · 훅(가장 큰 글자 릴스 ≥160px, 썸네일 ≥130px)
+export const COVER_SPECS = {
+  "reels-cover": { W: 1080, H: 1920, safe: { x0: 60, x1: 1020, y0: 300, y1: 1620 }, hook: 160 },
+  thumb: { W: 1280, H: 720, safe: { x0: 40, x1: 1240, y0: 40, y1: 680 }, hook: 130, avoid: [1080, 610] },
+};
+export function coverCheck(outDir) {
+  const src = join(outDir, "cover-src"), fails = [], seen = {};
+  if (!CHROME) return { result: "PASS", skipped: "크롬 없음", fails };
+  for (const [name, sp] of Object.entries(COVER_SPECS)) {
+    const f = join(src, `${name}.html`);
+    if (!existsSync(f)) { fails.push({ check: "표지", why: "검사할 표지 HTML 없음", where: name }); continue; }
+    const cfg = { ...VG.layout, W: sp.W, H: sp.H, safe: sp.safe };
+    const probe = `<pre id="vg-out" style="display:none">wait</pre><script>window.__timelines = {}; window.__gateNoSeek = true;</script><script>${LAYOUT_JS}</script><script>
+document.fonts.ready.then(() => setTimeout(() => { try {
+  const res = window.__gate(0, ${JSON.stringify(cfg)});
+  const avoid = ${JSON.stringify(sp.avoid || null)};
+  const hit = avoid ? [...document.querySelectorAll("body *")].filter((e) => e.id !== "vg-out" && [...e.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim())).some((e) => { const r = e.getBoundingClientRect(); return r.right > avoid[0] && r.bottom > avoid[1]; }) : false;
+  document.getElementById("vg-out").textContent = JSON.stringify({ fails: res.fails, maxFont: res.maxFont, hit, text: document.body.innerText.replace("wait", "") });
+  } catch (err) { document.getElementById("vg-out").textContent = JSON.stringify({ error: String(err && err.stack || err) }); } }, 200));
+</script></body>`;
+    const page = join(src, `.check-${name}.html`);
+    writeFileSync(page, readFileSync(f, "utf8").replace("</body>", probe));
+    const dom = execFileSync(CHROME, ["--headless=new", "--disable-gpu", "--allow-file-access-from-files", "--virtual-time-budget=5000", `--window-size=${sp.W},${sp.H}`, "--dump-dom", pathToFileURL(page).href], { maxBuffer: 1 << 26, timeout: 120000 }).toString();
+    const m = dom.match(/<pre id="vg-out"[^>]*>([^<]*)<\/pre>/);
+    let r; try { r = JSON.parse(m[1].replace(/&nbsp;/g, " ").replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"')); } catch { fails.push({ check: "표지", why: "표지 검사 결과를 못 읽음", where: name }); continue; }
+    if (r.error) { fails.push({ check: "표지", why: "표지 검사 오류: " + r.error.split("\n")[0], where: name }); continue; }
+    seen[name] = { max_font: Math.round(r.maxFont), text: r.text.trim().slice(0, 300) };
+    for (const x of bannedHits([{ where: name, text: r.text }])) fails.push(x);
+    for (const x of r.fails) fails.push({ ...x, where: name });
+    if (r.maxFont < sp.hook) fails.push({ check: "후킹", why: `표지 가장 큰 글자가 작음(${Math.round(r.maxFont)}px < ${sp.hook}px)`, where: name });
+    if (r.hit) fails.push({ check: "재생시간 칸", why: "썸네일 오른쪽 아래 재생시간 칸에 글자가 있음", where: name });
+  }
+  // 시트: 릴스 표지 + 썸네일 나란히(사람이 볼 것)
+  const cv = join(outDir, "covers"), sheet = join(outDir, "vgate-covers-sheet.jpg");
+  if (existsSync(join(cv, "reels-cover.jpg")) && existsSync(join(cv, "thumb.jpg"))) spawnSync("ffmpeg", ["-y", "-loglevel", "error", "-i", join(cv, "reels-cover.jpg"), "-i", join(cv, "thumb.jpg"), "-filter_complex", "[0]scale=-1:960[a];[1]scale=960:-1,pad=960:960:0:(oh-ih)/2:color=0x111111[b];[a][b]hstack", sheet]);
+  const rep = { label: "covers", checked_at: new Date().toISOString(), rules: "kit/videogate (video-gate thumb.py 와 같은 기준)", result: fails.length ? "FAIL" : "PASS", fails, seen, sheet: existsSync(sheet) ? sheet : null };
+  writeFileSync(join(outDir, "vgate-covers.json"), JSON.stringify(rep, null, 1));
+  return rep;
+}
+
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const [ep, label = "main", mp4, textFile] = process.argv.slice(2);
+  if (label === "covers") { const r = coverCheck(join(resolve(ep), "out")); console.log(`== cover-gate: ${r.result} (FAIL ${r.fails.length})`); for (const x of r.fails) console.log(" FAIL", x.where, x.check, "-", x.why, "|", x.text || ""); process.exit(r.fails.length ? 1 : 0); }
   if (!ep) { console.error("사용: node kit/vgate.mjs <편 폴더> <판 이름> <mp4> [대사·글 json]"); process.exit(2); }
   const texts = textFile ? JSON.parse(readFileSync(textFile, "utf8")) : [];
   const r = videoGate(resolve(ep), label, mp4 ? resolve(mp4) : null, texts);

@@ -222,9 +222,14 @@ export function gate(data, manifest, voDurations, frameFiles = {}, capTexts = []
   }
   // 16) 릴스 표지(2026-12-12 대장): 3줄 중 첫 줄에 배 이름이나 선사명, 숫자 1개 이상, 글자 상자는 프로필 격자 3:4 가운데 잘림 안(여백 60px)
   {
-    const L = coverLines(data);
+    const rc5 = (manifest?.covers || []).find((c) => c.design === "v5" && /reels-cover\.jpg$/.test(c.file || ""));
+    const L = rc5 ? null : coverLines(data);
     const names = [data.ship, ...(data.sailings || []).map((x) => x.ship), ...(data.tip_items || []).map((t) => t.line_ko)].filter(Boolean);
-    if (!L) (data.ship || data.kind === "tip" ? fails : warns).push("릴스 표지 3줄 재료 없음(card.cover_lines 또는 배·일정·요금 칸)");
+    if (rc5) { // v5 표지(12-17): 배 이름·선사명과 숫자가 표지 글에 있어야 하고, 배치는 표지 검사(vgate-covers)가 본다
+      if (names.length && !names.some((n) => rc5.text.includes(n))) fails.push(`표지에 배 이름·선사명이 없음: ${rc5.text.slice(0, 80)}`);
+      if (!/\d/.test(rc5.text)) fails.push(`표지에 숫자가 없음: ${rc5.text.slice(0, 80)}`);
+      if (manifest.cover_check && manifest.cover_check.result !== "PASS") fails.push(`표지 검사 실패(FAIL ${manifest.cover_check.fails}) — out/vgate-covers.json`);
+    } else if (!L) (data.ship || data.kind === "tip" ? fails : warns).push("릴스 표지 3줄 재료 없음(card.cover_lines 또는 배·일정·요금 칸)");
     else {
       if (!names.some((n) => String(L[0]).includes(n))) fails.push(`표지 첫 줄에 배 이름·선사명이 없음: ${L[0]}`);
       if (!L.some((x) => /\d/.test(x))) fails.push(`표지에 숫자가 없음: ${L.join(" / ")}`);
@@ -233,7 +238,7 @@ export function gate(data, manifest, voDurations, frameFiles = {}, capTexts = []
     if (rc?.box && rc.crop) {
       const [cx0, cy0, cx1, cy1] = rc.crop, [x0, y0, x1, y1] = rc.box, m = 60;
       if (x0 < cx0 + m || y0 < cy0 + m || x1 > cx1 - m || y1 > cy1 - m) fails.push(`표지 글자가 3:4 잘림 안전 영역 밖: [${rc.box}] / 잘림 [${rc.crop}]`);
-    } else if (manifest?.covers?.length && L) fails.push("표지 글자 상자 좌표가 manifest 에 없음(3:4 검사 못 함)");
+    } else if (manifest?.covers?.length && L && !rc5) fails.push("표지 글자 상자 좌표가 manifest 에 없음(3:4 검사 못 함)");
   }
   // 17) 선사 불일치 클립(2026-12-14 대장): 배 이름·선사가 나오는 편에는 그 선사 화면이나 배가 특정되지 않는 바다·항구(일정 항구)만. 표지 사진도 같음
   // 18) 같은 배경 클립을 한 편 안에서 두 번 쓰지 않음. 둘 다 video.clip_scope 가 있는 편(2026-12-14 이후 쓰기 엔진)만 본다
@@ -249,6 +254,7 @@ export function gate(data, manifest, voDurations, frameFiles = {}, capTexts = []
     if (cc && !clipOk(cc.clip, scope)) fails.push(`선사 불일치 표지 사진: ${cc.clip} — ${clipWhy(cc.clip, scope)}`);
   }
   // 19) 최종 검사(대표 12-16 "최종 테스트까지 진행해야 영상이 끝나는 거야", kit/vgate.mjs): 렌더된 판마다 out/vgate-<판>.json 이 있고 PASS. 결과를 넘겨받은 경우(CLI)만 본다
+  if (vgateFiles && (manifest?.covers || []).some((c) => c.design === "v5")) { const v = vgateFiles.covers; if (!v) fails.push("표지 검사 결과 없음 — kit/vgate.mjs coverCheck"); else if (v.result !== "PASS") fails.push("표지 검사 실패: " + v.fails.slice(0, 4).map((x) => `${x.where} ${x.check} ${x.text ? "「" + String(x.text).slice(0, 30) + "」" : x.why}`).join(" / ")); }
   if (vgateFiles) for (const k of Object.keys(manifest?.checks || { youtube: 1 })) {
     const v = vgateFiles[k];
     if (!v) { fails.push(`최종 검사 결과 없음(${k}) — kit/vgate.mjs`); continue; }
@@ -269,7 +275,7 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
     try { return +execFileSync("ffprobe", ["-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", f]).toString(); } catch { return 0; }
   });
   const frameFiles = {};
-  for (const k of ["youtube", "reels"]) { const f = join(EP, "out", `frames-${k}.json`); if (existsSync(f)) frameFiles[k] = JSON.parse(readFileSync(f, "utf8")); }
+  for (const k of ["youtube", "reels", "covers"]) { const f = join(EP, "out", `frames-${k}.json`); if (existsSync(f)) frameFiles[k] = JSON.parse(readFileSync(f, "utf8")); }
   // 렌더에 들어간 자막 글자(compositions 안 .ct)
   const capTexts = [];
   const compDir = join(EP, "compositions");

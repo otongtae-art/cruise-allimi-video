@@ -14,7 +14,7 @@ import { fileURLToPath } from "node:url";
 import { createHash } from "node:crypto";
 import { buildReel } from "./kit.mjs";
 import { photoOf } from "./photos.mjs";
-import { videoGate } from "./vgate.mjs";
+import { videoGate, coverCheck } from "./vgate.mjs";
 import { auditFrames } from "./frames.mjs";
 import { plan, fareOk } from "./templates.mjs";
 import { toSpeech, normalizeKo } from "./konum.mjs";
@@ -400,7 +400,7 @@ audioReport.final = audioReport.youtube;
 const score = scores.youtube || null;
 
 // ── 4. 정리 카드 ──
-let cards = [], covers = [];
+let cards = [], covers = [], coverRes = null;
 if (!flag("--no-cards")) {
   const cdir = join(outDir, "cards");
   rmSync(cdir, { recursive: true, force: true });
@@ -408,10 +408,12 @@ if (!flag("--no-cards")) {
   cards = buildCards(p, cdir);
   log(`카드 ${cards.length}장`);
   // 표지(2026-12-05 A-6): 릴스 표지·썸네일·카드 첫 장을 배 사진 + 큰 글 한 줄로. 카드 첫 장은 사진 표지로 바꾼다
-  covers = buildCovers(p, outDir);
+  covers = buildCovers(p, outDir, data); // v5 표지(12-17 대표 "후킹 개쩌는 섬네일")
   const cc = covers.find((c) => c.file.endsWith("card-cover.jpg"));
   if (cc && cards[0]) { copyFileSync(cc.file, cards[0].file); cards[0].bytes = cc.bytes; }
   log(`표지 ${covers.length}장(out/covers)`);
+  // 표지 검사(12-17 대장 video-gate thumb.py 이식): FAIL 이면 문제로 → gate 19 가 보류
+  if (covers.length) { coverRes = coverCheck(outDir); log(`표지 검사 ${coverRes.result} (FAIL ${coverRes.fails.length})`); for (const x of coverRes.fails.slice(0, 8)) log(`  [${x.where} ${x.check}] ${x.why} | ${x.text || ""}`); if (coverRes.result !== "PASS") problems.push("표지 검사 실패 — out/vgate-covers.json"); }
 }
 
 // ── 5. 최종 검사: 화면 글자 = 검증된 데이터, 그래픽 장면마다 데이터에 출처가 있음(화면에는 출처를 적지 않는다), 금지어 없음 ──
@@ -450,6 +452,7 @@ const manifest = {
   lint_screen: { pass: !lintScreen.hold, hits: lintScreen.hits.map((h) => `${h.level} ${h.rule}: ${h.hit} (${h.where})`) },
   wrap: wraps,
   frames: frameRes,
+  cover_check: coverRes && { result: coverRes.result, fails: coverRes.fails.length, seen: coverRes.seen },
   final_check: vgateRes, // 최종 검사(kit/vgate.mjs) 판마다 결과 — 자세한 건 out/vgate-<판>.json, 시트 out/vgate-<판>-sheet.jpg
   stock: { provider: "Pexels", license: "Pexels License (무료·상업 사용 가능·저작자 표시 의무 없음, https://www.pexels.com/license/)", clips: [...new Set(p.beats.flatMap((b) => [b.clip, ...(b.broll || [])]).filter(Boolean).map((c) => basename(c)))], note: "특정 배·선사의 시설로 소개하지 않음, 로고·배 이름이 크게 보이는 컷 제외" },
   photos: [...new Set(p.beats.map((b) => b.photo).filter(Boolean))].map((f) => { const q = photoOf(f); return q ? { file: q.file, ship: q.ship, author: q.author, license: q.license, license_url: q.license_url, page: q.page, changes: "세로 화면에 맞춰 자르고 천천히 확대·이동" } : { file: f }; }),
