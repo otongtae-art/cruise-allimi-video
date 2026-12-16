@@ -64,6 +64,9 @@ export function stripSources(text) {
     .join("\n").replace(/\n{3,}/g, "\n\n").trim();
 }
 
+// 선실 이름 쉬운 말(대장 12-17, 홈페이지와 같게): '인테리어(창 없는 방)'→'창 없는 방', 그 밖의 '인테리어(선실)'→'안쪽 방'. 정보 파일은 그대로
+export const plainCabin = (t) => String(t || "").replace(/인테리어\s*\(\s*창\s*없는\s*방\s*\)/g, "창 없는 방").replace(/인테리어(\s*선실)?/g, "안쪽 방");
+
 // 편 data → 캡션. 반환 { caption, problems[] } — problems 가 있으면 게시하지 않는다
 export function buildCaption(data) {
   const p = data.posts || {};
@@ -88,7 +91,7 @@ export function buildCaption(data) {
   // 2026-12-16 대장(레퍼런스 릴스): 첫 줄 사실 → 둘째 줄 댓글 '크루즈' 안내 → 이모지 요약 카드 → 본문 → 해시태그
   const card = captionCard(data);
   lines.push(first, ...(data.card?.dm === false ? [] : [COMMENT_CTA]), "", ...(card.length ? [...card, ""] : []), body, "", hashtags.join(" "));
-  const caption = lines.join("\n");
+  const caption = plainCabin(lines.join("\n"));
 
   problems.push(...checkCaption(caption, data));
   return { caption, hashtags, problems };

@@ -2,7 +2,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { apiBase, assetUrls, buildCaption, checkCaption, stripSources, publishReel, pickTrendingAudio, BRAND_TAG, COMMENT_CTA } from "./instagram.mjs";
+import { apiBase, assetUrls, buildCaption, checkCaption, stripSources, plainCabin, publishReel, pickTrendingAudio, BRAND_TAG, COMMENT_CTA } from "./instagram.mjs";
 
 const EP_F = JSON.parse(readFileSync(new URL("../data/pick-diamond-princess-japan-2027-07.json", import.meta.url), "utf8"));
 const base = () => ({
@@ -161,4 +161,13 @@ test("최저가는 '…부터' 값이 있으면 허용, 역대급·역대 최저
   assert.ok(checkCaption("역대급 하락 1인 50만 원", from).some((p) => p.includes("근거 없음")));
   assert.ok(checkCaption("최저가 100% 보장", from).some((p) => p.includes("100% 보장")));
   assert.ok(checkCaption("무조건 이 배", from).some((p) => p.includes("무조건")));
+});
+
+test("선실 이름 쉬운 말: '인테리어(창 없는 방)'→'창 없는 방', 그 밖의 '인테리어'→'안쪽 방'(대장 12-17)", () => {
+  assert.equal(plainCabin("2인 1실, 인테리어(창 없는 방), 세금 포함"), "2인 1실, 창 없는 방, 세금 포함");
+  assert.equal(plainCabin("인테리어 선실 1인 US$539"), "안쪽 방 1인 US$539");
+  assert.equal(plainCabin("인테리어 기준"), "안쪽 방 기준");
+  const d = base();
+  d.posts.instagram_caption += " 인테리어(창 없는 방) 기준.";
+  assert.ok(!buildCaption(d).caption.includes("인테리어"));
 });
