@@ -29,6 +29,48 @@ function episodeOf(dataFile) {
   return { ep: `run-${slug}`.slice(0, 60), id: d.id };
 }
 
+// 미리 렌더한 편: 렌더는 건너뛰고(make --no-render 로 표지·카드·manifest 만) 받은 mp4 를 릴스판으로 쓴다.
+//   검사: brief·lint(대본) → 대장 쪽 video-gate 결과가 PASS → 여기서 받은 파일로 최종 검사의 파일·문구 부분(kit/vgate.mjs: 세로 1080x1920·소리·검은 화면·첫 0.6초 움직임·첫 1초 소리·LUFS·금지 문구)
+//   배치 검사(줄바꿈·간격)는 HTML 이 있어야 해서 대장 쪽 결과를 믿는다. 하나라도 걸리면 보류(held)
+function makePrerendered(dataFile, ep, id, pre) {
+  log(`미리 렌더한 영상으로 만들기: ${dataFile} → ${ep} (reserve/${pre.reserve})`);
+  const startedAt = new Date().toISOString();
+  const dataHash = createHash("sha256").update(fs.readFileSync(path.join(ROOT, dataFile))).digest("hex");
+  sh("node", ["kit/brief.mjs", dataFile]);
+  sh("node", ["kit/lint-ko.mjs", dataFile]);
+  sh("node", ["kit/make.mjs", dataFile, ep, "--no-voice", "--no-render", "--no-music", "--no-score"]); // 표지·카드·manifest
+  const out = path.join(ROOT, "episodes", ep, "out"), data = JSON.parse(fs.readFileSync(path.join(ROOT, dataFile), "utf8"));
+  for (const f of fs.readdirSync(out)) if (/\.mp4$/.test(f)) fs.rmSync(path.join(out, f));
+  const reels = path.join(out, `${data.slug}-reels.mp4`);
+  const fails = [];
+  try { fetchVideo(pre, reels); } catch (e) { fails.push(String(e.message).split("\n")[0]); }
+  if (!/PASS/.test(String(pre.gate || ""))) fails.push(`video.gate 에 PASS 가 없음: ${String(pre.gate || "").slice(0, 80)}`);
+  let vg = null;
+  if (fs.existsSync(reels)) {
+    const texts = JSON.stringify(collectTexts(data));
+    fs.mkdirSync(TMP, { recursive: true }); const tf = path.join(TMP, `vgate-texts-${ep}.json`); fs.writeFileSync(tf, texts);
+    try { execFileSync("node", ["-e", `import("./kit/vgate.mjs").then((m) => { const fs = require("fs"); const r = m.fileCheck(process.argv[1], 0, process.argv[2]); const b = m.bannedHits(JSON.parse(fs.readFileSync(process.argv[3], "utf8"))); fs.writeFileSync(process.argv[4], JSON.stringify({ label: "reels", prerendered: true, result: r.fails.length + b.length ? "FAIL" : "PASS", fails: [...b, ...r.fails], warns: [], lufs: r.lufs, layout: "대장 쪽 video-gate(이 PC)" }, null, 1)); })`, reels, path.join(out, "vgate-reels-sheet.jpg"), tf, path.join(out, "vgate-reels.json")], { cwd: ROOT, stdio: "inherit" }); } catch (e) { fails.push("최종 검사 실행 실패"); }
+    vg = readJson(path.join(out, "vgate-reels.json"), null);
+    if (vg?.result !== "PASS") fails.push(`최종 검사 실패(reels): ${(vg?.fails || []).slice(0, 3).map((x) => x.check + " " + (x.text || x.why)).join(" / ")}`);
+  }
+  const mf = path.join(out, "manifest.json"), m = readJson(mf, {});
+  m.prerendered = { url: pre.url, sha256: pre.sha256, gate: pre.gate, reserve: pre.reserve, final_check: vg && { result: vg.result, fails: vg.fails.length, lufs: vg.lufs } };
+  delete m.duration_s; delete m.voice; delete m.frames; // 렌더를 안 한 조립 값이라 지운다(영상은 위 파일)
+  fs.writeFileSync(mf, JSON.stringify(m, null, 1));
+  stamp(dataFile, ep, startedAt, dataHash);
+  if (fails.length) { fs.writeFileSync(path.join(out, "gate.json"), JSON.stringify({ checked_at: new Date().toISOString(), pass: false, fails }, null, 1)); holdOutputs(ep); throw new Error("미리 렌더한 편 보류: " + fails.join(" / ")); }
+  log(`미리 렌더한 편 통과: ${ep}`);
+  return { ep, id, verdict: "skipped", files: outputsOf(ep) };
+}
+// 금지 문구를 볼 글: 대사·화면 글·올릴 글(kit/lint-ko.mjs textsOf 와 같은 범위를 간단히)
+function collectTexts(d) {
+  const out = [];
+  for (const [i, sc] of (d.video?.scenes || []).entries()) for (const k of ["say", "title", "kicker", "num", "num_title", "num_sub", "strip"]) if (sc[k]) out.push({ where: `scenes[${i}].${k}`, text: [].concat(sc[k]).join(" ") });
+  for (const [k, v] of Object.entries(d.posts || {})) if (typeof v === "string") out.push({ where: `posts.${k}`, text: v });
+  for (const k of ["last_say", "cover_title", "cover_sub", "cover_kicker"]) if (d.card?.[k]) out.push({ where: `card.${k}`, text: d.card[k] });
+  return out;
+}
+
 // 만든 결과 중 올릴 것: 영상 두 판(유튜브·릴스), 표지, 카드. 목소리·중간 파일은 넣지 않는다
 function outputsOf(ep) {
   const out = path.join(ROOT, "episodes", ep, "out");
@@ -79,9 +121,38 @@ function verify(dataFile, ep) {
   return m ? m[1] : "unknown";
 }
 
+// 미리 렌더한 영상(12-16 대표 "예약함 넣고 시스템 전부 가동", 대장이 이 PC 에서 video-gate 를 통과시킨 편).
+//   reserve/*.json 중 data_file 이 같고 video: { url, sha256, gate } 가 있는 것을 찾는다. ready 와 상관없이 찾는다(게시 날짜는 예약함·보관함이 정한다).
+//   url = 이 저장소 릴리스 자산 주소(https://github.com/<저장소>/releases/download/<태그>/<파일>) 권장. 저장소 안 경로(repo:assets/…)도 받는다.
+function prerenderedOf(dataFile) {
+  const dir = path.join(ROOT, "reserve");
+  if (!fs.existsSync(dir)) return null;
+  for (const f of fs.readdirSync(dir).filter((x) => /^\d{4}-\d{2}-\d{2}\.json$/.test(x)).sort().reverse()) {
+    const rv = readJson(path.join(dir, f), null);
+    if (rv?.data_file === dataFile && rv.video?.url && rv.video?.sha256) return { ...rv.video, reserve: f };
+  }
+  return null;
+}
+function fetchVideo(v, dest) {
+  const m = String(v.url).match(/^https:\/\/github\.com\/([\w.-]+\/[\w.-]+)\/releases\/download\/([^/]+)\/([^/?#]+)$/);
+  if (m) {
+    const tmp = path.join(TMP, "prerendered"); fs.mkdirSync(tmp, { recursive: true });
+    execFileSync("gh", ["release", "download", decodeURIComponent(m[2]), "-R", m[1], "-p", decodeURIComponent(m[3]), "-D", tmp, "--clobber"], { cwd: ROOT, stdio: "inherit" });
+    fs.copyFileSync(path.join(tmp, decodeURIComponent(m[3])), dest);
+  } else if (/^repo:/.test(v.url)) {
+    const src = path.resolve(ROOT, v.url.slice(5));
+    if (!src.startsWith(ROOT + path.sep)) throw new Error("video.url 저장소 밖 경로");
+    fs.copyFileSync(src, dest);
+  } else throw new Error(`video.url 은 이 저장소 릴리스 자산 주소나 repo:경로만: ${v.url}`);
+  const got = createHash("sha256").update(fs.readFileSync(dest)).digest("hex");
+  if (got !== String(v.sha256).toLowerCase()) throw new Error(`미리 렌더한 영상 sha256 다름(${got.slice(0, 12)}… ≠ ${String(v.sha256).slice(0, 12)}…)`);
+}
+
 function makeOne(dataFile) {
   const { ep, id } = episodeOf(dataFile);
   fs.mkdirSync(path.join(ROOT, "episodes", ep, "out"), { recursive: true });
+  const pre = prerenderedOf(dataFile);
+  if (pre) return makePrerendered(dataFile, ep, id, pre);
   log(`만들기 시작: ${dataFile} → ${ep}`);
   const t = Date.now(), startedAt = new Date(t).toISOString();
   const dataHash = createHash("sha256").update(fs.readFileSync(path.join(ROOT, dataFile))).digest("hex"); // 시작 시점의 해시

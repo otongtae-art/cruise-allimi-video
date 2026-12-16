@@ -33,3 +33,26 @@
 - 클라우드 수동 실행(`cruise-video`, step=make, data_file=…)으로 한 번 렌더해 프레임을 직접 본다. 수동 실행은 보관함을 건드리지 않는다.
 - 같은 날 파일이 두 개일 수 없다. 날짜를 바꾸려면 파일 이름을 바꾼다.
 - 게시는 예약 날짜의 저녁 칸에서 자동으로 된다. 올리지 않을 편(예시·시험)은 예약함에 넣지 않는다.
+
+## 미리 렌더한 영상(2026-12-16 대장·대표 "예약함 넣고 시스템 전부 가동")
+
+이 PC 에서 HyperFrames 로 렌더하고 video-gate 를 통과한 mp4 를 그대로 올리려면 `video` 칸을 더한다.
+
+```json
+{
+  "ready": true,
+  "data_file": "data/hand-busan-msc-bellissima-2027-01-30.json",
+  "by": "대장",
+  "video": {
+    "url": "https://github.com/otongtae-art/cruise-allimi-video/releases/download/prerendered/<slug>-<판>.mp4",
+    "sha256": "<mp4 의 sha256>",
+    "gate": "video-gate PASS <검사 시각> FAIL 0 WARN 0"
+  }
+}
+```
+
+- 올리는 곳: 이 저장소 릴리스 `prerendered`(미리 보기 표시) 자산. `gh release upload prerendered <파일>` — 자산 이름은 `<slug>-<판>.mp4`(예 `busan-msc-bellissima-2027-01-30-ab.mp4`). 저장소에 mp4 를 커밋하지 않는다.
+- 만들기 단계(`cloud/run.mjs`)가 `data_file` 이 같은 예약에서 `video` 를 찾으면 렌더를 건너뛴다: brief·말투 → `make --no-render`(표지·카드·manifest 만) → mp4 받기·sha256 대조 → `gate` 에 PASS 확인 → 최종 검사의 파일·문구 부분(세로 1080x1920·소리·검은 화면·첫 0.6초 움직임·첫 1초 소리·LUFS -16~-9·금지 문구). 하나라도 걸리면 보류.
+- 그 뒤(릴리스 → 게시 → ledger → 댓글 '크루즈' DM·`/v/<slug>`)는 자동 편과 같다. 캡션은 정보 파일의 `posts` 로 만든다.
+- `video` 를 찾을 때는 `ready` 를 보지 않는다(수동 시험 실행용). 게시 여부는 여전히 `ready` 와 날짜가 정한다.
+- 인스타 게시 때 릴스 음원을 붙인다(`cloud/run.mjs` publish, CRUISE_IG_MUSIC). 영상에 이미 음악이 있으면 겹칠 수 있다 — 인스타 세션과 맞출 것.
