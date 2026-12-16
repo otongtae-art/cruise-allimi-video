@@ -1100,6 +1100,40 @@ function checkFile(file) {
 }
 
 // ── 실행 ──
+// 예약함(12-16 대표 결정): 클로드 세션이 직접 기획·대본·장면을 쓰고 클라우드 렌더 화면까지 확인한 편을 reserve/<날짜>.json 에 넣어 둔다.
+//   그날 쓰기 칸이 오면 예약을 먼저 본다 — 있으면 자동으로 쓰지 않고 그 정보 파일을 그대로 CRUISE_WRITTEN 으로 넘긴다
+//   (그 뒤는 자동 편과 같은 길: 보관함 data/·저녁 칸 planned → 만들기·최소 검사 → 릴리스 → 게시·ledger → 댓글 '크루즈' DM·/v/<slug>).
+//   예약이 검사(brief·lint·캡션)에 걸리거나 이미 올린 편이면 로그를 남기고 평소처럼 자동으로 쓴다. 형식은 reserve/README.md
+{
+  const rf = path.join(ROOT, "reserve", `${TODAY}.json`), rv = readJson(rf, null);
+  if (rv && rv.ready === true && !arg("--format") && !flag("--no-reserve")) {
+    const df = String(rv.data_file || ""), abs = path.join(ROOT, df);
+    const posted = readJson(path.join(QUEUE, "ledger", "posts.json"), []).some((l) => l.data_file === df && !l.practice);
+    const dayQ = readJson(path.join(QUEUE, `${TODAY}.json`), []);
+    const why = !/^data\/[\w.-]+\.json$/.test(df) || !fs.existsSync(abs) ? `정보 파일 없음(${df})`
+      : posted ? "이미 게시한 편" : dayQ.some((e) => e.data_file === df) ? "오늘 보관함에 이미 있음(만들었거나 보류됨)" : null;
+    let problems = why ? [why] : [];
+    if (!why) {
+      const data = readJson(abs, {});
+      problems = [...checkFile(abs).filter((x) => !x.ok).map((x) => `${x.k} ${x.out}`), ...buildCaption(data).problems];
+      if (!data.slug) problems.push("slug 칸 없음(/v/<slug> 페이지·DM 링크에 필요)");
+    }
+    if (!problems.length) {
+      const data = readJson(abs, {});
+      if (!flag("--no-ledger")) {
+        const all = readJson(ledF, []);
+        all.push({ date: TODAY, format: data.format, reserved: true, line: data.line, ship: data.ship, depart_date: data.depart_date, ships: (data.sailings || []).map((s) => `${s.ship}|${s.depart_date}`), data_file: df });
+        fs.mkdirSync(path.dirname(ledF), { recursive: true });
+        fs.writeFileSync(ledF, JSON.stringify(all, null, 1) + "\n");
+      }
+      log(`예약함 편을 씀: ${df} (${rv.by || "?"}${rv.note ? " · " + rv.note : ""})`);
+      if (process.env.GITHUB_ENV) fs.appendFileSync(process.env.GITHUB_ENV, `CRUISE_WRITTEN=${df}\n`);
+      console.log(df);
+      process.exit(0);
+    }
+    log(`예약함 편을 못 씀(${df}): ${problems.join(" / ").slice(0, 300)} — 평소처럼 자동으로 씀`);
+  }
+}
 const recsFile = latestRecs();
 if (!recsFile) { log("수집 결과(recs-*.json)가 없어요 — 그날은 보류"); process.exit(3); }
 const recs = readJson(recsFile, {});
