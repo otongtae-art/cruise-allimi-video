@@ -27,5 +27,14 @@
   "practice": false,
   "ig_media_id": "17988173729898740",
   "posted_at": "2026-12-16T00:25:08.405Z"
+ },
+ {
+  "date": "2026-12-16",
+  "slot": "evening",
+  "data_file": "data/tip-compare-lines-2026-12-16.json",
+  "release": "cruise-2026-12-16-evening-r49737891659-1",
+  "practice": false,
+  "ig_media_id": "18156749212546877",
+  "posted_at": "2026-12-16T10:56:14.132Z"
  }
 ]

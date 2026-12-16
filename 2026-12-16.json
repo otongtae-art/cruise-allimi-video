@@ -23,10 +23,17 @@
     "time": "19:50",
     "data_file": "data/tip-compare-lines-2026-12-16.json",
     "format": "tip-compare",
-    "status": "made",
+    "status": "posted",
     "made_at": "2026-12-16T07:41:23.897Z",
     "release": "cruise-2026-12-16-evening-r49737891659-1",
     "episode": "run-tip-compare-lines-2026-12-16",
-    "verifier": "skipped"
+    "verifier": "skipped",
+    "ig_audio_id": "1805720717241989",
+    "ig_audio": "ohee - 소중해 쪼꼬미",
+    "publish_attempts": 1,
+    "ig_container": "18042944882683367",
+    "practice": false,
+    "posted_at": "2026-12-16T10:56:14.132Z",
+    "ig_media_id": "18156749212546877"
   }
 ]
