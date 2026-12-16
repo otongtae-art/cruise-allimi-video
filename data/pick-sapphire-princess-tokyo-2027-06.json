@@ -1,0 +1,511 @@
+{
+  "schema_version": 1,
+  "id": "pck-sapphire-princess-tokyo-2027-06",
+  "kind": "schedule",
+  "format": "price-drop",
+  "slug": "pick-sapphire-princess-tokyo-10n",
+  "title": "도쿄에서 도는 일본·부산 10박, 사파이어 프린세스",
+  "summary": "2027년 6월 27일 도쿄 출발 10박, 하코다테·사카타·가나자와·부산·나가사키·가고시마, 2인 1실 1인 US$1,379부터(세금 포함·팁 별도)",
+  "status": "확인됨",
+  "checked_at": "2026-12-16",
+  "recheck_due": "2026-12-23",
+  "scope_note": "프린세스 크루즈 공식 홈페이지(princess.com) 기준",
+  "korea_departure": false,
+  "sources": [
+    {
+      "id": "princess-9",
+      "name": "Princess Cruises 공식 — 사파이어 프린세스 2027-06-27",
+      "short": "프린세스 크루즈 공식",
+      "url": "https://www.princess.com/itinerary-details?voyageCode=H717",
+      "checked_at": "2026-12-16",
+      "official_kind": "cruise_line",
+      "quote": "Interior from 1,379 · Prices are an average per person, inclusive of taxes and fees, listed in USD / 1 room / 2 guests"
+    },
+    {
+      "id": "princess-crew",
+      "name": "Princess Cruises 공식 — Crew Appreciation and Service Charge Policy",
+      "short": "프린세스 크루즈 공식",
+      "url": "https://www.princess.com/html/global/disclaimers/crew-appreciation/",
+      "checked_at": "2026-12-07",
+      "official_kind": "cruise_line",
+      "quote": "All other stateroom types $18.00 USD per person per day"
+    },
+    {
+      "id": "molit-gmp-hnd",
+      "name": "대한민국 정책브리핑(국토교통부) — 김포-하네다 운항 코로나 이전 회복…주 56회→84회",
+      "short": "국토교통부",
+      "url": "https://www.korea.kr/news/policyNewsView.do?newsId=148909166",
+      "checked_at": "2026-12-07",
+      "official_kind": "government",
+      "quote": "국토교통부는 김포-하네다 운항 횟수를 기존 주 56회에서 주 84회까지 증편한다고 7일 밝혔다."
+    },
+    {
+      "id": "fx-ecb",
+      "name": "유럽중앙은행(ECB) 기준환율 — 원화·달러 교차 계산",
+      "short": "유럽중앙은행 기준환율",
+      "url": "https://www.ecb.europa.eu/stats/policy_and_exchange_rates/euro_reference_exchange_rates/html/index.en.html",
+      "checked_at": "2026-12-15",
+      "official_kind": "government",
+      "quote": "1달러 1,341.55원(2026-12-15, EUR 기준 교차)"
+    },
+    {
+      "id": "princess-ship-sapphire-princess",
+      "name": "프린세스 크루즈 공식 — Sapphire Princess",
+      "short": "프린세스 공식",
+      "url": "https://www.princess.com/ships-and-experience/ships/sa-sapphire-princess",
+      "checked_at": "2026-12-14",
+      "official_kind": "cruise_line",
+      "quote": "Tonnage: 115,875 / Guests 2,670 / Length: 952 feet",
+      "sha256": "cf79290cbe0cb914522408f762f2f51ab944993c3016fdccfcc0732e443c3791"
+    }
+  ],
+  "line": "프린세스 크루즈",
+  "ship": "사파이어 프린세스",
+  "depart_date": "2027-06-27",
+  "nights": 10,
+  "embark_port": "도쿄",
+  "disembark_port": "도쿄",
+  "sailings": [
+    {
+      "line": "프린세스 크루즈",
+      "ship": "사파이어 프린세스",
+      "depart_date": "2027-06-27",
+      "arrive_date": "2027-07-07",
+      "nights": 10,
+      "embark_port": "도쿄",
+      "disembark_port": "도쿄",
+      "route": [
+        "도쿄",
+        "하코다테",
+        "사카타",
+        "가나자와",
+        "부산",
+        "나가사키",
+        "가고시마",
+        "도쿄"
+      ],
+      "src": "princess-9"
+    }
+  ],
+  "fares": [
+    {
+      "amount": 1379,
+      "currency": "USD",
+      "per": "1인",
+      "occupancy": "2인 1실",
+      "cabin": "인테리어(창 없는 방)",
+      "tax_included": true,
+      "tip_included": false,
+      "checked_at": "2026-12-16",
+      "source": "princess-9",
+      "price_kind": "from",
+      "per_basis": "2인 1실 두 사람 요금의 1인 평균",
+      "valid_for": "2027-06-27",
+      "basis": "Interior from 1,379 · Prices are an average per person, inclusive of taxes and fees, listed in USD / 1 room / 2 guests",
+      "quote": "Interior $1,379",
+      "krw_approx": {
+        "amount": 1850000,
+        "rate": 1341.55,
+        "rate_date": "2026-12-15",
+        "src": "fx-ecb"
+      },
+      "promo": "최대 US$400 즉시 할인 · 3·4번째 손님 무료",
+      "promo_en": "Up to US$400 Instant Savings + Free 3rd & 4th Guests",
+      "promo_checked_at": "2026-12-09"
+    }
+  ],
+  "facts": [
+    {
+      "id": "sp-guests",
+      "label": "사파이어 프린세스 승객",
+      "text": "2,670명",
+      "value": 2670,
+      "src": "princess-ship-sapphire-princess"
+    },
+    {
+      "id": "sp-gt",
+      "label": "배 크기",
+      "text": "115,875톤",
+      "value": 115875,
+      "src": "princess-ship-sapphire-princess"
+    },
+    {
+      "id": "sp-ports",
+      "label": "들르는 항구",
+      "text": "6곳(일본 5곳 · 부산)",
+      "value": 6,
+      "src": "princess-9"
+    },
+    {
+      "id": "sp-fare",
+      "label": "인테리어(창 없는 방) 2인 1실 1인",
+      "text": "US$1,379부터 · 세금 포함",
+      "value": 1379,
+      "src": "princess-9"
+    },
+    {
+      "id": "sp-per-night",
+      "label": "1박에",
+      "text": "약 US$138",
+      "value": 138,
+      "src": "princess-9"
+    },
+    {
+      "id": "sp-krw",
+      "label": "원화로(1달러 1,341.55원, 2026.12.15 기준)",
+      "text": "총 약 185만 원 · 1박 약 18만 5천 원",
+      "value": 185,
+      "src": "fx-ecb"
+    },
+    {
+      "id": "sp-tip",
+      "label": "팁(크루 감사료)",
+      "text": "1인 1일 US$18 따로",
+      "value": 18,
+      "src": "princess-crew"
+    },
+    {
+      "id": "gmp-hnd",
+      "label": "한국에서 가는 길",
+      "text": "김포 → 하네다 직항",
+      "src": "molit-gmp-hnd"
+    },
+    {
+      "id": "sp-drop",
+      "label": "12월 9일보다(인테리어 2인 1실 1인)",
+      "text": "US$140 내림(US$1,519 → 1,379)",
+      "value": 140,
+      "src": "princess-9"
+    }
+  ],
+  "allimi": {
+    "kind": "가격 알림",
+    "rows": [
+      {
+        "k": "배",
+        "v": "사파이어 프린세스",
+        "v3": "사파이어 프린세스"
+      },
+      {
+        "k": "언제",
+        "v": "2027.6.27 ~ 7.7",
+        "v3": "2027.6.27~7.7"
+      },
+      {
+        "k": "어디서",
+        "v": "도쿄",
+        "s": "김포 → 하네다 직항",
+        "v3": "도쿄 출발"
+      },
+      {
+        "k": "며칠",
+        "v": "[10박] · 항구 6곳",
+        "s": "일본 5곳 · 부산 1곳",
+        "v3": "[10박] · 항구 6곳"
+      },
+      {
+        "k": "얼마부터",
+        "v": "1인 [US$1,379]부터",
+        "s": "2인 1실 · 세금 포함 · 팁 별도",
+        "v3": "1인 [US$1,379]부터"
+      },
+      {
+        "k": "이런 분께",
+        "v": "여름휴가 열흘로 일본 한 바퀴",
+        "who": true,
+        "v3": [
+          "여름휴가 열흘로",
+          "일본 한 바퀴"
+        ]
+      }
+    ]
+  },
+  "video": {
+    "template": "schedule",
+    "badge": "가격 알림",
+    "stock": {
+      "clip": "deck-horizon.mp4"
+    },
+    "headline": [
+      "",
+      "도쿄 출발 일본·부산 [10박]"
+    ],
+    "end_line": "이런 알림 받으려면 구독, 일정 정리는 설명란",
+    "end_say": "이런 알림 받으려면 구독하세요. 일정 정리는 설명란에 있어요.",
+    "scenes": [
+      {
+        "use": "hook",
+        "alert": {
+          "kind": "가격 알림",
+          "line": "사파이어 프린세스",
+          "sub": "2027.6.27 도쿄 출발"
+        },
+        "num": "$138",
+        "num_sub": [
+          "1박 · 세금 포함",
+          "US$1,379 ÷ 10박"
+        ],
+        "say": "세금까지 넣어 하룻밤 138달러, 항구 여섯 곳을 도는 크루즈예요.",
+        "dur": 3.4,
+        "clip": "deck-horizon.mp4",
+        "num_title": "일본·부산 10박 크루즈",
+        "num_badge": "최저가"
+      },
+      {
+        "use": "v3",
+        "src": "princess-9",
+        "enter": [
+          "stamp",
+          "rise"
+        ],
+        "chunks": [
+          {
+            "label": "어떤 배?",
+            "big": "사파이어\n프린세스",
+            "max": 120,
+            "sub": "승객 2,670명"
+          },
+          {
+            "label": "언제 떠나요?",
+            "big": "2027.6.27",
+            "max": 110,
+            "sub": "도쿄 · 10박"
+          }
+        ],
+        "broll": [
+          "sea-travel-ship.mp4",
+          "ship-night-sea.mp4"
+        ],
+        "say": "배는 프린세스 크루즈의 사파이어 프린세스, 2027년 6월 27일 도쿄에서 떠나요."
+      },
+      {
+        "use": "v3",
+        "src": "princess-9",
+        "enter": [
+          "stamp"
+        ],
+        "chunks": [
+          {
+            "label": "일본 크루즈인데?",
+            "big": "[부산]도 들러요",
+            "max": 130
+          }
+        ],
+        "route": {
+          "stops": [
+            {
+              "name": "하코다테"
+            },
+            {
+              "name": "사카타"
+            },
+            {
+              "name": "가나자와"
+            },
+            {
+              "name": "부산",
+              "hi": true,
+              "tag": "한국"
+            },
+            {
+              "name": "나가사키"
+            },
+            {
+              "name": "가고시마"
+            }
+          ]
+        },
+        "broll": [
+          "deck-aerial-wake.mp4",
+          "ship-night-calm.mp4"
+        ],
+        "say": "도쿄에서 떠나 부산까지 들러요. 들르는 항구는 모두 여섯 곳이에요."
+      },
+      {
+        "use": "v3",
+        "src": "princess-9",
+        "enter": [
+          "stamp",
+          "rise"
+        ],
+        "chunks": [
+          {
+            "label": "얼마예요?",
+            "big": "US$1,379",
+            "wheel": true,
+            "max": 150,
+            "sub": "1인부터 · 세금 포함"
+          },
+          {
+            "big": "1박 약 18만 5천 원",
+            "mark": true,
+            "max": 90,
+            "sub": [
+              "총 약 185만 원"
+            ]
+          }
+        ],
+        "broll": [
+          "sunset-sea.mp4",
+          "wake-blue.mp4"
+        ],
+        "say": "1인 1,379달러, 세금 포함이에요. 하룻밤 약 18만 5천 원이에요."
+      },
+      {
+        "use": "v3",
+        "src": "molit-gmp-hnd",
+        "enter": [
+          "slide"
+        ],
+        "chunks": [
+          {
+            "label": "어떻게 가요?",
+            "big": "김포 → 하네다",
+            "max": 110,
+            "sub": "비행기 직항"
+          }
+        ],
+        "broll": [
+          "deck-view-sea.mp4",
+          "sea-travel-ship.mp4"
+        ],
+        "say": "김포에서 하네다까지 직항으로 가요."
+      },
+      {
+        "use": "allimi",
+        "src": "princess-9",
+        "broll": [
+          "deck-view-sea.mp4",
+          "sunset-sea.mp4"
+        ],
+        "dur": 4.2,
+        "say": "여름휴가 열흘로, 일본을 한 바퀴 도는 일정이에요."
+      }
+    ],
+    "speed": 1,
+    "design": "v3",
+    "hook_evidence": [
+      {
+        "kind": "숫자 충격",
+        "claim": "세금까지 넣어 하룻밤 138달러",
+        "calc": {
+          "usd": 1379,
+          "divide_by": 10,
+          "claim_usd": 138
+        },
+        "src": [
+          "princess-9"
+        ],
+        "note": "US$1,379 ÷ 10박 = 137.9"
+      },
+      {
+        "kind": "최저 요금",
+        "claim": "최저가 US$1,379",
+        "amount": 1379,
+        "price_kind": "from",
+        "src": "princess-9",
+        "note": "인테리어(창 없는 방) 2인 1실 1인 '…부터' 값(그 일정의 가장 싼 방)"
+      },
+      {
+        "kind": "가격 기록",
+        "claim": "12월 9일보다 US$140 내렸어요",
+        "record_since": "2026-12-09",
+        "price_history": [
+          {
+            "date": "2026-12-09",
+            "amount": 1519,
+            "src": "princess-9"
+          },
+          {
+            "date": "2026-12-16",
+            "amount": 1379,
+            "src": "princess-9"
+          }
+        ],
+        "src": [
+          "princess-9"
+        ],
+        "file": "data/price-history/princess-h717-2027-06-27.jsonl",
+        "note": "12-09 기록 1,519(수집기) → 12-16 공식 페이지 1,379"
+      }
+    ],
+    "font": "blackhan",
+    "body_font": "pretendard"
+  },
+  "card": {
+    "dm": true,
+    "cover_kicker": "가격 알림 · 2027년 6월",
+    "cover_title": "도쿄에서 도는 [일본·부산 10박]",
+    "cover_sub": "사파이어 프린세스 · 1인 US$1,379부터(2인 1실, 세금 포함)",
+    "last_line": "이런 알림 받으려면 팔로우, 일정 정리는 댓글에 '크루즈'",
+    "last_say": "일정 정리는 댓글에 '크루즈'라고 남겨 주세요."
+  },
+  "posts": {
+    "youtube_title": "도쿄 출발 일본·부산 10박, 하룻밤 US$138 #크루즈",
+    "youtube_description": "가격 알림 · 프린세스 크루즈 공식 홈페이지 기준(확인 2026.12.16).\n사파이어 프린세스 2027년 6월 27일 도쿄 출발 → 7월 7일 도쿄 도착, 10박. 하코다테·사카타·가나자와·부산·나가사키·가고시마(항구 6곳).\n인테리어(창 없는 방) 2인 1실 1인 US$1,379부터(12월 9일 US$1,519에서 US$140 내림), 세금 포함·팁(1인 1일 US$18) 별도. 원화 총 약 185만 원, 1박 약 18만 5천 원(1달러 1,341.55원, 유럽중앙은행 기준환율 2026.12.15 기준).\n한국에서 가는 길: 김포 → 하네다 직항.\n출처: princess.com, korea.kr(국토교통부), www.ecb.europa.eu",
+    "instagram_first_line": "세금까지 넣어 하룻밤 US$138, 도쿄 출발 일본·부산 10박",
+    "instagram_caption": "사파이어 프린세스 2027년 6월 27일 도쿄 출발 10박. 하코다테·사카타·가나자와·부산·나가사키·가고시마 6곳을 들러요. 2인 1실 1인 최저가 US$1,379(세금 포함, 팁 별도), 12월 9일보다 US$140 내렸어요. 원화로 약 185만 원, 하룻밤 약 18만 5천 원이에요.",
+    "instagram_hashtags": [
+      "크루즈",
+      "크루즈여행",
+      "일본크루즈",
+      "프린세스크루즈",
+      "여름휴가"
+    ]
+  },
+  "brief": {
+    "type": 1,
+    "type_name": "새 일정·추천 하나(추천 알림)",
+    "promise": "한국에서 가기 쉬운 일본 출발 크루즈 하나 — 배·날짜·항구·가격까지",
+    "promise_keys": [
+      "도쿄",
+      "10박",
+      "1,379",
+      "사파이어 프린세스"
+    ],
+    "facts": [
+      {
+        "text": "사파이어 프린세스 승객: 2,670명",
+        "src": "princess-ship-sapphire-princess"
+      },
+      {
+        "text": "배 크기: 115,875톤",
+        "src": "princess-ship-sapphire-princess"
+      },
+      {
+        "text": "들르는 항구: 6곳(일본 5곳 · 부산)",
+        "src": "princess-9"
+      },
+      {
+        "text": "인테리어(창 없는 방) 2인 1실 1인: US$1,379부터 · 세금 포함",
+        "src": "princess-9"
+      },
+      {
+        "text": "1박에: 약 US$138",
+        "src": "princess-9"
+      },
+      {
+        "text": "원화로(1달러 1,341.55원, 2026.12.15 기준): 총 약 185만 원 · 1박 약 18만 5천 원",
+        "src": "fx-ecb"
+      },
+      {
+        "text": "팁(크루 감사료): 1인 1일 US$18 따로",
+        "src": "princess-crew"
+      },
+      {
+        "text": "한국에서 가는 길: 김포 → 하네다 직항",
+        "src": "molit-gmp-hnd"
+      },
+      {
+        "text": "12월 9일보다(인테리어 2인 1실 1인): US$140 내림(US$1,519 → 1,379)",
+        "src": "princess-9"
+      }
+    ],
+    "example": "사파이어 프린세스 2027년 6월 27일 도쿄 출발 10박, 1인 US$1,379부터",
+    "empty": [
+      "한국 판매 요금: 한국어 사이트의 같은 일정 원화 요금은 이번에 읽지 않음 → 장면에 넣지 않음",
+      "항구별 도착·출발 시각: 이번에 읽지 않음 → 장면에 넣지 않음"
+    ],
+    "end": "일정 정리(알리미 카드와 같은 모양) — 댓글 '크루즈' → DM"
+  }
+}

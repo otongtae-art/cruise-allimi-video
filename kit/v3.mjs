@@ -241,7 +241,8 @@ export function hookV3(b) {
   #${id}-tt{font-size:${titlePx}px;color:#fff}
   #${id}-nn{font-size:${numPx}px;color:${C.yellow};line-height:calc(var(--dlh) - .1);-webkit-text-stroke:.09em ${INK};text-shadow:.05em .07em 0 ${RED},0 .14em .3em rgba(0,0,0,.45);display:flex;align-items:center}
   #${id}-rb svg{height:.62em;width:.62em;margin-right:.18em;flex:none}
-  #${id}-rb{background:${RED};color:#fff;font-family:"Disp","Noto Sans KR",sans-serif;font-size:76px;line-height:1.2;padding:4px 36px 8px;border-radius:16px;white-space:nowrap;box-shadow:0 10px 0 ${INK};display:flex;align-items:center}
+  #${id}-rb{background:${RED};color:#fff;font-family:"Disp","Noto Sans KR",sans-serif;font-size:76px;line-height:1.2;padding:4px 36px 8px;border-radius:16px;white-space:nowrap;box-shadow:0 10px 0 ${INK};display:flex;align-items:center;margin-bottom:12px} /* 12-17 사전검사: 아래 그림자 10px 때문에 밑 카드와 간격이 18px 아래로 붙던 것 */
+  #${id}-num>*{flex:none}
   #${id}-ns{padding:${Math.round(TOK.pad * .6)}px ${TOK.pad}px;gap:0}`;
   const body = `
     <div id="${id}-tr" style="position:absolute;inset:0;background:#000">
