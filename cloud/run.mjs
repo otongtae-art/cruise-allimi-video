@@ -301,8 +301,12 @@ async function publish() {
       continue;
     }
     // 배경음악은 항상 릴스 음원(대표 2026-12-14). 릴스판 영상에는 코드 음악을 넣지 않았으니(make CRUISE_IG_MUSIC) 못 붙이면 올리지 않는다
-    let audioId = e.ig_audio_id || null;
-    if (!audioId && !e.ig_container && process.env.CRUISE_IG_MUSIC !== "0") {
+    // 미리 렌더한 예약 편(reserve/ 의 video 칸, 12-16 대장): 자체 음악·효과음·목소리가 이미 섞여 있어 릴스 음원을 붙이지 않는다(겹침)
+    const prerendered = !!(e.prerendered || prerenderedOf(e.data_file));
+    if (prerendered) e.prerendered = true;
+    let audioId = prerendered ? null : (e.ig_audio_id || null);
+    if (prerendered) log(`미리 렌더 편: 릴스 음원 안 붙임 — ${e.data_file}`);
+    if (!prerendered && !audioId && !e.ig_container && process.env.CRUISE_IG_MUSIC !== "0") {
       let pick;
       try { pick = await pickTrendingAudio({ token, igUserId }); } catch (err) { pick = { audio: null, why: String(err.message).split("\n")[0].slice(0, 160) }; }
       if (!pick.audio) {
@@ -333,7 +337,7 @@ async function publish() {
       } catch (err) { console.error(`[run] 정리본 못 만듦: ${String(err.message).slice(0, 160)}`); }
       delete e.note;
       ledger.push({ date: now.date, slot: e.slot, data_file: e.data_file, release: e.release, practice: false,
-        ig_media_id: r.media_id, ...(r.media_id ? {} : { ig_container: r.container }), posted_at: at });
+        ig_media_id: r.media_id, ...(r.media_id ? {} : { ig_container: r.container }), ...(prerendered ? { prerendered: true } : {}), posted_at: at });
       log(`게시함: ${e.data_file} → 게시물 ${r.media_id || "(지난 실행에서 게시됨)"}`);
     } catch (err) {
       failed++;
