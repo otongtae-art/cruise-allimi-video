@@ -17,5 +17,16 @@
     "posted_at": "2026-12-16T00:25:08.405Z",
     "ig_media_id": "17988173729898740",
     "dm_pack": "packs/auto-cheap-top3-2027-04-27.txt"
+  },
+  {
+    "slot": "evening",
+    "time": "19:50",
+    "data_file": "data/tip-compare-lines-2026-12-16.json",
+    "format": "tip-compare",
+    "status": "made",
+    "made_at": "2026-12-16T07:41:23.897Z",
+    "release": "cruise-2026-12-16-evening-r49737891659-1",
+    "episode": "run-tip-compare-lines-2026-12-16",
+    "verifier": "skipped"
   }
 ]

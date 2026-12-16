@@ -148,5 +148,13 @@
    "카니발 루미노사|2027-05-03"
   ],
   "data_file": "data/auto-cheap-top3-2027-04-27.json"
+ },
+ {
+  "date": "2026-12-16",
+  "format": "tip-compare",
+  "layout": "a",
+  "line": null,
+  "ships": [],
+  "data_file": "data/tip-compare-lines-2026-12-16.json"
  }
 ]
