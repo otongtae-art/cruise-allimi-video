@@ -63,5 +63,22 @@
    "카니발 루미노사|2027-05-03"
   ],
   "data_file": "data/auto-cheap-top3-2027-04-27.json"
+ },
+ {
+  "date": "2026-12-16",
+  "format": "cheap-top3",
+  "layout": "a",
+  "fit_kind": "ports",
+  "hook_kind": "gap",
+  "line": "카니발 크루즈",
+  "region": "알래스카",
+  "ship": "카니발 레전드",
+  "depart_date": "2027-04-27",
+  "ships": [
+   "카니발 레전드|2027-04-27",
+   "카니발 스피릿|2027-04-29",
+   "카니발 루미노사|2027-05-03"
+  ],
+  "data_file": "data/auto-cheap-top3-2027-04-27.json"
  }
 ]
