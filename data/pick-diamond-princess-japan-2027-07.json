@@ -160,7 +160,9 @@
         "rate_date": "2026-12-15",
         "src": "fx-ecb"
       },
-      "promo": "Up to US$400 Instant Savings + Free 3rd & 4th Guests"
+      "promo": "최대 US$400 즉시 할인 · 3·4번째 손님 무료",
+      "promo_en": "Up to US$400 Instant Savings + Free 3rd & 4th Guests",
+      "promo_checked_at": "2026-12-09"
     }
   ],
   "facts": [
