@@ -156,5 +156,17 @@
   "line": null,
   "ships": [],
   "data_file": "data/tip-compare-lines-2026-12-16.json"
+ },
+ {
+  "date": "2026-12-17",
+  "format": "ref-korea-deal",
+  "reserved": true,
+  "line": "MSC",
+  "ship": "MSC 벨리시마",
+  "depart_date": "2027-01-26",
+  "ships": [
+   "MSC 벨리시마|2027-01-26"
+  ],
+  "data_file": "data/hand-busan-msc-bellissima-2027-01-26.json"
  }
 ]

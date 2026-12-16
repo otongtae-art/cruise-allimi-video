@@ -1,0 +1,13 @@
+[
+  {
+    "slot": "evening",
+    "time": "19:50",
+    "data_file": "data/hand-busan-msc-bellissima-2027-01-26.json",
+    "format": "ref-korea-deal",
+    "status": "made",
+    "made_at": "2026-12-16T22:22:41.645Z",
+    "release": "cruise-2026-12-17-evening-r49918875573-1",
+    "episode": "run-busan-msc-bellissima-2027-01-26",
+    "verifier": "skipped"
+  }
+]
