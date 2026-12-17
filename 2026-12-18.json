@@ -6,5 +6,13 @@
     "format": "ref-korea-deal",
     "status": "held",
     "note": "만들기 실패: 미리 렌더한 편 보류: 최종 검사 실패(reels): 소리 전체 크기 -12.3 LUFS (기준 -15.5~-12.5)"
+  },
+  {
+    "slot": "evening",
+    "time": "19:50",
+    "data_file": "data/auto-카니발-스피릿-2027-09-25.json",
+    "format": "port-map",
+    "status": "held",
+    "note": "만들기 실패: 최소 검사 보류(episodes/run-auto-카니발-스피릿-2027-09-25/out/gate.json)"
   }
 ]

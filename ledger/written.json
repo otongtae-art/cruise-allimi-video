@@ -180,5 +180,20 @@
    "MSC 벨리시마|2027-01-30"
   ],
   "data_file": "data/hand-busan-msc-bellissima-2027-01-30.json"
+ },
+ {
+  "date": "2026-12-18",
+  "format": "port-map",
+  "layout": "a",
+  "fit_kind": "long",
+  "hook_kind": "ports",
+  "line": "카니발 크루즈",
+  "region": "기타",
+  "ship": "카니발 스피릿",
+  "depart_date": "2027-09-25",
+  "ships": [
+   "카니발 스피릿|2027-09-25"
+  ],
+  "data_file": "data/auto-카니발-스피릿-2027-09-25.json"
  }
 ]

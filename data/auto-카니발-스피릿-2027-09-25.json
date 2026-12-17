@@ -1,0 +1,391 @@
+{
+  "schema_version": 1,
+  "id": "pck-카니발-스피릿-2027-09-25",
+  "kind": "schedule",
+  "format": "port-map",
+  "slug": "auto-카니발-스피릿-2027-09-25",
+  "auto": {
+    "written_at": "2026-12-17T22:48:40.245Z",
+    "by": "cloud/write.mjs",
+    "format_scenes": [
+      "훅: 항구 N곳 · N박",
+      "경로 그리기(항구마다 도착·출발 시각)",
+      "가격",
+      "알리미 카드"
+    ],
+    "region": "기타",
+    "line": "카니발 크루즈",
+    "gemini": {
+      "changed": 0
+    },
+    "pick": {
+      "why": "새 포맷 3편 채우기",
+      "side": "시험중",
+      "draw": 0.946
+    }
+  },
+  "title": "시애틀 출발 16박, 카니발 스피릿",
+  "summary": "카니발 스피릿 2027.9.25 시애틀 출발 16박 1인 US$900부터(세금 별도)",
+  "status": "확인됨",
+  "checked_at": "2026-12-16",
+  "recheck_due": "2026-12-25",
+  "scope_note": "카니발 크루즈 기준",
+  "korea_departure": false,
+  "sources": [
+    {
+      "id": "carnival-11",
+      "name": "카니발 크루즈 — 카니발 스피릿 2027-09-25",
+      "short": "카니발 크루즈",
+      "url": "https://www.carnival.com/itinerary/16-day-panama-canal-cruise/seattle/spirit/16-days/jp6?itinportcode=SEA&military=N&senior=N&pastGuest=N&evsel=J&hideSailingEvents=true&locality=1&currency=USD&sailDate=09252027&numGuests=2",
+      "checked_at": "2026-12-16",
+      "official_kind": "cruise_line",
+      "quote": "interior from $900 · average per person, 2 person room · taxes, fees, port expenses additional"
+    },
+    {
+      "id": "fx-ecb",
+      "name": "유럽중앙은행(ECB) 기준환율 — 원화·달러 교차 계산",
+      "short": "유럽중앙은행 기준환율",
+      "url": "https://www.ecb.europa.eu/stats/policy_and_exchange_rates/euro_reference_exchange_rates/html/index.en.html",
+      "checked_at": "2026-12-15",
+      "official_kind": "government",
+      "quote": "1달러 1,341.55원(2026-12-15, EUR 기준 교차)"
+    }
+  ],
+  "line": "카니발 크루즈",
+  "ship": "카니발 스피릿",
+  "depart_date": "2027-09-25",
+  "nights": 16,
+  "embark_port": "시애틀",
+  "disembark_port": "갤버스턴",
+  "sailings": [
+    {
+      "line": "카니발 크루즈",
+      "ship": "카니발 스피릿",
+      "depart_date": "2027-09-25",
+      "nights": 16,
+      "embark_port": "시애틀",
+      "disembark_port": "갤버스턴",
+      "route": [
+        "시애틀",
+        "카보산루카스",
+        "푼타레나스",
+        "카르타헤나",
+        "갤버스턴"
+      ],
+      "src": "carnival-11"
+    }
+  ],
+  "fares": [
+    {
+      "amount": 900,
+      "currency": "USD",
+      "per": "1인",
+      "occupancy": "2인 1실",
+      "cabin": "인테리어(창 없는 방)",
+      "tax_included": false,
+      "tip_included": false,
+      "checked_at": "2026-12-16",
+      "source": "carnival-11",
+      "price_kind": "from",
+      "per_basis": "2인 1실 두 사람 요금의 1인 평균",
+      "valid_for": "2027-09-25",
+      "basis": "interior from $900 · average per person, 2 person room · taxes, fees, port expenses additional",
+      "krw_approx": {
+        "amount": 1210000,
+        "rate": 1341.55,
+        "rate_date": "2026-12-15",
+        "src": "fx-ecb"
+      }
+    }
+  ],
+  "facts": [
+    {
+      "id": "f-arrive",
+      "label": "카보산루카스 도착",
+      "text": "2027-09-30 8:00 AM",
+      "src": "carnival-11"
+    },
+    {
+      "id": "f-ship",
+      "label": "배",
+      "text": "카니발 스피릿",
+      "src": "carnival-11"
+    },
+    {
+      "id": "f-date",
+      "label": "출발",
+      "text": "2027.9.25 시애틀",
+      "src": "carnival-11"
+    },
+    {
+      "id": "f-fare",
+      "label": "인테리어(창 없는 방) 2인 1실 1인",
+      "text": "US$900부터 · 세금 별도 · 16박",
+      "value": 900,
+      "src": "carnival-11"
+    },
+    {
+      "id": "f-krw",
+      "label": "원화로(1달러 1,341.55원, 2026-12-15)",
+      "text": "카니발 스피릿 총 약 121만 원",
+      "value": 121,
+      "src": "fx-ecb"
+    },
+    {
+      "id": "f-ports",
+      "label": "들르는 항구",
+      "text": "3곳(카보산루카스, 푼타레나스, 카르타헤나)",
+      "value": 3,
+      "src": "carnival-11"
+    }
+  ],
+  "allimi": {
+    "kind": "추천 알림",
+    "rows": [
+      {
+        "k": "배",
+        "v": "카니발 스피릿",
+        "v3": "카니발 스피릿"
+      },
+      {
+        "k": "언제",
+        "v": "2027.9.25 출발",
+        "v3": "2027.9.25 출발"
+      },
+      {
+        "k": "어디서",
+        "v": "시애틀 출발",
+        "v3": "시애틀 출발"
+      },
+      {
+        "k": "며칠",
+        "v": "[16박] · 항구 3곳",
+        "v3": "[16박] · 항구 3곳"
+      },
+      {
+        "k": "얼마부터",
+        "v": "1인 [US$900]부터",
+        "s": "2인 1실 · 세금 별도",
+        "v3": "1인 [US$900]부터"
+      },
+      {
+        "k": "이런 분께",
+        "v": "16박 동안 넉넉하게 쉬고 싶은 분",
+        "who": true,
+        "v3": [
+          "16박 동안 넉넉하게",
+          "쉬고 싶은 분"
+        ]
+      }
+    ],
+    "foot": [
+      "카니발 크루즈",
+      "2026.12.16 확인"
+    ]
+  },
+  "video": {
+    "template": "schedule",
+    "badge": "추천 알림",
+    "design": "v4",
+    "layout": "a",
+    "clip_scope": {
+      "lines": [
+        "카니발 크루즈",
+        "카니발 스피릿"
+      ],
+      "places": [
+        "시애틀",
+        "카보산루카스",
+        "푼타레나스",
+        "카르타헤나",
+        "갤버스턴"
+      ]
+    },
+    "stock": {
+      "clip": "deck-horizon.mp4"
+    },
+    "headline": [
+      "",
+      "시애틀 출발 16박"
+    ],
+    "end_line": "이런 알림 받으려면 구독, 정리본은 설명란",
+    "end_say": "정리본은 설명란에 있어요.",
+    "hook_evidence": [
+      {
+        "kind": "반전",
+        "claim": "항구 3곳 · 16박",
+        "fact": "카니발 스피릿 2027-09-25 일정표의 들르는 항구 3곳: 카보산루카스, 푼타레나스, 카르타헤나",
+        "src": "carnival-11"
+      }
+    ],
+    "hook_pick": {
+      "chosen": "ports",
+      "candidates": [
+        {
+          "kind": "ports",
+          "say": "항구 3곳에 들르는 16박 크루즈예요. 9월 25일에 떠나요.",
+          "total": null
+        }
+      ]
+    },
+    "scenes": [
+      {
+        "use": "hook",
+        "alert": {
+          "kind": "추천 알림",
+          "line": "카니발 스피릿",
+          "sub": "2027.9.25 시애틀 출발"
+        },
+        "clip": "deck-horizon.mp4",
+        "dur": 3.4,
+        "num_title": "시애틀 출발 16박",
+        "num": "3곳",
+        "num_badge": "항구",
+        "num_sub": [
+          "카보산루카스 · 푼타레나스 · 카르타헤나",
+          "16박 · 카니발 스피릿"
+        ],
+        "say": "항구 3곳에 들르는 16박 크루즈예요. 9월 25일에 떠나요."
+      },
+      {
+        "use": "v3",
+        "src": "carnival-11",
+        "enter": [
+          "stamp"
+        ],
+        "broll": [
+          "deck-aerial-wake.mp4",
+          "ship-night-calm.mp4"
+        ],
+        "say": "배는 카니발 스피릿이에요. 시애틀에서 오전 4시에 떠나요. 카보산루카스엔 오전 8시에 닿아요. 이어서 푼타레나스, 카르타헤나 순서로 들러요.",
+        "chunks": [
+          {
+            "label": "어디 들러요?",
+            "big": "항구 [3곳]",
+            "max": 130
+          }
+        ],
+        "route": {
+          "stops": [
+            {
+              "name": "카보산루카스",
+              "tag": "8:00 AM"
+            },
+            {
+              "name": "푼타레나스",
+              "tag": "7:00 AM"
+            },
+            {
+              "name": "카르타헤나",
+              "tag": "9:00 AM"
+            }
+          ]
+        }
+      },
+      {
+        "use": "v3",
+        "src": "carnival-11",
+        "enter": [
+          "stamp",
+          "rise"
+        ],
+        "broll": [
+          "sunset-sea.mp4",
+          "wake-blue.mp4"
+        ],
+        "say": "지금 1인 900달러부터, 세금 별도예요. 원화로는 총 약 121만 원이에요.",
+        "chunks": [
+          {
+            "label": "얼마예요?",
+            "big": "US$900",
+            "wheel": true,
+            "max": 150,
+            "sub": "1인부터 · 세금 별도"
+          },
+          {
+            "big": "총 약 121만 원",
+            "mark": true,
+            "max": 96,
+            "sub": [
+              "1달러 1,341.55원 · 2026.12.15 기준"
+            ]
+          }
+        ]
+      },
+      {
+        "use": "allimi",
+        "src": "carnival-11",
+        "broll": [
+          "deck-view-sea.mp4",
+          "sunset-sea.mp4"
+        ],
+        "dur": 4.2,
+        "say": "16박 동안 넉넉하게 쉬고 싶은 분께 맞아요."
+      }
+    ]
+  },
+  "card": {
+    "dm": true,
+    "cover_lines": [
+      "카니발 스피릿",
+      "2027.9.25 시애틀 출발 16박",
+      "1인 US$900부터"
+    ],
+    "cover_kicker": "추천 알림 · 2027년 9월",
+    "cover_title": "시애틀 출발 [16박]",
+    "cover_sub": "카니발 스피릿 · 1인 US$900부터(2인 1실, 세금 별도)",
+    "last_line": "이런 알림 받으려면 팔로우, 일정 정리는 댓글에 '크루즈'",
+    "last_say": "일정 정리는 댓글에 '크루즈'라고 남겨 주세요."
+  },
+  "posts": {
+    "youtube_title": "시애틀 출발 16박 카니발 스피릿, 1인 US$900부터 #크루즈",
+    "youtube_description": "추천 알림 · 카니발 크루즈 기준(확인 2026.12.16).\n카니발 스피릿 2027년 9월 25일 시애틀 출발 16박, 인테리어(창 없는 방) 2인 1실 1인 US$900부터(세금 별도)\n원화는 1달러 1,341.55원(유럽중앙은행 기준환율 2026-12-15) 기준.\n출처: www.carnival.com, www.ecb.europa.eu",
+    "instagram_first_line": "1인 약 121만 원 16박 시애틀→카보산루카스 카니발 스피릿",
+    "instagram_caption": "카니발 스피릿 9월 25일 출발, 원화로 1인 약 121만 원.\n\n원화는 1달러 1,341.55원(2026-12-15) 기준.",
+    "instagram_hashtags": [
+      "크루즈",
+      "크루즈여행",
+      "해외크루즈"
+    ]
+  },
+  "brief": {
+    "type": 4,
+    "type_name": "가격·특가 / 포맷 항구 지도 한 바퀴",
+    "promise": "시애틀 출발 16박, 배·날짜·항구·가격까지",
+    "promise_keys": [
+      "카니발 스피릿",
+      "시애틀",
+      "16박",
+      "900"
+    ],
+    "facts": [
+      {
+        "text": "카보산루카스 도착: 2027-09-30 8:00 AM",
+        "src": "carnival-11"
+      },
+      {
+        "text": "배: 카니발 스피릿",
+        "src": "carnival-11"
+      },
+      {
+        "text": "출발: 2027.9.25 시애틀",
+        "src": "carnival-11"
+      },
+      {
+        "text": "인테리어(창 없는 방) 2인 1실 1인: US$900부터 · 세금 별도 · 16박",
+        "src": "carnival-11"
+      },
+      {
+        "text": "원화로(1달러 1,341.55원, 2026-12-15): 카니발 스피릿 총 약 121만 원",
+        "src": "fx-ecb"
+      },
+      {
+        "text": "들르는 항구: 3곳(카보산루카스, 푼타레나스, 카르타헤나)",
+        "src": "carnival-11"
+      }
+    ],
+    "example": "카니발 스피릿 2027년 9월 25일 시애틀 출발 16박, 1인 US$900부터",
+    "empty": [],
+    "end": "정리본(알리미 카드와 같은 모양) — 댓글 '정리본' → DM"
+  }
+}
