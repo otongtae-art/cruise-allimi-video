@@ -1,0 +1,29 @@
+# 우리 계정 릴스 성과 뽑기(2026-12-18 대장 성장 기획용, 인스타 세션). 손으로만 실행.
+# 저장소가 공개라 결과는 요청한 쪽이 준 공개 키로 암호화한 한 줄(SEALED …)만 기록에 남는다. 토큰은 Secrets 에만.
+name: cruise-insights
+on:
+  workflow_dispatch:
+    inputs:
+      pubkey:
+        description: "결과를 암호화할 RSA 공개 키(PEM 을 base64 로)"
+        required: true
+permissions:
+  contents: read
+jobs:
+  insights:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          sparse-checkout: |
+            cloud
+            kit
+      - uses: actions/setup-node@v5
+        with: { node-version: 22 }
+      - name: 성과 뽑기(암호화해서 한 줄)
+        env:
+          INSIGHTS_PUBKEY: ${{ inputs.pubkey }}
+          INSTAGRAM_ACCESS_TOKEN: ${{ secrets.INSTAGRAM_ACCESS_TOKEN }}
+          INSTAGRAM_USER_ID: ${{ secrets.INSTAGRAM_USER_ID }}
+        run: node cloud/insights.mjs
