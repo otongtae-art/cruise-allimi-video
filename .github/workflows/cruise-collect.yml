@@ -24,7 +24,7 @@ concurrency: cruise-collect
 jobs:
   collect:
     runs-on: ubuntu-latest
-    timeout-minutes: 75
+    timeout-minutes: 100
     env:
       COLLECT_STATE: ${{ github.workspace }}/state
       COLLECT_OUT: ${{ github.workspace }}/collect-out
