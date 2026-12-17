@@ -2,7 +2,9 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { apiBase, assetUrls, buildCaption, checkCaption, stripSources, plainCabin, publishReel, pickTrendingAudio, BRAND_TAG, COMMENT_CTA } from "./instagram.mjs";
+import { apiBase, assetUrls, buildCaption as buildCaptionAt, hookLine, captionCard, COMMENT_CTA_V2, COMMENT_CTA_ANY, V2_FROM, checkCaption, stripSources, plainCabin, publishReel, pickTrendingAudio, BRAND_TAG, COMMENT_CTA } from "./instagram.mjs";
+// 예전 모양 시험은 v2 시작(12-27) 전 날짜로 고정 — 날짜가 지나도 깨지지 않게
+const buildCaption = (d, o = {}) => buildCaptionAt(d, { date: "2026-12-20", ...o });
 
 const EP_F = JSON.parse(readFileSync(new URL("../data/pick-diamond-princess-japan-2027-07.json", import.meta.url), "utf8"));
 const base = () => ({
@@ -170,4 +172,21 @@ test("선실 이름 쉬운 말: '인테리어(창 없는 방)'→'창 없는 방
   const d = base();
   d.posts.instagram_caption += " 인테리어(창 없는 방) 기준.";
   assert.ok(!buildCaption(d).caption.includes("인테리어"));
+});
+
+test("기획안 v2(12-27 게시분부터): 첫 줄 영상 훅 · 둘째 줄 이모지+팔로우 댓글 안내 · 📅🚢✔️💰 · 해시태그 3~5", () => {
+  const d = JSON.parse(readFileSync(new URL("../data/hand-busan-msc-bellissima-2027-01-26.json", import.meta.url), "utf8"));
+  const old = buildCaptionAt(d, { date: "2026-12-26" });
+  const { caption, problems, hashtags } = buildCaptionAt(d, { date: V2_FROM });
+  assert.deepEqual(problems, [], caption);
+  const ls = caption.split("\n");
+  assert.equal(ls[0], hookLine(d));
+  assert.match(ls[0], /\d/);
+  assert.equal(ls[1], COMMENT_CTA_V2);
+  assert.match(caption, /📅 .*\n🚢 .*\n✔️ .*\n💰 /);
+  assert.ok(hashtags.length >= 3 && hashtags.length <= 5);
+  assert.notEqual(old.caption.split("\n")[1], COMMENT_CTA_V2); // 예약 편(12-26까지)은 예전 모양
+  assert.equal(buildCaptionAt(d, { date: V2_FROM, any: true }).caption.split("\n")[1], COMMENT_CTA_ANY);
+  assert.deepEqual(buildCaptionAt(d, { date: V2_FROM, any: true }).problems, []);
+  assert.ok(!captionCard(d).some((l) => l.startsWith("🚢")));
 });

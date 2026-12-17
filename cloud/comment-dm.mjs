@@ -34,11 +34,16 @@ async function slugFor(mediaId, { pageCheck = pageExists } = {}) {
 export const GATE_SUB = "@cruise_allimi 팔로우하고 아래 버튼을 누르면 일정 페이지가 열려요.";
 export const GATE_BUTTON = "팔로우했어요";
 export const factOf = (caption) => (String(caption || "").split("\n").map((x) => x.trim()).find((x) => x && !x.startsWith("[광고]") && !x.startsWith("#")) || "크루즈알리미 일정 정리").slice(0, 80);
+// 첫 DM 은 글자 120자 이하·버튼 1개, 링크는 버튼 누른 뒤 두 번째 메시지(기획안 v2 1장 DM 설계, Inrō 자료). 제목을 줄여 맞춘다
+export const DM_FIRST_MAX = 120;
+const fit = (t, n) => (t.length <= n ? t : t.slice(0, Math.max(0, n - 1)).trimEnd() + "…");
+const gateTitle = (caption) => fit(factOf(caption), DM_FIRST_MAX - GATE_SUB.length - 1);
 export function gateMessage(caption, slug) {
-  return { attachment: { type: "template", payload: { template_type: "generic", elements: [{ title: factOf(caption), subtitle: GATE_SUB, buttons: [{ type: "postback", title: GATE_BUTTON, payload: `CRUISE:${slug || ""}` }] }] } } };
+  return { attachment: { type: "template", payload: { template_type: "generic", elements: [{ title: gateTitle(caption), subtitle: GATE_SUB, buttons: [{ type: "postback", title: GATE_BUTTON, payload: `CRUISE:${slug || ""}` }] }] } } };
 }
 // 카드가 안 될 때 글로만: 답장으로 '크루즈'를 보내면 웹훅이 같은 흐름으로 이어 받는다
-export const gateText = (caption) => `${factOf(caption)}\n@cruise_allimi 팔로우하고 이 메시지에 '크루즈'라고 답장하면 일정 페이지 버튼을 보내 드려요.`;
+const GATE_TEXT_TAIL = "@cruise_allimi 팔로우하고 이 메시지에 '크루즈'라고 답장하면 일정 페이지 버튼을 보내 드려요.";
+export const gateText = (caption) => `${fit(factOf(caption), DM_FIRST_MAX - GATE_TEXT_TAIL.length - 1)}\n${GATE_TEXT_TAIL}`;
 // 홈페이지 _build/episodes.py slug_of 와 같은 규칙: 소문자, 영문·숫자·하이픈 밖은 하이픈, 앞뒤 하이픈 제거, 숫자만이면 e- 붙임
 export function slugOf(data = {}, dataFile = "") {
   const raw = String(data.slug || path.basename(String(dataFile || "")).replace(/\.[^.]*$/, "") || data.id || "");
@@ -65,10 +70,24 @@ export const KEYWORD = "크루즈";
 export const CTA_COMMENT = "댓글에 '크루즈' 남기면 이 일정 정리 페이지를 DM으로 보내 드려요.";
 // 2026-12-14 휴머나이즈(인스타 세션): 이모지·감탄 없이 짧게
 export const PUBLIC_REPLY = "DM 보냈어요. 팔로우하면 일정 페이지 버튼이 열려요.";
+// 공개 답글은 편마다·댓글마다 돌려 쓴다(기획안 v2 1장 "같은 말 반복 금지"). 시작 위치는 게시물마다, 그 뒤는 이미 단 답글 수만큼 넘김
+export const PUBLIC_REPLIES = [
+  PUBLIC_REPLY,
+  "일정 정리 DM 드렸어요. 팔로우하고 버튼을 누르면 열려요.",
+  "메시지함 확인해 주세요. 팔로우한 분께 일정 페이지가 바로 열려요.",
+  "보내 드렸어요. 배·날짜·요금은 DM 버튼에서 볼 수 있어요.",
+  "DM 확인해 주세요. 팔로우하면 일정 페이지 버튼이 열려요.",
+  "방금 DM 드렸어요. 버튼 누르면 이 일정 정리가 열려요.",
+];
+const hashN = (t) => [...String(t)].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7);
+export const replyFor = (mid, nth) => PUBLIC_REPLIES[(hashN(mid) + nth) % PUBLIC_REPLIES.length];
+// '아무 댓글' 시험(기획안 v2 9장 1번, 기본 끔): 게시 때 cloud/comment-any.on 이 있었던 편(장부 comment_mode:"any")은 키워드 없이 모든 새 댓글에 같은 흐름
+export const CTA_COMMENT_ANY = "아무 댓글이나 남기면 이 일정 정리 페이지를 DM으로 보내 드려요.";
+export const modeFor = (mediaId, ledger) => (ledger.find((l) => !l.practice && l.ig_media_id === mediaId)?.comment_mode === "any" ? "any" : "keyword");
 const WINDOW_MS = 7 * 24 * 3600 * 1000 - 3600 * 1000; // 7일보다 1시간 짧게(경계 실패 방지)
 const MAX_PER_RUN = 30;
 
-export const matches = (text) => String(text || "").replace(/[\s!?.~,ㅋㅎ^]+/g, "").includes(KEYWORD);
+export const matches = (text, mode = "keyword") => mode === "any" ? String(text || "").trim().length > 0 : String(text || "").replace(/[\s!?.~,ㅋㅎ^]+/g, "").includes(KEYWORD);
 
 async function api(method, url, params, token) {
   const u = new URL(url);
@@ -107,8 +126,12 @@ export async function run({ token = process.env.INSTAGRAM_ACCESS_TOKEN, igUserId
   const media = (await api("GET", `${base}/${igUserId}/media`, { fields: "id,timestamp,caption", limit: "15" }, token)).data || [];
   const recent = media.filter((m) => now - Date.parse(m.timestamp) < 37 * 24 * 3600 * 1000);
   let todo = [], seen = 0, needCta = [];
+  const ledger = readJson(path.join(QUEUE, "ledger", "posts.json"), []);
+  const done = new Map(); // 게시물별 이미 단 공개 답글 수(답글 문구 돌려쓰기 시작점)
   for (const m of recent) {
     let hasCta = false;
+    const mode = modeFor(m.id, ledger);
+    m.mode = mode;
     let after = null;
     do {
       const p = { fields: "id,text,timestamp,username,replies{username}", limit: "50" };
@@ -116,21 +139,21 @@ export async function run({ token = process.env.INSTAGRAM_ACCESS_TOKEN, igUserId
       const r = await api("GET", `${base}/${m.id}/comments`, p, token);
       for (const c of r.data || []) {
         seen++;
-        if (c.username === me.username) { if (String(c.text || "").includes("'크루즈' 남기면")) hasCta = true; continue; }
+        if (c.username === me.username) { if (/남기면/.test(String(c.text || ""))) hasCta = true; continue; }
+        if ((c.replies?.data || []).some((x) => x.username === me.username)) { done.set(m.id, (done.get(m.id) || 0) + 1); continue; } // 이미 처리
         if (now - Date.parse(c.timestamp) > WINDOW_MS) continue;
-        if (!matches(c.text)) continue;
-        if ((c.replies?.data || []).some((x) => x.username === me.username)) continue; // 이미 처리
+        if (!matches(c.text, mode)) continue;
         todo.push({ id: c.id, mid: m.id, caption: m.caption });
       }
       after = r.paging?.next ? r.paging?.cursors?.after : null;
     } while (after);
-    if (!hasCta) needCta.push(m.id);
+    if (!hasCta) needCta.push({ id: m.id, mode });
   }
   console.log(`[dm] 릴스 ${recent.length}개 · 댓글 ${seen}개 확인 · 보낼 대상 ${todo.length}개 · ${live ? "실제 보냄" : "점검 모드(보내지 않음)"}`);
   if (!live) return { todo: todo.length, sent: 0 };
   let cta = 0;
-  for (const mid of needCta) {
-    try { await api("POST", `${base}/${mid}/comments`, { message: CTA_COMMENT }, token); cta++; }
+  for (const { id: mid, mode } of needCta) {
+    try { await api("POST", `${base}/${mid}/comments`, { message: mode === "any" ? CTA_COMMENT_ANY : CTA_COMMENT }, token); cta++; }
     catch (e) { console.log(`::warning::안내 댓글 못 담 — ${String(e.message).replace(/\d{10,}/g, "…")}`); break; }
   }
   if (cta) console.log(`[dm] 안내 댓글 ${cta}개 달았음`);
@@ -147,7 +170,8 @@ export async function run({ token = process.env.INSTAGRAM_ACCESS_TOKEN, igUserId
         try { await send(gateMessage(caption, slugs.get(mid)), id); }
         catch (e) { if (NOT_ALLOWED.test(String(e.message)) || /already|once|10903|2534023/i.test(String(e.message))) throw e; await send({ text: gateText(caption) }, id); } // 카드가 안 되면 글로
       } catch (e) { if (!/already|once|10903|2534023/i.test(String(e.message))) throw e; } // 이미 비공개 답장을 보낸 댓글이면 공개 답글만 단다
-      await api("POST", `${base}/${id}/replies`, { message: PUBLIC_REPLY }, token);
+      const nth = done.get(mid) || 0; done.set(mid, nth + 1);
+      await api("POST", `${base}/${id}/replies`, { message: replyFor(mid, nth) }, token);
       sent++;
       if (!dmState().ok) { saveState({ ok: true, since: new Date().toISOString(), why: "" }); console.log("[dm] 첫 DM 성공 — 다음 편부터 끝 안내가 '크루즈 댓글'로 바뀜"); }
     } catch (e) {
@@ -174,7 +198,13 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
     const ok = [...pages, matches("크루즈"), matches("크 루 즈!!"), matches("크루즈 정보 주세요"), !matches("정리본"),
       g.title.startsWith("다이아몬드 프린세스 2027년") && g.title.length <= 80, g.subtitle.length <= 80, g.buttons[0].title.length <= 20,
       g.buttons[0].payload === "CRUISE:pick-diamond-princess-japan-9n", gateMessage("", "").attachment.payload.elements[0].buttons[0].payload === "CRUISE:",
-      checkDm(gateText(cap)).length === 0, checkDm(PUBLIC_REPLY).length === 0, checkDm(CTA_COMMENT).length === 0, !matches("좋아요")].every(Boolean);
+      checkDm(gateText(cap)).length === 0, checkDm(PUBLIC_REPLY).length === 0, checkDm(CTA_COMMENT).length === 0, !matches("좋아요"),
+      // v2: 첫 DM 120자 이하·버튼 1개 · 아무 댓글 모드 · 답글 돌려쓰기
+      ...(() => { const long = "가".repeat(200); const e = gateMessage(long, "s").attachment.payload.elements[0]; return [e.title.length + 1 + e.subtitle.length <= DM_FIRST_MAX, e.buttons.length === 1, gateText(long).length <= DM_FIRST_MAX, gateText(cap).length <= DM_FIRST_MAX]; })(),
+      matches("좋아요", "any"), matches("👍", "any"), !matches("  ", "any"), !matches("좋아요", "keyword"),
+      modeFor("1", [{ ig_media_id: "1", comment_mode: "any" }]) === "any", modeFor("2", [{ ig_media_id: "1", comment_mode: "any" }]) === "keyword",
+      new Set(PUBLIC_REPLIES).size === PUBLIC_REPLIES.length, PUBLIC_REPLIES.every((t) => checkDm(t).length === 0), checkDm(CTA_COMMENT_ANY).length === 0,
+      replyFor("m1", 0) !== replyFor("m1", 1), replyFor("m1", 0) !== replyFor("m2", 0) || replyFor("m1", 1) !== replyFor("m2", 1)].every(Boolean);
     console.log(ok ? "self-test ok" : "self-test FAIL"); process.exit(ok ? 0 : 1);
   }
   await run();

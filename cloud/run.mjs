@@ -9,7 +9,7 @@ import path from "node:path";
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { fileURLToPath } from "node:url";
-import { seoulNow, addDays, readDay, CATCHUP } from "./due.mjs";
+import { seoulNow, addDays, readDay, CATCHUP, PUBLISH_LEAD_MIN, plusMin } from "./due.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const QUEUE = process.env.CRUISE_QUEUE || path.join(ROOT, "cloud", "queue");
@@ -264,7 +264,7 @@ async function publish() {
     fs.writeFileSync(ledgerF, JSON.stringify(ledger, null, 1) + "\n");
   };
   const cu = CATCHUP[now.date], postedToday = day.filter((x) => x.status === "posted" && !x.practice).length; // 하루 몫 보충(12-16)
-  const due = day.filter((x) => x.status === "made" && (x.time <= now.time || (cu && postedToday < 1 && now.time >= cu.from)));
+  const due = day.filter((x) => x.status === "made" && (x.time <= plusMin(now.time, PUBLISH_LEAD_MIN) || (cu && postedToday < 1 && now.time >= cu.from)));
   const MAX_TODAY = cu?.max || PUBLISH_MAX_PER_DAY;
   if (!live) {
     for (const e of due) {
@@ -299,7 +299,9 @@ async function publish() {
     }
     // 자동 쓰기 편의 정보 파일은 보관함(queue/data/)에 함께 둔다(2026-12-14). 저장소에 있으면 그쪽이 먼저
     const data = readJson(path.join(ROOT, e.data_file), null) ?? readJson(path.join(QUEUE, e.data_file), null);
-    const { caption, problems } = data ? buildCaption(data) : { problems: ["정보 파일을 읽을 수 없음"] };
+    // 기획안 v2(12-27 게시분부터)는 게시 날짜로 정한다. '아무 댓글' 시험 주(cloud/comment-any.on)면 안내 문구가 바뀌고 장부에 comment_mode 로 남는다
+    const commentMode = fs.existsSync(path.join(ROOT, "cloud", "comment-any.on")) ? "any" : "keyword";
+    const { caption, problems } = data ? buildCaption(data, { date: now.date, any: commentMode === "any" }) : { problems: ["정보 파일을 읽을 수 없음"] };
     if (problems.length) {
       failed++;
       Object.assign(e, { status: "held", note: `캡션 검사: ${problems.join("; ").slice(0, 200)}` });
@@ -353,7 +355,7 @@ async function publish() {
       } catch (err) { console.error(`[run] 정리본 못 만듦: ${String(err.message).slice(0, 160)}`); }
       delete e.note;
       ledger.push({ date: now.date, slot: e.slot, data_file: e.data_file, release: e.release, practice: false,
-        ig_media_id: r.media_id, ...(r.media_id ? {} : { ig_container: r.container }), ...(prerendered ? { prerendered: true } : {}), posted_at: at });
+        ig_media_id: r.media_id, ...(r.media_id ? {} : { ig_container: r.container }), ...(prerendered ? { prerendered: true } : {}), comment_mode: commentMode, posted_at: at });
       log(`게시함: ${e.data_file} → 게시물 ${r.media_id || "(지난 실행에서 게시됨)"}`);
     } catch (err) {
       failed++;

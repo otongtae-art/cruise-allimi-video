@@ -9,6 +9,20 @@ export const API_VERSION = "v27.0";
 export const BRAND_TAG = "#크루즈알리미";
 // 캡션 끝 안내. 댓글 DM 이 켜진 편(card.dm !== false, write.mjs 가 정함)에만 붙는다 — 그래서 DM 약속을 해도 된다(2026-12-14 휴머나이즈)
 export const COMMENT_CTA = "댓글에 '크루즈' 남기면 이 일정 정리 페이지를 DM으로 보내 드려요.";
+// 기획안 v2(대표 12-18 승인 "ㅇㅇ 진행해", 릴스_기획안_v2_2026-12-18.md 1·6장): 12-27 게시분부터. 예약 10편(12-17~26)은 예전 모양 그대로
+export const V2_FROM = "2026-12-27";
+export const COMMENT_CTA_V2 = "👉 팔로우하고 댓글에 '크루즈' 남기면 일정 정리 DM 드려요";
+export const COMMENT_CTA_ANY = "👉 팔로우하고 아무 댓글이나 남기면 일정 정리 DM 드려요"; // '아무 댓글' 시험 주(cloud/comment-any.on)
+const seoulDate = () => new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Seoul", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
+export const isV2 = (date) => String(date || seoulDate()) >= V2_FROM;
+// 첫 화면 훅 문장(영상 첫 장면 use:"hook"). 없으면 null → 예전 첫 줄(posts.instagram_first_line)
+export function hookLine(data = {}) {
+  const sc = (data.video?.scenes || []).find((x) => x?.use === "hook") || data.video?.scenes?.[0];
+  if (!sc) return null;
+  // 화면 숫자가 '?!' 훅이면(예: 1인 약 50만 원?!) 큰 제목과 함께, 아니면 말하는 훅 문장(숫자만 떼면 뜻이 안 남는 편: '2만 원')
+  const t = sc.num_title && /\?!$/.test(String(sc.num || "")) ? `${sc.num_title}, ${sc.num}` : String(sc.say || "").trim() || (sc.num_title && sc.num ? `${sc.num_title}, ${sc.num}` : "");
+  return t ? t.replace(/\s+/g, " ").slice(0, 120) : null;
+}
 export const AFFILIATE_LINE = "[광고] 제휴 링크가 있으며, 이를 통해 예약하면 크루즈알리미가 수수료를 받습니다.";
 const CAPTION_MAX = 2200;
 const TAG_MIN = 3, TAG_MAX = 5;
@@ -31,7 +45,7 @@ const normTag = (t) => {
 // 정보 파일에 있는 칸만 쓴다(일정 최대 2개). 일정·요금이 없는 편(가이드·팁)은 빈 배열 → 카드 없이 예전과 같다.
 const ymdDot = (v) => { const m = String(v || "").match(/^(\d{4})-(\d{2})-(\d{2})/); return m ? `${m[1]}.${+m[2]}.${+m[3]}` : ""; };
 const money = (f) => f.currency === "USD" ? `US$${Number(f.amount).toLocaleString("en-US")}` : f.currency === "KRW" ? `${Number(f.amount).toLocaleString("en-US")}원` : `${Number(f.amount).toLocaleString("en-US")} ${f.currency || ""}`.trim();
-export function captionCard(data = {}) {
+export function captionCard(data = {}, { v2 = false } = {}) {
   const top = typeof data.ship === "string" && data.depart_date ? [{ ship: data.ship, depart_date: data.depart_date, nights: data.nights, embark_port: data.embark_port, route: data.route, src: data.fares?.[0]?.source }] : [];
   const sailings = (Array.isArray(data.sailings) && data.sailings.length ? data.sailings : top).slice(0, 2);
   const fares = Array.isArray(data.fares) ? data.fares : [];
@@ -39,7 +53,8 @@ export function captionCard(data = {}) {
   for (const s of sailings) {
     const lines = [];
     const when = [ymdDot(s.depart_date), s.embark_port ? `${s.embark_port} 출발` : "", s.nights ? `${s.nights}박` : ""].filter(Boolean).join(" ");
-    if (when) lines.push(`📅 ${sailings.length > 1 && s.ship ? `${s.ship} ` : ""}${when}`);
+    if (v2) { if (when) lines.push(`📅 ${when}`); if (s.ship) lines.push(`🚢 ${s.ship}`); } // v2: 📅 날짜·항구 / 🚢 배 / ✔️ 기항지 / 💰
+    else if (when) lines.push(`📅 ${sailings.length > 1 && s.ship ? `${s.ship} ` : ""}${when}`);
     const stops = Array.isArray(s.route) ? s.route.filter((x, i, a) => x && !((i === 0 || i === a.length - 1) && x === s.embark_port)) : [];
     if (stops.length) lines.push(`✔️ ${[...new Set(stops)].join(" · ")}`);
     const f = fares.find((x) => x.source === s.src && (!x.valid_for || x.valid_for === s.depart_date)) || (sailings.length === 1 ? fares[0] : null);
@@ -68,10 +83,13 @@ export function stripSources(text) {
 export const plainCabin = (t) => String(t || "").replace(/인테리어\s*\(\s*창\s*없는\s*방\s*\)/g, "창 없는 방").replace(/인테리어(\s*선실)?/g, "안쪽 방");
 
 // 편 data → 캡션. 반환 { caption, problems[] } — problems 가 있으면 게시하지 않는다
-export function buildCaption(data) {
+// opts.date = 게시 날짜(KST, 없으면 오늘) → V2_FROM 부터 v2 모양. opts.any = '아무 댓글' 시험 주(안내 문구만 바뀜)
+export function buildCaption(data, { date, any = false } = {}) {
   const p = data.posts || {};
   const problems = [];
-  const first = stripSources(p.instagram_first_line);
+  const v2 = isV2(date);
+  const hk = v2 ? hookLine(data) : null; // 훅에 구체적 사실(숫자·배·항구)이 없으면 예전 첫 줄을 쓴다(콘텐츠_기준 첫 줄 사실)
+  const first = (hk && hasFact(hk, data) ? hk : "") || stripSources(p.instagram_first_line);
   const body = stripSources(p.instagram_caption);
   if (!first) problems.push("posts.instagram_first_line 없음");
   else if (!hasFact(first, data)) problems.push("첫 줄에 구체적 사실(배·날짜·항구·금액) 없음");
@@ -89,8 +107,9 @@ export function buildCaption(data) {
   if (data.affiliate?.url) lines.push(AFFILIATE_LINE);
   // '크루즈' 댓글 안내는 댓글 DM 이 켜진 편(card.dm !== false)에만 — DM 이 안 가는데 댓글을 부르면 답을 못 받는다(2026-12-14)
   // 2026-12-16 대장(레퍼런스 릴스): 첫 줄 사실 → 둘째 줄 댓글 '크루즈' 안내 → 이모지 요약 카드 → 본문 → 해시태그
-  const card = captionCard(data);
-  lines.push(first, ...(data.card?.dm === false ? [] : [COMMENT_CTA]), "", ...(card.length ? [...card, ""] : []), body, "", hashtags.join(" "));
+  const card = captionCard(data, { v2 });
+  const cta = v2 ? (any ? COMMENT_CTA_ANY : COMMENT_CTA_V2) : COMMENT_CTA;
+  lines.push(first, ...(data.card?.dm === false ? [] : [cta]), "", ...(card.length ? [...card, ""] : []), body, "", hashtags.join(" "));
   const caption = plainCabin(lines.join("\n"));
 
   problems.push(...checkCaption(caption, data));
@@ -114,7 +133,7 @@ export function checkCaption(caption, data = {}) {
   }
   if (/https?:\/\/|www\./i.test(caption)) problems.push("캡션에 링크(인스타 캡션 링크는 눌리지 않음)");
   // DM 약속은 정해 둔 끝 안내(COMMENT_CTA)로만 — 다른 곳에서 약속하면 막는다
-  if (/DM\s*으로|보내\s*드(려|릴)/.test(caption.split(COMMENT_CTA).join(""))) problems.push("DM 약속 문구");
+  if (/DM\s*으로|DM\s*드(려|릴)|보내\s*드(려|릴)/.test([COMMENT_CTA, COMMENT_CTA_V2, COMMENT_CTA_ANY].reduce((t, c) => t.split(c).join(""), caption))) problems.push("DM 약속 문구");
   if (caption.length > CAPTION_MAX) problems.push(`캡션 ${caption.length}자(최대 ${CAPTION_MAX})`);
   return problems;
 }

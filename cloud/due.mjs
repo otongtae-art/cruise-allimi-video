@@ -14,6 +14,9 @@ export const DEADLINE = { morning: "19:30", evening: "23:59" };
 // 하루 몫 보충(12-16 대표 "오늘아침에 어제못한거 게시하고"): 그날만 from 시각부터 만든 편을 올리고, 하루 max 편까지 올린다. 지난 날짜는 효과 없음
 export const CATCHUP = { "2026-12-16": { from: "09:00", max: 2 } };
 
+// 게시 준비를 정한 시각 10분 전부터(대장 12-18: 19:50 칸이 19:57에 올라감 → 19:40 시작, 19:50 전에 올라가게)
+export const PUBLISH_LEAD_MIN = 10;
+export const plusMin = (hm, n) => { const [h, m] = String(hm).split(":").map(Number); const t = Math.min(h * 60 + m + n, 23 * 60 + 59); return `${String(Math.floor(t / 60)).padStart(2, "0")}:${String(t % 60).padStart(2, "0")}`; };
 export function seoulNow() {
   const p = Object.fromEntries(new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Seoul", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).formatToParts(new Date()).map((x) => [x.type, x.value]));
   return { date: `${p.year}-${p.month}-${p.day}`, time: `${p.hour}:${p.minute}` };
@@ -33,7 +36,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
   const make = [...today, ...tomorrow].some((e) => e.status === "planned");
   // 실제 게시는 cloud/autopublish.on 이 있을 때만(대표가 첫 영상을 보고 켬). 없으면 만든 편은 made 로 남는다
   const autopublish = fs.existsSync(path.join(path.dirname(fileURLToPath(import.meta.url)), "autopublish.on"));
-  const publish = autopublish && today.some((e) => e.status === "made" && (e.time <= now.time || (cu && posted < 1 && now.time >= cu.from)) && now.time <= (DEADLINE[e.slot] ?? "23:59")); // 보충하는 날은 첫 편을 from 시각부터
+  const publish = autopublish && today.some((e) => e.status === "made" && (e.time <= plusMin(now.time, PUBLISH_LEAD_MIN) || (cu && posted < 1 && now.time >= cu.from)) && now.time <= (DEADLINE[e.slot] ?? "23:59")); // 보충하는 날은 첫 편을 from 시각부터
   const empty = now.time >= "23:00" && !today.some((e) => e.status === "made" || e.status === "posted");
   const out = { find: +find, make: +make, publish: +publish, empty: +empty };
   console.log(`${now.date} ${now.time} 점검: ${JSON.stringify(out)}`);

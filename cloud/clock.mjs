@@ -19,7 +19,8 @@ function kst() {
 export function jobsAt({ h, m, wd }) {
   const out = [];
   // 영상(쓰기·만들기·게시 점검): 아침 07~10시·저녁 19~20시 17·47분, 12:47·15:47·22:47, 그리고 19:52(19:50 게시 칸 바로 뒤)
-  if (([7, 8, 9, 10, 19, 20].includes(h) && (m === 17 || m === 47)) || ([12, 15, 22].includes(h) && m === 47) || (h === 19 && m === 52))
+  // 19:40: 19:50 게시 칸 준비를 10분 일찍 시작(대장 12-18, due.mjs PUBLISH_LEAD_MIN) → 19:50 전에 올라감. 19:52 는 놓쳤을 때 다시
+  if (([7, 8, 9, 10, 19, 20].includes(h) && (m === 17 || m === 47)) || ([12, 15, 22].includes(h) && m === 47) || (h === 19 && (m === 40 || m === 52)))
     out.push(["cruise-video.yml", { step: "auto" }]);
   // 댓글 확인(보내기는 cloud/comment-dm.on 있을 때만): 15분마다
   if ([7, 22, 37, 52].includes(m)) out.push(["cruise-comments.yml", {}]);
@@ -43,7 +44,7 @@ function dispatch(wf, inputs) {
 if (process.argv[1]?.endsWith("clock.mjs")) {
   if (process.argv[2] === "--self-test") {
     const t = (h, m, wd = "Tue") => jobsAt({ h, m, wd }).map((x) => x[0]).join(",");
-    const ok = t(7, 17) === "cruise-video.yml" && t(19, 52) === "cruise-video.yml,cruise-comments.yml" && t(19, 50) === "" && t(6, 40, "Mon") === "cruise-tips.yml" && t(3, 7) === "cruise-comments.yml" && t(12, 47) === "cruise-video.yml" && t(9, 5) === "cruise-token.yml";
+    const ok = t(7, 17) === "cruise-video.yml" && t(19, 52) === "cruise-video.yml,cruise-comments.yml" && t(19, 50) === "" && t(19, 40) === "cruise-video.yml" && t(6, 40, "Mon") === "cruise-tips.yml" && t(3, 7) === "cruise-comments.yml" && t(12, 47) === "cruise-video.yml" && t(9, 5) === "cruise-token.yml";
     console.log(ok ? "self-test ok" : "self-test FAIL"); process.exit(ok ? 0 : 1);
   }
   const fired = new Set();
