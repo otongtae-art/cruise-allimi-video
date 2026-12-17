@@ -195,5 +195,13 @@
    "카니발 스피릿|2027-09-25"
   ],
   "data_file": "data/auto-카니발-스피릿-2027-09-25.json"
+ },
+ {
+  "date": "2026-12-18",
+  "format": "tip-question",
+  "layout": "a",
+  "line": "carnival",
+  "ships": [],
+  "data_file": "data/tip-question-carnival-2026-12-18.json"
  }
 ]

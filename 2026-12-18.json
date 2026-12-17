@@ -14,5 +14,13 @@
     "format": "port-map",
     "status": "held",
     "note": "만들기 실패: 최소 검사 보류(episodes/run-auto-카니발-스피릿-2027-09-25/out/gate.json)"
+  },
+  {
+    "slot": "evening",
+    "time": "19:50",
+    "data_file": "data/tip-question-carnival-2026-12-18.json",
+    "format": "tip-question",
+    "status": "held",
+    "note": "만들기 실패: 최소 검사 보류(episodes/run-tip-question-carnival-2026-12-18/out/gate.json)"
   }
 ]
