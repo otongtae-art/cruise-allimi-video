@@ -36,5 +36,15 @@
   "practice": false,
   "ig_media_id": "18156749212546877",
   "posted_at": "2026-12-16T10:56:14.132Z"
+ },
+ {
+  "date": "2026-12-17",
+  "slot": "evening",
+  "data_file": "data/hand-busan-msc-bellissima-2027-01-26.json",
+  "release": "cruise-2026-12-17-evening-r49918875573-1",
+  "practice": false,
+  "ig_media_id": "17914075980669333",
+  "prerendered": true,
+  "posted_at": "2026-12-17T10:57:41.924Z"
  }
 ]

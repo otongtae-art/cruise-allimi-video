@@ -4,10 +4,19 @@
     "time": "19:50",
     "data_file": "data/hand-busan-msc-bellissima-2027-01-26.json",
     "format": "ref-korea-deal",
-    "status": "made",
+    "status": "posted",
     "made_at": "2026-12-16T22:22:41.645Z",
     "release": "cruise-2026-12-17-evening-r49918875573-1",
     "episode": "run-busan-msc-bellissima-2027-01-26",
-    "verifier": "skipped"
+    "verifier": "skipped",
+    "prerendered": true,
+    "ig_audio_id": "1805720717241989",
+    "ig_audio": "ohee - 소중해 쪼꼬미",
+    "publish_attempts": 1,
+    "ig_container": "18043275410683367",
+    "practice": false,
+    "posted_at": "2026-12-17T10:57:41.924Z",
+    "ig_media_id": "17914075980669333",
+    "dm_pack": "packs/hand-busan-msc-bellissima-2027-01-26.txt"
   }
 ]
