@@ -168,5 +168,17 @@
    "MSC 벨리시마|2027-01-26"
   ],
   "data_file": "data/hand-busan-msc-bellissima-2027-01-26.json"
+ },
+ {
+  "date": "2026-12-18",
+  "format": "ref-korea-deal",
+  "reserved": true,
+  "line": "MSC",
+  "ship": "MSC 벨리시마",
+  "depart_date": "2027-01-30",
+  "ships": [
+   "MSC 벨리시마|2027-01-30"
+  ],
+  "data_file": "data/hand-busan-msc-bellissima-2027-01-30.json"
  }
 ]

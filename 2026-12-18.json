@@ -1,0 +1,10 @@
+[
+  {
+    "slot": "evening",
+    "time": "19:50",
+    "data_file": "data/hand-busan-msc-bellissima-2027-01-30.json",
+    "format": "ref-korea-deal",
+    "status": "held",
+    "note": "만들기 실패: 미리 렌더한 편 보류: 최종 검사 실패(reels): 소리 전체 크기 -12.3 LUFS (기준 -15.5~-12.5)"
+  }
+]
