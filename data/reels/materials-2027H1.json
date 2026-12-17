@@ -1,0 +1,730 @@
+{
+  "kind": "reels_materials",
+  "title": "릴스 재료 — 2027년 1~6월 한국 출발 일정·붙는 돈·배 숫자",
+  "checked_at": "2026-12-18",
+  "recheck_due": "2026-12-25",
+  "rules": "공식(선사) 또는 선사 지정 한국 판매사(ICK) 출처만. 가격은 조건(1인·2인 1실·세금·팁)과 함께. caution 이 있는 일정은 가격 훅으로 쓰지 않음.",
+  "korea_departures_2027H1": [
+    {
+      "id": "kr-2027-01-26-bellissima",
+      "line": "MSC",
+      "ship": "MSC 벨리시마",
+      "depart_date": "2027-01-26",
+      "nights": 4,
+      "from": "부산",
+      "to": "부산",
+      "stops": [
+        "상하이",
+        "제주"
+      ],
+      "price": {
+        "amount": 369,
+        "currency": "USD",
+        "kind": "from",
+        "per": "1인",
+        "occupancy": "2인 1실",
+        "cabin": "최저가 방(등급 미표기)",
+        "tax_included": false,
+        "tip_included": false,
+        "extra": [
+          "세금 별도",
+          "팁 1인 1일 US$18 별도"
+        ]
+      },
+      "per_night": 92.25,
+      "say": "MSC 벨리시마, 1월 26일 부산에서 떠나 4박, 상하이·제주에 들러요. 1인 369달러부터예요.",
+      "src": {
+        "url": "https://cruisebooking.co.kr/bbs/board.php?bo_table=p1&wr_id=79",
+        "official_kind": "cruise_line_kr_agent",
+        "partner_basis": "collect/adapters/ick.mjs SOURCE.partner_basis",
+        "quote": "상기 요금은 2인 1실 기준 1인 최저 비용이며, 세금, 선상팁(1일 $18), 개인 경비는 별도",
+        "checked_at": "2026-12-16",
+        "sha256": "8a5f76c8ed22dcb2671f0cc9147df6321d6f02fe6fefae830587cf260992e6ed"
+      }
+    },
+    {
+      "id": "kr-2027-01-30-bellissima",
+      "line": "MSC",
+      "ship": "MSC 벨리시마",
+      "depart_date": "2027-01-30",
+      "nights": 5,
+      "from": "부산",
+      "to": "부산",
+      "stops": [
+        "후쿠오카",
+        "상하이",
+        "제주"
+      ],
+      "price": {
+        "amount": 539,
+        "currency": "USD",
+        "kind": "from",
+        "per": "1인",
+        "occupancy": "2인 1실",
+        "cabin": "최저가 방(등급 미표기)",
+        "tax_included": false,
+        "tip_included": false,
+        "extra": [
+          "세금 별도",
+          "팁 1인 1일 US$18 별도"
+        ]
+      },
+      "per_night": 107.8,
+      "say": "MSC 벨리시마, 1월 30일 부산에서 떠나 5박, 후쿠오카·상하이·제주에 들러요. 1인 539달러부터예요.",
+      "src": {
+        "url": "https://cruisebooking.co.kr/bbs/board.php?bo_table=p1&wr_id=79",
+        "official_kind": "cruise_line_kr_agent",
+        "partner_basis": "collect/adapters/ick.mjs SOURCE.partner_basis",
+        "quote": "상기 요금은 2인 1실 기준 1인 최저 비용이며, 세금, 선상팁(1일 $18), 개인 경비는 별도",
+        "checked_at": "2026-12-16",
+        "sha256": "8a5f76c8ed22dcb2671f0cc9147df6321d6f02fe6fefae830587cf260992e6ed"
+      }
+    },
+    {
+      "id": "kr-2027-02-04-bellissima",
+      "line": "MSC",
+      "ship": "MSC 벨리시마",
+      "depart_date": "2027-02-04",
+      "nights": 4,
+      "from": "부산",
+      "to": "부산",
+      "stops": [
+        "상하이"
+      ],
+      "price": {
+        "amount": 419,
+        "currency": "USD",
+        "kind": "from",
+        "per": "1인",
+        "occupancy": "2인 1실",
+        "cabin": "최저가 방(등급 미표기)",
+        "tax_included": false,
+        "tip_included": false,
+        "extra": [
+          "세금 별도",
+          "팁 1인 1일 US$18 별도"
+        ]
+      },
+      "per_night": 104.75,
+      "say": "MSC 벨리시마, 2월 4일 부산에서 떠나 4박, 상하이에 들러요. 1인 419달러부터예요.",
+      "src": {
+        "url": "https://cruisebooking.co.kr/bbs/board.php?bo_table=p1&wr_id=79",
+        "official_kind": "cruise_line_kr_agent",
+        "partner_basis": "collect/adapters/ick.mjs SOURCE.partner_basis",
+        "quote": "상기 요금은 2인 1실 기준 1인 최저 비용이며, 세금, 선상팁(1일 $18), 개인 경비는 별도",
+        "checked_at": "2026-12-16",
+        "sha256": "8a5f76c8ed22dcb2671f0cc9147df6321d6f02fe6fefae830587cf260992e6ed"
+      }
+    },
+    {
+      "id": "kr-2027-02-08-bellissima",
+      "line": "MSC",
+      "ship": "MSC 벨리시마",
+      "depart_date": "2027-02-08",
+      "nights": 5,
+      "from": "부산",
+      "to": "부산",
+      "stops": [
+        "후쿠오카",
+        "상하이",
+        "제주"
+      ],
+      "price": {
+        "amount": 539,
+        "currency": "USD",
+        "kind": "from",
+        "per": "1인",
+        "occupancy": "2인 1실",
+        "cabin": "최저가 방(등급 미표기)",
+        "tax_included": false,
+        "tip_included": false,
+        "extra": [
+          "세금 별도",
+          "팁 1인 1일 US$18 별도"
+        ]
+      },
+      "per_night": 107.8,
+      "say": "MSC 벨리시마, 2월 8일 부산에서 떠나 5박, 후쿠오카·상하이·제주에 들러요. 1인 539달러부터예요.",
+      "src": {
+        "url": "https://cruisebooking.co.kr/bbs/board.php?bo_table=p1&wr_id=79",
+        "official_kind": "cruise_line_kr_agent",
+        "partner_basis": "collect/adapters/ick.mjs SOURCE.partner_basis",
+        "quote": "상기 요금은 2인 1실 기준 1인 최저 비용이며, 세금, 선상팁(1일 $18), 개인 경비는 별도",
+        "checked_at": "2026-12-16",
+        "sha256": "8a5f76c8ed22dcb2671f0cc9147df6321d6f02fe6fefae830587cf260992e6ed"
+      }
+    },
+    {
+      "id": "kr-2027-02-13-bellissima",
+      "line": "MSC",
+      "ship": "MSC 벨리시마",
+      "depart_date": "2027-02-13",
+      "nights": 4,
+      "from": "부산",
+      "to": "부산",
+      "stops": [
+        "상하이",
+        "제주"
+      ],
+      "price": {
+        "amount": 369,
+        "currency": "USD",
+        "kind": "from",
+        "per": "1인",
+        "occupancy": "2인 1실",
+        "cabin": "최저가 방(등급 미표기)",
+        "tax_included": false,
+        "tip_included": false,
+        "extra": [
+          "세금 별도",
+          "팁 1인 1일 US$18 별도"
+        ]
+      },
+      "per_night": 92.25,
+      "say": "MSC 벨리시마, 2월 13일 부산에서 떠나 4박, 상하이·제주에 들러요. 1인 369달러부터예요.",
+      "src": {
+        "url": "https://cruisebooking.co.kr/bbs/board.php?bo_table=p1&wr_id=79",
+        "official_kind": "cruise_line_kr_agent",
+        "partner_basis": "collect/adapters/ick.mjs SOURCE.partner_basis",
+        "quote": "상기 요금은 2인 1실 기준 1인 최저 비용이며, 세금, 선상팁(1일 $18), 개인 경비는 별도",
+        "checked_at": "2026-12-16",
+        "sha256": "8a5f76c8ed22dcb2671f0cc9147df6321d6f02fe6fefae830587cf260992e6ed"
+      }
+    },
+    {
+      "id": "kr-2027-02-17-bellissima",
+      "line": "MSC",
+      "ship": "MSC 벨리시마",
+      "depart_date": "2027-02-17",
+      "nights": 5,
+      "from": "부산",
+      "to": "부산",
+      "stops": [
+        "사세보",
+        "상하이",
+        "제주"
+      ],
+      "price": {
+        "amount": 539,
+        "currency": "USD",
+        "kind": "from",
+        "per": "1인",
+        "occupancy": "2인 1실",
+        "cabin": "최저가 방(등급 미표기)",
+        "tax_included": false,
+        "tip_included": false,
+        "extra": [
+          "세금 별도",
+          "팁 1인 1일 US$18 별도"
+        ]
+      },
+      "per_night": 107.8,
+      "say": "MSC 벨리시마, 2월 17일 부산에서 떠나 5박, 사세보·상하이·제주에 들러요. 1인 539달러부터예요.",
+      "src": {
+        "url": "https://cruisebooking.co.kr/bbs/board.php?bo_table=p1&wr_id=79",
+        "official_kind": "cruise_line_kr_agent",
+        "partner_basis": "collect/adapters/ick.mjs SOURCE.partner_basis",
+        "quote": "상기 요금은 2인 1실 기준 1인 최저 비용이며, 세금, 선상팁(1일 $18), 개인 경비는 별도",
+        "checked_at": "2026-12-16",
+        "sha256": "8a5f76c8ed22dcb2671f0cc9147df6321d6f02fe6fefae830587cf260992e6ed"
+      }
+    },
+    {
+      "id": "kr-2027-02-22-bellissima",
+      "line": "MSC",
+      "ship": "MSC 벨리시마",
+      "depart_date": "2027-02-22",
+      "nights": 4,
+      "from": "부산",
+      "to": "부산",
+      "stops": [
+        "상하이",
+        "제주"
+      ],
+      "price": {
+        "amount": 369,
+        "currency": "USD",
+        "kind": "from",
+        "per": "1인",
+        "occupancy": "2인 1실",
+        "cabin": "최저가 방(등급 미표기)",
+        "tax_included": false,
+        "tip_included": false,
+        "extra": [
+          "세금 별도",
+          "팁 1인 1일 US$18 별도"
+        ]
+      },
+      "per_night": 92.25,
+      "say": "MSC 벨리시마, 2월 22일 부산에서 떠나 4박, 상하이·제주에 들러요. 1인 369달러부터예요.",
+      "src": {
+        "url": "https://cruisebooking.co.kr/bbs/board.php?bo_table=p1&wr_id=79",
+        "official_kind": "cruise_line_kr_agent",
+        "partner_basis": "collect/adapters/ick.mjs SOURCE.partner_basis",
+        "quote": "상기 요금은 2인 1실 기준 1인 최저 비용이며, 세금, 선상팁(1일 $18), 개인 경비는 별도",
+        "checked_at": "2026-12-16",
+        "sha256": "8a5f76c8ed22dcb2671f0cc9147df6321d6f02fe6fefae830587cf260992e6ed"
+      }
+    },
+    {
+      "id": "kr-2027-02-26-bellissima",
+      "line": "MSC",
+      "ship": "MSC 벨리시마",
+      "depart_date": "2027-02-26",
+      "nights": 5,
+      "from": "부산",
+      "to": "부산",
+      "stops": [
+        "사세보",
+        "상하이",
+        "제주"
+      ],
+      "price": {
+        "amount": 539,
+        "currency": "USD",
+        "kind": "from",
+        "per": "1인",
+        "occupancy": "2인 1실",
+        "cabin": "최저가 방(등급 미표기)",
+        "tax_included": false,
+        "tip_included": false,
+        "extra": [
+          "세금 별도",
+          "팁 1인 1일 US$18 별도"
+        ]
+      },
+      "per_night": 107.8,
+      "say": "MSC 벨리시마, 2월 26일 부산에서 떠나 5박, 사세보·상하이·제주에 들러요. 1인 539달러부터예요.",
+      "src": {
+        "url": "https://cruisebooking.co.kr/bbs/board.php?bo_table=p1&wr_id=79",
+        "official_kind": "cruise_line_kr_agent",
+        "partner_basis": "collect/adapters/ick.mjs SOURCE.partner_basis",
+        "quote": "상기 요금은 2인 1실 기준 1인 최저 비용이며, 세금, 선상팁(1일 $18), 개인 경비는 별도",
+        "checked_at": "2026-12-16",
+        "sha256": "8a5f76c8ed22dcb2671f0cc9147df6321d6f02fe6fefae830587cf260992e6ed"
+      }
+    },
+    {
+      "id": "kr-2027-03-26-lesoleal",
+      "line": "PONANT",
+      "ship": "르 솔레알",
+      "depart_date": "2027-03-26",
+      "nights": 12,
+      "from": "부산",
+      "to": "고베",
+      "stops": [
+        "도바",
+        "미야지마(이쓰쿠시마)",
+        "히메지",
+        "나가사키 등"
+      ],
+      "stops_note": "페이지 본문에 적힌 곳만(전체 일정표는 지도로만 나옴)",
+      "price": {
+        "amount": 13500,
+        "currency": "EUR",
+        "kind": "from",
+        "per": "1인",
+        "occupancy": "2인 1실",
+        "cabin": "가장 싼 방",
+        "tax_included": null,
+        "tip_included": null,
+        "extra": []
+      },
+      "per_night": 1125,
+      "say": "르 솔레알, 3월 26일 부산에서 떠나 고베까지 12박이에요. 한 사람 13,500유로부터예요.",
+      "src": {
+        "url": "https://www.ponant.com/asie-au-coeur-du-japon-authentique-so260327-1",
+        "official_kind": "cruise_line",
+        "quote": "Busan (Corée du Sud) à Kobe (Japon) … À partir de 13 500 €",
+        "checked_at": "2026-12-18",
+        "sha256_16": "4757904153834062"
+      },
+      "caution": "세금 포함 여부가 페이지에 분명하지 않음 → 가격 훅으로는 쓰지 말 것"
+    },
+    {
+      "id": "kr-2027-05-10-silvermuse",
+      "line": "실버시",
+      "ship": "실버 뮤즈",
+      "depart_date": "2027-05-10",
+      "nights": 14,
+      "from": "인천",
+      "to": "도쿄",
+      "stops": [
+        "톈진(베이징)",
+        "제주",
+        "부산",
+        "나가사키",
+        "아부라쓰",
+        "히로시마",
+        "고치",
+        "오사카"
+      ],
+      "price": {
+        "amount": 9100,
+        "was": 10600,
+        "currency": "USD",
+        "kind": "from",
+        "per": "1인",
+        "occupancy": null,
+        "cabin": "가장 싼 스위트",
+        "tax_included": true,
+        "tip_included": true,
+        "extra": [],
+        "includes": [
+          "항구 비용·세금·팁",
+          "와이파이"
+        ]
+      },
+      "per_night": 650,
+      "say": "실버 뮤즈, 5월 10일 인천에서 떠나 도쿄까지 14박이에요. 1인 9,100달러부터, 팁과 세금이 들어 있어요.",
+      "src": {
+        "url": "https://www.silversea.com/destinations/asia-cruise/incheon-seoul-to-tokyo-sm270510014.html",
+        "official_kind": "cruise_line",
+        "quote": "FROM $10,600 $9,100 PER GUEST, WITH ALL-INCLUSIVE FARE",
+        "quote2": "Port fees, taxes and gratuities",
+        "checked_at": "2026-12-18",
+        "sha256_16": "7cedd9d908ff16d3"
+      }
+    },
+    {
+      "id": "kr-2027-05-17-lesoleal",
+      "line": "PONANT",
+      "ship": "르 솔레알",
+      "depart_date": "2027-05-17",
+      "nights": 3,
+      "from": "부산",
+      "to": "지룽(타이베이)",
+      "stops": [],
+      "stops_note": "들르는 곳 없이 바다만 가는 일정",
+      "price": {
+        "amount": 1250,
+        "currency": "EUR",
+        "kind": "from",
+        "per": "1인",
+        "occupancy": "2인 1실",
+        "cabin": "가장 싼 방",
+        "tax_included": null,
+        "tip_included": null,
+        "extra": []
+      },
+      "per_night": 417,
+      "say": "르 솔레알, 5월 17일 부산에서 떠나 대만 지룽까지 3박, 들르는 곳 없이 바다만 가요. 1인 1,250유로부터예요.",
+      "src": {
+        "url": "https://www.ponant.com/voyages-en-mer-voyage-en-mer-busan-keelung-so170527-1",
+        "official_kind": "cruise_line",
+        "quote": "Busan (Corée du Sud) à Keelung … À partir de 1 250 €/personne",
+        "checked_at": "2026-12-18",
+        "sha256_16": "088cf6906a114d58"
+      },
+      "caution": "세금 포함 여부가 페이지에 분명하지 않음"
+    },
+    {
+      "id": "kr-2027-06-07-silvermuse",
+      "line": "실버시",
+      "ship": "실버 뮤즈",
+      "depart_date": "2027-06-07",
+      "nights": 14,
+      "from": "인천",
+      "to": "도쿄",
+      "stops": [
+        "톈진(베이징)",
+        "제주",
+        "부산",
+        "나가사키",
+        "아부라쓰",
+        "히로시마",
+        "고치",
+        "고베"
+      ],
+      "price": {
+        "amount": 8400,
+        "was": 10900,
+        "currency": "USD",
+        "kind": "from",
+        "per": "1인",
+        "occupancy": null,
+        "cabin": "가장 싼 스위트",
+        "tax_included": true,
+        "tip_included": true,
+        "extra": [],
+        "includes": [
+          "항구 비용·세금·팁",
+          "와이파이"
+        ]
+      },
+      "per_night": 600,
+      "say": "실버 뮤즈, 6월 7일 인천에서 떠나 도쿄까지 14박이에요. 1인 8,400달러부터, 팁과 세금이 들어 있어요.",
+      "src": {
+        "url": "https://www.silversea.com/destinations/asia-cruise/incheon-seoul-to-tokyo-sm270607014.html",
+        "official_kind": "cruise_line",
+        "quote": "FROM $10,900 $8,400 PER GUEST, WITH ALL-INCLUSIVE FARE",
+        "quote2": "Port fees, taxes and gratuities",
+        "checked_at": "2026-12-18",
+        "sha256_16": "19ab30a9c038fd8e"
+      }
+    }
+  ],
+  "not_confirmed_yet": [
+    {
+      "what": "하나투어 전세선 아도라 메디테라니아 2027-05-07 부산 5박(후쿠오카·상하이)",
+      "why": "공식 판매 페이지를 못 찾음(기사만)",
+      "news": "https://www.newstravel.co.kr/news/article.html?no=28283"
+    },
+    {
+      "what": "모두투어 전세선 2027-05-17 부산 5박(나가사키·상하이)",
+      "why": "modetour.com robots 금지, 기사만",
+      "news": "https://www.discoverynews.kr/news/articleView.html?idxno=1106416"
+    },
+    {
+      "what": "롯데관광 전세선 MSC 벨리시마 2027-06-14 인천 6박(지룽·사세보)",
+      "why": "공식 판매 페이지 미확인(기사만)",
+      "news": "https://osen.co.kr/article/G1112735555"
+    },
+    {
+      "what": "MSC 벨리시마 2027-06-20 인천 3박(지룽) · 06-10 도쿄→인천 4박",
+      "why": "msccruises.com robots 금지(401) → 대표_직접확인 6장",
+      "news": null
+    }
+  ],
+  "add_on_costs": [
+    {
+      "line": "MSC(한국 판매 ICK)",
+      "price_has_tax": false,
+      "tip_per_day": 18,
+      "tip_note": "1인 1일 US$18, 요금과 별도",
+      "drinks": null,
+      "drinks_note": "MSC 음료 가격은 msccruises.com robots 금지라 아직 없음",
+      "say": "MSC 벨리시마 한국 출발 요금은 세금과 팁이 따로예요. 팁은 1인 하루 18달러예요.",
+      "src": {
+        "url": "https://cruisebooking.co.kr/bbs/board.php?bo_table=p1&wr_id=79",
+        "quote": "상기 요금은 2인 1실 기준 1인 최저 비용이며, 세금, 선상팁(1일 $18), 개인 경비는 별도",
+        "checked_at": "2026-12-16"
+      }
+    },
+    {
+      "line": "프린세스",
+      "price_has_tax": true,
+      "tip": {
+        "standard": {
+          "value": 18,
+          "unit": "USD/인/일",
+          "fact": "인테리어·오션뷰·발코니 등 그 밖의 방 팁 1인 1일 18달러",
+          "url": "https://www.princess.com/html/global/disclaimers/crew-appreciation/",
+          "checked_at": "2026-12-16"
+        },
+        "mini_suite": {
+          "value": 19,
+          "unit": "USD/인/일",
+          "fact": "미니 스위트·카바나·리저브 컬렉션 팁 1인 1일 19달러",
+          "url": "https://www.princess.com/html/global/disclaimers/crew-appreciation/",
+          "checked_at": "2026-12-16"
+        },
+        "suite": {
+          "value": 20,
+          "unit": "USD/인/일",
+          "fact": "스위트 크루 감사금(팁) 1인 1일 20달러",
+          "url": "https://www.princess.com/html/global/disclaimers/crew-appreciation/",
+          "checked_at": "2026-12-16"
+        }
+      },
+      "drinks": {
+        "plus_pre": {
+          "value": 70,
+          "unit": "USD/인/일",
+          "fact": "프린세스 플러스(음료·와이파이 묶음) 미리 사면 1인 1일 70달러",
+          "url": "https://www.princess.com/cruise-deals-promotions/plus-premier-cruise-packages",
+          "checked_at": "2026-12-16"
+        },
+        "plus_onboard": {
+          "value": 75,
+          "unit": "USD/인/일",
+          "fact": "프린세스 플러스 배에서 사면 1인 1일 75달러",
+          "url": "https://www.princess.com/cruise-deals-promotions/plus-premier-cruise-packages",
+          "checked_at": "2026-12-16"
+        },
+        "premier_pre": {
+          "value": 105,
+          "unit": "USD/인/일",
+          "fact": "프린세스 프리미어 미리 사면 1인 1일 105달러",
+          "url": "https://www.princess.com/cruise-deals-promotions/plus-premier-cruise-packages",
+          "checked_at": "2026-12-16"
+        },
+        "premier_onboard": {
+          "value": 110,
+          "unit": "USD/인/일",
+          "fact": "프린세스 프리미어 배에서 사면 1인 1일 110달러",
+          "url": "https://www.princess.com/cruise-deals-promotions/plus-premier-cruise-packages",
+          "checked_at": "2026-12-16"
+        }
+      },
+      "say": "프린세스 요금엔 세금이 들어 있어요. 팁은 일반 방 1인 하루 18달러예요. 음료·와이파이 묶음은 미리 사면 하루 70달러예요.",
+      "src_tax": {
+        "url": "https://www.princess.com/itinerary-details?voyageCode=M718",
+        "quote": "Prices are an average per person, inclusive of taxes and fees",
+        "checked_at": "2026-12-16"
+      }
+    },
+    {
+      "line": "카니발",
+      "price_has_tax": false,
+      "tip": {
+        "standard": {
+          "value": 17,
+          "unit": "USD/인/일",
+          "fact": "일반 방 팁(권장) 1인 1일 17달러",
+          "url": "https://www.carnival.com/help/gratuities",
+          "checked_at": "2026-12-16"
+        },
+        "suite": {
+          "value": 19,
+          "unit": "USD/인/일",
+          "fact": "스위트 팁(권장) 1인 1일 19달러",
+          "url": "https://www.carnival.com/help/gratuities",
+          "checked_at": "2026-12-16"
+        }
+      },
+      "drinks": null,
+      "drinks_note": "CHEERS! 가격이 공식 페이지끼리 달라(59.99/59.95) 보류",
+      "say": "카니발 팁은 일반 방 1인 하루 17달러예요. 스위트는 하루 19달러예요."
+    },
+    {
+      "line": "실버시",
+      "price_has_tax": true,
+      "tip_per_day": 0,
+      "includes": [
+        "항구 비용·세금·팁",
+        "와이파이"
+      ],
+      "say": "실버시는 요금에 팁·세금·항구 이용료가 다 들어 있어요.",
+      "src": {
+        "url": "https://www.silversea.com/destinations/asia-cruise/incheon-seoul-to-tokyo-sm270510014.html",
+        "quote": "Port fees, taxes and gratuities",
+        "checked_at": "2026-12-18"
+      }
+    }
+  ],
+  "ships": [
+    {
+      "name": "카니발 피렌체",
+      "gross_tonnage": 135156,
+      "passengers": 4126,
+      "length_m": 323,
+      "crew": 1425,
+      "year": null,
+      "file": "data/ship-carnival-firenze.json",
+      "checked_at": "2026-12-14",
+      "guests_per_crew": 2.9
+    },
+    {
+      "name": "카니발 미러클",
+      "gross_tonnage": 88500,
+      "passengers": 2134,
+      "length_m": 294,
+      "crew": 934,
+      "year": null,
+      "file": "data/ship-carnival-miracle.json",
+      "checked_at": "2026-12-14",
+      "guests_per_crew": 2.3
+    },
+    {
+      "name": "카니발 선샤인",
+      "gross_tonnage": 102853,
+      "passengers": 3002,
+      "length_m": 272,
+      "crew": 1040,
+      "year": null,
+      "file": "data/ship-carnival-sunshine.json",
+      "checked_at": "2026-12-14",
+      "guests_per_crew": 2.9
+    },
+    {
+      "name": "카니발 베네치아",
+      "gross_tonnage": 135225,
+      "passengers": 4090,
+      "length_m": 323,
+      "crew": 1424,
+      "year": null,
+      "file": "data/ship-carnival-venezia.json",
+      "checked_at": "2026-12-14",
+      "guests_per_crew": 2.9
+    },
+    {
+      "name": "카니발 비스타",
+      "gross_tonnage": 133500,
+      "passengers": 3934,
+      "length_m": 322,
+      "crew": 1450,
+      "year": null,
+      "file": "data/ship-carnival-vista.json",
+      "checked_at": "2026-12-14",
+      "guests_per_crew": 2.7
+    },
+    {
+      "name": "다이아몬드 프린세스",
+      "gross_tonnage": 115875,
+      "passengers": 2706,
+      "length_m": 290,
+      "crew": 1100,
+      "year": 2004,
+      "file": "data/ship-diamond-princess.json",
+      "checked_at": "2026-12-14",
+      "guests_per_crew": 2.5
+    },
+    {
+      "name": "MSC 벨리시마",
+      "gross_tonnage": 171598,
+      "passengers": 5654,
+      "length_m": 316,
+      "crew": 1596,
+      "year": null,
+      "file": "data/ship-msc-bellissima.json",
+      "checked_at": "2026-12-02",
+      "guests_per_crew": 3.5
+    },
+    {
+      "name": "사파이어 프린세스",
+      "gross_tonnage": 115875,
+      "passengers": 2670,
+      "length_m": 290,
+      "crew": 1100,
+      "year": 2004,
+      "file": "data/ship-sapphire-princess.json",
+      "checked_at": "2026-12-14",
+      "guests_per_crew": 2.4
+    },
+    {
+      "name": "실버 뮤즈",
+      "gross_tonnage": 40700,
+      "passengers": 632,
+      "length_m": null,
+      "crew": 415,
+      "year": 2017,
+      "src": {
+        "url": "https://www.silversea.com/ships/silver-muse.html",
+        "quote": "GUESTS CAPACITY: 632 CREW CAPACITY: 415 BUILT: 2017",
+        "checked_at": "2026-12-18",
+        "sha256_16": "d9a41a2bd200bfb2"
+      },
+      "guests_per_crew": 1.5
+    },
+    {
+      "name": "르 솔레알",
+      "gross_tonnage": null,
+      "passengers": 264,
+      "length_m": null,
+      "crew": 145,
+      "year": 2013,
+      "cabins": 132,
+      "src": {
+        "url": "https://www.ponant.com/voyages-en-mer-voyage-en-mer-busan-keelung-so170527-1",
+        "quote": "264 passagers maximum 132 cabines et suites 145 membres d'équipage",
+        "checked_at": "2026-12-18"
+      },
+      "guests_per_crew": 1.8
+    }
+  ],
+  "new_watch": {
+    "file": "data/reels/korea-watch.json",
+    "how": "매일 수집 뒤 실버시·포낭 공식 사이트맵에서 한국 출발 일정을 보고 처음 본 것을 new_today 에. MSC(ICK)·카니발·프린세스는 collect-out/today-*.json 의 korea_new"
+  }
+}

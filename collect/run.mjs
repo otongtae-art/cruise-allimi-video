@@ -219,6 +219,8 @@ const fmt = (s) => `${s.depart_date} ${s.embark_port} 출발 ${s.ship} ${s.night
 const today = {
   date: TODAY, first_run: firstRun,
   new_sailings: fresh.map((s) => ({ text: fmt(s), korea_departure: s.korea_departure, url: s.page_url, official_url: s.official_url })),
+  // 특보 후보(2026-12-18 대장): 오늘 처음 본 한국 출발 일정만 따로
+  korea_new: fresh.filter((s) => s.korea_departure).map((s) => ({ text: fmt(s), ship: s.ship, depart_date: s.depart_date, nights: s.nights, embark_port: s.embark_port, url: s.official_url || s.page_url })),
   price_changes: priceMoves.map(({ s, from, to }) => ({ text: `${s.ship} ${s.depart_date} ${s.embark_port}→${s.disembark_port}: $${from} → $${to} (참고가)`, url: s.page_url })),
   removed: gone.map((s) => ({ text: fmt(s), note: '목록에서 사라짐(매진·취소·사이트 변경일 수 있음 → 확인 필요)' })),
   new_deals: newDeals.map((d) => ({ text: `${dealName(d)} — 1인 $${d.fares[0]?.amount}~ (${d.fares[0]?.occupancy}, ${d.fares[0]?.cabin}${d.fares[0]?.tax_included ? ', 세금 포함' : ''}${d.fares[0]?.tip_included ? '·팁 포함' : ''})`, url: d.page_url })),

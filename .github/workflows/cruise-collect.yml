@@ -43,6 +43,7 @@ jobs:
             collect
             cloud
             data/price-history
+            data/reels
       - uses: actions/setup-node@v5
         with: { node-version: 22 }
       - name: 지난 상태 가져오기(cruise-collect 브랜치)
@@ -93,4 +94,15 @@ jobs:
           node cloud/leakcheck.mjs data/price-history
           git config user.name "cruise-allimi-bot" && git config user.email "noreply@github.com"
           git commit -q -m "가격 기록 $(date +%F) [skip ci]"
+          for i in 1 2 3; do git pull --rebase -q origin main && git push -q origin HEAD:main && break; sleep 5; done
+      - name: 한국 출발 새 일정 살피기(실버시·포낭 공식, 특보 후보)
+        if: always()
+        continue-on-error: true
+        run: |
+          node collect/korea_watch.mjs | tee -a "$GITHUB_STEP_SUMMARY"
+          git add data/reels/korea-watch.json
+          if git diff --cached --quiet; then echo "바뀐 것 없음"; exit 0; fi
+          node cloud/leakcheck.mjs data/reels
+          git config user.name "cruise-allimi-bot" && git config user.email "noreply@github.com"
+          git commit -q -m "한국 출발 일정 살피기 $(date +%F) [skip ci]"
           for i in 1 2 3; do git pull --rebase -q origin main && git push -q origin HEAD:main && break; sleep 5; done
