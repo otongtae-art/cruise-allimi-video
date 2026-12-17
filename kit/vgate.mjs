@@ -5,7 +5,7 @@
 // 0.6초 이상 이어지는 배치 문제만 FAIL(등장 중 잠깐 겹침 제외), 줄바꿈 문제는 한 번만 보여도 FAIL.
 // 결과: out/vgate-<판>.json + out/vgate-<판>-sheet.jpg (12장 시트, 기록용). gate.mjs 19) 가 이 파일을 보고 FAIL 이면 보류.
 // 사용: node kit/vgate.mjs <편 폴더> <판 이름> <mp4> [대사·글 파일(json 배열)]  (make.mjs 가 렌더 뒤에 부른다)
-import { readFileSync, writeFileSync, existsSync, mkdirSync } from "node:fs";
+import { readFileSync, writeFileSync, existsSync, mkdirSync, readdirSync } from "node:fs";
 import { join, dirname, resolve } from "node:path";
 import { execFileSync, spawnSync } from "node:child_process";
 import { pathToFileURL, fileURLToPath } from "node:url";
@@ -123,10 +123,20 @@ export function videoGate(ep, label, mp4, texts = []) {
   const sheet = join(ep, "out", `vgate-${label}-sheet.jpg`);
   const F = mp4 ? fileCheck(mp4, total, sheet) : { fails: [] };
   const fails = [...bannedHits([{ where: "화면", text: L.screenText || "" }, ...texts]), ...(L.fails || []), ...(Array.isArray(F) ? F : F.fails)];
+  // reels_v2(12-18 대표 승인 릴스 기획안 v2): 끝 5초 화면에 댓글 안내, 길이 인스타 ≤31초·유튜브 ≤62초. 자동 편 kit 이 v2 판으로 바뀔 때까지 WARN(그 뒤 FAIL 로)
+  // 장면·브랜드는 compositions/*.html 에 있어 함께 본다(사진 작가 줄·끝 안내도 거기)
+  const cdir = join(ep, "compositions"), allHtml = [index, ...(existsSync(cdir) ? readdirSync(cdir).filter((f) => f.endsWith(".html")).map((f) => readFileSync(join(cdir, f), "utf8")) : [])].join("\n");
+  const R2 = VG.reels_v2, v2warns = [];
+  if (R2) {
+    const lim = R2.max_s[/reels$/.test(label) ? "ig" : "yt"];
+    if (lim && total > lim) v2warns.push({ check: "길이(v2)", why: `${total}초 > ${lim}초(${/reels$/.test(label) ? "인스타" : "유튜브"})` });
+    const at = allHtml.indexOf('id="brand-end"'), endTxt = at < 0 ? "" : allHtml.slice(allHtml.indexOf(">", at) + 1, at + 2500).replace(/<style[\s\S]*?<\/style>|<script[\s\S]*?<\/script>/g, "").replace(/<[^>]+>/g, " ");
+    if (!new RegExp(R2.end_cta_re).test(endTxt)) v2warns.push({ check: "끝 안내(v2)", why: "마지막 5초 화면에 댓글 안내 글자가 없음", text: endTxt.replace(/\s+/g, " ").trim().slice(0, 60) });
+  }
   // html_forbid(12-17 대장 rules.json): 릴스판 배경음악 트랙(인스타 음원을 게시 때 붙임), 화면 사진 작가 줄(credit)
-  for (const r of VG.html_forbid || []) { if (/music|bgm/.test(r.re) && !/reels$/.test(label)) continue; const m = index.match(new RegExp(r.re)); if (m) fails.push({ check: "금지 HTML", why: r.why, text: m[0].slice(0, 80) }); }
+  for (const r of VG.html_forbid || []) { if (/music|bgm/.test(r.re) && !/reels$/.test(label)) continue; const m = allHtml.match(new RegExp(r.re)); if (m) fails.push({ check: "금지 HTML", why: r.why, text: m[0].slice(0, 80) }); }
   if (!L.skipped && L.maxFont1s < VG.hook.min_font_px) fails.push({ check: "후킹", why: `첫 ${VG.hook.within_s}초 안에 ${VG.hook.min_font_px}px 이상 큰 글자(가격·숫자 훅)가 없음(가장 큰 글자 ${Math.round(L.maxFont1s)}px)` });
-  const rep = { label, checked_at: new Date().toISOString(), rules: "kit/videogate/rules.json + layout.js (video-gate 스킬과 같음)", result: fails.length ? "FAIL" : "PASS", fails, warns: L.warns || [], skipped: L.skipped || null, lufs: F.lufs ?? null, max_font_1s: L.maxFont1s, sheet: existsSync(sheet) ? sheet : null };
+  const rep = { label, checked_at: new Date().toISOString(), rules: "kit/videogate/rules.json + layout.js (video-gate 스킬과 같음)", result: fails.length ? "FAIL" : "PASS", fails, warns: [...(L.warns || []), ...v2warns], skipped: L.skipped || null, lufs: F.lufs ?? null, max_font_1s: L.maxFont1s, sheet: existsSync(sheet) ? sheet : null };
   writeFileSync(join(ep, "out", `vgate-${label}.json`), JSON.stringify(rep, null, 1));
   return rep;
 }
