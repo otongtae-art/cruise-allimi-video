@@ -220,5 +220,20 @@
    "카니발 스피릿|2027-09-25"
   ],
   "data_file": "data/auto-same-money-2027-04-18.json"
+ },
+ {
+  "date": "2026-12-18",
+  "format": "one-number",
+  "layout": "a",
+  "fit_kind": "ports",
+  "hook_kind": "drop",
+  "line": "카니발 크루즈",
+  "region": "멕시코",
+  "ship": "카니발 파노라마",
+  "depart_date": "2027-04-10",
+  "ships": [
+   "카니발 파노라마|2027-04-10"
+  ],
+  "data_file": "data/auto-카니발-파노라마-2027-04-10.json"
  }
 ]

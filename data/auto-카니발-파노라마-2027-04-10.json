@@ -1,0 +1,511 @@
+{
+  "schema_version": 1,
+  "id": "pck-카니발-파노라마-2027-04-10",
+  "kind": "schedule",
+  "format": "one-number",
+  "slug": "auto-카니발-파노라마-2027-04-10",
+  "auto": {
+    "written_at": "2026-12-18T00:46:46.442Z",
+    "by": "cloud/write.mjs",
+    "format_scenes": [
+      "훅: 놀라운 숫자 하나",
+      "배·출발일",
+      "가격(굴러 올라가기)",
+      "항구 경로",
+      "알리미 카드"
+    ],
+    "region": "멕시코",
+    "line": "카니발 크루즈",
+    "gemini": {
+      "changed": 5
+    },
+    "pick": {
+      "why": "새 포맷 3편 채우기",
+      "side": "시험중",
+      "draw": 0.859
+    }
+  },
+  "title": "롱비치(LA) 출발 8박, 카니발 파노라마",
+  "summary": "카니발 파노라마 2027.4.10 롱비치(LA) 출발 8박 1인 US$506부터(세금 별도)",
+  "status": "확인됨",
+  "checked_at": "2026-12-16",
+  "recheck_due": "2026-12-25",
+  "scope_note": "카니발 크루즈 기준",
+  "korea_departure": false,
+  "sources": [
+    {
+      "id": "carnival-8",
+      "name": "카니발 크루즈 — 카니발 파노라마 2027-04-10",
+      "short": "카니발 크루즈",
+      "url": "https://www.carnival.com/itinerary/8-day-mexican-riviera-cruise/long-beach-los-angeles/panorama/8-days/mrx?itinportcode=LAX&military=N&senior=N&pastGuest=N&evsel=&hideSailingEvents=true&locality=1&currency=USD&sailDate=04102027&numGuests=2",
+      "checked_at": "2026-12-16",
+      "official_kind": "cruise_line",
+      "quote": "interior from $506 · average per person, 2 person room · taxes, fees, port expenses additional"
+    },
+    {
+      "id": "fx-ecb",
+      "name": "유럽중앙은행(ECB) 기준환율 — 원화·달러 교차 계산",
+      "short": "유럽중앙은행 기준환율",
+      "url": "https://www.ecb.europa.eu/stats/policy_and_exchange_rates/euro_reference_exchange_rates/html/index.en.html",
+      "checked_at": "2026-12-15",
+      "official_kind": "government",
+      "quote": "1달러 1,341.55원(2026-12-15, EUR 기준 교차)"
+    }
+  ],
+  "line": "카니발 크루즈",
+  "ship": "카니발 파노라마",
+  "depart_date": "2027-04-10",
+  "nights": 8,
+  "embark_port": "롱비치(LA)",
+  "disembark_port": "롱비치(LA)",
+  "sailings": [
+    {
+      "line": "카니발 크루즈",
+      "ship": "카니발 파노라마",
+      "depart_date": "2027-04-10",
+      "nights": 8,
+      "embark_port": "롱비치(LA)",
+      "disembark_port": "롱비치(LA)",
+      "route": [
+        "롱비치(LA)",
+        "푸에르토바야르타",
+        "마사틀란",
+        "라파스",
+        "카보산루카스",
+        "롱비치(LA)"
+      ],
+      "src": "carnival-8"
+    }
+  ],
+  "fares": [
+    {
+      "amount": 506,
+      "currency": "USD",
+      "per": "1인",
+      "occupancy": "2인 1실",
+      "cabin": "인테리어(창 없는 방)",
+      "tax_included": false,
+      "tip_included": false,
+      "checked_at": "2026-12-16",
+      "source": "carnival-8",
+      "price_kind": "from",
+      "per_basis": "2인 1실 두 사람 요금의 1인 평균",
+      "valid_for": "2027-04-10",
+      "basis": "interior from $506 · average per person, 2 person room · taxes, fees, port expenses additional",
+      "krw_approx": {
+        "amount": 680000,
+        "rate": 1341.55,
+        "rate_date": "2026-12-15",
+        "src": "fx-ecb"
+      }
+    }
+  ],
+  "facts": [
+    {
+      "id": "f-drop",
+      "label": "12.9보다(인테리어(창 없는 방))",
+      "text": "US$22 내림(US$528 → 506)",
+      "value": 22,
+      "src": "carnival-8"
+    },
+    {
+      "id": "f-drop-krw-8",
+      "label": "12.9보다 내린 폭(1달러 1341.55원)",
+      "text": "1인 약 3만 원 내림",
+      "value": 30000,
+      "src": "carnival-8"
+    },
+    {
+      "id": "f-pd-lead",
+      "label": "카니발 파노라마 2027-04-10 1박 값(1인 요금 ÷ 8박 × 1달러 1341.55원)",
+      "text": "1박 약 8만 5천 원",
+      "value": 85000,
+      "src": "carnival-8"
+    },
+    {
+      "id": "f-ship",
+      "label": "배",
+      "text": "카니발 파노라마",
+      "src": "carnival-8"
+    },
+    {
+      "id": "f-date",
+      "label": "출발",
+      "text": "2027.4.10 롱비치(LA)",
+      "src": "carnival-8"
+    },
+    {
+      "id": "f-fare",
+      "label": "인테리어(창 없는 방) 2인 1실 1인",
+      "text": "US$506부터 · 세금 별도 · 8박",
+      "value": 506,
+      "src": "carnival-8"
+    },
+    {
+      "id": "f-krw",
+      "label": "원화로(1달러 1,341.55원, 2026-12-15)",
+      "text": "카니발 파노라마 총 약 68만 원",
+      "value": 68,
+      "src": "fx-ecb"
+    },
+    {
+      "id": "f-ports",
+      "label": "들르는 항구",
+      "text": "4곳(푸에르토바야르타, 마사틀란, 라파스, 카보산루카스)",
+      "value": 4,
+      "src": "carnival-8"
+    }
+  ],
+  "allimi": {
+    "kind": "추천 알림",
+    "rows": [
+      {
+        "k": "배",
+        "v": "카니발 파노라마",
+        "v3": "카니발 파노라마"
+      },
+      {
+        "k": "언제",
+        "v": "2027.4.10 출발",
+        "v3": "2027.4.10 출발"
+      },
+      {
+        "k": "어디서",
+        "v": "롱비치(LA) 출발",
+        "v3": "롱비치 출발"
+      },
+      {
+        "k": "며칠",
+        "v": "[8박] · 항구 4곳",
+        "v3": "[8박] · 항구 4곳"
+      },
+      {
+        "k": "얼마부터",
+        "v": "1인 [US$506]부터",
+        "s": "2인 1실 · 세금 별도",
+        "v3": "1인 [US$506]부터"
+      },
+      {
+        "k": "이런 분께",
+        "v": "항구 4곳을 한 번에 들르고 싶은 분",
+        "who": true,
+        "v3": [
+          "항구 4곳을 한 번에",
+          "들르고 싶은 분"
+        ]
+      }
+    ],
+    "foot": [
+      "카니발 크루즈",
+      "2026.12.16 확인"
+    ]
+  },
+  "video": {
+    "template": "schedule",
+    "badge": "추천 알림",
+    "design": "v4",
+    "layout": "a",
+    "clip_scope": {
+      "lines": [
+        "카니발 크루즈",
+        "카니발 파노라마"
+      ],
+      "places": [
+        "롱비치(LA)",
+        "푸에르토바야르타",
+        "마사틀란",
+        "라파스",
+        "카보산루카스"
+      ]
+    },
+    "stock": {
+      "clip": "deck-horizon.mp4"
+    },
+    "headline": [
+      "",
+      "롱비치(LA) 출발 8박"
+    ],
+    "end_line": "이런 알림 받으려면 구독, 정리본은 설명란",
+    "end_say": "정리본은 설명란에 있어요.",
+    "hook_evidence": [
+      {
+        "kind": "가격 기록",
+        "claim": "12.9보다 1인 약 3만 원 내렸어요",
+        "record_since": "2026-12-09",
+        "price_history": [
+          {
+            "date": "2026-12-09",
+            "amount": 528,
+            "src": "carnival-8"
+          },
+          {
+            "date": "2026-12-16",
+            "amount": 506,
+            "src": "carnival-8"
+          }
+        ],
+        "calc": {
+          "usd": 22,
+          "rate": 1341.55,
+          "divide_by": 1,
+          "claim_krw": 30000
+        },
+        "src": [
+          "carnival-8",
+          "fx-ecb"
+        ],
+        "file": "data/price-history/carnival-mrx-po-2027-04-10.jsonl",
+        "note": "인테리어(창 없는 방) 2인 1실 1인. US$22 × 1341.55원(2026-12-15)"
+      }
+    ],
+    "hook_pick": {
+      "chosen": "drop",
+      "own": "wow",
+      "candidates": [
+        {
+          "kind": "wow",
+          "say": "하루 약 8만 5천 원, 카니발 파노라마 8박 요금을 박수로 나눈 값이에요.",
+          "num": "1박 8만 5천 원?",
+          "score": {
+            "size": 0,
+            "surprise": 3,
+            "loss": 0,
+            "compare": 0
+          },
+          "total": 3
+        },
+        {
+          "kind": "drop",
+          "say": "1인 약 3만 원 내렸어요. 롱비치(LA)에서 출발하는 8박 크루즈예요.",
+          "num": "3만 원",
+          "score": {
+            "size": 0,
+            "surprise": 1,
+            "loss": 3,
+            "compare": 0
+          },
+          "total": 4
+        },
+        {
+          "kind": "best",
+          "say": "하루 약 8만 5천 원꼴이에요. 롱비치(LA)에서 출발하는 8박 크루즈예요.",
+          "num": "8만 5천 원",
+          "score": {
+            "size": 0,
+            "surprise": 3,
+            "loss": 0,
+            "compare": 0
+          },
+          "total": 3
+        },
+        {
+          "kind": "deal",
+          "say": "최저가 1인 약 68만 원, 카니발 파노라마 8박이에요.",
+          "num": "약 68만 원?!",
+          "score": {
+            "size": 1,
+            "surprise": 2,
+            "loss": 0,
+            "compare": 0
+          },
+          "total": 3
+        }
+      ]
+    },
+    "scenes": [
+      {
+        "use": "hook",
+        "alert": {
+          "kind": "추천 알림",
+          "line": "카니발 파노라마",
+          "sub": "2027.4.10 롱비치 출발"
+        },
+        "clip": "deck-horizon.mp4",
+        "dur": 3.4,
+        "num_title": "롱비치 출발 8박 크루즈",
+        "num": "3만 원",
+        "num_arrow": "down",
+        "num_badge": "내렸어요",
+        "num_sub": [
+          "US$528 → 506",
+          "12.9 → 12.16, 1인 기준",
+          "세금 별도"
+        ],
+        "say": "1인 약 3만 원 내려서 롱비치(LA)에서 출발하는 8박 크루즈예요."
+      },
+      {
+        "use": "v3",
+        "src": "carnival-8",
+        "enter": [
+          "stamp",
+          "rise"
+        ],
+        "broll": [
+          "sea-travel-ship.mp4",
+          "ship-night-sea.mp4"
+        ],
+        "say": "배는 카니발 파노라마고 2027년 4월 10일에 떠나요.",
+        "chunks": [
+          {
+            "label": "어떤 배?",
+            "big": "카니발\n파노라마",
+            "max": 120
+          },
+          {
+            "label": "언제 떠나요?",
+            "big": "2027.4.10",
+            "max": 110,
+            "sub": "롱비치(LA) 출발 · 8박"
+          }
+        ]
+      },
+      {
+        "use": "v3",
+        "src": "carnival-8",
+        "enter": [
+          "stamp",
+          "rise"
+        ],
+        "broll": [
+          "sunset-sea.mp4",
+          "wake-blue.mp4"
+        ],
+        "say": "지금 1인 506달러부터 시작하고 세금은 별도며 원화로는 총 약 68만 원이에요.",
+        "chunks": [
+          {
+            "label": "얼마예요?",
+            "big": "US$506",
+            "wheel": true,
+            "max": 150,
+            "sub": "1인부터 · 세금 별도"
+          },
+          {
+            "big": "총 약 68만 원",
+            "mark": true,
+            "max": 96,
+            "sub": [
+              "1달러 1,341.55원 · 2026.12.15 기준"
+            ]
+          }
+        ]
+      },
+      {
+        "use": "v3",
+        "src": "carnival-8",
+        "enter": [
+          "stamp"
+        ],
+        "broll": [
+          "deck-aerial-wake.mp4",
+          "ship-night-calm.mp4"
+        ],
+        "say": "푸에르토바야르타, 마사틀란 등에 들르며 가는 항구는 모두 4곳이에요.",
+        "chunks": [
+          {
+            "label": "어디 들러요?",
+            "big": "항구 [4곳]",
+            "max": 130
+          }
+        ],
+        "route": {
+          "stops": [
+            {
+              "name": "푸에르토바야르타"
+            },
+            {
+              "name": "마사틀란"
+            },
+            {
+              "name": "라파스"
+            },
+            {
+              "name": "카보산루카스"
+            }
+          ]
+        }
+      },
+      {
+        "use": "allimi",
+        "src": "carnival-8",
+        "broll": [
+          "deck-view-sea.mp4",
+          "sunset-sea.mp4"
+        ],
+        "dur": 4.2,
+        "say": "항구 4곳을 한 번에 둘러보고 싶은 분께 알맞아요."
+      }
+    ]
+  },
+  "card": {
+    "dm": true,
+    "cover_lines": [
+      "카니발 파노라마",
+      "2027.4.10 롱비치(LA) 출발 8박",
+      "1박 8만 5천 원"
+    ],
+    "cover_kicker": "추천 알림 · 2027년 4월",
+    "cover_title": "롱비치(LA) 출발 [8박]",
+    "cover_sub": "카니발 파노라마 · 1인 US$506부터(2인 1실, 세금 별도)",
+    "last_line": "이런 알림 받으려면 팔로우, 일정 정리는 댓글에 '크루즈'",
+    "last_say": "일정 정리는 댓글에 '크루즈'라고 남겨 주세요."
+  },
+  "posts": {
+    "youtube_title": "롱비치(LA) 출발 8박 카니발 파노라마, 1인 US$506부터 #크루즈",
+    "youtube_description": "추천 알림 · 카니발 크루즈 기준(확인 2026.12.16).\n카니발 파노라마 2027년 4월 10일 롱비치(LA) 출발 8박, 인테리어(창 없는 방) 2인 1실 1인 US$506부터(세금 별도)\n원화는 1달러 1,341.55원(유럽중앙은행 기준환율 2026-12-15) 기준.\n출처: www.carnival.com, www.ecb.europa.eu",
+    "instagram_first_line": "1인 약 68만 원 8박 롱비치→푸에르토바야르타 카니발 파노라마",
+    "instagram_caption": "카니발 파노라마 4월 10일 출발, 원화로 1인 약 68만 원.\n\n원화는 1달러 1,341.55원(2026-12-15) 기준.",
+    "instagram_hashtags": [
+      "크루즈",
+      "크루즈여행",
+      "해외크루즈"
+    ]
+  },
+  "brief": {
+    "type": 4,
+    "type_name": "가격·특가 / 포맷 놀라운 숫자 하나",
+    "promise": "롱비치(LA) 출발 8박, 배·날짜·항구·가격까지",
+    "promise_keys": [
+      "카니발 파노라마",
+      "롱비치(LA)",
+      "8박",
+      "506"
+    ],
+    "facts": [
+      {
+        "text": "12.9보다(인테리어(창 없는 방)): US$22 내림(US$528 → 506)",
+        "src": "carnival-8"
+      },
+      {
+        "text": "12.9보다 내린 폭(1달러 1341.55원): 1인 약 3만 원 내림",
+        "src": "carnival-8"
+      },
+      {
+        "text": "카니발 파노라마 2027-04-10 1박 값(1인 요금 ÷ 8박 × 1달러 1341.55원): 1박 약 8만 5천 원",
+        "src": "carnival-8"
+      },
+      {
+        "text": "배: 카니발 파노라마",
+        "src": "carnival-8"
+      },
+      {
+        "text": "출발: 2027.4.10 롱비치(LA)",
+        "src": "carnival-8"
+      },
+      {
+        "text": "인테리어(창 없는 방) 2인 1실 1인: US$506부터 · 세금 별도 · 8박",
+        "src": "carnival-8"
+      },
+      {
+        "text": "원화로(1달러 1,341.55원, 2026-12-15): 카니발 파노라마 총 약 68만 원",
+        "src": "fx-ecb"
+      },
+      {
+        "text": "들르는 항구: 4곳(푸에르토바야르타, 마사틀란, 라파스, 카보산루카스)",
+        "src": "carnival-8"
+      }
+    ],
+    "example": "카니발 파노라마 2027년 4월 10일 롱비치(LA) 출발 8박, 1인 US$506부터",
+    "empty": [],
+    "end": "정리본(알리미 카드와 같은 모양) — 댓글 '정리본' → DM"
+  }
+}

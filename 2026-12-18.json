@@ -30,5 +30,13 @@
     "format": "same-money",
     "status": "held",
     "note": "만들기 실패: 최소 검사 보류(episodes/run-auto-same-money-2027-04-18/out/gate.json)"
+  },
+  {
+    "slot": "evening",
+    "time": "19:50",
+    "data_file": "data/auto-카니발-파노라마-2027-04-10.json",
+    "format": "one-number",
+    "status": "held",
+    "note": "만들기 실패: 최소 검사 보류(episodes/run-auto-카니발-파노라마-2027-04-10/out/gate.json)"
   }
 ]
