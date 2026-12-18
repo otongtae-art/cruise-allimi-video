@@ -252,5 +252,13 @@
    "카니발 미러클|2027-11-05"
   ],
   "data_file": "data/auto-ship-size-2027-01-26.json"
+ },
+ {
+  "date": "2026-12-19",
+  "format": "tip-checklist",
+  "layout": "a",
+  "line": "carnival",
+  "ships": [],
+  "data_file": "data/tip-checklist-carnival-2026-12-19.json"
  }
 ]
