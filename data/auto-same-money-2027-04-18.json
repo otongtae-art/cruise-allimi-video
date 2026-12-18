@@ -5,7 +5,7 @@
   "format": "same-money",
   "slug": "auto-same-money-2027-04-18",
   "auto": {
-    "written_at": "2026-12-14T23:55:57.556Z",
+    "written_at": "2026-12-17T23:51:56.280Z",
     "by": "cloud/write.mjs",
     "format_scenes": [
       "훅: 같은 돈 N만 원",
@@ -23,14 +23,14 @@
     "pick": {
       "why": "새 포맷 3편 채우기",
       "side": "시험중",
-      "draw": 0.968
+      "draw": 0.845
     }
   },
   "title": "같은 돈, 다른 배 3척, 카니발 피렌체, 카니발 미러클, 카니발 스피릿",
-  "summary": "카니발 피렌체 2027.4.18 마이애미 출발 7박 1인 US$383부터(세금 별도) / 카니발 미러클 2027.11.5 로마(치비타베키아) 출발 15박 1인 US$843부터(세금 별도) / 카니발 스피릿 2027.3.29 모빌 출발 16박 1인 US$929부터(세금 별도)",
+  "summary": "카니발 피렌체 2027.4.18 마이애미 출발 7박 1인 US$383부터(세금 별도) / 카니발 미러클 2027.11.5 로마(치비타베키아) 출발 15박 1인 US$843부터(세금 별도) / 카니발 스피릿 2027.9.25 시애틀 출발 16박 1인 US$900부터(세금 별도)",
   "status": "확인됨",
-  "checked_at": "2026-12-14",
-  "recheck_due": "2026-12-22",
+  "checked_at": "2026-12-16",
+  "recheck_due": "2026-12-25",
   "scope_note": "카니발 크루즈 기준",
   "korea_departure": false,
   "sources": [
@@ -39,36 +39,36 @@
       "name": "카니발 크루즈 — 카니발 피렌체 2027-04-18",
       "short": "카니발 크루즈",
       "url": "https://www.carnival.com/itinerary/7-day-western-caribbean-cruise/miami/firenze/7-days/wsg?itinportcode=MIA&military=N&senior=N&pastGuest=N&evsel=&hideSailingEvents=true&locality=1&currency=USD&sailDate=04182027&numGuests=2",
-      "checked_at": "2026-12-14",
+      "checked_at": "2026-12-16",
       "official_kind": "cruise_line",
       "quote": "interior from $383 · average per person, 2 person room · taxes, fees, port expenses additional"
     },
     {
-      "id": "carnival-11",
+      "id": "carnival-12",
       "name": "카니발 크루즈 — 카니발 미러클 2027-11-05",
       "short": "카니발 크루즈",
       "url": "https://www.carnival.com/itinerary/15-day-transatlantic-cruise/civitavecchia/miracle/15-days/jt5?itinportcode=CIV&military=N&senior=N&pastGuest=N&evsel=J&hideSailingEvents=true&locality=1&currency=USD&sailDate=11052027&numGuests=2",
-      "checked_at": "2026-12-14",
+      "checked_at": "2026-12-16",
       "official_kind": "cruise_line",
       "quote": "interior from $843 · average per person, 2 person room · taxes, fees, port expenses additional"
     },
     {
-      "id": "carnival-12",
-      "name": "카니발 크루즈 — 카니발 스피릿 2027-03-29",
+      "id": "carnival-11",
+      "name": "카니발 크루즈 — 카니발 스피릿 2027-09-25",
       "short": "카니발 크루즈",
-      "url": "https://www.carnival.com/itinerary/16-day-panama-canal-cruise/mobile/spirit/16-days/jp1?itinportcode=MOB&military=N&senior=N&pastGuest=N&evsel=J&hideSailingEvents=true&locality=1&currency=USD&sailDate=03292027&numGuests=2",
-      "checked_at": "2026-12-14",
+      "url": "https://www.carnival.com/itinerary/16-day-panama-canal-cruise/seattle/spirit/16-days/jp6?itinportcode=SEA&military=N&senior=N&pastGuest=N&evsel=J&hideSailingEvents=true&locality=1&currency=USD&sailDate=09252027&numGuests=2",
+      "checked_at": "2026-12-16",
       "official_kind": "cruise_line",
-      "quote": "interior from $929 · average per person, 2 person room · taxes, fees, port expenses additional"
+      "quote": "interior from $900 · average per person, 2 person room · taxes, fees, port expenses additional"
     },
     {
       "id": "fx-ecb",
       "name": "유럽중앙은행(ECB) 기준환율 — 원화·달러 교차 계산",
       "short": "유럽중앙은행 기준환율",
       "url": "https://www.ecb.europa.eu/stats/policy_and_exchange_rates/euro_reference_exchange_rates/html/index.en.html",
-      "checked_at": "2026-12-11",
+      "checked_at": "2026-12-15",
       "official_kind": "government",
-      "quote": "1달러 1,325.5원(2026-12-11, EUR 기준 교차)"
+      "quote": "1달러 1,341.55원(2026-12-15, EUR 기준 교차)"
     },
     {
       "id": "ship-carnival-ship-carnival-firenze",
@@ -119,23 +119,23 @@
         "버뮤다",
         "볼티모어"
       ],
-      "src": "carnival-11"
+      "src": "carnival-12"
     },
     {
       "line": "카니발 크루즈",
       "ship": "카니발 스피릿",
-      "depart_date": "2027-03-29",
+      "depart_date": "2027-09-25",
       "nights": 16,
-      "embark_port": "모빌",
-      "disembark_port": "시애틀",
+      "embark_port": "시애틀",
+      "disembark_port": "갤버스턴",
       "route": [
-        "모빌",
-        "카르타헤나",
-        "푼타레나스",
+        "시애틀",
         "카보산루카스",
-        "시애틀"
+        "푼타레나스",
+        "카르타헤나",
+        "갤버스턴"
       ],
-      "src": "carnival-12"
+      "src": "carnival-11"
     }
   ],
   "fares": [
@@ -147,7 +147,7 @@
       "cabin": "인테리어(창 없는 방)",
       "tax_included": false,
       "tip_included": false,
-      "checked_at": "2026-12-14",
+      "checked_at": "2026-12-16",
       "source": "carnival-6",
       "price_kind": "from",
       "per_basis": "2인 1실 두 사람 요금의 1인 평균",
@@ -155,8 +155,8 @@
       "basis": "interior from $383 · average per person, 2 person room · taxes, fees, port expenses additional",
       "krw_approx": {
         "amount": 510000,
-        "rate": 1325.5,
-        "rate_date": "2026-12-11",
+        "rate": 1341.55,
+        "rate_date": "2026-12-15",
         "src": "fx-ecb"
       }
     },
@@ -168,37 +168,37 @@
       "cabin": "인테리어(창 없는 방)",
       "tax_included": false,
       "tip_included": false,
-      "checked_at": "2026-12-14",
-      "source": "carnival-11",
+      "checked_at": "2026-12-16",
+      "source": "carnival-12",
       "price_kind": "from",
       "per_basis": "2인 1실 두 사람 요금의 1인 평균",
       "valid_for": "2027-11-05",
       "basis": "interior from $843 · average per person, 2 person room · taxes, fees, port expenses additional",
       "krw_approx": {
-        "amount": 1120000,
-        "rate": 1325.5,
-        "rate_date": "2026-12-11",
+        "amount": 1130000,
+        "rate": 1341.55,
+        "rate_date": "2026-12-15",
         "src": "fx-ecb"
       }
     },
     {
-      "amount": 929,
+      "amount": 900,
       "currency": "USD",
       "per": "1인",
       "occupancy": "2인 1실",
       "cabin": "인테리어(창 없는 방)",
       "tax_included": false,
       "tip_included": false,
-      "checked_at": "2026-12-14",
-      "source": "carnival-12",
+      "checked_at": "2026-12-16",
+      "source": "carnival-11",
       "price_kind": "from",
       "per_basis": "2인 1실 두 사람 요금의 1인 평균",
-      "valid_for": "2027-03-29",
-      "basis": "interior from $929 · average per person, 2 person room · taxes, fees, port expenses additional",
+      "valid_for": "2027-09-25",
+      "basis": "interior from $900 · average per person, 2 person room · taxes, fees, port expenses additional",
       "krw_approx": {
-        "amount": 1230000,
-        "rate": 1325.5,
-        "rate_date": "2026-12-11",
+        "amount": 1210000,
+        "rate": 1341.55,
+        "rate_date": "2026-12-15",
         "src": "fx-ecb"
       }
     }
@@ -206,24 +206,24 @@
   "facts": [
     {
       "id": "f-pd-6",
-      "label": "카니발 피렌체 2027-04-18 1박 값(1인 요금 ÷ 7박 × 1달러 1325.5원)",
-      "text": "1박 약 7만 원",
-      "value": 70000,
+      "label": "카니발 피렌체 2027-04-18 1박 값(1인 요금 ÷ 7박 × 1달러 1341.55원)",
+      "text": "1박 약 7만 3천 원",
+      "value": 73000,
       "src": "carnival-6"
     },
     {
-      "id": "f-pd-11",
-      "label": "카니발 미러클 2027-11-05 1박 값(1인 요금 ÷ 15박 × 1달러 1325.5원)",
-      "text": "1박 약 7만 4천 원",
-      "value": 74000,
-      "src": "carnival-11"
+      "id": "f-pd-12",
+      "label": "카니발 미러클 2027-11-05 1박 값(1인 요금 ÷ 15박 × 1달러 1341.55원)",
+      "text": "1박 약 7만 5천 원",
+      "value": 75000,
+      "src": "carnival-12"
     },
     {
-      "id": "f-pd-12",
-      "label": "카니발 스피릿 2027-03-29 1박 값(1인 요금 ÷ 16박 × 1달러 1325.5원)",
-      "text": "1박 약 8만 원",
-      "value": 80000,
-      "src": "carnival-12"
+      "id": "f-pd-11",
+      "label": "카니발 스피릿 2027-09-25 1박 값(1인 요금 ÷ 16박 × 1달러 1341.55원)",
+      "text": "1박 약 7만 5천 원",
+      "value": 75000,
+      "src": "carnival-11"
     },
     {
       "id": "f-ship-6",
@@ -245,46 +245,46 @@
       "src": "carnival-6"
     },
     {
-      "id": "f-ship-11",
-      "label": "배",
-      "text": "카니발 미러클",
-      "src": "carnival-11"
-    },
-    {
-      "id": "f-date-11",
-      "label": "출발",
-      "text": "2027.11.5 로마(치비타베키아)",
-      "src": "carnival-11"
-    },
-    {
-      "id": "f-fare-11",
-      "label": "인테리어(창 없는 방) 2인 1실 1인",
-      "text": "US$843부터 · 세금 별도 · 15박",
-      "value": 843,
-      "src": "carnival-11"
-    },
-    {
       "id": "f-ship-12",
       "label": "배",
-      "text": "카니발 스피릿",
+      "text": "카니발 미러클",
       "src": "carnival-12"
     },
     {
       "id": "f-date-12",
       "label": "출발",
-      "text": "2027.3.29 모빌",
+      "text": "2027.11.5 로마(치비타베키아)",
       "src": "carnival-12"
     },
     {
       "id": "f-fare-12",
       "label": "인테리어(창 없는 방) 2인 1실 1인",
-      "text": "US$929부터 · 세금 별도 · 16박",
-      "value": 929,
+      "text": "US$843부터 · 세금 별도 · 15박",
+      "value": 843,
       "src": "carnival-12"
     },
     {
+      "id": "f-ship-11",
+      "label": "배",
+      "text": "카니발 스피릿",
+      "src": "carnival-11"
+    },
+    {
+      "id": "f-date-11",
+      "label": "출발",
+      "text": "2027.9.25 시애틀",
+      "src": "carnival-11"
+    },
+    {
+      "id": "f-fare-11",
+      "label": "인테리어(창 없는 방) 2인 1실 1인",
+      "text": "US$900부터 · 세금 별도 · 16박",
+      "value": 900,
+      "src": "carnival-11"
+    },
+    {
       "id": "f-krw",
-      "label": "원화로(1달러 1,325.5원, 2026-12-11)",
+      "label": "원화로(1달러 1,341.55원, 2026-12-15)",
       "text": "카니발 피렌체 총 약 51만 원",
       "value": 51,
       "src": "fx-ecb"
@@ -345,14 +345,14 @@
     ],
     "foot": [
       "카니발 크루즈",
-      "2026.12.14 확인"
+      "2026.12.16 확인"
     ]
   },
   "video": {
     "template": "schedule",
     "badge": "비교 알림",
     "design": "v4",
-    "layout": "a",
+    "layout": "b",
     "clip_scope": {
       "lines": [
         "카니발 크루즈",
@@ -371,10 +371,10 @@
         "지브롤터",
         "버뮤다",
         "볼티모어",
-        "모빌",
-        "푼타레나스",
+        "시애틀",
         "카보산루카스",
-        "시애틀"
+        "푼타레나스",
+        "갤버스턴"
       ]
     },
     "stock": {
@@ -389,18 +389,18 @@
     "hook_evidence": [
       {
         "kind": "숫자 충격",
-        "claim": "하루로 치면 약 7만 4천 원",
+        "claim": "하루로 치면 약 7만 5천 원",
         "calc": {
           "usd": 843,
-          "rate": 1325.5,
+          "rate": 1341.55,
           "divide_by": 15,
-          "claim_krw": 74000
+          "claim_krw": 75000
         },
         "src": [
-          "carnival-11",
+          "carnival-12",
           "fx-ecb"
         ],
-        "note": "US$843 × 1325.5원 ÷ 15박"
+        "note": "US$843 × 1341.55원 ÷ 15박"
       }
     ],
     "hook_pick": {
@@ -408,7 +408,7 @@
       "candidates": [
         {
           "kind": "budget",
-          "say": "1박 약 7만 4천 원 안팎인 배 세 척이에요.",
+          "say": "1박 약 7만 5천 원 안팎인 배 세 척이에요.",
           "total": null
         }
       ]
@@ -419,19 +419,19 @@
         "alert": {
           "kind": "비교 알림",
           "line": "배 3척 비교",
-          "sub": "1박 약 7만~8만 원"
+          "sub": "1박 약 7만 3천~7만 5천 원"
         },
         "clip": "deck-horizon.mp4",
         "dur": 3.4,
         "num_title": "같은 돈, 다른 배 3척",
-        "num": "7만 4천 원",
+        "num": "7만 5천 원",
         "num_badge": "1박에",
         "num_sub": [
           "카니발 미러클 1인 US$843 ÷ 15박",
-          "1달러 1,325.5원 · 2026.12.11 기준",
+          "1달러 1,341.55원 · 2026.12.15 기준",
           "세금 별도"
         ],
-        "say": "1박 약 7만 4천 원 안팎인 배 세 척이에요."
+        "say": "1박 약 7만 5천 원 안팎인 배 세 척이에요."
       },
       {
         "use": "v3",
@@ -453,7 +453,7 @@
             "sub": "4.18 마이애미 출발 · 7박"
           },
           {
-            "big": "1박 약 7만 원",
+            "big": "1박 약 7만 3천 원",
             "mark": true,
             "max": 96,
             "sub": [
@@ -464,7 +464,7 @@
       },
       {
         "use": "v3",
-        "src": "carnival-11",
+        "src": "carnival-12",
         "enter": [
           "stamp",
           "rise"
@@ -479,10 +479,10 @@
             "label": "배 2",
             "big": "카니발\n미러클",
             "max": 120,
-            "sub": "11.5 로마(치비타베키아) 출발 · 15박"
+            "sub": "11.5 로마 출발 · 15박"
           },
           {
-            "big": "1박 약 7만 4천 원",
+            "big": "1박 약 7만 5천 원",
             "mark": true,
             "max": 96,
             "sub": [
@@ -493,7 +493,7 @@
       },
       {
         "use": "v3",
-        "src": "carnival-12",
+        "src": "carnival-11",
         "enter": [
           "stamp",
           "rise"
@@ -502,27 +502,27 @@
           "deck-view-sea.mp4",
           "sea-travel-ship.mp4"
         ],
-        "say": "끝으로 카니발 스피릿, 3월 29일에 떠나요. 16박에 한 명 929달러부터예요.",
+        "say": "끝으로 카니발 스피릿, 9월 25일에 떠나요. 16박에 한 명 900달러부터예요.",
         "chunks": [
           {
             "label": "배 3",
             "big": "카니발\n스피릿",
             "max": 120,
-            "sub": "3.29 모빌 출발 · 16박"
+            "sub": "9.25 시애틀 출발 · 16박"
           },
           {
-            "big": "1박 약 8만 원",
+            "big": "1박 약 7만 5천 원",
             "mark": true,
             "max": 96,
             "sub": [
-              "1인 US$929부터 · 세금 별도"
+              "1인 US$900부터 · 세금 별도"
             ]
           }
         ]
       },
       {
         "use": "v3",
-        "src": "carnival-11",
+        "src": "carnival-12",
         "enter": [
           "slide"
         ],
@@ -575,9 +575,9 @@
   },
   "posts": {
     "youtube_title": "같은 돈, 다른 배 3척, 1인 US$383부터 #크루즈",
-    "youtube_description": "비교 알림 · 카니발 크루즈 기준(확인 2026.12.14).\n카니발 피렌체 2027년 4월 18일 마이애미 출발 7박, 인테리어(창 없는 방) 2인 1실 1인 US$383부터(세금 별도)\n카니발 미러클 2027년 11월 5일 로마(치비타베키아) 출발 15박, 인테리어(창 없는 방) 2인 1실 1인 US$843부터(세금 별도)\n카니발 스피릿 2027년 3월 29일 모빌 출발 16박, 인테리어(창 없는 방) 2인 1실 1인 US$929부터(세금 별도)\n출처: www.carnival.com, www.ecb.europa.eu",
+    "youtube_description": "비교 알림 · 카니발 크루즈 기준(확인 2026.12.16).\n카니발 피렌체 2027년 4월 18일 마이애미 출발 7박, 인테리어(창 없는 방) 2인 1실 1인 US$383부터(세금 별도)\n카니발 미러클 2027년 11월 5일 로마(치비타베키아) 출발 15박, 인테리어(창 없는 방) 2인 1실 1인 US$843부터(세금 별도)\n카니발 스피릿 2027년 9월 25일 시애틀 출발 16박, 인테리어(창 없는 방) 2인 1실 1인 US$900부터(세금 별도)\n출처: www.carnival.com, www.ecb.europa.eu",
     "instagram_first_line": "같은 돈, 다른 배 3척, 카니발 피렌체 2027년 4월 18일 마이애미 출발 7박",
-    "instagram_caption": "카니발 피렌체 4월 18일 마이애미 출발 7박, 1인 US$383부터(세금 별도). 카니발 미러클 11월 5일 로마(치비타베키아) 출발 15박, 1인 US$843부터(세금 별도). 카니발 스피릿 3월 29일 모빌 출발 16박, 1인 US$929부터(세금 별도). 카니발 크루즈 기준(확인 2026.12.14).",
+    "instagram_caption": "카니발 피렌체 4월 18일 출발, 배 크기 135,156톤.\n카니발 미러클 11월 5일 출발, 배 크기 88,500톤.\n카니발 스피릿 9월 25일 출발.",
     "instagram_hashtags": [
       "크루즈",
       "크루즈여행",
@@ -596,16 +596,16 @@
     ],
     "facts": [
       {
-        "text": "카니발 피렌체 2027-04-18 1박 값(1인 요금 ÷ 7박 × 1달러 1325.5원): 1박 약 7만 원",
+        "text": "카니발 피렌체 2027-04-18 1박 값(1인 요금 ÷ 7박 × 1달러 1341.55원): 1박 약 7만 3천 원",
         "src": "carnival-6"
       },
       {
-        "text": "카니발 미러클 2027-11-05 1박 값(1인 요금 ÷ 15박 × 1달러 1325.5원): 1박 약 7만 4천 원",
-        "src": "carnival-11"
+        "text": "카니발 미러클 2027-11-05 1박 값(1인 요금 ÷ 15박 × 1달러 1341.55원): 1박 약 7만 5천 원",
+        "src": "carnival-12"
       },
       {
-        "text": "카니발 스피릿 2027-03-29 1박 값(1인 요금 ÷ 16박 × 1달러 1325.5원): 1박 약 8만 원",
-        "src": "carnival-12"
+        "text": "카니발 스피릿 2027-09-25 1박 값(1인 요금 ÷ 16박 × 1달러 1341.55원): 1박 약 7만 5천 원",
+        "src": "carnival-11"
       },
       {
         "text": "배: 카니발 피렌체",
@@ -621,30 +621,30 @@
       },
       {
         "text": "배: 카니발 미러클",
-        "src": "carnival-11"
+        "src": "carnival-12"
       },
       {
         "text": "출발: 2027.11.5 로마(치비타베키아)",
-        "src": "carnival-11"
+        "src": "carnival-12"
       },
       {
         "text": "인테리어(창 없는 방) 2인 1실 1인: US$843부터 · 세금 별도 · 15박",
-        "src": "carnival-11"
+        "src": "carnival-12"
       },
       {
         "text": "배: 카니발 스피릿",
-        "src": "carnival-12"
+        "src": "carnival-11"
       },
       {
-        "text": "출발: 2027.3.29 모빌",
-        "src": "carnival-12"
+        "text": "출발: 2027.9.25 시애틀",
+        "src": "carnival-11"
       },
       {
-        "text": "인테리어(창 없는 방) 2인 1실 1인: US$929부터 · 세금 별도 · 16박",
-        "src": "carnival-12"
+        "text": "인테리어(창 없는 방) 2인 1실 1인: US$900부터 · 세금 별도 · 16박",
+        "src": "carnival-11"
       },
       {
-        "text": "원화로(1달러 1,325.5원, 2026-12-11): 카니발 피렌체 총 약 51만 원",
+        "text": "원화로(1달러 1,341.55원, 2026-12-15): 카니발 피렌체 총 약 51만 원",
         "src": "fx-ecb"
       },
       {
