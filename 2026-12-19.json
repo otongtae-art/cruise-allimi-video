@@ -1,0 +1,10 @@
+[
+  {
+    "slot": "evening",
+    "time": "19:50",
+    "data_file": "data/auto-ship-size-2027-01-26.json",
+    "format": "ship-size",
+    "status": "held",
+    "note": "만들기 실패: 최소 검사 보류(episodes/run-auto-ship-size-2027-01-26/out/gate.json)"
+  }
+]

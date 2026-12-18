@@ -1,0 +1,656 @@
+{
+  "schema_version": 1,
+  "id": "pck-ship-size-2027-01-26",
+  "kind": "schedule",
+  "format": "ship-size",
+  "slug": "auto-ship-size-2027-01-26",
+  "auto": {
+    "written_at": "2026-12-18T22:18:50.014Z",
+    "by": "cloud/write.mjs",
+    "format_scenes": [
+      "훅: 배 크기 차이",
+      "크기 1",
+      "크기 2",
+      "크기 3",
+      "알리미 카드"
+    ],
+    "region": "한국 출발",
+    "line": "MSC",
+    "gemini": {
+      "changed": 1
+    },
+    "pick": {
+      "why": "새 포맷 3편 채우기",
+      "side": "시험중",
+      "draw": 0.636
+    }
+  },
+  "title": "MSC 벨리시마 배 크기, MSC 벨리시마, 카니발 비스타, 카니발 미러클",
+  "summary": "MSC 벨리시마 2027.1.26 부산 출발 4박 1인 US$369부터(세금 별도) / 카니발 비스타 2027.4.11 포트커내버럴(올랜도) 출발 6박 1인 US$390부터(세금 별도) / 카니발 미러클 2027.11.5 로마(치비타베키아) 출발 15박 1인 US$843부터(세금 별도)",
+  "status": "확인됨",
+  "checked_at": "2026-12-16",
+  "recheck_due": "2026-12-26",
+  "scope_note": "각 선사 공식 기준",
+  "korea_departure": true,
+  "sources": [
+    {
+      "id": "ick-1000-1000",
+      "name": "MSC — MSC 벨리시마 2027-01-26",
+      "short": "MSC",
+      "url": "https://cruisebooking.co.kr/bbs/board.php?bo_table=p1&wr_id=79",
+      "checked_at": "2026-12-16",
+      "official_kind": "cruise_line",
+      "quote": "상기 요금은 2인 1실 기준 1인 최저 비용이며, 세금, 선상팁(1일 $18), 개인 경비는 별도입니다."
+    },
+    {
+      "id": "carnival-1031",
+      "name": "카니발 크루즈 — 카니발 비스타 2027-04-11",
+      "short": "카니발 크루즈",
+      "url": "https://www.carnival.com/itinerary/6-day-eastern-caribbean-cruise/pt-canaveral/vista/6-days/cef?itinportcode=PCV&military=N&senior=N&pastGuest=N&evsel=&hideSailingEvents=true&locality=1&currency=USD&sailDate=04112027&numGuests=2",
+      "checked_at": "2026-12-16",
+      "official_kind": "cruise_line",
+      "quote": "interior from $390 · average per person, 2 person room · taxes, fees, port expenses additional"
+    },
+    {
+      "id": "carnival-1011",
+      "name": "카니발 크루즈 — 카니발 미러클 2027-11-05",
+      "short": "카니발 크루즈",
+      "url": "https://www.carnival.com/itinerary/15-day-transatlantic-cruise/civitavecchia/miracle/15-days/jt5?itinportcode=CIV&military=N&senior=N&pastGuest=N&evsel=J&hideSailingEvents=true&locality=1&currency=USD&sailDate=11052027&numGuests=2",
+      "checked_at": "2026-12-16",
+      "official_kind": "cruise_line",
+      "quote": "interior from $843 · average per person, 2 person room · taxes, fees, port expenses additional"
+    },
+    {
+      "id": "fx-ecb",
+      "name": "유럽중앙은행(ECB) 기준환율 — 원화·달러 교차 계산",
+      "short": "유럽중앙은행 기준환율",
+      "url": "https://www.ecb.europa.eu/stats/policy_and_exchange_rates/euro_reference_exchange_rates/html/index.en.html",
+      "checked_at": "2026-12-15",
+      "official_kind": "government",
+      "quote": "1달러 1,341.55원(2026-12-15, EUR 기준 교차)"
+    },
+    {
+      "id": "carnival-ship-carnival-miracle",
+      "name": "카니발 크루즈 공식 — Carnival Miracle",
+      "short": "카니발 공식",
+      "url": "https://www.carnival.com/Cruise-Ships/carnival-miracle",
+      "checked_at": "2026-12-14",
+      "official_kind": "cruise_line",
+      "quote": "88,500 Gross Tonnage 2134 Guest Capacity 963 Length In Feet",
+      "sha256": "f674bb3d21ad348ef46d22eadddd1c34dfb85af37e792b96dd960f789cd098b0"
+    },
+    {
+      "id": "msc-ship",
+      "name": "MSC Cruises 공식 — MSC Bellissima",
+      "short": "MSC 공식",
+      "url": "https://www.msccruises.com/int/our-cruises/ships/msc-bellissima",
+      "checked_at": "2026-12-02",
+      "official_kind": "cruise_line",
+      "quote": "Gross tonnage: 171,598 tons"
+    },
+    {
+      "id": "carnival-ship-carnival-vista",
+      "name": "카니발 크루즈 공식 — Carnival Vista",
+      "short": "카니발 공식",
+      "url": "https://www.carnival.com/Cruise-Ships/carnival-vista",
+      "checked_at": "2026-12-14",
+      "official_kind": "cruise_line",
+      "quote": "133,500 Gross Tonnage 3,934 Guest Capacity 1,055 Length In Feet",
+      "sha256": "a78a16af13e165c30dddab109cf478a8c750bce4e38bd14d404ddb40a856805c"
+    },
+    {
+      "id": "ship-msc-ship",
+      "name": "MSC Cruises 공식 — MSC Bellissima",
+      "short": "MSC 공식",
+      "url": "https://www.msccruises.com/int/our-cruises/ships/msc-bellissima",
+      "checked_at": "2026-12-02",
+      "official_kind": "cruise_line",
+      "quote": "Gross tonnage: 171,598 tons"
+    }
+  ],
+  "line": "MSC",
+  "ship": "MSC 벨리시마",
+  "depart_date": "2027-01-26",
+  "nights": 4,
+  "embark_port": "부산",
+  "disembark_port": "부산",
+  "sailings": [
+    {
+      "line": "MSC",
+      "ship": "MSC 벨리시마",
+      "depart_date": "2027-01-26",
+      "nights": 4,
+      "embark_port": "부산",
+      "disembark_port": "부산",
+      "route": [
+        "부산",
+        "상하이",
+        "제주",
+        "부산"
+      ],
+      "src": "ick-1000-1000"
+    },
+    {
+      "line": "카니발 크루즈",
+      "ship": "카니발 비스타",
+      "depart_date": "2027-04-11",
+      "nights": 6,
+      "embark_port": "포트커내버럴(올랜도)",
+      "disembark_port": "포트커내버럴(올랜도)",
+      "route": [
+        "포트커내버럴(올랜도)",
+        "앰버 코브",
+        "릴랙스어웨이(하프문 케이)",
+        "셀러브레이션 키",
+        "포트커내버럴(올랜도)"
+      ],
+      "src": "carnival-1031"
+    },
+    {
+      "line": "카니발 크루즈",
+      "ship": "카니발 미러클",
+      "depart_date": "2027-11-05",
+      "nights": 15,
+      "embark_port": "로마(치비타베키아)",
+      "disembark_port": "볼티모어",
+      "route": [
+        "로마(치비타베키아)",
+        "카르타헤나",
+        "말라가",
+        "지브롤터",
+        "버뮤다",
+        "볼티모어"
+      ],
+      "src": "carnival-1011"
+    }
+  ],
+  "fares": [
+    {
+      "amount": 369,
+      "currency": "USD",
+      "per": "1인",
+      "occupancy": "2인 1실",
+      "cabin": "최저가 선실(등급 미표기)",
+      "tax_included": false,
+      "checked_at": "2026-12-16",
+      "source": "ick-1000-1000",
+      "tip_included": false,
+      "price_kind": "from",
+      "valid_for": "2027-01-26",
+      "basis": "상기 요금은 2인 1실 기준 1인 최저 비용이며, 세금, 선상팁(1일 $18), 개인 경비는 별도입니다.",
+      "not_included": [
+        "세금",
+        "선상팁(1일 $18)",
+        "개인 경비"
+      ],
+      "krw_approx": {
+        "amount": 500000,
+        "rate": 1341.55,
+        "rate_date": "2026-12-15",
+        "src": "fx-ecb"
+      }
+    },
+    {
+      "amount": 390,
+      "currency": "USD",
+      "per": "1인",
+      "occupancy": "2인 1실",
+      "cabin": "인테리어(창 없는 방)",
+      "tax_included": false,
+      "tip_included": false,
+      "checked_at": "2026-12-16",
+      "source": "carnival-1031",
+      "price_kind": "from",
+      "per_basis": "2인 1실 두 사람 요금의 1인 평균",
+      "valid_for": "2027-04-11",
+      "basis": "interior from $390 · average per person, 2 person room · taxes, fees, port expenses additional",
+      "krw_approx": {
+        "amount": 520000,
+        "rate": 1341.55,
+        "rate_date": "2026-12-15",
+        "src": "fx-ecb"
+      }
+    },
+    {
+      "amount": 843,
+      "currency": "USD",
+      "per": "1인",
+      "occupancy": "2인 1실",
+      "cabin": "인테리어(창 없는 방)",
+      "tax_included": false,
+      "tip_included": false,
+      "checked_at": "2026-12-16",
+      "source": "carnival-1011",
+      "price_kind": "from",
+      "per_basis": "2인 1실 두 사람 요금의 1인 평균",
+      "valid_for": "2027-11-05",
+      "basis": "interior from $843 · average per person, 2 person room · taxes, fees, port expenses additional",
+      "krw_approx": {
+        "amount": 1130000,
+        "rate": 1341.55,
+        "rate_date": "2026-12-15",
+        "src": "fx-ecb"
+      }
+    }
+  ],
+  "facts": [
+    {
+      "id": "f-size-1000",
+      "label": "MSC 벨리시마 배 크기·길이",
+      "text": "171,598톤 · 316m",
+      "value": 171598,
+      "src": "msc-ship"
+    },
+    {
+      "id": "f-size-1031",
+      "label": "카니발 비스타 배 크기·길이",
+      "text": "133,500톤 · 322m",
+      "value": 133500,
+      "src": "carnival-ship-carnival-vista"
+    },
+    {
+      "id": "f-size-1011",
+      "label": "카니발 미러클 배 크기·길이",
+      "text": "88,500톤 · 294m",
+      "value": 88500,
+      "src": "carnival-ship-carnival-miracle"
+    },
+    {
+      "id": "f-ship-1000",
+      "label": "배",
+      "text": "MSC 벨리시마",
+      "src": "ick-1000-1000"
+    },
+    {
+      "id": "f-date-1000",
+      "label": "출발",
+      "text": "2027.1.26 부산",
+      "src": "ick-1000-1000"
+    },
+    {
+      "id": "f-fare-1000",
+      "label": "방 등급 미표기 2인 1실 1인",
+      "text": "US$369부터 · 세금 별도 · 4박",
+      "value": 369,
+      "src": "ick-1000-1000"
+    },
+    {
+      "id": "f-tip-1000",
+      "label": "선상팁",
+      "text": "1인 1일 US$18 따로",
+      "value": 18,
+      "src": "ick-1000-1000"
+    },
+    {
+      "id": "f-ship-1031",
+      "label": "배",
+      "text": "카니발 비스타",
+      "src": "carnival-1031"
+    },
+    {
+      "id": "f-date-1031",
+      "label": "출발",
+      "text": "2027.4.11 포트커내버럴(올랜도)",
+      "src": "carnival-1031"
+    },
+    {
+      "id": "f-fare-1031",
+      "label": "인테리어(창 없는 방) 2인 1실 1인",
+      "text": "US$390부터 · 세금 별도 · 6박",
+      "value": 390,
+      "src": "carnival-1031"
+    },
+    {
+      "id": "f-ship-1011",
+      "label": "배",
+      "text": "카니발 미러클",
+      "src": "carnival-1011"
+    },
+    {
+      "id": "f-date-1011",
+      "label": "출발",
+      "text": "2027.11.5 로마(치비타베키아)",
+      "src": "carnival-1011"
+    },
+    {
+      "id": "f-fare-1011",
+      "label": "인테리어(창 없는 방) 2인 1실 1인",
+      "text": "US$843부터 · 세금 별도 · 15박",
+      "value": 843,
+      "src": "carnival-1011"
+    },
+    {
+      "id": "f-krw",
+      "label": "원화로(1달러 1,341.55원, 2026-12-15)",
+      "text": "MSC 벨리시마 총 약 50만 원",
+      "value": 50,
+      "src": "fx-ecb"
+    },
+    {
+      "id": "f-ports",
+      "label": "들르는 항구",
+      "text": "2곳(상하이, 제주)",
+      "value": 2,
+      "src": "ick-1000-1000"
+    },
+    {
+      "id": "f-guests",
+      "label": "MSC 벨리시마 승객",
+      "text": "5,654명",
+      "value": 5654,
+      "src": "ship-msc-ship"
+    }
+  ],
+  "allimi": {
+    "kind": "비교 알림",
+    "rows": [
+      {
+        "k": "배",
+        "v": "MSC 벨리시마",
+        "v3": "MSC 벨리시마"
+      },
+      {
+        "k": "언제",
+        "v": "2027.1.26 출발",
+        "v3": "2027.1.26 출발"
+      },
+      {
+        "k": "어디서",
+        "v": "부산 출발",
+        "v3": "부산 출발"
+      },
+      {
+        "k": "며칠",
+        "v": "[4박] · 항구 2곳",
+        "v3": "[4박] · 항구 2곳"
+      },
+      {
+        "k": "얼마부터",
+        "v": "1인 [US$369]부터",
+        "s": "2인 1실 · 세금 별도",
+        "v3": "1인 [US$369]부터"
+      },
+      {
+        "k": "이런 분께",
+        "v": "비행기 없이 부산에서 타고 싶은 분",
+        "who": true,
+        "v3": [
+          "비행기 없이 부산에서",
+          "타고 싶은 분"
+        ]
+      }
+    ],
+    "foot": [
+      "각 선사 공식",
+      "2026.12.16 확인"
+    ]
+  },
+  "video": {
+    "template": "schedule",
+    "badge": "비교 알림",
+    "design": "v4",
+    "layout": "a",
+    "clip_scope": {
+      "lines": [
+        "MSC",
+        "MSC 벨리시마",
+        "카니발 크루즈",
+        "카니발 비스타",
+        "카니발 미러클"
+      ],
+      "places": [
+        "부산",
+        "상하이",
+        "제주",
+        "포트커내버럴(올랜도)",
+        "앰버 코브",
+        "릴랙스어웨이(하프문 케이)",
+        "셀러브레이션 키",
+        "로마(치비타베키아)",
+        "카르타헤나",
+        "말라가",
+        "지브롤터",
+        "버뮤다",
+        "볼티모어"
+      ]
+    },
+    "stock": {
+      "clip": "deck-horizon.mp4"
+    },
+    "headline": [
+      "",
+      "MSC 벨리시마 배 크기"
+    ],
+    "end_line": "이런 알림 받으려면 구독, 정리본은 설명란",
+    "end_say": "정리본은 설명란에 있어요.",
+    "hook_evidence": [
+      {
+        "kind": "비교 충격",
+        "claim": "배 크기 171,598톤 대 88,500톤",
+        "fact": "MSC 벨리시마 배 크기 171,598톤 · 길이 316m, 카니발 비스타 배 크기 133,500톤 · 길이 322m, 카니발 미러클 배 크기 88,500톤 · 길이 294m",
+        "compare": {
+          "target": "카니발 미러클 배 크기",
+          "amount": 88500,
+          "src": "carnival-ship-carnival-miracle"
+        },
+        "src": [
+          "msc-ship",
+          "carnival-ship-carnival-vista",
+          "carnival-ship-carnival-miracle"
+        ]
+      }
+    ],
+    "hook_pick": {
+      "chosen": "size",
+      "candidates": [
+        {
+          "kind": "size",
+          "say": "171,598톤, MSC 벨리시마의 배 크기예요.",
+          "total": null
+        }
+      ]
+    },
+    "scenes": [
+      {
+        "use": "hook",
+        "alert": {
+          "kind": "비교 알림",
+          "line": "배 3척 크기",
+          "sub": "배 크기 · 길이"
+        },
+        "clip": "deck-horizon.mp4",
+        "dur": 3.4,
+        "num_title": "MSC 벨리시마 배 크기",
+        "num": "171,598톤",
+        "num_sub": [
+          "길이 316m"
+        ],
+        "say": "171,598톤, MSC 벨리시마의 배 크기예요."
+      },
+      {
+        "use": "v3",
+        "src": "msc-ship",
+        "enter": [
+          "stamp",
+          "rise"
+        ],
+        "broll": [
+          "deck-aerial-wake.mp4",
+          "ship-night-calm.mp4"
+        ],
+        "say": "가장 큰 배는 MSC 벨리시마, 171,598톤이고 길이는 316미터예요.",
+        "chunks": [
+          {
+            "label": "MSC 벨리시마",
+            "big": "171,598톤",
+            "max": 150,
+            "sub": [
+              "길이 316m"
+            ],
+            "bar": 1
+          }
+        ]
+      },
+      {
+        "use": "v3",
+        "src": "carnival-ship-carnival-vista",
+        "enter": [
+          "stamp",
+          "rise"
+        ],
+        "broll": [
+          "sunset-sea.mp4",
+          "wake-blue.mp4"
+        ],
+        "say": "다음은 카니발 비스타, 배 크기 133,500톤이에요. 길이는 322미터예요.",
+        "chunks": [
+          {
+            "label": "카니발 비스타",
+            "big": "133,500톤",
+            "max": 150,
+            "sub": [
+              "길이 322m"
+            ],
+            "bar": 0.778
+          }
+        ]
+      },
+      {
+        "use": "v3",
+        "src": "carnival-ship-carnival-miracle",
+        "enter": [
+          "stamp",
+          "rise"
+        ],
+        "broll": [
+          "deck-view-sea.mp4",
+          "sea-travel-ship.mp4"
+        ],
+        "say": "끝으로 카니발 미러클, 배 크기 88,500톤이에요. 길이는 294미터예요.",
+        "chunks": [
+          {
+            "label": "카니발 미러클",
+            "big": "88,500톤",
+            "max": 150,
+            "sub": [
+              "길이 294m"
+            ],
+            "bar": 0.516
+          }
+        ]
+      },
+      {
+        "use": "allimi",
+        "src": "ick-1000-1000",
+        "broll": [
+          "deck-view-sea.mp4",
+          "sunset-sea.mp4"
+        ],
+        "dur": 4.2,
+        "say": "비행기 없이 부산에서 타고 싶은 분께 맞아요."
+      }
+    ]
+  },
+  "card": {
+    "dm": true,
+    "cover_lines": [
+      "MSC 벨리시마",
+      "2027.1.26 부산 출발 4박",
+      "1인 US$369부터"
+    ],
+    "cover_kicker": "비교 알림 · 2027년 1월",
+    "cover_title": "MSC 벨리시마 배 크기",
+    "cover_sub": "MSC 벨리시마 · 1인 US$369부터(2인 1실, 세금 별도)",
+    "last_line": "이런 알림 받으려면 팔로우, 일정 정리는 댓글에 '크루즈'",
+    "last_say": "일정 정리는 댓글에 '크루즈'라고 남겨 주세요."
+  },
+  "posts": {
+    "youtube_title": "MSC 벨리시마 배 크기, 1인 US$369부터 #크루즈",
+    "youtube_description": "비교 알림 · 각 선사 공식 기준(확인 2026.12.16).\nMSC 벨리시마 2027년 1월 26일 부산 출발 4박, 방 등급 미표기 2인 1실 1인 US$369부터(세금 별도)\n카니발 비스타 2027년 4월 11일 포트커내버럴(올랜도) 출발 6박, 인테리어(창 없는 방) 2인 1실 1인 US$390부터(세금 별도)\n카니발 미러클 2027년 11월 5일 로마(치비타베키아) 출발 15박, 인테리어(창 없는 방) 2인 1실 1인 US$843부터(세금 별도)\n출처: cruisebooking.co.kr, www.carnival.com, www.ecb.europa.eu, www.msccruises.com",
+    "instagram_first_line": "MSC 벨리시마 배 크기, MSC 벨리시마 2027년 1월 26일 부산 출발 4박",
+    "instagram_caption": "MSC 벨리시마 1월 26일 출발, 배 크기 171,598톤.\n카니발 비스타 4월 11일 출발, 배 크기 133,500톤.\n카니발 미러클 11월 5일 출발, 배 크기 88,500톤.",
+    "instagram_hashtags": [
+      "크루즈",
+      "크루즈여행",
+      "부산크루즈"
+    ]
+  },
+  "brief": {
+    "type": 1,
+    "type_name": "새 일정·추천 / 포맷 배 크기 비교",
+    "promise": "MSC 벨리시마 배 크기, 배·날짜·항구·가격까지",
+    "promise_keys": [
+      "MSC 벨리시마",
+      "부산"
+    ],
+    "facts": [
+      {
+        "text": "MSC 벨리시마 배 크기·길이: 171,598톤 · 316m",
+        "src": "msc-ship"
+      },
+      {
+        "text": "카니발 비스타 배 크기·길이: 133,500톤 · 322m",
+        "src": "carnival-ship-carnival-vista"
+      },
+      {
+        "text": "카니발 미러클 배 크기·길이: 88,500톤 · 294m",
+        "src": "carnival-ship-carnival-miracle"
+      },
+      {
+        "text": "배: MSC 벨리시마",
+        "src": "ick-1000-1000"
+      },
+      {
+        "text": "출발: 2027.1.26 부산",
+        "src": "ick-1000-1000"
+      },
+      {
+        "text": "방 등급 미표기 2인 1실 1인: US$369부터 · 세금 별도 · 4박",
+        "src": "ick-1000-1000"
+      },
+      {
+        "text": "선상팁: 1인 1일 US$18 따로",
+        "src": "ick-1000-1000"
+      },
+      {
+        "text": "배: 카니발 비스타",
+        "src": "carnival-1031"
+      },
+      {
+        "text": "출발: 2027.4.11 포트커내버럴(올랜도)",
+        "src": "carnival-1031"
+      },
+      {
+        "text": "인테리어(창 없는 방) 2인 1실 1인: US$390부터 · 세금 별도 · 6박",
+        "src": "carnival-1031"
+      },
+      {
+        "text": "배: 카니발 미러클",
+        "src": "carnival-1011"
+      },
+      {
+        "text": "출발: 2027.11.5 로마(치비타베키아)",
+        "src": "carnival-1011"
+      },
+      {
+        "text": "인테리어(창 없는 방) 2인 1실 1인: US$843부터 · 세금 별도 · 15박",
+        "src": "carnival-1011"
+      },
+      {
+        "text": "원화로(1달러 1,341.55원, 2026-12-15): MSC 벨리시마 총 약 50만 원",
+        "src": "fx-ecb"
+      },
+      {
+        "text": "들르는 항구: 2곳(상하이, 제주)",
+        "src": "ick-1000-1000"
+      },
+      {
+        "text": "MSC 벨리시마 승객: 5,654명",
+        "src": "ship-msc-ship"
+      }
+    ],
+    "example": "MSC 벨리시마 2027년 1월 26일 부산 출발 4박, 1인 US$369부터",
+    "empty": [],
+    "end": "정리본(알리미 카드와 같은 모양) — 댓글 '정리본' → DM"
+  }
+}

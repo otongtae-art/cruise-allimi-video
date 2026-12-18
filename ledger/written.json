@@ -235,5 +235,22 @@
    "카니발 파노라마|2027-04-10"
   ],
   "data_file": "data/auto-카니발-파노라마-2027-04-10.json"
+ },
+ {
+  "date": "2026-12-19",
+  "format": "ship-size",
+  "layout": "a",
+  "fit_kind": "korea",
+  "hook_kind": "size",
+  "line": "MSC",
+  "region": "한국 출발",
+  "ship": "MSC 벨리시마",
+  "depart_date": "2027-01-26",
+  "ships": [
+   "MSC 벨리시마|2027-01-26",
+   "카니발 비스타|2027-04-11",
+   "카니발 미러클|2027-11-05"
+  ],
+  "data_file": "data/auto-ship-size-2027-01-26.json"
  }
 ]
