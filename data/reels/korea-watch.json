@@ -2,8 +2,26 @@
   "kind": "korea_watch",
   "note": "한국(부산·인천·제주·속초) 출발 일정 목록. 가격은 여기서 확정하지 않음 — 특보 전 url 의 공식 페이지로 확인",
   "checked_at": "2026-12-18",
-  "first_run": true,
-  "new_today": [],
+  "first_run": false,
+  "new_today": [
+    "ponant-lesolal-2027-03-26",
+    "silversea-sm270510014",
+    "ponant-lesolal-2027-05-17",
+    "silversea-sm270607014",
+    "silversea-sm270820012",
+    "ponant-lesolal-2027-10-07",
+    "ponant-lesolal-2027-10-23",
+    "silversea-sm271025013",
+    "ponant-lesolal-2028-03-17",
+    "silversea-sm280320013",
+    "silversea-sm280430015",
+    "ponant-lesolal-2028-05-04",
+    "ponant-lesolal-2028-05-20",
+    "silversea-wh280701012",
+    "silversea-wh280913010",
+    "silversea-sm281113014",
+    "silversea-sm290502014"
+  ],
   "gone_today": [],
   "items": [
     {
@@ -229,9 +247,5 @@
     }
   ],
   "sha256": "5e9ed95b491d60b19d9982e1be4bfb66b5ad00e8c925464d479972e1e80dfd3a",
-  "notes": [
-    "PONANT incheon: 목록 문구를 못 찾음(화면이 바뀌었을 수 있음)",
-    "PONANT jeju: 목록 문구를 못 찾음(화면이 바뀌었을 수 있음)",
-    "PONANT sokcho: 목록 문구를 못 찾음(화면이 바뀌었을 수 있음)"
-  ]
+  "notes": []
 }
