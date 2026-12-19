@@ -7,6 +7,8 @@
 // 외부에서 불러오는 것 없음: gsap 은 kit/vendor 에서 복사한다.
 import { writeFileSync, mkdirSync, existsSync, copyFileSync } from "node:fs";
 import { execFileSync } from "node:child_process";
+import { sfx as bankSfx } from "./sfxbank.mjs";
+import { TAG, TAG_SAY, endtagHtml, endtagTw } from "./endtag.mjs";
 import { dirname, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { GFX_CSS, gfxHtml, gfxTexts, C, esc, shape, setNoBreak, noBreakNames, bell } from "./gfx.mjs";
@@ -620,13 +622,20 @@ export function buildReel({ beats, style = "neon", endDur, endLine = "자세한 
   mkdirSync(join(out, "assets/fonts"), { recursive: true });
   mkdirSync(join(out, "assets/vendor"), { recursive: true });
   copyFileSync(join(KIT, "vendor/gsap.min.js"), join(out, "assets/vendor/gsap.min.js"));
-  // 효과음은 kit/sfx (출처: kit/sfx/SOURCES.md). 길이는 파일에서 잰다
-  const SFX = ["sea60.wav", "whoosh_1.wav", "whoosh_2.wav", "pop_3.wav", "pop_21.wav", "pop_22.wav", "thump.wav", "ding.wav"];
+  // 효과음: 실제 녹음 은행(kit/sfxbank.json). 바탕 파도(합성 sea60)는 12-19부터 뺌 — 실사례 19편에 바탕 파도 효과음 없음(효과음_분석_2026-12-19.md). 길이는 파일에서 잰다
+  const SFX = ["whoosh_1.wav", "whoosh_2.wav", "pop_3.wav", "pop_21.wav", "pop_22.wav", "thump.wav", "ding.wav"];
   const LEN = {};
+  // 대표 2026-12-19 "효과음은 다운받아서, 만들지 말고": 같은 자리 이름에 실제 녹음(kit/sfxbank.json, 릴스 19편 분석으로 고름)을 넣는다.
+  // 받기에 실패한 소리만 예전 kit/sfx 파일로 두고 sfx-source.json 에 적는다(video-gate·보고에서 보임)
+  const BANK_OF = { "whoosh_1.wav": "whoosh-b", "whoosh_2.wav": "whoosh-a", "pop_3.wav": "pop-a", "pop_21.wav": "pop-b", "pop_22.wav": "pop-c", "thump.wav": "hit", "ding.wav": "chime" };
+  const sfxSource = {};
   for (const f of SFX) {
-    copyFileSync(join(KIT, "sfx", f), join(out, "assets", f));
-    LEN[f] = +parseFloat(execFileSync("ffprobe", ["-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", join(KIT, "sfx", f)]).toString()).toFixed(3);
+    const b = BANK_OF[f] ? bankSfx(BANK_OF[f]) : null;
+    sfxSource[f] = b ? BANK_OF[f] : "kit/sfx(받기 실패 또는 은행에 없음)";
+    copyFileSync(b || join(KIT, "sfx", f), join(out, "assets", f));
+    LEN[f] = +parseFloat(execFileSync("ffprobe", ["-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", join(out, "assets", f)]).toString()).toFixed(3);
   }
+  writeFileSync(join(out, "sfx-source.json"), JSON.stringify(sfxSource, null, 1));
   // 내레이션: assets/vo/<장면id>.wav 가 있으면 그 길이에 맞춰 장면을 늘리고 장면 시작에 깐다
   beats.forEach((b, i) => {
     b.id = b.id || `b${i + 1}`;
@@ -639,7 +648,7 @@ export function buildReel({ beats, style = "neon", endDur, endLine = "자세한 
   });
   const hasVo = beats.some((b) => b.vo);
   // 내레이션 대본(장면 id → 읽을 문장) — kit/voice.py 가 읽는다. sayTts(숫자를 한글로 푼 것)가 있으면 그것을 쓴다
-  writeFileSync(join(out, "vo-script.json"), JSON.stringify({ ...Object.fromEntries(beats.filter((b) => b.say).map((b) => [b.id, b.sayTts || b.say])), ...extraVo }, null, 1));
+  writeFileSync(join(out, "vo-script.json"), JSON.stringify({ ...Object.fromEntries(beats.filter((b) => b.say).map((b) => [b.id, b.sayTts || b.say])), ...extraVo, tag: TAG_SAY }, null, 1));
   // 끝 안내 목소리를 앞당겨 읽는 만큼 마지막 장면을 늘린다(마지막 장면 목소리가 끝난 뒤 0.3초 쉬고 시작)
   if (endVoLead) { const lb = beats[beats.length - 1]; lb.dur = +Math.max(lb.dur, 0.12 + (lb.vo?.dur || 0) + 0.3 + endVoLead - 0.2).toFixed(2); }
   // 최소 길이(2026-12-14): 목소리가 빨라 30초에 조금 못 미치면(29.9초로 두 번 보류) 마지막 장면(알리미 카드)을 그만큼 더 보여 준다
@@ -705,6 +714,15 @@ export function buildReel({ beats, style = "neon", endDur, endLine = "자세한 
   // 끝나기 직전에 한 번 더 쿵을 넣어 '끝맺는 소리'로 닫는다
   const endVoAt = END_MAX ? +(total - endDur + 0.2 - endVoLead).toFixed(3) : +(total - endDur + 0.35).toFixed(3);
   if (endDur >= 3) sfx.push({ src: "thump.wav", at: endVoDur ? Math.min(endVoAt + endVoDur + 0.05, total - 0.6) : Math.max(total - endDur + 1.5, total - Math.min(LEN["thump.wav"], 1.1)), dur: LEN["thump.wav"], vol: 0.7, track: 4 });
+  // 끝 꼬리표(대표 12-19): 마지막 TAG 초 — 벨 + 빠르게 말하는 "크루즈알리미!"
+  const full = +(total + TAG).toFixed(2);
+  { const ch = bankSfx("chime"); if (ch) { copyFileSync(ch, join(out, "assets", "tag-chime.wav")); sfx.push({ src: "tag-chime.wav", at: total - 0.02, dur: 1.2, vol: 0.6, track: 4 }); } }
+  let tagVo = "";
+  if (existsSync(join(out, "assets/vo/tag.wav"))) {
+    execFileSync("ffmpeg", ["-loglevel", "error", "-y", "-i", join(out, "assets/vo/tag.wav"), "-af", "silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,atempo=1.35,volume=-6dB", join(out, "assets/vo/tag-fast.wav")]);
+    const td = +parseFloat(execFileSync("ffprobe", ["-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", join(out, "assets/vo/tag-fast.wav")]).toString()).toFixed(3);
+    tagVo = `\n      <audio id="vo-tag" class="clip" src="assets/vo/tag-fast.wav" data-start="${(total + 0.12).toFixed(3)}" data-duration="${Math.min(td, TAG - 0.12).toFixed(3)}" data-track-index="5" data-volume="0.9"></audio>`;
+  }
   const voAudio = beats.filter((b) => b.vo).map((b) => `      <audio id="vo-${b.id}" class="clip" src="${b.vo.src}" data-start="${(b.start + 0.12).toFixed(3)}" data-duration="${b.vo.dur}" data-track-index="5" data-volume="1"></audio>`).join("\n")
     + (endVoDur ? `\n      <audio id="vo-end" class="clip" src="assets/vo/${endVo}.wav" data-start="${endVoAt}" data-duration="${endVoDur}" data-track-index="5" data-volume="1"></audio>` : "");
   const audio = sfx.map((a, k) => `      <audio id="sfx${k}" class="clip" src="assets/${a.src}" data-start="${a.at.toFixed(3)}" data-duration="${a.dur}" data-track-index="${a.track}" data-volume="${a.vol}"></audio>`).join("\n");
@@ -724,7 +742,7 @@ export function buildReel({ beats, style = "neon", endDur, endLine = "자세한 
     bgmTag = `      <audio id="bgm" class="clip" src="assets/bgm.wav" data-start="0" data-duration="${total}" data-track-index="6" data-volume="0.55" data-fade-in="0.4" data-fade-out="0.5" data-automation='${lane}'></audio>`;
   }
   // 장면끼리 TR 초 겹치므로 트랙을 번갈아(0·8) 쓰고, 뒤 장면이 위에 오게 z-index 를 올린다
-  const hosts = beats.map((b, i) => `      <div id="${b.id}" data-composition-id="${b.id}" data-composition-src="compositions/${b.id}.html" data-start="${b.start}" data-duration="${b.id === last.id ? +(b.dur + endDur).toFixed(2) : +(b.dur + b.tail).toFixed(2)}" data-track-index="${i % 2 ? 8 : 0}" data-track-kind="graphics" data-width="${W}" data-height="${H}" style="z-index:${i + 1}"></div>`).join("\n");
+  const hosts = beats.map((b, i) => `      <div id="${b.id}" data-composition-id="${b.id}" data-composition-src="compositions/${b.id}.html" data-start="${b.start}" data-duration="${b.id === last.id ? +(b.dur + endDur + TAG).toFixed(2) : +(b.dur + b.tail).toFixed(2)}" data-track-index="${i % 2 ? 8 : 0}" data-track-kind="graphics" data-width="${W}" data-height="${H}" style="z-index:${i + 1}"></div>`).join("\n");
 
   writeFileSync(join(out, "index.html"), `<!doctype html>
 <html lang="ko">
@@ -741,16 +759,17 @@ export function buildReel({ beats, style = "neon", endDur, endLine = "자세한 
     </style>
   </head>
   <body>
-    <div id="root" data-composition-id="main" data-start="0" data-duration="${total}" data-width="${W}" data-height="${H}">
+    <div id="root" data-composition-id="main" data-start="0" data-duration="${full}" data-width="${W}" data-height="${H}">
 ${hosts}
-      <div id="brand" data-composition-id="brand" data-composition-src="compositions/brand.html" data-start="0" data-duration="${total}" data-track-index="1" data-track-kind="graphics" data-width="${W}" data-height="${H}" style="z-index:40"></div>
-      <audio id="sea" class="clip" src="assets/sea60.wav" data-start="0" data-duration="${Math.min(total, 59.9)}" data-track-index="2" data-volume="${bgmTag ? 0.2 : hasVo ? 0.22 : 0.5}" data-fade-out="0.8"></audio>
+      <div id="brand" data-composition-id="brand" data-composition-src="compositions/brand.html" data-start="0" data-duration="${full}" data-track-index="1" data-track-kind="graphics" data-width="${W}" data-height="${H}" style="z-index:40"></div>
+${endtagHtml(total)}
 ${bgmTag}
 ${audio}
-${voAudio}
+${voAudio}${tagVo}
     </div>
     <script>
       window.__timelines["main"] = gsap.timeline({ paused: true });
+      { const tl = window.__timelines["main"]; ${endtagTw(total)} }
     </script>
   </body>
 </html>
@@ -781,5 +800,5 @@ ${voAudio}
   // v3: 줄바꿈·넘침·겹침은 kit/frames.mjs 가 완성 합성을 프레임마다 재서 본다(gate 9)
   const wrapRes = v3 ? { pass: true, skipped: "v3 — kit/frames.mjs 프레임 검사로", issues: [] } : auditWrap(out, beats, { caps, headline: badge ? (headline || []).slice(-1) : headline, endLine });
   console.log(`built ${total}s, ${beats.length} beats + end card, ${sfx.length + 1} audio clips, 줄바꿈 검사 ${wrapRes.pass ? "통과" : "문제 " + wrapRes.issues.length + "건"}`);
-  return { wrap: wrapRes, design, font: dispKey, body_font: v3 ? bodyKey : "noto", endDur, total, beats: beats.map((b) => ({ id: b.id, start: b.start, dur: b.dur, ...(b.reveal ? { reveal: b.reveal } : {}), say: b.say || "", texts: beatTexts(b), clips: [b.clip, ...(b.broll || [])].filter(Boolean).map((c) => String(c).split("/").pop()), ...(b.reuse?.length ? { reuse: b.reuse.map((r) => `${r.clip.split("/").pop()}@${r.at}s${r.flip ? " 반전" : ""}`) } : {}) })), endLine }; // clips: gate 17·18(선사 불일치·반복)
+  return { wrap: wrapRes, design, font: dispKey, body_font: v3 ? bodyKey : "noto", endDur, total: full, tag: TAG, beats: beats.map((b) => ({ id: b.id, start: b.start, dur: b.dur, ...(b.reveal ? { reveal: b.reveal } : {}), say: b.say || "", texts: beatTexts(b), clips: [b.clip, ...(b.broll || [])].filter(Boolean).map((c) => String(c).split("/").pop()), ...(b.reuse?.length ? { reuse: b.reuse.map((r) => `${r.clip.split("/").pop()}@${r.at}s${r.flip ? " 반전" : ""}`) } : {}) })), endLine }; // clips: gate 17·18(선사 불일치·반복)
 }

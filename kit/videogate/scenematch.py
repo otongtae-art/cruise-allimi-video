@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
 """자막 문장 ↔ 그 컷 화면 일치 점수 (대표 2026-12-19 "말 = 장면").
 사용: python scenematch.py <프로젝트 폴더(index.html)> <mp4> [--json out.json]
+     python scenematch.py --cuts cuts.json <mp4> [--json out.json]   (자동 틀: [{start,dur,text,see}] 또는 {crop, cuts:[...]})
 - index.html 의 자막(.sub, data-start/duration)마다 컷 가운데 프레임을 뽑아, 자막 띠(위 0~640px)를 가린 화면과 문장을 비교한다.
 - 모델: sentence-transformers clip-ViT-B-32(그림) + clip-ViT-B-32-multilingual-v1(한국어 문장), 이 PC 에서만 돈다.
 - 점수 = 그 문장과의 코사인(cos), 순위 = 이 편 모든 자막 중 그 화면과 가까운 순서(1 = 제일 가까움).
@@ -20,9 +21,21 @@ def cuts(html):
     return out
 
 def main():
-    args = [a for a in sys.argv[1:] if not a.startswith("--")]
-    proj, mp4 = Path(args[0]), Path(args[1])
-    C = cuts((proj / "index.html").read_text(encoding="utf-8"))
+    argv = sys.argv[1:]
+    opt = lambda k: argv[argv.index(k) + 1] if k in argv else None
+    pos = [a for i, a in enumerate(argv) if not a.startswith("--") and not (i and argv[i - 1] in ("--json", "--cuts"))]
+    crop = "crop=1080:1280:0:640"
+    if opt("--cuts"):
+        J = json.loads(Path(opt("--cuts")).read_text(encoding="utf-8"))
+        C = J["cuts"] if isinstance(J, dict) else J
+        if isinstance(J, dict) and "crop" in J: crop = J["crop"]
+        for c in C: c.setdefault("see", ""); c.setdefault("text", "")
+        mp4 = Path(pos[0])
+    else:
+        proj, mp4 = Path(pos[0]), Path(pos[1])
+        C = cuts((proj / "index.html").read_text(encoding="utf-8"))
+    if not C:
+        print("== 말=장면 일치: PASS (검사할 사진·영상 컷 없음)"); sys.exit(0)
     from PIL import Image
     from sentence_transformers import SentenceTransformer, util
     img_m = SentenceTransformer("clip-ViT-B-32"); txt_m = SentenceTransformer("sentence-transformers/clip-ViT-B-32-multilingual-v1")
@@ -30,7 +43,7 @@ def main():
     ims = []
     for i, c in enumerate(C):
         f = tmp / f"{i:02d}.png"
-        subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-ss", f"{c['start'] + c['dur'] / 2:.3f}", "-i", str(mp4), "-frames:v", "1", "-vf", "crop=1080:1280:0:640", str(f)], check=True)
+        subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-ss", f"{c['start'] + c['dur'] / 2:.3f}", "-i", str(mp4), "-frames:v", "1", *(["-vf", crop] if crop else []), str(f)], check=True)
         ims.append(Image.open(f).convert("RGB"))
     ie = img_m.encode(ims, convert_to_tensor=True, normalize_embeddings=True)
     te = txt_m.encode([c["text"] for c in C], convert_to_tensor=True, normalize_embeddings=True)
@@ -54,7 +67,7 @@ def main():
     for r in rows:
         print(f" {'FAIL' if r['fail'] else ('skip' if r['skip'] else ' ok ')} {r['t']:6.2f}s  화면↔장면 {r['rank']:>2}/{r['of']} cos {r['cos']:.3f}" + (f" | 대사 낱말이 장면에 없음: {','.join(r['miss'])}" if r['miss'] else "") + f"  {r['text']}  ← {r['see']}")
     if "--json" in sys.argv:
-        Path(sys.argv[sys.argv.index("--json") + 1]).write_text(json.dumps({"pass": not fails, "rows": rows}, ensure_ascii=False, indent=1), encoding="utf-8")
+        Path(opt("--json")).write_text(json.dumps({"pass": not fails, "rows": rows}, ensure_ascii=False, indent=1), encoding="utf-8")
     sys.exit(1 if fails else 0)
 
 if __name__ == "__main__":

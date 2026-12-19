@@ -2,23 +2,24 @@
 // kind: sea(배가 특정되지 않는 바다·물결) · port(도시·항구, place 와 일정 항구가 맞을 때만) · ship(배 겉모습·갑판·수영장 — line 이 맞을 때만, line 모르면 배 이름이 나오는 편에는 안 씀)
 //       food · people(배 이름이 나오는 편에는 안 씀)
 // 사진은 sources/pexels-bg 첫 장면을 보고 정함(2026-12-14). 새 클립을 cloud/stock-list.txt 에 넣으면 여기에도 적는다 — 안 적으면 아무 편에도 안 나간다
+// see: 화면에 실제로 보이는 것(영어 한 줄) — 말=장면 검사(video-gate scenematch, 대표 12-19)가 이 장면의 말과 화면을 맞춰 본다
 export const CLIPS = {
-  "deck-horizon.mp4": { kind: "sea" },          // 난간 너머 물결·수평선
-  "wake-blue.mp4": { kind: "sea" },             // 물결(배 꼬리만)
-  "sunset-sea.mp4": { kind: "sea" },            // 해 질 녘 바다·작은 배
-  "ship-night-calm.mp4": { kind: "sea" },       // 밤바다, 멀리 작은 불빛
-  "busan-bridge-aerial.mp4": { kind: "port", place: ["부산"] },
-  "jeju-coast.mp4": { kind: "port", place: ["제주"] },
-  "shanghai-night.mp4": { kind: "port", place: ["상하이"] },
-  "tokyo-night-aerial.mp4": { kind: "port", place: ["도쿄"] },
-  "anthem-docked.mp4": { kind: "ship", line: "로열캐리비안", ship: "앤썸 오브 더 시즈" },   // 앤섬 오브 더 시즈
-  "ship-blue-day.mp4": { kind: "ship", line: "로열캐리비안", ship: "유토피아 오브 더 시즈" },   // '…of the Seas' 글자
-  "msc-splendida-sea.mp4": { kind: "ship", line: "MSC", ship: "MSC 스플렌디다" },        // 배에 MSC 글자
-  "ship-cloudy.mp4": { kind: "ship" }, "ship-dusk-lit.mp4": { kind: "ship" }, "ship-open-sea.mp4": { kind: "ship" }, "ship-sunrise-harbor.mp4": { kind: "ship" },
-  "ship-aerial-dock.mp4": { kind: "ship" }, "sea-travel-ship.mp4": { kind: "ship" }, "ship-pool-mountain.mp4": { kind: "ship" }, "ship-night-sea.mp4": { kind: "ship" },
-  "deck-aerial-wake.mp4": { kind: "ship" }, "deck-view-sea.mp4": { kind: "ship" }, "deck-scenic.mp4": { kind: "ship" }, "man-deck-walk.mp4": { kind: "ship" },
-  "buffet-plate.mp4": { kind: "food" }, "buffet-serving.mp4": { kind: "food" }, "buffet-warm.mp4": { kind: "food" },
-  "couple-happy.mp4": { kind: "people" }, "elderly-wine.mp4": { kind: "people" }, "elderly-harbor.mp4": { kind: "people" },
+  "deck-horizon.mp4": { kind: "sea", see: "the sea horizon seen over a ship railing" },          // 난간 너머 물결·수평선
+  "wake-blue.mp4": { kind: "sea", see: "white wake water behind a ship on blue sea" },             // 물결(배 꼬리만)
+  "sunset-sea.mp4": { kind: "sea", see: "the sea at sunset with a small boat" },            // 해 질 녘 바다·작은 배
+  "ship-night-calm.mp4": { kind: "sea", see: "a dark night sea with distant lights" },       // 밤바다, 멀리 작은 불빛
+  "busan-bridge-aerial.mp4": { kind: "port", see: "aerial view of Busan harbor bridge", place: ["부산"] },
+  "jeju-coast.mp4": { kind: "port", see: "Jeju island rocky coast with waves", place: ["제주"] },
+  "shanghai-night.mp4": { kind: "port", see: "Shanghai city skyline at night", place: ["상하이"] },
+  "tokyo-night-aerial.mp4": { kind: "port", see: "aerial view of Tokyo city at night", place: ["도쿄"] },
+  "anthem-docked.mp4": { kind: "ship", see: "a large cruise ship docked at a port", line: "로열캐리비안", ship: "앤썸 오브 더 시즈" },   // 앤섬 오브 더 시즈
+  "ship-blue-day.mp4": { kind: "ship", see: "a large cruise ship on blue sea in daytime", line: "로열캐리비안", ship: "유토피아 오브 더 시즈" },   // '…of the Seas' 글자
+  "msc-splendida-sea.mp4": { kind: "ship", see: "an MSC cruise ship sailing at sea", line: "MSC", ship: "MSC 스플렌디다" },        // 배에 MSC 글자
+  "ship-cloudy.mp4": { kind: "ship", see: "a cruise ship under a cloudy sky" }, "ship-dusk-lit.mp4": { kind: "ship", see: "a cruise ship lit up at dusk" }, "ship-open-sea.mp4": { kind: "ship", see: "a cruise ship sailing on the open sea" }, "ship-sunrise-harbor.mp4": { kind: "ship", see: "a cruise ship in a harbor at sunrise" },
+  "ship-aerial-dock.mp4": { kind: "ship", see: "aerial view of a cruise ship at a dock" }, "sea-travel-ship.mp4": { kind: "ship", see: "a cruise ship traveling across the sea" }, "ship-pool-mountain.mp4": { kind: "ship", see: "a pool on a ship deck with mountains behind" }, "ship-night-sea.mp4": { kind: "ship", see: "a cruise ship at night on the sea" },
+  "deck-aerial-wake.mp4": { kind: "ship", see: "aerial view of a ship deck and its wake" }, "deck-view-sea.mp4": { kind: "ship", see: "a ship deck with a view of the sea" }, "deck-scenic.mp4": { kind: "ship", see: "a scenic view from a ship deck" }, "man-deck-walk.mp4": { kind: "ship", see: "a man walking on a ship deck" },
+  "buffet-plate.mp4": { kind: "food", see: "a plate of buffet food" }, "buffet-serving.mp4": { kind: "food", see: "buffet food being served" }, "buffet-warm.mp4": { kind: "food", see: "warm dishes at a buffet" },
+  "couple-happy.mp4": { kind: "people", see: "a happy couple traveling" }, "elderly-wine.mp4": { kind: "people", see: "an older couple drinking wine" }, "elderly-harbor.mp4": { kind: "people", see: "an older couple at a harbor" },
 };
 const LINE_KEYS = { "로열캐리비안": /로열|로얄|royal/i, MSC: /MSC/i, "카니발": /카니발|carnival/i, "프린세스": /프린세스|princess/i };
 const name = (c) => String(c).split("/").pop();

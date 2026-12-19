@@ -1,0 +1,189 @@
+{
+ "note": "실제 녹음 효과음 은행(대표 2026-12-19: 효과음은 합성 말고 내려받아 쓴다). 파일은 저장소에 넣지 않는다(Mixkit 은 원본 재배포 금지) — kit/sfxbank.mjs 가 만들 때 원본 주소에서 받아 kit/sfxbank-cache/ 에 자르고 둔다. 화면에 출처 표기 없음. realness = earshot realness p_real(2026-12-19) / 2026-12-19 2차: 대표 '실제 쓰는 효과음을 분석해서' → 인기 여행 릴스 19편 earshot 분석으로 종류·자리를 정하고, 릴스에서 잘라 낸 실제 효과음과 earshot compare 로 가장 가까운 것을 골랐다(효과음_분석_2026-12-19.md)",
+ "licenses": {
+  "mixkit-sfx-free": "Mixkit Sound Effects Free License (https://mixkit.co/license/#sfxFree, 2026-12-19 읽음): 상업·비상업 영상에 무료, 수정 가능, 저작자 표시 의무 없음. 원본만 따로 재배포·저작권 관리 서비스(Content ID) 등록 금지",
+  "cc0": "CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/): 조건 없음"
+ },
+ "sounds": {
+  "pop-a": {
+   "src": "mixkit",
+   "id": 2858,
+   "url": "https://assets.mixkit.co/active_storage/sfx/2858/2858.wav",
+   "page": "https://mixkit.co/free-sound-effects/click/",
+   "author": "Mixkit",
+   "license": "mixkit-sfx-free",
+   "role": "pop",
+   "use": "자막·숫자 튀어나옴(실사례 1위: 채팅 알림식 팝)",
+   "title": "Gear metallic lock sound",
+   "trim": [
+    0,
+    0.5
+   ],
+   "gain_db": -4,
+   "realness": 0.84,
+   "evidence": "릴스 팝 토막 4개의 가장 가까운 소리"
+  },
+  "pop-b": {
+   "src": "mixkit",
+   "id": 234,
+   "url": "https://assets.mixkit.co/active_storage/sfx/234/234.wav",
+   "page": "https://mixkit.co/free-sound-effects/click/",
+   "author": "Mixkit",
+   "license": "mixkit-sfx-free",
+   "role": "pop",
+   "use": "자막 팝(번갈아)",
+   "title": "Video game mystery alert",
+   "trim": [
+    0,
+    0.43
+   ],
+   "gain_db": -5,
+   "realness": 0.68,
+   "evidence": "릴스 팝 토막 2개의 가까운 소리, '짧은 팝' 순위 2위"
+  },
+  "pop-c": {
+   "src": "mixkit",
+   "id": 732,
+   "url": "https://assets.mixkit.co/active_storage/sfx/732/732.wav",
+   "page": "https://mixkit.co/free-sound-effects/bubble/",
+   "author": "Mixkit",
+   "license": "mixkit-sfx-free",
+   "role": "pop",
+   "use": "물방울·거품 팝(바다·물 장면)",
+   "title": "Cartoon bubbles popping",
+   "trim": [
+    0,
+    0.66
+   ],
+   "gain_db": -6,
+   "realness": 0.98,
+   "evidence": "릴스 거품 팝·물방울 토막의 가장 가까운 소리"
+  },
+  "hit": {
+   "src": "mixkit",
+   "id": 1686,
+   "url": "https://assets.mixkit.co/active_storage/sfx/1686/1686.wav",
+   "page": "https://mixkit.co/free-sound-effects/impact/",
+   "author": "Mixkit",
+   "license": "mixkit-sfx-free",
+   "role": "hit",
+   "use": "훅 흔들림+번쩍(서브 베이스 드롭)",
+   "title": "Underground explosion impact echo",
+   "trim": [
+    0,
+    1.6
+   ],
+   "gain_db": -6,
+   "realness": 0.86,
+   "evidence": "릴스 첫 1초·강조에 쓰인 '서브 베이스 드롭'(4편 8회) — 'deep sub bass drop' strong(z 3.1)"
+  },
+  "whoosh-a": {
+   "src": "mixkit",
+   "id": 1478,
+   "url": "https://assets.mixkit.co/active_storage/sfx/1478/1478.wav",
+   "page": "https://mixkit.co/free-sound-effects/swoosh/",
+   "author": "Mixkit",
+   "license": "mixkit-sfx-free",
+   "role": "whoosh",
+   "use": "휙 넘기기 전환",
+   "title": "Karate hit whoosh swoosh",
+   "trim": [
+    0,
+    0.5
+   ],
+   "gain_db": -3,
+   "realness": 0.89,
+   "evidence": "'whip pan whoosh' strong(z 5.7)"
+  },
+  "whoosh-b": {
+   "src": "mixkit",
+   "id": 1468,
+   "url": "https://assets.mixkit.co/active_storage/sfx/1468/1468.wav",
+   "page": "https://mixkit.co/free-sound-effects/swoosh/",
+   "author": "Mixkit",
+   "license": "mixkit-sfx-free",
+   "role": "whoosh",
+   "use": "휙 넘기기 전환(번갈아)",
+   "title": "Cinematic transition wind swoosh",
+   "trim": [
+    0,
+    0.9
+   ],
+   "gain_db": -4,
+   "realness": 0.92,
+   "evidence": "'whip pan whoosh' strong(z 5.5)"
+  },
+  "shutter-a": {
+   "src": "mixkit",
+   "id": 1137,
+   "url": "https://assets.mixkit.co/active_storage/sfx/1137/1137.wav",
+   "page": "https://mixkit.co/free-sound-effects/click/",
+   "author": "Mixkit",
+   "license": "mixkit-sfx-free",
+   "role": "shutter",
+   "use": "펀치 줌(사진 찰칵)",
+   "title": "Old camera shutter click",
+   "trim": [
+    0,
+    0.46
+   ],
+   "gain_db": -3,
+   "realness": 0.58,
+   "evidence": "릴스 컷에 쓰인 카메라 셔터(2회) — 'camera shutter click' strong(z 4.8)"
+  },
+  "shutter-b": {
+   "src": "mixkit",
+   "id": 1433,
+   "url": "https://assets.mixkit.co/active_storage/sfx/1433/1433.wav",
+   "page": "https://mixkit.co/free-sound-effects/camera/",
+   "author": "Mixkit",
+   "license": "mixkit-sfx-free",
+   "role": "shutter",
+   "use": "펀치 줌(번갈아)",
+   "title": "Camera lens shutter",
+   "trim": [
+    0,
+    0.7
+   ],
+   "gain_db": -3,
+   "realness": 0.77,
+   "evidence": "'camera shutter click' strong(z 4.6)"
+  },
+  "chime": {
+   "src": "mixkit",
+   "id": 3109,
+   "url": "https://assets.mixkit.co/active_storage/sfx/3109/3109.wav",
+   "page": "https://mixkit.co/free-sound-effects/bell/",
+   "author": "Mixkit",
+   "license": "mixkit-sfx-free",
+   "role": "logo",
+   "use": "끝 꼬리표 소리 로고",
+   "title": "Relaxing bell chime",
+   "trim": [
+    0,
+    1.2
+   ],
+   "gain_db": -6,
+   "realness": 0.94,
+   "evidence": "릴스 끝 딩(1편) — 소리 로고는 대표 지시(끝 꼬리표)"
+  },
+  "horn": {
+   "role": "horn",
+   "use": "(기본 안 씀 — 실사례 분석에 없음) 출발 장면 뱃고동",
+   "src": "freesound",
+   "id": 777497,
+   "url": "https://cdn.freesound.org/previews/777/777497_429945-hq.mp3",
+   "page": "https://freesound.org/people/Lord_Tarkus/sounds/777497/",
+   "title": "Cruise ship fog horn",
+   "author": "Lord_Tarkus",
+   "license": "cc0",
+   "trim": [
+    0.3,
+    3.3
+   ],
+   "gain_db": -8,
+   "realness": 0.86,
+   "default": false
+  }
+ }
+}

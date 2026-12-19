@@ -461,7 +461,7 @@ const manifest = {
   stock: { provider: "Pexels", license: "Pexels License (무료·상업 사용 가능·저작자 표시 의무 없음, https://www.pexels.com/license/)", clips: [...new Set(p.beats.flatMap((b) => [b.clip, ...(b.broll || [])]).filter(Boolean).map((c) => basename(c)))], note: "특정 배·선사의 시설로 소개하지 않음, 로고·배 이름이 크게 보이는 컷 제외" },
   photos: [...new Set(p.beats.map((b) => b.photo).filter(Boolean))].map((f) => { const q = photoOf(f); return q ? { file: q.file, ship: q.ship, author: q.author, license: q.license, license_url: q.license_url, page: q.page, changes: "세로 화면에 맞춰 자르고 천천히 확대·이동" } : { file: f }; }),
   voice: voReport,
-  audio: { ...audioReport, target: TARGET, music: flag("--no-music") ? null : `kit/bgm.mjs 코드 합성(씨앗 ${data.id}), 내레이션 동안 0.35배`, sfx: "kit/sfx/SOURCES.md (earshot make, MIT)" },
+  audio: { ...audioReport, target: TARGET, music: flag("--no-music") ? null : `kit/bgm.mjs 코드 합성(씨앗 ${data.id}), 내레이션 동안 0.35배`, sfx: "kit/sfxbank.json 실제 녹음(Mixkit 무료 효과음·CC0) — 효과음_분석_2026-12-19 근거, sfx-source.json" },
   sound_score: score,
   timing,
   sheet: existsSync(join(outDir, "sheet.jpg")) ? join(outDir, "sheet.jpg") : null,

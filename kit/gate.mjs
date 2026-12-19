@@ -19,12 +19,13 @@
 //  19) 최종 검사(kit/vgate.mjs, 대표 12-16): 줄바꿈·간격·배치·금지 문구·첫 화면 훅·검은 화면·소리 — out/vgate-<판>.json PASS
 //  6) 길이 30~40초(쇼츠·릴스 두 판 모두), 말 속도 5.5~7.0자/초(대본 글자 수, 띄어쓰기 포함 ÷ 목소리 길이. 2026-12-09 대장: 배속 없는 1.0 묶음 합성 A안 기준)
 // 사용: node kit/gate.mjs <data.json> <편 폴더 이름>   → episodes/<편>/out/gate.json, 실패면 exit 1
-import { clipOk, clipWhy } from "./clips.mjs";
+import { clipOk, clipWhy, CLIPS } from "./clips.mjs";
 import { readFileSync, writeFileSync, existsSync, readdirSync } from "node:fs";
 import { CAP_OPEN_END } from "./v3.mjs";
 import { join, dirname, resolve } from "node:path";
 import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
+import { check as ledgerCheck } from "./assetledger.mjs";
 import { fareTag, coverLines } from "./templates.mjs";
 import { KNOWN_PLACES } from "./brief.mjs";
 import { daysOf } from "./formats.mjs";
@@ -284,6 +285,23 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
   const vgateFiles = {};
   for (const k of ["youtube", "reels", "covers", "pre-youtube", "pre-reels"]) { const f = join(EP, "out", `vgate-${k}.json`); if (existsSync(f)) vgateFiles[k] = JSON.parse(readFileSync(f, "utf8")); }
   const r = gate(data, manifest, durs, frameFiles, capTexts, vgateFiles);
+  // 말=장면(대표 2026-12-19 "글과 영상이 안 맞는다", 12-19 클라우드 CLIP 설치 허락): 자료화면이 깔린 장면마다 그 장면의 말과 화면(CLIPS.see)을 CLIP 으로 맞춰 본다.
+  // 화면↔장면 설명 순위·대사 낱말 대응표는 kit/videogate/scenematch.py(rules.json scene_match). 도구가 없거나 못 돌면 보류(FAIL). CRUISE_SCENEMATCH=0 이면 건너뜀(로컬 시험용)
+  const reelsMp4 = existsSync(join(EP, "out")) ? readdirSync(join(EP, "out")).find((x) => /-reels\.mp4$/.test(x)) : null;
+  if (manifest?.beats?.length && reelsMp4 && process.env.CRUISE_SCENEMATCH !== "0") {
+    const cuts = manifest.beats.map((b) => ({ start: b.start, dur: b.dur, text: b.say || "", see: CLIPS[(b.clips || [])[0]]?.see || "" })).filter((c) => c.see && c.text && c.dur > 0.4);
+    const cf = join(EP, "out", "scene-cuts.json"), jf = join(EP, "out", "scenematch.json");
+    writeFileSync(cf, JSON.stringify({ crop: null, cuts }, null, 1));
+    const PY = process.env.PYTHON || (process.platform === "win32" ? `${process.env.LOCALAPPDATA}/Programs/Python/Python312/python.exe` : "python3");
+    try { execFileSync(PY, [join(ROOT, "kit", "videogate", "scenematch.py"), "--cuts", cf, join(EP, "out", reelsMp4), "--json", jf], { stdio: "inherit" }); }
+    catch { /* FAIL 이면 1 로 끝남 — 아래에서 json 으로 판정 */ }
+    let sm = null; try { sm = JSON.parse(readFileSync(jf, "utf8")); } catch {}
+    if (!sm) { r.fails.push("말=장면 검사를 못 돌림(sentence-transformers·CLIP 모델 확인)"); r.pass = false; }
+    else if (!sm.pass) { r.fails.push(`말=장면 불일치: ${sm.rows.filter((x) => x.fail).map((x) => `${x.t}s "${x.text}" ↔ ${x.see}(순위 ${x.rank}/${x.of})`).slice(0, 4).join(" / ")}`); r.pass = false; }
+    r.measured = { ...(r.measured || {}), scene_match: sm ? `${sm.rows.filter((x) => !x.fail).length}/${sm.rows.length}` : "실행 못 함" };
+  }
+  // 소재 반복(대표 12-19 "같은 영상 반복"): 클라우드 자동 편은 소재 창고가 넓어질 때까지 경고만(대장 12-19). 이 PC 제작편은 video-gate 에서 FAIL
+  try { const lr = ledgerCheck(EP); if (!lr.pass) (r.warns ||= []).push(`소재 반복(경고): ${lr.fails.slice(0, 3).join(" / ")}`); } catch (e) { (r.warns ||= []).push(`소재 장부 검사 못 함: ${String(e.message).slice(0, 80)}`); }
   if (manifest) writeFileSync(join(EP, "out", "gate.json"), JSON.stringify({ checked_at: new Date().toISOString(), ...r }, null, 1));
   console.log(`최소 검사 ${r.pass ? "통과" : "보류"} — ${JSON.stringify(r.measured)}`);
   for (const f of r.fails) console.log("  - " + f);
