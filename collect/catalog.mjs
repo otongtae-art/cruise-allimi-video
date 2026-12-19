@@ -14,6 +14,7 @@ import { listUrls, fetchMany } from './adapters/rccl.mjs';
 import { regionOfItin } from './adapters/princess.mjs';
 import { collectAgencies, attachOffers, attachTrip } from './agency.mjs';
 import { fillPhotos } from './photos.mjs';
+import { portKo } from './lib/ports_ko.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const OUT_DIR = path.join(ROOT, 'data', 'catalog');
@@ -108,7 +109,9 @@ for (const x of mat.korea_departures_2027H1.filter((x) => x.line !== 'MSC')) {
     price: { amount: x.price.amount, currency: x.price.currency, per: x.price.per, occupancy: x.price.occupancy, cabin: x.price.cabin, tax_included: x.price.tax_included, price_kind: 'from' }, fare_terms: { tip_included: x.price.tip_included }, checked_at: x.src.checked_at, official_url: x.src.url }, src));
 }
 // 3) 지난 목록의 로열캐리비안·셀러브리티(이번에 못 본 것도 남김)
-for (const s of prev.values()) if ((s.source === 'rci' || s.source === 'cel') && s.depart_date >= today) all.set(s.id, { ...s, sellers: (s.sellers || []).filter((x) => x.seller_type !== 'travel_agency' && x.seller_type !== 'ota' && x.kind !== 'travel_agency') });
+for (const s of prev.values()) if ((s.source === 'rci' || s.source === 'cel') && s.depart_date >= today) all.set(s.id, { ...s, sellers: (s.sellers || []).filter((x) => x.seller_type !== 'travel_agency' && x.seller_type !== 'ota' && x.kind !== 'travel_agency')
+  // 12-19 이전 모양(주소 없는 선사 줄)은 공식 페이지 주소로 다시 만든다
+  .map((x) => (x.url ? x : { id: s.source === 'rci' ? 'royalcaribbean' : 'celebrity', name: x.name || s.line, seller_type: 'cruise_line', kind: 'cruise_only', amount: x.amount, currency: x.currency || 'USD', per: s.lowest?.per ?? null, tax_included: s.lowest?.tax_included ?? null, price_kind: 'from', cabin: null, url: s.src_url, checked_at: s.checked_at })) });
 const sitemapOk = {};
 
 // 4) 로열캐리비안·셀러브리티 돌아가며 갱신(두 회사는 서로 다른 주소라 동시에, 각자 3초 간격)
@@ -150,10 +153,12 @@ notes.push(...agency.notes); fails.push(...agency.fails);
 // ── 쓰기 ──
 for (const [id, x] of all) if (x.depart_date < today || days(x.checked_at, today) > 21) all.delete(id); // 지난 출발·3주 넘게 확인 못 한 일정
 // 국내 여행사 판매가 붙이기(같은 배·출발일 ±·박수). 짝 없는 한국 출발 상품은 여행사 단독 일정으로
+if (agency.tripItems?.length) {
+ const T = attachTrip([...all.values()], agency.tripItems); let add = 0; for (const x of T.extra) if (!all.has(x.id) && x.depart_date >= today) { all.set(x.id, x); add++; } notes.push(`트립닷컴 판매가: 출발일 가격 ${agency.tripItems.length}, 선사 일정에 붙은 것 ${T.matched}, 새 한국·아시아 일정 ${add}`); 
+}
 if (agency.offers) {
   const A = attachOffers([...all.values()], agency.offers, today);
   for (const x of A.solo) if (!all.has(x.id) && x.depart_date >= today) all.set(x.id, x);
-  if (agency.tripItems?.length) { const T = attachTrip([...all.values()], agency.tripItems); let add = 0; for (const x of T.extra) if (!all.has(x.id) && x.depart_date >= today) { all.set(x.id, x); add++; } notes.push(`트립닷컴 판매가: 출발일 가격 ${agency.tripItems.length}, 선사 일정에 붙은 것 ${T.matched}, 새 한국·아시아 일정 ${add}`); }
   notes.push(`여행사 판매가: 상품 출발 ${agency.offers.length}, 선사 일정에 붙은 것 ${A.matched}, 여행사 단독 일정 ${A.solo.length}`);
 }
 for (const x of all.values()) {
@@ -161,6 +166,8 @@ for (const x of all.values()) {
   x.sellers = (x.sellers || []).filter((r) => r.url && !((r.seller_type === 'travel_agency' || r.seller_type === 'ota') && days(r.checked_at, today) > 4));
   x.seller_count = x.sellers.length;
 }
+// 항구 이름 한글로(표에 없으면 원문)
+for (const x of all.values()) { x.embark_port = portKo(x.embark_port); x.disembark_port = portKo(x.disembark_port); x.ports = (x.ports || []).map(portKo); x.route = (x.route || []).map(portKo); }
 // 일정 사진(배 → 없으면 출발 항구). 라이선스와 저작자를 함께 적는다
 try { const P = await fillPhotos([...all.values()], { stateFile: path.join(OUT_DIR, '_photos.json'), today, offline: OFFLINE }); notes.push(...P.notes); fails.push(...P.fails); } catch (e) { fails.push('사진: ' + e.message); }
 const sailings = [...all.values()].sort((a, b) => a.depart_date.localeCompare(b.depart_date) || a.id.localeCompare(b.id));

@@ -195,20 +195,51 @@ export function shipKey(shipKo) {
   const w = String(shipKo || '').split(/\s+/).filter((x) => x.length >= 2 && !SKIP.has(x));
   return w[0] || null;
 }
-const norm = (s) => String(s || '').replace(/\s+/g, '');
+// 배 이름 표기 맞추기(2026-12-19 대장 "한글/영문, '호', MSC 접두어 차이"): 띄어쓰기·'호'·흔한 다른 표기를 한 가지로
+const norm = (s) => String(s || '').replace(/\s+/g, '').replace(/내비/g, '네비').replace(/앤썸/g, '앤섬').replace(/로얄/g, '로열').replace(/쥬얼/g, '주얼').replace(/밀레니움/g, '밀레니엄').replace(/(\S)호(?=$|[#\]\)\s,/])/g, '$1');
+// 영문 배 이름 낱말 → 한국 여행사 상품명에 쓰이는 한글 낱말(같은 배를 가리키는 표)
+const SHIP_KO = {
+  spectrum: ['스펙트럼'], ovation: ['오베이션'], quantum: ['퀀텀'], anthem: ['앤섬'], odyssey: ['오디세이'], voyager: ['보이저'], navigator: ['네비게이터'], explorer: ['익스플로러'], mariner: ['마리너'],
+  serenade: ['세레나데'], radiance: ['래디언스'], brilliance: ['브릴리언스'], jewel: ['주얼'], legend: ['레전드'], icon: ['아이콘'], utopia: ['유토피아'], wonder: ['원더'], symphony: ['심포니'], oasis: ['오아시스'], harmony: ['하모니'], allure: ['얼루어'],
+  bellissima: ['벨리시마'], splendida: ['스플렌디다'], grandiosa: ['그란디오사'], seaview: ['씨뷰'], seashore: ['씨쇼어'],
+  magic: ['매직시티', '매직'], mediterranea: ['메디테라니아'], serena: ['세레나'], firenze: ['피렌체'], venezia: ['베네치아'],
+  diamond: ['다이아몬드'], sapphire: ['사파이어'], crown: ['크라운'], emerald: ['에메랄드'], ruby: ['루비'], majestic: ['마제스틱'], royal: ['로열프린세스'],
+  millennium: ['밀레니엄'], solstice: ['솔스티스'], eclipse: ['이클립스'], reflection: ['리플렉션'], edge: ['엣지'], ascent: ['어센트'], apex: ['에이펙스'], beyond: ['비욘드'],
+  jade: ['제이드'], spirit: ['스피릿'], dream: ['드림'], genting: ['겐팅드림', '겐팅'], resorts: ['리조트월드'], adventure: ['어드벤처'], muse: ['뮤즈'], soleal: ['솔레알'], miracle: ['미라클'],
+  westerdam: ['웨스테르담', '웨스터담'], noordam: ['누르담'], zaandam: ['잔담'], volendam: ['볼렌담'],
+};
+const EN_SKIP = new Set(['msc', 'of', 'the', 'seas', 'celebrity', 'carnival', 'norwegian', 'costa', 'princess', 'silver', 'le', 'disney', 'adora', 'city', 'mv', 'ms']);
+/** 한 일정의 배를 가리킬 수 있는 한글 낱말들 */
+export function shipTokens(s) {
+  const out = new Set();
+  const k = shipKey(s.ship); if (k && /[가-힣]/.test(k)) out.add(norm(k).length <= 2 ? norm(s.ship) : norm(k)); // '드림'·'뮤즈'처럼 짧으면 다른 배와 겹치니 전체 이름으로
+  const en = String(s.ship_en || (/[A-Za-z]/.test(s.ship || '') ? s.ship : '')).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').split(/[^a-z]+/).filter((w) => w && !EN_SKIP.has(w));
+  if (en[0] && SHIP_KO[en[0]]) for (const w of SHIP_KO[en[0]]) out.add(norm(w));
+  // 'Royal Princess' 처럼 첫 낱말이 흔한 말이면 두 낱말 붙여서도
+  if (en.length >= 2 && SHIP_KO[en[1]] && en[0] === 'royal') for (const w of SHIP_KO[en[1]]) out.add(norm(w));
+  if (/(^|\s)(MSC\s*)?벨리시마/.test(s.ship || '')) out.add('벨리시마');
+  return [...out].filter((w) => w.length >= 3);
+}
+const LINE_OF_TITLE = [[/MSC/i, /^MSC/], [/로열|로얄/, /로열캐리비안/], [/코스타/, /코스타/], [/프린세스/, /프린세스/], [/아도라/, /아도라/i], [/셀러브리티/, /셀러브리티/], [/NCL|노르웨이지안/, /노르웨이지안|NCL/], [/디즈니/, /디즈니/], [/겐팅|드림크루즈/, /드림/], [/스타크루즈/, /스타 크루즈/]];
 const KOREA_FROM = [['부산', /부산출|부산\/영도|영도출|부산 출발|\[부산/], ['인천', /인천출|인천항 출발|\[인천/], ['속초', /속초출/], ['제주', /제주출/]];
 
 /** sailings(catalog 일정)에 offers 를 붙인다. 짝이 없는 한국 출발 상품은 여행사 단독 일정으로 돌려준다 */
 export function attachOffers(sailings, offers, today) {
   const byKey = new Map();
-  for (const s of sailings) { const k = shipKey(s.ship); if (!k) continue; if (!byKey.has(k)) byKey.set(k, []); byKey.get(k).push(s); }
+  for (const s of sailings) { if (s.agency_only) continue; for (const k of shipTokens(s)) { if (!byKey.has(k)) byKey.set(k, []); byKey.get(k).push(s); } }
+  const real = sailings.filter((s) => !s.agency_only);
   let matched = 0; const solo = [];
   for (const o of offers) {
     const t = norm(o.product_name);
     const cands = [];
-    for (const [k, L] of byKey) if (t.includes(norm(k))) for (const s of L) {
-      const dd = days(o.depart_date, s.depart_date), dn = (o.trip_nights ?? s.nights) - s.nights;
-      if (dd >= -1 && dd <= 2 && dn >= 0 && dn <= 3) cands.push([Math.abs(dd) + dn, s]);
+    const fit = (s) => { const dd = days(o.depart_date, s.depart_date), dn = (o.trip_nights ?? s.nights) - s.nights; return dd >= -1 && dd <= 2 && dn >= 0 && dn <= 3 ? Math.abs(dd) + dn : null; };
+    const seenC = new Set();
+    for (const [k, L] of byKey) if (t.includes(k)) for (const s of L) { const f = fit(s); if (f != null && !seenC.has(s)) { seenC.add(s); cands.push([f, s]); } }
+    // 배 이름이 없는 상품명('#아도라' 등): 같은 선사 + 같은 한국 출발항 + 날짜·박수로
+    if (!cands.length) {
+      const lw = LINE_OF_TITLE.find(([re]) => re.test(o.product_name));
+      const from = KOREA_FROM.find(([, re]) => re.test(o.product_name));
+      if (lw && from) for (const s of real) if (lw[1].test(s.line || '') && String(s.embark_port || '').startsWith(from[0])) { const f = fit(s); if (f != null) cands.push([f, s]); }
     }
     cands.sort((a, b) => a[0] - b[0]);
     const best = cands.length === 1 || (cands.length > 1 && cands[0][0] < cands[1][0]) ? cands[0][1] : null;
