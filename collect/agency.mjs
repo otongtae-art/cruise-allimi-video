@@ -1,7 +1,8 @@
 // 국내 여행사 판매가(2026-12-19 대표 "국내 여행사 판매가도 비교되게"). catalog.mjs 가 부른다.
 // - 참좋은여행: 공개 목록·달력 요청으로 출발일마다 성인 1인 원화 가격 + 상세의 포함/불포함(adapters/verygood.mjs)
 // - 하나투어: 크루즈 메인(/v2/package/cruise, 서버 HTML)의 상품 카드(이름·출발일·원화 "~부터"). 상세 가격은 api.hanatour.com(robots 전체 금지)이라 안 씀
-// - 노랑풍선(/api/ robots 금지)·모두투어(robots 금지)는 안 씀. 롯데관광은 가격이 화면에서 그려져 아직 없음.
+// - 롯데관광: 크루즈 메인이 부르는 공개 추천 목록(/md/recommend/products)의 행사(출발일·이름·원화 가격·상세 주소)
+// - 노랑풍선(/api/ robots 금지)·모두투어(robots 금지)는 안 씀.
 // 짝 맞추기: 같은 배(이름의 고유 낱말), 선사 출발일 - 여행사 출발일 ∈ [-1, +2]일, 여행사 박수 - 선사 박수 ∈ [0, 3], 후보가 하나일 때만.
 // 국내 상품은 항공·숙박·인솔이 붙은 패키지라 선사 1인 요금과 그대로 비교하지 않는다 → sellers[] 에 package:true·includes 와 함께 원화로 넣는다.
 import fs from 'node:fs';
@@ -73,21 +74,40 @@ export async function collectAgencies({ stateFile, today, budget = 250, offline 
       else fails.push('하나투어 크루즈 메인: 출발일 있는 카드를 못 읽음(화면 모양 바뀜?) — 지난 목록 유지');
       notes.push(`하나투어: 출발일 있는 카드 ${cards.length}`);
     } catch (e) { fails.push('하나투어 크루즈 메인: ' + e.message); }
+
+    // ── 롯데관광: 크루즈 메인이 부르는 공개 추천 목록(/md/recommend/products, robots 허용). 행사마다 출발일(evtCd)·이름·원화 가격·상세 주소 ──
+    try {
+      const r = await get('https://www.lottetour.com/md/recommend/products?menu1Lvl=847&menu2Lvl=&menu3Lvl=&menu4Lvl=&pageCode=23&template=cruiseMD&maxCnt=100&mode=default', { minGapMs: 3000 });
+      const t = String(r.text);
+      const m = new Map();
+      for (const x of t.matchAll(/<a href="(\/evtDetail\/[^"]+evtCd=([A-Z0-9]+))">\s*<strong>([^<]+)<\/strong>[\s\S]{0,1500}?<em>\d\d\/\d\d<\/em>([\d,]{6,})<i>원/g)) {
+        const cd = x[2], d = cd.slice(4, 10);
+        if (!/^\d{6}$/.test(d)) continue;
+        const name = x[3].replace(/&amp;/g, '&').replace(/\s+/g, ' ').trim();
+        m.set(cd, { depart_date: `20${d.slice(0, 2)}-${d.slice(2, 4)}-${d.slice(4, 6)}`, name, amount: Number(x[4].replace(/,/g, '')), currency: 'KRW', trip_days: Number((name.match(/(\d+)일/) || [])[1]) || null, checked_at: today, url: 'https://www.lottetour.com' + x[1] });
+      }
+      if (m.size) st.lotte = { cards: [...m.values()].map((c) => ({ ...c, trip_nights: c.trip_days ? c.trip_days - 1 : Number((c.name.match(/(\d+)박/) || [])[1]) || null })) };
+      else fails.push('롯데관광 크루즈 추천 목록: 행사를 못 읽음(모양 바뀜?) — 지난 목록 유지');
+      notes.push(`롯데관광: 행사 ${m.size}`);
+    } catch (e) { fails.push('롯데관광 크루즈 추천 목록: ' + e.message); }
   }
   // 지난 출발·3주 넘게 확인 못 한 것 정리
   for (const [pc, d] of Object.entries(st.vg.deps)) if (d.depart_date < today || days(d.checked_at, today) > 21) delete st.vg.deps[pc];
   st.hana.cards = (st.hana.cards || []).filter((c) => c.depart_date >= today && days(c.checked_at, today) <= 21);
+  st.lotte = { cards: (st.lotte?.cards || []).filter((c) => c.depart_date >= today && days(c.checked_at, today) <= 21) };
   fs.writeFileSync(stateFile, JSON.stringify(st) + '\n');
 
   const offers = [
     ...Object.values(st.vg.deps).filter((d) => d.status !== '예약마감').map((d) => ({ seller: vg.SELLER, product_name: d.name, depart_date: d.depart_date, trip_nights: d.trip_nights, amount: d.amount, currency: 'KRW', status: d.status, includes: st.vg.masters[d.master]?.includes || null, checked_at: d.checked_at, url: d.url, key: 'vg-' + d.product_code })),
+    ...st.lotte.cards.map((c) => ({ seller: { id: 'lottetour', name: '롯데관광' }, product_name: c.name, depart_date: c.depart_date, trip_nights: c.trip_nights, amount: c.amount, currency: 'KRW', status: null, includes: inclFromTitle(c.name), checked_at: c.checked_at, url: c.url, key: 'lotte-' + c.url })),
     ...st.hana.cards.map((c) => ({ seller: { id: 'hanatour', name: '하나투어' }, product_name: c.name, depart_date: c.depart_date, trip_nights: c.trip_nights, amount: c.amount, currency: 'KRW', status: null, includes: inclFromTitle(c.name), checked_at: c.checked_at, url: c.url, key: `hana-${c.depart_date}-${c.amount}` })),
   ];
   return { offers, fails, notes };
 }
 
 function inclFromTitle(s) {
-  return { flight: /항공|에어/.test(s) ? true : /부산출|인천항 출발|부산출도착|영도/.test(s) ? false : null, hotel: /호텔|\d박 포함/.test(s) ? true : null, tips: /선상팁 포함|팁 포함/.test(s) ? true : null, guide: /인솔/.test(s) ? true : null, tax: null, from_title_only: true };
+  const all = /ALL\s*포함/i.test(s);
+  return all ? { flight: /항공|대한항공|아시아나/.test(s) ? true : null, hotel: null, tips: true, guide: true, tax: true, from_title_only: true, all_included_claim: true } : { flight: /항공|에어|대한항공|아시아나|핀에어|\(KE\)|& ?KE|TW\)|에티하/.test(s) ? true : /부산출|인천항 출발|부산출도착|영도/.test(s) ? false : null, hotel: /호텔|\d박 포함/.test(s) ? true : null, tips: /선상팁 포함|팁 포함/.test(s) ? true : null, guide: /인솔/.test(s) ? true : null, tax: null, from_title_only: true };
 }
 
 // ── 짝 맞추기 ──
