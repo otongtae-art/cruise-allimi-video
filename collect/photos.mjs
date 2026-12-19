@@ -50,7 +50,9 @@ async function commonsInfo(file) {
 }
 
 // 위키백과에서 찾을 영문 배 이름. 한글뿐인 이름은 아는 것만 영문으로, 모르면 null(→ 항구 사진)
-const KO_SHIP = [[/벨리시마/, 'MSC Bellissima'], [/그란디오사/, 'MSC Grandiosa'], [/스플렌디다/, 'MSC Splendida'], [/솔레알/, 'Le Soléal'], [/실버\s*뮤즈/, 'Silver Muse']];
+const KO_SHIP = [[/벨리시마/, 'MSC Bellissima'], [/그란디오사/, 'MSC Grandiosa'], [/스플렌디다/, 'MSC Splendida'], [/솔레알/, 'Le Soléal'], [/실버\s*뮤즈/, 'Silver Muse'], [/팬스타.*미라클/, 'PanStar Miracle']];
+// 영문 위키백과에 없는 배: 한국어 위키백과 문서(사진이 올라오면 14일 안에 자동으로 붙음)
+const KO_WIKI = { 'PanStar Miracle': '팬스타 미라클' };
 export function photoName(x) {
   const en = [x.ship_en, x.ship].find((n) => n && /^[A-Za-z]/.test(n) && !/[가-힣]/.test(n));
   if (en) return titleCase(en);
@@ -78,6 +80,7 @@ export async function fillPhotos(sailings, { stateFile, today, budget = Number(p
         const f = await infoboxFile('en.wikipedia.org', title, true);
         if (f) { const c = await commonsInfo(f.file); if (c) { hit = { ...c, article_url: f.article }; break; } }
       }
+      if (!hit && KO_WIKI[n]) { const f = await infoboxFile('ko.wikipedia.org', KO_WIKI[n], false); const c = f && (await commonsInfo(f.file)); if (c) hit = { ...c, article_url: f.article }; }
       st.ships[n] = hit ? { ...hit, checked_at: today } : { none: true, checked_at: today };
       if (hit) newShip++;
     };
@@ -108,5 +111,7 @@ export async function fillPhotos(sailings, { stateFile, today, budget = Number(p
       s.photo = rest; withPhoto++;
     } else if (!s.photo) s.photo = null;
   }
-  return { notes: [`사진: 오늘 찾아본 것 ${used}(배 새로 ${newShip}, 항구 새로 ${newPort}), 사진 있는 일정 ${withPhoto}/${sailings.length}`], fails };
+  const krNo = [...new Set(sailings.filter((x) => x.korea_departure && x.photo?.kind !== 'ship').map((x) => x.ship || '(배 이름 없음)'))];
+  const extra = krNo.length ? [`한국 출발인데 배 사진이 없는 배(항구 사진으로 대신, 자유 라이선스 사진 없음): ${krNo.join(', ')}`] : [];
+  return { notes: [...extra, `사진: 오늘 찾아본 것 ${used}(배 새로 ${newShip}, 항구 새로 ${newPort}), 사진 있는 일정 ${withPhoto}/${sailings.length}`], fails };
 }
