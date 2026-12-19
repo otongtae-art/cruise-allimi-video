@@ -11,6 +11,7 @@ import { get } from './lib/http.mjs';
 import * as vg from './adapters/verygood.mjs';
 import * as kw from './adapters/kyowon.mjs';
 import * as ot from './adapters/onlinetour.mjs';
+import * as trip from './adapters/tripcom.mjs';
 
 const days = (a, b) => Math.round((Date.parse(b) - Date.parse(a)) / 864e5);
 const yymmOf = (d) => d.slice(2, 4) + d.slice(5, 7);
@@ -122,6 +123,31 @@ export async function collectAgencies({ stateFile, today, budget = 250, offline 
       notes.push(`온라인투어: 상품 ${Object.keys(st.ot.goods).length}, 오늘 출발일 요청 ${todo.length}, 받은 출발 ${got}, 저장된 출발 ${Object.keys(st.ot.deps).length}`);
     } catch (e) { fails.push('온라인투어: ' + e.message); }
 
+    // ── 트립닷컴: 크루즈 목록 전부(10개씩 약 98쪽), 하루 한 번 ──
+    try {
+      st.trip = st.trip || { items: [], at: null };
+      if (st.trip.at !== today) {
+        const items = []; let total = null, pages = 0, bad = 0;
+        const max = Number(process.env.TRIP_PAGES || 110);
+        for (let p = 1; p <= max; p++) {
+          try {
+            const r = await trip.listPage(p); pages++; total = total || r.total;
+            if (!r.items.length) break;
+            items.push(...r.items.map((x) => ({ ...x, checked_at: today })));
+            if (total && p * 10 >= total) break;
+          } catch (e) { bad++; fails.push(`트립닷컴 ${p}쪽: ${e.message}`); if (bad >= 3) break; }
+        }
+        if (items.length) {
+          // 이번에 못 받은 쪽의 지난 값은 4일까지 남긴다
+          const keyOf = (x) => `${x.voya_id}-${x.depart_date}`;
+          const got = new Set(items.map(keyOf));
+          st.trip.items = [...items, ...st.trip.items.filter((x) => !got.has(keyOf(x)) && days(x.checked_at, today) <= 4)];
+          st.trip.at = bad ? null : today;
+        } else fails.push('트립닷컴 크루즈 목록: 0개(모양 바뀜?) — 지난 목록 유지');
+        notes.push(`트립닷컴: 쪽 ${pages}, 항로 ${total ?? '?'}, 출발일 가격 ${items.length}`);
+      } else notes.push(`트립닷컴: 오늘 이미 받음(출발일 가격 ${st.trip.items.length})`);
+    } catch (e) { fails.push('트립닷컴: ' + e.message); }
+
     // ── 롯데관광: 크루즈 메인이 부르는 공개 추천 목록(/md/recommend/products, robots 허용). 행사마다 출발일(evtCd)·이름·원화 가격·상세 주소 ──
     try {
       const r = await get('https://www.lottetour.com/md/recommend/products?menu1Lvl=847&menu2Lvl=&menu3Lvl=&menu4Lvl=&pageCode=23&template=cruiseMD&maxCnt=100&mode=default', { minGapMs: 3000 });
@@ -144,6 +170,7 @@ export async function collectAgencies({ stateFile, today, budget = 250, offline 
   st.kyowon = { deps: (st.kyowon?.deps || []).filter((c) => c.depart_date >= today && days(c.checked_at, today) <= 21) };
   st.ot = st.ot || { goods: {}, deps: {} };
   for (const [c, d] of Object.entries(st.ot.deps)) if (d.depart_date < today || days(d.checked_at, today) > 21) delete st.ot.deps[c];
+  st.trip = { at: st.trip?.at || null, items: (st.trip?.items || []).filter((x) => x.depart_date >= today && days(x.checked_at, today) <= 4) };
   st.lotte = { cards: (st.lotte?.cards || []).filter((c) => c.depart_date >= today && days(c.checked_at, today) <= 21) };
   fs.writeFileSync(stateFile, JSON.stringify(st) + '\n');
 
@@ -154,7 +181,7 @@ export async function collectAgencies({ stateFile, today, budget = 250, offline 
     ...st.lotte.cards.map((c) => ({ seller: { id: 'lottetour', name: '롯데관광' }, product_name: c.name, depart_date: c.depart_date, trip_nights: c.trip_nights, amount: c.amount, currency: 'KRW', status: null, includes: inclFromTitle(c.name), checked_at: c.checked_at, url: c.url, key: 'lotte-' + c.url })),
     ...st.hana.cards.map((c) => ({ seller: { id: 'hanatour', name: '하나투어' }, product_name: c.name, depart_date: c.depart_date, trip_nights: c.trip_nights, amount: c.amount, currency: 'KRW', status: null, includes: inclFromTitle(c.name), checked_at: c.checked_at, url: c.url, key: `hana-${c.depart_date}-${c.amount}` })),
   ];
-  return { offers, fails, notes };
+  return { offers, tripItems: st.trip.items, fails, notes };
 }
 
 function inclFromTitle(s) {
@@ -219,4 +246,25 @@ const LINE_WORD = /^(MSC|로얄캐리비안|로열캐리비안|코스타|프린�
 function lineOfTitle(s) {
   for (const [re, l] of [[/MSC/i, 'MSC'], [/로얄|로열/, '로열캐리비안'], [/코스타/, '코스타'], [/프린세스/, '프린세스'], [/아도라/, '아도라 크루즈'], [/팬스타/, '팬스타'], [/셀러브리티/, '셀러브리티 크루즈'], [/NCL|노르웨이지안/, 'NCL'], [/카니발/, '카니발 크루즈'], [/겐팅|드림/, '리조트월드 크루즈']]) if (re.test(s)) return l;
   return null;
+}
+
+// 트립닷컴(크루즈만, 원화, 항구 이용료 포함): 같은 영문 배 이름 + 같은 출발일 + 같은 박수일 때만 붙인다
+export function attachTrip(sailings, items) {
+  const by = new Map();
+  for (const s of sailings) {
+    if (s.agency_only) continue;
+    const k = trip.shipEnKey(s.ship_en || s.ship); if (!k) continue;
+    by.set(`${k}|${s.depart_date}`, [...(by.get(`${k}|${s.depart_date}`) || []), s]);
+  }
+  let matched = 0, unmatched = 0;
+  for (const x of items) {
+    const L = (by.get(`${trip.shipEnKey(x.ship_en)}|${x.depart_date}`) || []).filter((s) => !x.nights || s.nights === x.nights);
+    if (L.length !== 1 || !x.url) { unmatched++; continue; }
+    const s = L[0];
+    const row = { id: trip.SELLER.id, name: trip.SELLER.name, seller_type: 'ota', kind: 'cruise_only', amount: x.amount, currency: 'KRW', per: '1인', price_kind: 'from', tax_included: true, package: false, product_name: x.product_name, checked_at: x.checked_at, url: x.url };
+    s.sellers = s.sellers || [];
+    const same = s.sellers.find((r) => r.id === row.id);
+    if (!same) { s.sellers.push(row); matched++; } else if (row.amount < same.amount) Object.assign(same, row);
+  }
+  return { matched, unmatched };
 }

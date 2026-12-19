@@ -36,7 +36,7 @@
 | `lowest` | 가장 싼 요금 하나(위와 같은 칸) |
 | `per_night` | 최저가 ÷ 박수(같은 통화) |
 | `tip_per_day` | 선사 팁 1인 1일 `{amount, currency, basis}` 또는 null(미확인). 0 이면 요금에 포함 |
-| `sellers[]` | 판매처 줄 = 사이트 "최저가 판매처로 이동" 버튼. 칸: id, name, seller_type(cruise_line·cruise_line_kr_agent·travel_agency), kind(cruise_only=배만 / package=항공·숙박 등 포함), amount, currency(USD·KRW), per, price_kind, url(그 판매처 상품 페이지), checked_at. 여행사 줄은 + product_name, agency_depart_date, agency_nights, includes{flight,hotel,tips,guide,tax,shore_tour}, status. 링크 없는 줄·4일 넘게 다시 확인 못 한 여행사 줄은 매일 갱신 때 빠짐 |
+| `sellers[]` | 판매처 줄 = 사이트 "최저가 판매처로 이동" 버튼. 칸: id, name, seller_type(cruise_line·cruise_line_kr_agent·travel_agency·ota), kind(cruise_only=배만 / package=항공·숙박 등 포함), amount, currency(USD·KRW), per, price_kind, url(그 판매처 상품 페이지), checked_at. 여행사 줄은 + product_name, agency_depart_date, agency_nights, includes{flight,hotel,tips,guide,tax,shore_tour}, status. ota(트립닷컴) 줄은 kind cruise_only·KRW·tax_included true(항구 이용료 포함)·같은 배·같은 출발일·같은 박수일 때만 붙음. 링크 없는 줄·4일 넘게 다시 확인 못 한 여행사 줄은 매일 갱신 때 빠짐 |
 | `seller_count` | sellers 줄 수 |
 | `agency_only` | 선사 일정과 짝 없는 여행사 단독 한국 출발 상품(fares 비고 sellers 만 있음) |
 | `price_drop` | 값이 내려간 일정만: `{from, to, currency, from_date, to_date}` |
