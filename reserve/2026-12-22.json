@@ -2,23 +2,23 @@
  "ready": true,
  "data_file": "data/compare-firenze-bellissima.json",
  "by": "대장",
- "note": "대장 새 엔진(알림+탑승권) 09-firenze-vs — 대표 2026-12-17 \"다 되면 바로 예약함에 넣으세요 썸네일도 넣어서\"",
+ "note": "대장 새 엔진(알림+탑승권) 09-firenze-vs — 대표 2026-12-17 \"다 되면 바로 예약함에 넣으세요 썸네일도 넣어서\" → 2026-12-19 v2 개선판(09v2-firenze-vs) 대표 \"개선해서 오늘 저녁부터 예약\"",
  "checked": {
   "run_id": "local-hyperframes",
   "frames": "video-gate FAIL 0 + thumb.py PASS + 눈 검사 서명 2026-12-17 01:42:45"
  },
  "video": {
-  "url": "https://github.com/otongtae-art/cruise-allimi-video/releases/download/prerendered/carnival-firenze-v1219.mp4",
-  "sha256": "3736f0a6de11a3a0967f5e1720af876afc162712a7addaff3d4bfe78d4fac8b8",
-  "gate": "video-gate PASS 2026-12-19 FAIL 0 WARN 0 (eyes signed) — 소리 -14 LUFS로 다시 맞춤"
+  "url": "https://github.com/otongtae-art/cruise-allimi-video/releases/download/prerendered/carnival-firenze-v2.mp4",
+  "sha256": "f8c46929e026855a8c9fc93124674ba143241f874f76bc5243f78af0d70e0a64",
+  "gate": "video-gate PASS 2026-12-19 FAIL 0 WARN 0 (eyes signed) — 기획안 v2 개선판"
  },
  "cover": {
   "reels": {
-   "url": "https://github.com/otongtae-art/cruise-allimi-video/releases/download/prerendered/carnival-firenze-reels-cover.jpg",
+   "url": "https://github.com/otongtae-art/cruise-allimi-video/releases/download/prerendered/carnival-firenze-v2-reels-cover.jpg",
    "sha256": "fd0d443382bf25f44cec57d4a05b706303a1298c957b94915f8d6a5de57d7ccb"
   },
   "thumb": {
-   "url": "https://github.com/otongtae-art/cruise-allimi-video/releases/download/prerendered/carnival-firenze-thumb.jpg",
+   "url": "https://github.com/otongtae-art/cruise-allimi-video/releases/download/prerendered/carnival-firenze-v2-thumb.jpg",
    "sha256": "3ac3ddc22048319e622840d81a271da6c9650780e79eb4b7def9d0000e42bed7"
   }
  }

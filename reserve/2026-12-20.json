@@ -2,23 +2,23 @@
  "ready": true,
  "data_file": "data/pick-sapphire-princess-tokyo-2027-06.json",
  "by": "대장",
- "note": "대장 새 엔진(알림+탑승권) 04-sapphire-tokyo — 대표 2026-12-17 \"다 되면 바로 예약함에 넣으세요 썸네일도 넣어서\"",
+ "note": "대장 새 엔진(알림+탑승권) 04-sapphire-tokyo — 대표 2026-12-17 \"다 되면 바로 예약함에 넣으세요 썸네일도 넣어서\" → 2026-12-19 v2 개선판(04v2-sapphire-tokyo) 대표 \"개선해서 오늘 저녁부터 예약\"",
  "checked": {
   "run_id": "local-hyperframes",
   "frames": "video-gate FAIL 0 + thumb.py PASS + 눈 검사 서명 2026-12-17 01:42:25"
  },
  "video": {
-  "url": "https://github.com/otongtae-art/cruise-allimi-video/releases/download/prerendered/auto-cheap-top3-2027-07-02-v1219.mp4",
-  "sha256": "e68dc4899f19f3d1724e150143086536d3f913c9e738cf79153b637e3c5b592c",
-  "gate": "video-gate PASS 2026-12-19 FAIL 0 WARN 0 (eyes signed) — 소리 -14 LUFS로 다시 맞춤"
+  "url": "https://github.com/otongtae-art/cruise-allimi-video/releases/download/prerendered/auto-cheap-top3-2027-07-02-v2.mp4",
+  "sha256": "22fdfe5e65b261a90c13b05a1b80eb437644a54770eb68ba24ccca913030a263",
+  "gate": "video-gate PASS 2026-12-19 FAIL 0 WARN 0 (eyes signed) — 기획안 v2 개선판"
  },
  "cover": {
   "reels": {
-   "url": "https://github.com/otongtae-art/cruise-allimi-video/releases/download/prerendered/auto-cheap-top3-2027-07-02-reels-cover.jpg",
+   "url": "https://github.com/otongtae-art/cruise-allimi-video/releases/download/prerendered/auto-cheap-top3-2027-07-02-v2-reels-cover.jpg",
    "sha256": "ba0d6e72d4442c1ea8818ddbefed2d01867b4cf4eeaee4c10dc95e8512c23adb"
   },
   "thumb": {
-   "url": "https://github.com/otongtae-art/cruise-allimi-video/releases/download/prerendered/auto-cheap-top3-2027-07-02-thumb.jpg",
+   "url": "https://github.com/otongtae-art/cruise-allimi-video/releases/download/prerendered/auto-cheap-top3-2027-07-02-v2-thumb.jpg",
    "sha256": "b08016bcdd9ca3f04915f9b645da1484e7c45876ed05a9a555c45ac155a58309"
   }
  }

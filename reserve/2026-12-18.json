@@ -2,23 +2,23 @@
  "ready": true,
  "data_file": "data/hand-busan-msc-bellissima-2027-01-30.json",
  "by": "대장",
- "note": "대장 새 엔진(알림+탑승권) 02-bellissima-5n — 대표 2026-12-17 \"다 되면 바로 예약함에 넣으세요 썸네일도 넣어서\"",
+ "note": "대장 새 엔진(알림+탑승권) 02-bellissima-5n — 대표 2026-12-17 \"다 되면 바로 예약함에 넣으세요 썸네일도 넣어서\" → 2026-12-19 v2 개선판(02v2-bellissima-5n) 대표 \"개선해서 오늘 저녁부터 예약\"",
  "checked": {
   "run_id": "local-hyperframes",
   "frames": "video-gate FAIL 0 + thumb.py PASS + 눈 검사 서명 2026-12-17 01:42:15"
  },
  "video": {
-  "url": "https://github.com/otongtae-art/cruise-allimi-video/releases/download/prerendered/busan-msc-bellissima-2027-01-30-v1219.mp4",
-  "sha256": "453031514e9f7510bb6acade1d5a1b11488f4c836690aab2b2acdd702b0d0daa",
-  "gate": "video-gate PASS 2026-12-19 FAIL 0 WARN 0 (eyes signed) — 소리 -14 LUFS로 다시 맞춤"
+  "url": "https://github.com/otongtae-art/cruise-allimi-video/releases/download/prerendered/busan-msc-bellissima-2027-01-30-v2.mp4",
+  "sha256": "223764e4d9930481f98490f85e3318459e9361a967f0c4b7c7ed1339b334b212",
+  "gate": "video-gate PASS 2026-12-19 FAIL 0 WARN 0 (eyes signed) — 기획안 v2 개선판"
  },
  "cover": {
   "reels": {
-   "url": "https://github.com/otongtae-art/cruise-allimi-video/releases/download/prerendered/busan-msc-bellissima-2027-01-30-reels-cover.jpg",
+   "url": "https://github.com/otongtae-art/cruise-allimi-video/releases/download/prerendered/busan-msc-bellissima-2027-01-30-v2-reels-cover.jpg",
    "sha256": "ab0a02c7a0ae60a088d2c9f4bf329c95a59d714734629316fc6bdcc6062442e6"
   },
   "thumb": {
-   "url": "https://github.com/otongtae-art/cruise-allimi-video/releases/download/prerendered/busan-msc-bellissima-2027-01-30-thumb.jpg",
+   "url": "https://github.com/otongtae-art/cruise-allimi-video/releases/download/prerendered/busan-msc-bellissima-2027-01-30-v2-thumb.jpg",
    "sha256": "53d30131e8afeaa8993ac5f0ebfa93e5ac8004a6e48fe9a14eb22a31dd71449b"
   }
  }
