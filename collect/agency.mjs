@@ -10,6 +10,7 @@ import path from 'node:path';
 import { get } from './lib/http.mjs';
 import * as vg from './adapters/verygood.mjs';
 import * as kw from './adapters/kyowon.mjs';
+import * as ot from './adapters/onlinetour.mjs';
 
 const days = (a, b) => Math.round((Date.parse(b) - Date.parse(a)) / 864e5);
 const yymmOf = (d) => d.slice(2, 4) + d.slice(5, 7);
@@ -97,6 +98,30 @@ export async function collectAgencies({ stateFile, today, budget = 250, offline 
       notes.push(`교원투어: 상품 ${L.masters.length}, 출발 ${uniq.size}`);
     } catch (e) { fails.push('교원투어: ' + e.message); }
 
+    // ── 온라인투어: 크루즈 메뉴 6개 상품 목록 → 오래된 상품부터 출발일(하루 최대 OT_EVENTS) ──
+    try {
+      st.ot = st.ot || { goods: {}, deps: {} };
+      const seen = new Map(); let menuFail = 0;
+      for (const m of ot.MENUS) {
+        try { for (const g of await ot.listGoods(m)) seen.set(String(g.good_seq), g); } catch (e) { menuFail++; fails.push(`온라인투어 메뉴 ${m}: ${e.message}`); }
+      }
+      if (seen.size && !menuFail) for (const k of Object.keys(st.ot.goods)) if (!seen.has(k)) { delete st.ot.goods[k]; for (const [c, d] of Object.entries(st.ot.deps)) if (d.good_seq === k) delete st.ot.deps[c]; }
+      for (const [k, g] of seen) st.ot.goods[k] = { ...(st.ot.goods[k] || {}), ...g };
+      if (!seen.size) fails.push('온라인투어 크루즈 목록: 상품 0개(모양 바뀜?) — 지난 목록 유지');
+      const todo = Object.entries(st.ot.goods).filter(([, g]) => !g.events_at || days(g.events_at, today) >= 2)
+        .sort((a, b) => (a[1].events_at || '0').localeCompare(b[1].events_at || '0')).slice(0, Number(process.env.OT_EVENTS || 90));
+      let got = 0;
+      for (const [k, g] of todo) {
+        try {
+          const ev = await ot.events(k);
+          for (const [c, d] of Object.entries(st.ot.deps)) if (d.good_seq === k) delete st.ot.deps[c];
+          for (const e of ev) st.ot.deps[e.product_code] = { ...e, good_seq: k, checked_at: today };
+          g.events_at = today; got += ev.length;
+        } catch (e) { fails.push(`온라인투어 출발일 ${g.code}: ${e.message}`); }
+      }
+      notes.push(`온라인투어: 상품 ${Object.keys(st.ot.goods).length}, 오늘 출발일 요청 ${todo.length}, 받은 출발 ${got}, 저장된 출발 ${Object.keys(st.ot.deps).length}`);
+    } catch (e) { fails.push('온라인투어: ' + e.message); }
+
     // ── 롯데관광: 크루즈 메인이 부르는 공개 추천 목록(/md/recommend/products, robots 허용). 행사마다 출발일(evtCd)·이름·원화 가격·상세 주소 ──
     try {
       const r = await get('https://www.lottetour.com/md/recommend/products?menu1Lvl=847&menu2Lvl=&menu3Lvl=&menu4Lvl=&pageCode=23&template=cruiseMD&maxCnt=100&mode=default', { minGapMs: 3000 });
@@ -117,12 +142,15 @@ export async function collectAgencies({ stateFile, today, budget = 250, offline 
   for (const [pc, d] of Object.entries(st.vg.deps)) if (d.depart_date < today || days(d.checked_at, today) > 21) delete st.vg.deps[pc];
   st.hana.cards = (st.hana.cards || []).filter((c) => c.depart_date >= today && days(c.checked_at, today) <= 21);
   st.kyowon = { deps: (st.kyowon?.deps || []).filter((c) => c.depart_date >= today && days(c.checked_at, today) <= 21) };
+  st.ot = st.ot || { goods: {}, deps: {} };
+  for (const [c, d] of Object.entries(st.ot.deps)) if (d.depart_date < today || days(d.checked_at, today) > 21) delete st.ot.deps[c];
   st.lotte = { cards: (st.lotte?.cards || []).filter((c) => c.depart_date >= today && days(c.checked_at, today) <= 21) };
   fs.writeFileSync(stateFile, JSON.stringify(st) + '\n');
 
   const offers = [
     ...Object.values(st.vg.deps).filter((d) => d.status !== '예약마감').map((d) => ({ seller: vg.SELLER, product_name: d.name, depart_date: d.depart_date, trip_nights: d.trip_nights, amount: d.amount, currency: 'KRW', status: d.status, includes: st.vg.masters[d.master]?.includes || null, checked_at: d.checked_at, url: d.url, key: 'vg-' + d.product_code })),
     ...st.kyowon.deps.filter((d) => d.status !== '예약마감').map((d) => ({ seller: kw.SELLER, product_name: d.name, depart_date: d.depart_date, trip_nights: d.trip_nights, amount: d.amount, currency: 'KRW', status: d.status, includes: inclFromTitle(d.name + ' ' + (d.flight || '')), checked_at: d.checked_at, url: d.url, key: 'kw-' + d.product_code })),
+    ...Object.values(st.ot.deps).filter((d) => !/마감|불가/.test(d.status || '')).map((d) => ({ seller: ot.SELLER, product_name: d.name, depart_date: d.depart_date, trip_nights: d.trip_nights, amount: d.amount, currency: 'KRW', status: d.status, includes: inclFromTitle(d.name + ' ' + (st.ot.goods[d.good_seq]?.name || '')), checked_at: d.checked_at, url: d.url, key: 'ot-' + d.product_code })),
     ...st.lotte.cards.map((c) => ({ seller: { id: 'lottetour', name: '롯데관광' }, product_name: c.name, depart_date: c.depart_date, trip_nights: c.trip_nights, amount: c.amount, currency: 'KRW', status: null, includes: inclFromTitle(c.name), checked_at: c.checked_at, url: c.url, key: 'lotte-' + c.url })),
     ...st.hana.cards.map((c) => ({ seller: { id: 'hanatour', name: '하나투어' }, product_name: c.name, depart_date: c.depart_date, trip_nights: c.trip_nights, amount: c.amount, currency: 'KRW', status: null, includes: inclFromTitle(c.name), checked_at: c.checked_at, url: c.url, key: `hana-${c.depart_date}-${c.amount}` })),
   ];
