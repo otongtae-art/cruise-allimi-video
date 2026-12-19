@@ -303,5 +303,17 @@
    "다이아몬드 프린세스|2027-07-02"
   ],
   "data_file": "data/pick-diamond-princess-japan-2027-07.json"
+ },
+ {
+  "date": "2026-12-20",
+  "format": "price-drop",
+  "reserved": true,
+  "line": "프린세스 크루즈",
+  "ship": "사파이어 프린세스",
+  "depart_date": "2027-06-27",
+  "ships": [
+   "사파이어 프린세스|2027-06-27"
+  ],
+  "data_file": "data/pick-sapphire-princess-tokyo-2027-06.json"
  }
 ]

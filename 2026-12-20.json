@@ -1,0 +1,14 @@
+[
+  {
+    "slot": "evening",
+    "time": "19:50",
+    "data_file": "data/pick-sapphire-princess-tokyo-2027-06.json",
+    "format": "price-drop",
+    "status": "made",
+    "made_at": "2026-12-19T22:21:34.768Z",
+    "release": "cruise-2026-12-20-evening-r50546790465-1",
+    "episode": "run-pick-sapphire-princess-tokyo-10n",
+    "verifier": "skipped",
+    "pre_sha": "22fdfe5e65b261a90c13b05a1b80eb437644a54770eb68ba24ccca913030a263"
+  }
+]
