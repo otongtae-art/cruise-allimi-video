@@ -49,45 +49,60 @@ async function commonsInfo(file) {
   return { url: thumb, original_url: orig[1], page_url: `https://commons.wikimedia.org/wiki/File:${encodeURIComponent(file.replace(/ /g, '_'))}`, license: short, license_url: link, author };
 }
 
+// 위키백과에서 찾을 영문 배 이름. 한글뿐인 이름은 아는 것만 영문으로, 모르면 null(→ 항구 사진)
+const KO_SHIP = [[/벨리시마/, 'MSC Bellissima'], [/그란디오사/, 'MSC Grandiosa'], [/스플렌디다/, 'MSC Splendida'], [/솔레알/, 'Le Soléal'], [/실버\s*뮤즈/, 'Silver Muse']];
+export function photoName(x) {
+  const en = [x.ship_en, x.ship].find((n) => n && /^[A-Za-z]/.test(n) && !/[가-힣]/.test(n));
+  if (en) return titleCase(en);
+  const ko = String(x.ship || '');
+  for (const [re, n] of KO_SHIP) if (re.test(ko)) return n;
+  return null;
+}
+
 export async function fillPhotos(sailings, { stateFile, today, budget = Number(process.env.PHOTO_BUDGET || 60), offline = false }) {
   const st = fs.existsSync(stateFile) ? JSON.parse(fs.readFileSync(stateFile, 'utf8')) : { ships: {}, ports: {} };
   const fails = [];
   let used = 0, newShip = 0, newPort = 0;
   const stale = (e) => !e || days(e.checked_at, today) > (e.none ? 14 : 30);
   if (!offline) {
-    const ships = [...new Set(sailings.map((s) => s.ship_en || s.ship).filter((n) => n && /^[A-Za-z]/.test(n)))];
-    for (const n of ships) {
-      if (used >= budget) break;
-      if (!stale(st.ships[n])) continue;
-      used++;
-      try {
-        let hit = null;
-        for (const title of [titleCase(n), `${titleCase(n)} (ship)`]) {
-          const f = await infoboxFile('en.wikipedia.org', title, true);
-          if (f) { const c = await commonsInfo(f.file); if (c) { hit = { ...c, article_url: f.article }; break; } }
-        }
-        st.ships[n] = hit ? { ...hit, checked_at: today } : { none: true, checked_at: today };
-        if (hit) newShip++;
-      } catch (e) { fails.push(`사진 ${n}: ${e.message}`); }
+    // 12-19: 한국 출발 일정의 배·항구를 먼저 본다(하루 예산이 다른 배에서 다 쓰여 한국 출발 사진 0이던 문제)
+    const kr = (x) => (x.korea_departure ? 0 : /한국|일본|아시아/.test(x.region || '') ? 1 : 2);
+    const rank = new Map();
+    for (const x of sailings) { const n = photoName(x); if (n) rank.set(n, Math.min(rank.get(n) ?? 9, kr(x))); }
+    const ships = [...rank.keys()].sort((a, b) => rank.get(a) - rank.get(b));
+    const portRank = new Map();
+    for (const x of sailings) if (x.embark_port && !photoName(x)) portRank.set(x.embark_port, Math.min(portRank.get(x.embark_port) ?? 9, kr(x)));
+    const shipJob = (n) => async () => {
+      let hit = null;
+      for (const title of [titleCase(n), `${titleCase(n)} (ship)`]) {
+        const f = await infoboxFile('en.wikipedia.org', title, true);
+        if (f) { const c = await commonsInfo(f.file); if (c) { hit = { ...c, article_url: f.article }; break; } }
+      }
+      st.ships[n] = hit ? { ...hit, checked_at: today } : { none: true, checked_at: today };
+      if (hit) newShip++;
+    };
+    const portJob = (p) => async () => {
+      const f = await infoboxFile('ko.wikipedia.org', p, false);
+      const c = f && (await commonsInfo(f.file));
+      st.ports[p] = c ? { ...c, article_url: f.article, checked_at: today } : { none: true, checked_at: today };
+      if (c) newPort++;
+    };
+    const jobs = [];
+    for (const r of [0, 1, 2, 9]) {
+      for (const n of ships) if (rank.get(n) === r && stale(st.ships[n])) jobs.push([`사진 ${n}`, shipJob(n)]);
+      for (const [p, pr] of portRank) if (pr === r && stale(st.ports[p])) jobs.push([`항구 사진 ${p}`, portJob(p)]);
     }
-    const ports = [...new Set(sailings.filter((s) => !st.ships[s.ship_en || s.ship]?.url).map((s) => s.embark_port).filter(Boolean))];
-    for (const p of ports) {
+    for (const [label, job] of jobs) {
       if (used >= budget) break;
-      if (!stale(st.ports[p])) continue;
       used++;
-      try {
-        const f = await infoboxFile('ko.wikipedia.org', p, false);
-        const c = f && (await commonsInfo(f.file));
-        st.ports[p] = c ? { ...c, article_url: f.article, checked_at: today } : { none: true, checked_at: today };
-        if (c) newPort++;
-      } catch (e) { fails.push(`항구 사진 ${p}: ${e.message}`); }
+      try { await job(); } catch (e) { fails.push(`${label}: ${e.message}`); }
     }
     fs.writeFileSync(stateFile, JSON.stringify(st) + '\n');
   }
   let withPhoto = 0;
   for (const s of sailings) {
-    const sh = st.ships[s.ship_en || s.ship], po = st.ports[s.embark_port];
-    const pick = sh?.url ? { ...sh, kind: 'ship', subject: s.ship_en || s.ship } : po?.url ? { ...po, kind: 'port', subject: s.embark_port } : null;
+    const pn = photoName(s), sh = pn && st.ships[pn], po = st.ports[s.embark_port];
+    const pick = sh?.url ? { ...sh, kind: 'ship', subject: pn } : po?.url ? { ...po, kind: 'port', subject: s.embark_port } : null;
     if (pick) {
       const { checked_at, none, ...rest } = pick;
       s.photo = rest; withPhoto++;
