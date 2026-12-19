@@ -53,8 +53,8 @@ export function coverSpec(data, p) {
   const stops = s?.route ? s.route.filter((x, i, a) => x && x !== a[i - 1]) : [];
   const route = stops.length > 5 ? [stops[0], stops[1], "…", stops.at(-2), stops.at(-1)].join(" → ") : stops.join(" → ");
   const ymd = s?.depart_date ? s.depart_date.split("-").map(Number) : null;
-  const pass = s ? { lab: "CRUISE ALLIMI · BOARDING PASS", route: route || `${s.embark_port} 출발`, date: `${ymd ? `${ymd[0]}.${ymd[1]}.${ymd[2]}` : ""}${s.nights ? ` · ${s.nights}박` : ""}`, fare: fare?.amount != null && fare.currency === "USD" ? `$${comma(fare.amount)}~` : "" }
-    : { lab: `CRUISE ALLIMI · ${alert.kind || "알림"}`, route: String(alert.line || data.title || "").replace(/\[|\]/g, ""), date: [].concat(sc.num_sub || [])[0] || "", fare: "" };
+  const pass = s ? { lab: "크루즈알리미 · 탑승권" /* 12-19 대장: 화면에는 한국어만 */, route: route || `${s.embark_port} 출발`, date: `${ymd ? `${ymd[0]}.${ymd[1]}.${ymd[2]}` : ""}${s.nights ? ` · ${s.nights}박` : ""}`, fare: fare?.amount != null && fare.currency === "USD" ? `$${comma(fare.amount)}~` : "" }
+    : { lab: `크루즈알리미 · ${alert.kind || "알림"}`, route: String(alert.line || data.title || "").replace(/\[|\]/g, ""), date: [].concat(sc.num_sub || [])[0] || "", fare: "" };
   const sub = s ? `${s.ship} · ${s.embark_port} 출발 ${s.nights}박` : String(data.title || "").replace(/\[|\]/g, "");
   // 사진: 이 편의 배 사진(외관 먼저). 화면·말에 나오는 배 이름(clip_scope.lines, 배 칸)과 같을 때만
   const ships = [...new Set([...(v.clip_scope?.lines || []), data.ship, ...(data.sailings || []).map((x) => x.ship)].filter(Boolean))];

@@ -62,3 +62,5 @@ export const photosFor = (scope) => PHOTOS.filter((p) => (scope?.lines || []).in
 // 항구 사진: 일정 항구(scope.places)에 그 항구가 있을 때만
 export const portPhotosFor = (scope) => PHOTOS.filter((p) => p.place && p.place.some((q) => (scope?.places || []).some((x) => String(x).includes(q))));
 export const photoOf = (file) => PHOTOS.find((p) => p.file === String(file).split("/").pop());
+// 12-19 항구 사진(kit/portphoto.mjs 가 위키미디어에서 찾은 것)을 이 실행 동안 목록에 더한다 — make·gate 가 정보 파일·manifest 의 port_photos 로 부른다
+export function registerPhotos(list) { for (const p of list || []) if (p?.file && !PHOTOS.some((q) => q.file === p.file)) PHOTOS.push(p); }

@@ -15,6 +15,8 @@ export const W = 1080, H = 1920;
 export const SAFE3 = { l: 140, r: 940, t: 240, b: 1540 }; // 오른쪽 140·위 220·아래 380 을 비우고 가운데 정렬(540 기준 좌우 400)
 export const UI3 = { top: 220, bottom: 1540, right: 940, left: 60 }; // 검사 기준(글자가 이 밖으로 나가면 실패)
 export const TOK = { lh: 1.3, pad: 32, gap: 24, radius: 28, body: 56, label: 44, labelMin: 40, cap: 58, plate: "rgba(7,26,36,.9)", plateHi: "rgba(7,26,36,.94)" };
+// 12-19 대장: 화면에는 한국어만 — "8:00 AM"·"16:00" 같은 시각 꼬리표는 "오전 8시"로(정보 파일이 예전 모양이어도)
+const koTime = (t) => { const m = String(t ?? "").trim().match(/^(\d{1,2}):(\d{2})\s*([AaPp])?\.?[Mm]?\.?$/); if (!m) return t; let h = +m[1]; const mi = +m[2], ap = m[3]?.toUpperCase(); if (ap === "P" && h < 12) h += 12; if (ap === "A" && h === 12) h = 0; return `${h < 12 ? "오전" : "오후"} ${h % 12 || 12}시${mi ? ` ${mi}분` : ""}`; };
 const COL = SAFE3.r - SAFE3.l; // 800
 const ZONE = { t: 400, b: 1290 }; // 정보 판 자리(위 딱지 240~320, 아래 자막 1330~1520 과 떨어짐)
 export const CAPZ = { t: 1330, b: 1520 };
@@ -117,7 +119,7 @@ function routeHtml(id, r) {
   const stops = r.stops, rowH = Math.round(TOK.body * TOK.lh + 14);
   const h = rowH * stops.length;
   const svg = `<svg id="${id}-rt" width="56" height="${h}" viewBox="0 0 56 ${h}" style="flex:none"><path id="${id}-rl" d="M 28 ${rowH / 2} L 28 ${h - rowH / 2}" stroke="${r.plain ? "transparent" : Y()}" stroke-width="8" stroke-linecap="round" fill="none" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1"/>${stops.map((s, k) => `<circle class="rd" cx="28" cy="${rowH / 2 + k * rowH}" r="${s.hi ? 17 : 12}" fill="${s.hi ? (isV4() ? PAL4.r : "#ff6b57") : "#fff"}" stroke="#0b0b0d" stroke-width="4"/>`).join("")}</svg>`;
-  const names = `<div style="display:flex;flex-direction:column">${stops.map((s) => `<div class="rn" style="height:${rowH}px;display:flex;align-items:center;font-size:${TOK.body}px;font-weight:${s.hi ? 900 : 700};color:${s.hi ? Y() : isV4() && LAY === "c" ? PAL4.ink : "#fff"};white-space:nowrap">${esc(s.name)}${s.tag ? `<span data-label style="font-size:${TOK.label}px;font-weight:800;color:${LAY === "c" ? "#fff" : "#0b0b0d"};background:${Y()};border-radius:12px;padding:0 14px;margin-left:18px;line-height:${TOK.lh}">${esc(s.tag)}</span>` : ""}</div>`).join("")}</div>`;
+  const names = `<div style="display:flex;flex-direction:column">${stops.map((s) => `<div class="rn" style="height:${rowH}px;display:flex;align-items:center;font-size:${TOK.body}px;font-weight:${s.hi ? 900 : 700};color:${s.hi ? Y() : isV4() && LAY === "c" ? PAL4.ink : "#fff"};white-space:nowrap">${esc(s.name)}${s.tag ? `<span data-label style="font-size:${TOK.label}px;font-weight:800;color:${LAY === "c" ? "#fff" : "#0b0b0d"};background:${Y()};border-radius:12px;padding:0 14px;margin-left:18px;line-height:${TOK.lh}">${esc(koTime(s.tag))}</span>` : ""}</div>`).join("")}</div>`;
   return `<div id="${id}-route" class="pl" data-box style="flex-direction:row;align-items:flex-start;gap:${TOK.gap}px">${svg}${names}</div>`;
 }
 
@@ -229,7 +231,7 @@ function hookV4(b) {
   const tl = gsap.timeline({ paused: true });
   tl.fromTo("#${id}-mw", { scale: 1.0 }, { scale: 1.08, duration: ${md}, ease: "none" }, 0);
   // 숫자 카운트업: 자리마다 0 → 목표 숫자로 굴러 올라가 0.5초에 멈추고, 끝에서 1.06배로 튀었다 돌아온다
-  gsap.utils.toArray("#${id}-nn .ws").forEach((s, k) => { const d = +s.dataset.d; tl.fromTo(s, { y: 0 }, { y: -d * ${DF().lh} + "em", duration: .48, ease: "power2.out" }, k * .02); });
+  gsap.utils.toArray("#${id}-nn .ws").forEach((s, k) => { const d = +s.dataset.d; tl.fromTo(s, { y: 0 }, { y: -d * ${DF().lh} + "em", duration: .48, ease: "power2.out" }, k * .02); tl.fromTo(s.parentNode, { opacity: 0 }, { opacity: 1, duration: .1, ease: "none" }, .36 + k * .02); }); // 12-19 대장: 굴러가는 첫 순간 "US$000"·잘린 숫자가 안 보이게 — 자리마다 거의 다 굴러갔을 때 나타남
   tl.to("#${id}-nn", { scale: 1.06, duration: .08, ease: "power2.out" }, .5); tl.to("#${id}-nn", { scale: 1, duration: .16, ease: "power2.in" }, .58);
   if (document.querySelector("#${id}-nt")) { // 알림 카드: 위에서 내려와 ${ALERT_LAND3}초에 닿고(알림음) 살짝 눌렸다 돌아옴, 종이 흔들림
     tl.fromTo("#${id}-nt", { y: -18, opacity: 0 }, { y: 0, opacity: 1, duration: ${ALERT_LAND3 - 0.06}, ease: "power3.out" }, .06);
@@ -328,7 +330,7 @@ export function infoV3(b, i) {
   ${bg.js}
   ${chunks.map((c, k) => ENTER_JS(`#${id}-c${k}`, (T + 0.05 + k * 0.32 * Math.pow(0.8, k)).toFixed(2), kinds[k] || "rise")).join("\n  ")}
   // 숫자 굴러 올라가기(띠를 위로): 자리마다 조금씩 늦게
-  gsap.utils.toArray("#${id}-stack .ws").forEach((s, k) => { const d = +s.dataset.d; tl.fromTo(s, { y: 0 }, { y: -d * ${DF().lh} + "em", duration: .9, ease: "power3.out" }, ${(T + 0.12).toFixed(2)} + k * .05); });
+  gsap.utils.toArray("#${id}-stack .ws").forEach((s, k) => { const d = +s.dataset.d; tl.fromTo(s, { y: 0 }, { y: -d * ${DF().lh} + "em", duration: .9, ease: "power3.out" }, ${(T + 0.12).toFixed(2)} + k * .05); tl.fromTo(s.parentNode, { opacity: 0 }, { opacity: 1, duration: .12, ease: "none" }, ${(T + 0.12).toFixed(2)} + .42 + k * .05); }); // 12-19 대장: "US$000" 첫 프레임 없앰
   // 형광펜 칠하기
   gsap.utils.toArray("#${id}-stack .mkp").forEach((p) => tl.fromTo(p, { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: .5, ease: "power2.inOut" }, ${(T + 0.75).toFixed(2)}));
   ${v.route ? `tl.fromTo("#${id}-route", { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: .3, ease: "power3.out" }, ${(T + (v.routeFirst ? 0.05 : 0.4)).toFixed(2)});
@@ -371,7 +373,7 @@ export function allimiV3(b, i) {
   const inner = `
     ${bg.html}
     <div id="${id}-shade" data-layout-ignore></div>
-    <div id="${id}-card" data-box data-fade="${id}"><div class="hd" data-label>${bell(40, C.yellow)}<span>크루즈알리미 카드</span></div>${rows}${g.foot ? `<div class="ft" data-label>${[].concat(g.foot).map((x) => `<span>${esc(x)}</span>`).join("")}</div>` : ""}</div>`; // 출처 줄(2026-12-10 대장: 카드 칸 규칙 항목·금액·기준·출처일)
+    <div id="${id}-card" data-box data-fade="${id}"><div class="hd" data-label>${bell(40, C.yellow)}<span>크루즈알리미 카드</span></div>${rows}${"" /* 12-19 대장: 카드 아래 출처 줄(선사·확인 날짜)은 화면에 안 씀 — 템플릿 공통 */}</div>`; // 출처 줄(2026-12-10 대장: 카드 칸 규칙 항목·금액·기준·출처일)
   const body = trWrap(id, inner, i > 0);
   const T = i > 0 ? 0.3 : 0;
   const js = `
@@ -387,7 +389,7 @@ export function allimiV3(b, i) {
 }
 
 // ── 위 딱지(컨셉 고정 장치 2) + 자막 + 끝 화면
-export function brandV3(total, endDur, endLine, { badge = "", caps = [], badgeFrom = 0, markSvg = "", markBig = "", brandName = "크루즈알리미", brandEn = "CRUISE ALLIMI" } = {}) {
+export function brandV3(total, endDur, endLine, { badge = "", caps = [], badgeFrom = 0, markSvg = "", markBig = "", brandName = "크루즈알리미", brandEn = "" } = {}) { // 12-19 대장: 화면에는 한국어만(영문 이름 줄 뺌)
   const endAt = +(total - endDur).toFixed(2);
   const endParts = /,\s/.test(endLine) ? endLine.split(/,\s*/) : [endLine];
   return `<template>
@@ -415,7 +417,7 @@ export function brandV3(total, endDur, endLine, { badge = "", caps = [], badgeFr
 ${caps.map((c, k) => `    <div id="cap${k}" class="cap" style="opacity:0"><span class="ct" data-box>${capLines(c.t).map(esc).join("<br>")}</span></div>`).join("\n")}
     <div id="brand-end" class="clip" data-start="${endAt}" data-duration="${endDur}"><div class="in">
       <div class="big"><div class="dot">${markBig}</div><div class="t">${[...brandName].map((c) => `<span>${c}</span>`).join("")}</div></div>
-      <div class="en" data-label>${brandEn}</div>
+      ${brandEn ? `<div class="en" data-label>${brandEn}</div>` : ""}
       <div class="line" data-box>${endParts.map((p) => `<span>${esc(p)}</span>`).join("")}</div>
     </div></div>
   </div>

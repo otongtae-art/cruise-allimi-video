@@ -13,7 +13,9 @@ import { dirname, join, resolve, basename } from "node:path";
 import { fileURLToPath } from "node:url";
 import { createHash } from "node:crypto";
 import { buildReel } from "./kit.mjs";
-import { photoOf } from "./photos.mjs";
+import { photoOf, registerPhotos } from "./photos.mjs";
+import { portPhotos } from "./portphoto.mjs";
+import { recentNames } from "./assetledger.mjs";
 import { videoGate, coverCheck } from "./vgate.mjs";
 import { auditFrames } from "./frames.mjs";
 import { plan, fareOk, capScenes } from "./templates.mjs";
@@ -66,6 +68,22 @@ const run = (cmd, a, opt = {}) => execFileSync(cmd, a, { stdio: opt.quiet ? "pip
 
 // ── 0. 정보 파일 읽기 + 사전 검사 ──
 const data = JSON.parse(readFileSync(dataPath, "utf8"));
+// 12-19 대장 "항구 줄이면 그 항구 사진 전체 화면 + 큰 글자": write.mjs 가 항구 장면에 place{ko,en} 를 남기면 그 항구 사진(위키미디어)을 찾아 붙인다.
+//   30일 안에 쓴 사진·자동 고치기가 뺀 사진은 건너뛴다. 못 찾으면 그 장면은 다른 볼거리(배 사진·클립)로(templates)
+if (data.video?.scenes?.some((s) => s.place?.en)) {
+  const recent = (() => { try { return recentNames(); } catch { return new Set(); } })(), avoid = new Set(data.video.avoid_assets || []);
+  const near = data.video.scenes.map((s) => s.place?.en).filter(Boolean), used = new Set();
+  registerPhotos(data.video.port_photos);
+  for (const s of data.video.scenes) {
+    if (!s.place?.en) continue;
+    if (s.photo && !avoid.has(s.photo.split("/").pop())) { used.add(s.photo.split("/").pop()); continue; }
+    delete s.photo;
+    const list = await portPhotos(s.place.en, s.place.ko, near).catch((e) => (log(`항구 사진 못 찾음(${s.place.en}): ${e.message}`), []));
+    const q = list.find((x) => !avoid.has(x.file) && !recent.has(x.file) && !used.has(x.file));
+    if (q) { registerPhotos([q]); s.photo = `photos/${q.file}`; used.add(q.file); (data.video.port_photos ||= []).some((x) => x.file === q.file) || data.video.port_photos.push(q); log(`항구 사진: ${s.place.ko} ← ${q.title} (${q.license})`); }
+    else log(`항구 사진 없음: ${s.place.ko} — 다른 볼거리로`);
+  }
+}
 if (data.video?.scenes?.length) data.video.scenes = capScenes(data.video.scenes, data); // 12-19: 장면 수 제한을 대본·말 속도·검사 모두에 같게(잘린 장면 글자가 말 속도에 들어가던 일)
 const problems = [];
 function precheck(d) {
@@ -186,7 +204,7 @@ function assemble(endLine) {
   const p = beatsNow();
   // 끝 안내 목소리: 두 판의 문장을 다 vo-script 에 넣어 한 번에 합성하고, 판마다 맞는 것을 깐다(2026-12-03)
   const reels = !!endLine && endLine === p.lastLine;
-  const r = buildReel({ beats: p.beats, style: data.video?.style || "neon", endLine: endLine || p.endLine, out: EP, meta: `크루즈알리미 ${data.id}`, headline: p.headline,
+  const r = buildReel({ voPad: +(data.video?.vo_pad ?? 0.32), beatMin: +(data.video?.beat_min ?? 1.7), beats: p.beats, style: data.video?.style || "neon", endLine: endLine || p.endLine, out: EP, meta: `크루즈알리미 ${data.id}`, headline: p.headline,
     extraVo: endVoScript(p), endVo: reels ? "end-reels" : "end-yt", noBreak: rawNames(data), badge: p.badge, design: p.design, font: p.font, bodyFont: p.bodyFont, layout: p.layout });
   return { p, r };
 }
@@ -270,7 +288,7 @@ function polish(ids) {
 }
 // 고유명사 원문(배·선사·항구 이름) — 화면에서 줄바꿈 안 되게 묶는 데 쓴다(gfx.mjs setNoBreak)
 function rawNames(d) {
-  const w = new Set(d.glossary || []);
+  const w = new Set([...(d.glossary || []), "크루즈알리미", "알리미"]); // 12-19 끝 꼬리표 "크루즈알리미"를 "알림이 필요합니다"로 받아 적어 보류됨
   for (const s of d.sailings || []) [s.ship, s.line, s.embark_port, s.disembark_port, ...(s.route || [])].forEach((x) => x && w.add(x));
   for (const i of d.itinerary || []) if (i.port) w.add(i.port);
   for (const sc of d.video?.scenes || []) (sc.stops || []).forEach((x) => w.add(typeof x === "string" ? x : x?.name));
@@ -281,7 +299,7 @@ function rawNames(d) {
 }
 // 받아 적기 때 Whisper 에 미리 알려 줄 고유명사(배·선사·항구·출처 이름). 문장 전체는 주지 않는다(대조가 무뎌지므로)
 function glossary(d) {
-  const w = new Set(d.glossary || []);
+  const w = new Set([...(d.glossary || []), "크루즈알리미", "알리미"]); // 12-19 끝 꼬리표 "크루즈알리미"를 "알림이 필요합니다"로 받아 적어 보류됨
   for (const s of d.sailings || []) [s.ship, s.line, s.embark_port, s.disembark_port, ...(s.route || [])].forEach((x) => x && w.add(x));
   for (const i of d.itinerary || []) if (i.port) w.add(i.port);
   for (const sc of d.video?.scenes || []) (sc.stops || []).forEach((x) => w.add(x));
@@ -301,7 +319,7 @@ if (!flag("--no-voice")) {
   // 문장이 바뀌지 않았고 이미 통과한 목소리는 다시 만들지 않는다
   const cacheFile = join(EP, "assets/vo/.done.json");
   const cache = existsSync(cacheFile) ? JSON.parse(readFileSync(cacheFile, "utf8")) : {};
-  let todo = Object.keys(voScript).filter((id) => !(cache[id] && cache[id].tts === voScript[id] && (cache[id].vo_speed || 1) === synthSpeed() && cache[id].pass && !numberMismatch(sayOf[id], cache[id].heard).length && existsSync(join(EP, "assets/vo", `${id}.wav`))));
+  let todo = Object.keys(voScript).filter((id) => (data.video?.resynth || []).includes(id) || !(cache[id] && cache[id].tts === voScript[id] && (cache[id].vo_speed || 1) === synthSpeed() && cache[id].pass && !numberMismatch(sayOf[id], cache[id].heard).length && existsSync(join(EP, "assets/vo", `${id}.wav`))));
   for (const id of Object.keys(voScript)) if (!todo.includes(id)) voReport[id] = { ...cache[id], reused: true };
   polish(Object.keys(voScript).filter((id) => !todo.includes(id))); // 이미 통과한 목소리도 지금 다듬기 설정으로 다시 다듬는다
   for (let attempt = 0; attempt <= RETRY && todo.length; attempt++) {
@@ -485,7 +503,8 @@ const manifest = {
   // 사진 표기는 화면 밖으로(12-17 대표): 유튜브 설명 맨 아래 '사진' 한 줄. 인스타 캡션에는 넣지 않는다
   youtube_description: [data.posts?.youtube_description, (() => { const ph = [...new Set([...p.beats.map((b) => b.photo).filter(Boolean), ...covers.map((c) => c.photo).filter(Boolean)])].map((f) => photoOf(f)).filter(Boolean); return ph.length ? "사진: " + ph.map((q) => `${q.author}(${q.license === "Public domain" ? "퍼블릭 도메인" : q.license}, 위키미디어 공용)`).filter((x, i, a) => a.indexOf(x) === i).join(", ") : ""; })()].filter(Boolean).join("\n"), // 최종 검사(kit/vgate.mjs) 판마다 결과 — 자세한 건 out/vgate-<판>.json, 시트 out/vgate-<판>-sheet.jpg
   stock: { provider: "Pexels", license: "Pexels License (무료·상업 사용 가능·저작자 표시 의무 없음, https://www.pexels.com/license/)", clips: [...new Set(p.beats.flatMap((b) => [b.clip, ...(b.broll || [])]).filter(Boolean).map((c) => basename(c)))], note: "특정 배·선사의 시설로 소개하지 않음, 로고·배 이름이 크게 보이는 컷 제외" },
-  photos: [...new Set(p.beats.map((b) => b.photo).filter(Boolean))].map((f) => { const q = photoOf(f); return q ? { file: q.file, ship: q.ship, author: q.author, license: q.license, license_url: q.license_url, page: q.page, changes: "세로 화면에 맞춰 자르고 천천히 확대·이동" } : { file: f }; }),
+  port_photos: data.video?.port_photos || [], // 12-19 gate 가 항구 사진 설명(see)을 읽는다
+  photos: [...new Set(p.beats.map((b) => b.photo).filter(Boolean))].map((f) => { const q = photoOf(f); return q ? { file: q.file, ship: q.ship, place: q.place, author: q.author, license: q.license, license_url: q.license_url, page: q.page, changes: "세로 화면에 맞춰 자르고 천천히 확대·이동" } : { file: f }; }),
   voice: voReport,
   audio: { ...audioReport, target: TARGET, music: flag("--no-music") ? null : `kit/bgm.mjs 코드 합성(씨앗 ${data.id}), 내레이션 동안 0.35배`, sfx: "kit/sfxbank.json 실제 녹음(Mixkit 무료 효과음·CC0) — 효과음_분석_2026-12-19 근거, sfx-source.json" },
   sound_score: score,

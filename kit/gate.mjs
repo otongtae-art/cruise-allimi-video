@@ -20,11 +20,11 @@
 //  6) 길이 30~40초(쇼츠·릴스 두 판 모두), 말 속도 5.5~7.0자/초(대본 글자 수, 띄어쓰기 포함 ÷ 목소리 길이. 2026-12-09 대장: 배속 없는 1.0 묶음 합성 A안 기준)
 // 사용: node kit/gate.mjs <data.json> <편 폴더 이름>   → episodes/<편>/out/gate.json, 실패면 exit 1
 import { clipOk, clipWhy, CLIPS } from "./clips.mjs";
-import { photoOf } from "./photos.mjs";
+import { photoOf, registerPhotos } from "./photos.mjs";
 import { readFileSync, writeFileSync, existsSync, readdirSync } from "node:fs";
 import { CAP_OPEN_END } from "./v3.mjs";
 import { join, dirname, resolve } from "node:path";
-import { execFileSync } from "node:child_process";
+import { execFileSync, spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { check as ledgerCheck } from "./assetledger.mjs";
 import { fareTag, coverLines, capScenes } from "./templates.mjs";
@@ -32,6 +32,8 @@ import { KNOWN_PLACES } from "./brief.mjs";
 import { daysOf } from "./formats.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
+// 12-19 대장 결정 1: 릴스판 15~30초(레퍼런스 16초·대표가 원한 빠른 템포에 맞춤, 30초 넘으면 보류 → 자동 고치기가 장면을 줄임). 유튜브판 DUR_YT
+export const DUR = { reels: [15, 30], youtube: [15, 40] }; // 유튜브판도 15~40초(12-19 대장: 같은 편이라 사실상 둘 다 30초 이하)
 export const LIMITS = { minFacts: 3, durMin: 30, durMax: 40, rateMin: 5.5, rateMax: 7.0, gap: 0.35, voiceMin: 0.75 };
 // 근거 없이는 못 쓰는 센 말 → 필요한 근거 종류
 export const HYPE = [
@@ -42,6 +44,8 @@ export const HYPE = [
   [/제일\s?싸|가장\s?싸|지금이\s?제일|내렸어요|떨어졌어요|가격\s?하락/, "가격 기록"],
   [/다시\s?(없는|안\s?와)|마감\s?(임박|직전)|곧\s?끝|지나면\s?끝/, "마감"],
   [/(자리|방)\s?(얼마\s?안|거의|마감)|매진\s?직전|남은\s?자리/, "남은 자리"],
+  // 12-19 대표 "16박에 900달러 미친 가격 이런 거": 감탄은 1인 1박 원화 10만 원 미만이거나 가격이 내렸을 때만(콘텐츠_기준.md 4-1)
+  [/미친\s?가격|가격\s?실화|이게\s?된다고/, "감탄"],
 ];
 // hook_evidence 종류별로 꼭 있어야 하는 칸
 export const EVIDENCE = {
@@ -53,6 +57,7 @@ export const EVIDENCE = {
   "비교 충격": (e) => !!e.compare?.target && e.compare?.amount != null && !!e.compare?.src && !!e.src,
   "숫자 충격": (e) => !!e.src && !!e.calc,
   "반전": (e) => !!e.fact && !!e.src,
+  "감탄": (e) => !!e.src && !!e.calc && (e.calc.per_night_krw < 1e5 || e.dropped === true),
 };
 export const BANNED = [
   "뺐어요", "확인이 안 돼서", "지도에서 뺐어요", "안 적혀 있어서",
@@ -66,6 +71,13 @@ export const PORT_COUNTRY = {
   요코하마: "일본", 도쿄: "일본", 하코다테: "일본", 니가타: "일본", 나가사키: "일본", 가고시마: "일본", 오사카: "일본", 오타루: "일본",
   사카이미나토: "일본", 가나자와: "일본", 후쿠오카: "일본", 고베: "일본", 시미즈: "일본", 오키나와: "일본", 나하: "일본", 아오모리: "일본", 마이즈루: "일본",
   상하이: "중국", 톈진: "중국", 칭다오: "중국", 지룽: "대만", 블라디보스토크: "러시아",
+  // 12-19 미주·카리브·알래스카·유럽 자주 나오는 항구(지리 상식 — 대본 '자랑' 줄에서 나라 이름을 붙임)
+  카보산루카스: "멕시코", 엔세나다: "멕시코", 마사틀란: "멕시코", 푸에르토바야르타: "멕시코", 코수멜: "멕시코", 코스타마야: "멕시코", 프로그레소: "멕시코",
+  푼타레나스: "코스타리카", 푸에르토리몬: "코스타리카", 카르타헤나: "콜롬비아", 콜론: "파나마", 벨리즈시티: "벨리즈", 로아탄: "온두라스",
+  나소: "바하마", 프리포트: "바하마", 킹스턴: "자메이카", 오초리오스: "자메이카", 몬테고베이: "자메이카", 산후안: "푸에르토리코", 아루바: "아루바", 퀴라소: "퀴라소",
+  세인트토머스: "미국령 버진아일랜드", 필립스버그: "신트마르턴", 그랜드케이맨: "케이맨 제도", 브리지타운: "바베이도스",
+  주노: "미국", 케치칸: "미국", 스캐그웨이: "미국", 시트카: "미국", 호놀룰루: "미국", 로스앤젤레스: "미국", 샌디에이고: "미국", 샌프란시스코: "미국", 시애틀: "미국", 키웨스트: "미국", 빅토리아: "캐나다", 밴쿠버: "캐나다",
+  바르셀로나: "스페인", 마르세유: "프랑스", 제노바: "이탈리아", 나폴리: "이탈리아", 치비타베키아: "이탈리아", 피레우스: "그리스", 산토리니: "그리스", 미코노스: "그리스", 두브로브니크: "크로아티아", 코토르: "몬테네그로",
 };
 // 배가 알아보이는 자료화면(검사 8). 값 = 그 배 이름(모르면 ""). 2026-12-09 화면을 직접 보고 정함.
 // 이 목록에 없는 클립(바다·항적·갑판·항구·도시)은 배가 특정되지 않는다.
@@ -136,6 +148,8 @@ export function gate(data, manifest, voDurations, frameFiles = {}, capTexts = []
     }
   }
   for (const t of all) for (const [re, need] of HYPE) if (re.test(t) && !ev.some((e) => e.kind === need && EVIDENCE[need](e))) fails.push(`근거 없는 센 말(필요: hook_evidence '${need}'): ${t.slice(0, 60)}`);
+  // 12-19 감탄은 실제 숫자 바로 옆에만: 감탄이 든 문장에 숫자가 없으면 보류("미친 가격이에요."만 따로 쓰면 걸림 — 같은 줄의 앞 문장에 숫자가 있으면 됨)
+  for (const t of all) for (const m of String(t).matchAll(/[^.!?\n]*(?:[.!?]|$)/g)) if (/미친\s?가격|가격\s?실화|이게\s?된다고/.test(m[0]) && !(/^\s*(미친\s?가격|가격\s?실화|이게\s?된다고)[?!]*\s*$/.test(m[0]) && /\d/.test(String(v.scenes?.[0]?.num || "")))) { /* 훅 숫자 옆 딱지("미친 가격")는 화면에서 숫자와 같이 보임 */ const prev = String(t).slice(0, m.index); if (!/\d/.test(m[0]) && !/\d[^.!\n]*[?]\s*$/.test(prev)) fails.push(`숫자 없는 감탄: ${m[0].trim().slice(0, 40)}`); }
   // 4) 원화 환산
   const saysKrw = all.some((t) => /원화|약 ?[\d,.]+ ?만 ?원/.test(t));
   if (saysKrw) {
@@ -156,10 +170,10 @@ export function gate(data, manifest, voDurations, frameFiles = {}, capTexts = []
   for (const r of new Set(refs)) if (!ids.has(r)) fails.push(`없는 출처를 가리킴: ${r}`);
   // 6) 길이·말 속도
   const dur = manifest?.duration_s;
-  if (!(dur >= LIMITS.durMin && dur <= LIMITS.durMax)) fails.push(`길이 ${dur}초(${LIMITS.durMin}~${LIMITS.durMax}초)`);
+  if (!manifest?.checks && !(dur >= LIMITS.durMin && dur <= LIMITS.durMax)) fails.push(`길이 ${dur}초(${LIMITS.durMin}~${LIMITS.durMax}초)`); // 판별 길이가 없을 때만(예전 편)
   // 14) 끝 화면(2026-12-10 대장): 멈춘 끝 화면이 2.5초를 넘으면 보류(v3 는 kit 가 2초로 만든다)
   for (const [k, c] of Object.entries(manifest?.checks || {})) if (c?.end_s != null && c.end_s > 2.5) fails.push(`${k} 판 끝 화면 ${c.end_s}초(2.5초 이하)`);
-  for (const [k, c] of Object.entries(manifest?.checks || {})) if (c?.duration_s != null && !(c.duration_s >= LIMITS.durMin && c.duration_s <= LIMITS.durMax)) fails.push(`${k} 판 길이 ${c.duration_s}초(${LIMITS.durMin}~${LIMITS.durMax}초)`);
+  for (const [k, c] of Object.entries(manifest?.checks || {})) { const [lo, hi] = DUR[k] || [LIMITS.durMin, LIMITS.durMax]; if (c?.duration_s != null && !(c.duration_s >= lo && c.duration_s <= hi)) fails.push(`${k} 판 길이 ${c.duration_s}초(${lo}~${hi}초)`); }
   // 말 속도는 목소리 비교 때 기준값(A안 5.7)을 잰 방식과 같게: 띄어쓰기 뺀 글자 ÷ (줄 목소리 길이 합 + 줄 사이 쉼 0.35초)
   // (2026-12-09 ep-f: 띄어쓰기 포함 ÷ 쉼 뺀 길이로 재서 8.14 가 나와 잘못 보류. 같은 방식으로 견본 A 장면 = 5.43, ep-f = 6.03)
   const chars = (v.scenes || []).reduce((a, s) => a + (s.say || "").replace(/\s/g, "").length, 0);
@@ -286,11 +300,28 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
   const vgateFiles = {};
   for (const k of ["youtube", "reels", "covers", "pre-youtube", "pre-reels"]) { const f = join(EP, "out", `vgate-${k}.json`); if (existsSync(f)) vgateFiles[k] = JSON.parse(readFileSync(f, "utf8")); }
   const r = gate(data, manifest, durs, frameFiles, capTexts, vgateFiles);
+  // 12-19 대표 "소리 없이 너무 긴 구간"(대장): 죽은 구간 — 첫 소리부터 끝 꼬리표 시작까지 소리(대사·효과음)가 0.8초 넘게 없으면 보류.
+  //   ffmpeg silencedetect -40dB 로 판마다 잰다. 기준을 높이는 변경(낮추지 않음). 자동 고치기는 그 장면을 줄인다(kit/autofix.mjs)
+  if (manifest?.beats?.length && existsSync(join(EP, "out"))) {
+    const lb = manifest.beats.at(-1), endAt = +(lb.start + lb.dur).toFixed(2);
+    for (const f of readdirSync(join(EP, "out")).filter((x) => x.endsWith(".mp4") && !/master|preview/.test(x))) {
+      const key = /-reels\.mp4$/.test(f) ? "reels" : "youtube";
+      const txt = String(spawnSync("ffmpeg", ["-hide_banner", "-nostats", "-i", join(EP, "out", f), "-af", "silencedetect=n=-40dB:d=0.8", "-f", "null", "-"], { encoding: "utf8" }).stderr || ""); // 결과는 stderr 로 나옴
+      const starts = [...txt.matchAll(/silence_start: ([\d.]+)/g)].map((m) => +m[1]), ends = [...txt.matchAll(/silence_end: ([\d.]+)/g)].map((m) => +m[1]);
+      for (const [i, st] of starts.entries()) {
+        const en = ends[i] ?? Infinity;
+        if (st < 0.05 || st >= endAt - 0.05) continue; // 맨 앞(첫 소리 전)·끝 꼬리표 뒤는 빼고
+        const d = +(Math.min(en, endAt) - st).toFixed(2);
+        if (d > 0.8) { r.fails.push(`${key} 판 죽은 구간 ${st.toFixed(2)}~${Math.min(en, endAt).toFixed(2)}초(${d}초 소리 없음 > 0.8초)`); r.pass = false; }
+      }
+    }
+  }
   // 말=장면(대표 2026-12-19 "글과 영상이 안 맞는다", 12-19 클라우드 CLIP 설치 허락): 자료화면이 깔린 장면마다 그 장면의 말과 화면(CLIPS.see)을 CLIP 으로 맞춰 본다.
   // 화면↔장면 설명 순위·대사 낱말 대응표는 kit/videogate/scenematch.py(rules.json scene_match). 도구가 없거나 못 돌면 보류(FAIL). CRUISE_SCENEMATCH=0 이면 건너뜀(로컬 시험용)
   const reelsMp4 = existsSync(join(EP, "out")) ? readdirSync(join(EP, "out")).find((x) => /-reels\.mp4$/.test(x)) : null;
   if (manifest?.beats?.length && reelsMp4 && process.env.CRUISE_SCENEMATCH !== "0") {
     // 한 장면에 클립이 여럿이면 설명을 이어 붙이고(두 항구를 말하는 줄), 위키미디어 배 사진 장면은 사진 종류로 설명한다
+    registerPhotos(manifest.port_photos); // 12-19 항구 사진(위키미디어에서 찾은 것)
     const photoSee = (f) => { const p = photoOf(f); return p ? (p.see || (p.kind === "onboard" ? "inside a cruise ship" : "a large cruise ship exterior")) : ""; };
     const cuts = manifest.beats.map((b) => ({ start: b.start, dur: b.dur, text: b.say || "", see: [...(b.clips || []), ...(b.reuse || []).map((x) => (x?.clip ? String(x.clip).split("/").pop() : String(x).split("@")[0]))].map((c) => CLIPS[c]?.see).filter(Boolean).join("; ") || (b.photo ? photoSee(b.photo) : "") })).filter((c) => c.see && c.text && c.dur > 0.4);
     const cf = join(EP, "out", "scene-cuts.json"), jf = join(EP, "out", "scenematch.json");

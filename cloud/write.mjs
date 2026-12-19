@@ -12,6 +12,7 @@
 //  - 쓰고 나서 kit/brief.mjs·kit/lint-ko.mjs, 대본 165~240자를 통과해야 한다. 못 하면 다른 후보로(최대 3번). 그래도 안 되면 그날은 보류(종료 코드 3)
 //  - 이미 다룬 배·출항일(장부 ledger/written.json 30일, 저장소 data/*.json)은 다시 주인공으로 쓰지 않는다
 // 결과: 쓴 파일 경로를 표준 출력 마지막 줄과 $GITHUB_ENV(CRUISE_WRITTEN)에 남긴다
+import { PORT_COUNTRY } from "../kit/gate.mjs";
 import { bannedHits } from "../kit/vgate.mjs"; // 최종 검사(12-16)의 금지 문구를 쓰기에서 먼저 — 걸리면 그 후보를 버리고 다른 편
 import { textsOf } from "../kit/lint-ko.mjs";
 import { buildCaption } from "./instagram.mjs"; // 게시 때와 같은 캡션 검사를 쓰기에서 먼저(12-16, 읽기만)
@@ -29,7 +30,8 @@ const arg = (k, d) => { const i = process.argv.indexOf(k); return i > 0 ? proces
 const flag = (k) => process.argv.includes(k);
 const log = (...a) => console.error("[write]", ...a);
 const TODAY = arg("--date", seoulNow().date);
-const MAX_TRIES = 3, REUSE_DAYS = 30, SAY_MIN = 165, SAY_MAX = 240;
+// 12-19 대장 결정 1(레퍼런스 16초·빠른 템포): 릴스 15~30초 → 장면 9개 이하, 대본 100~160자(띄어쓰기 포함 — 말 6.5자/초면 약 19초 + 알림·끝 화면 약 10초. 30초를 넘으면 자동 고치기가 빠르기를 올리고, 그래도 넘으면 장면을 뺀다)
+const MAX_TRIES = 3, REUSE_DAYS = 30, SAY_MIN = 100, SAY_MAX = 160, SCENES_MAX = 9;
 // 꿀팁은 주 2편까지(2026-12-10 대장: 출처 있는 숫자가 필요한 꿀팁은 ⑥ 일반 설명과 다름). 앞 6일 안에 꿀팁 편이 2편이면 그날은 꿀팁 포맷을 건너뛴다
 const TIP_PER_WEEK = 2;
 const readJson = (f, d) => { try { return JSON.parse(fs.readFileSync(f, "utf8")); } catch { return d; } };
@@ -82,7 +84,8 @@ function krwWords(won) { // 5% 안에 들게 만 원 단위, 안 되면 만·천
   if (c === 10) return { text: `${m + 1}만 원`, claim: (m + 1) * 1e4 };
   return { text: m ? `${m}만 ${c}천 원` : `${c}천 원`, claim: m * 1e4 + c * 1e3 };
 }
-const clock = (t) => { const [h, mi] = t.split(":").map(Number); const ap = h < 12 ? "오전" : "오후", hh = h % 12 || 12; return `${ap} ${hh}시${mi ? ` ${mi}분` : ""}`; };
+// 12-19: 일정표 시각은 "4:00 PM" 처럼 AM/PM 이 붙어 온다 — 예전엔 PM 을 버려 오후 4시를 "오전 4시"로 읽었다. 24시 "16:00" 도 받는다
+const clock = (t) => { const m = String(t).trim().match(/^(\d{1,2}):(\d{2})\s*([AaPp])?\.?[Mm]?\.?$/); if (!m) throw new Error(`시각을 못 읽음: ${t}`); let h = +m[1]; const mi = +m[2], ap0 = m[3]?.toUpperCase(); if (ap0 === "P" && h < 12) h += 12; if (ap0 === "A" && h === 12) h = 0; const ap = h < 12 ? "오전" : "오후", hh = h % 12 || 12; return `${ap} ${hh}시${mi ? ` ${mi}분` : ""}`; };
 const lineOf = (c) => (/princess|프린세스/i.test(`${c.line} ${c.ship}`) ? "Princess" : /msc/i.test(`${c.line} ${c.ship}`) ? "MSC" : c.line);
 const PORT_REGION = [
   ["일본", /요코하마|도쿄|오사카|고베|후쿠오카|하카타|나가사키|가고시마|하코다테|니가타|오키나와|나하|고치|히로시마|시미즈|도바|와카야마|미야자키|구마모토|아오모리|가나자와|사카이미나토|마이즈루/],
@@ -306,6 +309,7 @@ const B = {
     const q = hk === "month" || hk === "cheap" ? its[0] : hk === "budget" ? its[Math.floor(its.length / 2)] : hk === "size" || hk === "gap" || hk === "ports" ? null : ctx.lead;
     if (q && /원|US\$|달러/.test(String(h.num || "")) && !q.fare.tax_included && ![].concat(h.num_sub || []).some((x) => /세금 별도/.test(x)))
       h.num_sub = [...[].concat(h.num_sub || []), "세금 별도"]; // 대장 12-14: 세금 별도 선사는 훅 숫자 아래 작게
+    if (ctx.afterHook) { const a = ctx.afterHook; delete ctx.afterHook; return [h, a]; } // 12-19 훅 다음 '하룻밤 값' 장면
     return h;
   },
   // 훅 고르기(2026-12-14 대표 "후킹할 거 진행", 대장 전달): 포맷 본래 훅 + 다른 첫 문장 후보를 만들고
@@ -405,6 +409,18 @@ const B = {
     }
     if (hk === "ports") {
       if (!p.calls.length) throw new Error("들르는 항구 없음");
+      // 12-19 대표 "대본을 더 재밌고 와닿게, 자랑과 후킹" + "16박에 900달러 미친 가격": 1인 1박 원화 10만 원 미만이거나 값이 내렸으면 감탄 훅,
+      //   바로 다음 장면에 하룻밤 값(1인 요금 ÷ 박수 × 환율)을 터뜨린다(B.hook 이 [훅, 하룻밤] 두 장면으로 펼침)
+      if (p.perDay.claim < 1e5 || p.drop) {
+        const per = p.fare.amount * p.fxb.rate / p.n, band = Math.floor(per / 1e4);
+        ctx.ev.push({ kind: "감탄", claim: `${p.n}박에 ${comma(p.fare.amount)}달러, 미친 가격`, calc: { usd: p.fare.amount, rate: p.fxb.rate, divide_by: p.n, claim_krw: Math.round(per), per_night_krw: Math.round(per) }, dropped: !!p.drop, src: [p.src.id, ctx.fx.id] });
+        ctx.ev.push({ kind: "반전", claim: `항구 ${p.calls.length}곳 · ${p.n}박`, fact: `${p.c.ship} ${p.c.depart_date} 일정표의 들르는 항구 ${p.calls.length}곳: ${p.calls.join(", ")}`, src: p.src.id });
+        ctx.facts.push({ id: "f-pernight", label: `하룻밤 값(1인 ${usd(p.fare.amount)} ÷ ${p.n}박 × 1달러 ${comma(p.fxb.rate)}원)`, text: `하룻밤 약 ${krwWords(per).text}(${band}만 원대)`, value: Math.round(per), src: ctx.fx.id });
+        ctx.afterHook = { use: "v3", src: p.src.id, enter: ["stamp", "rise"], broll: BROLL[2], say: `하룻밤 ${band}만 원대예요.`,
+          chunks: [{ label: "하룻밤", big: `[${band}만 원대]`, max: 150, sub: [`1인 ${usd(p.fare.amount)} ÷ ${p.n}박`, fxSub(p)] }] };
+        return { ...base, num_title: `${p.n}박에`, num: `${comma(p.fare.amount)}달러`, num_badge: "미친 가격", num_sub: [`${p.c.ship} · ${p.c.embark_port.replace(/\s*\(.*\)/, "")} 출발`, p.taxWord],
+          say: `${p.n}박에 ${comma(p.fare.amount)}달러? 미친 가격이에요.` };
+      }
       ctx.ev.push({ kind: "반전", claim: `항구 ${p.calls.length}곳 · ${p.n}박`, fact: `${p.c.ship} ${p.c.depart_date} 일정표의 들르는 항구 ${p.calls.length}곳: ${p.calls.join(", ")}`, src: p.src.id });
       return { ...base, num_title: `${p.c.embark_port.replace(/\s*\(.*\)/, "")} 출발 ${p.n}박`, num: `${p.calls.length}곳`, num_badge: "항구", num_sub: [p.calls.slice(0, 3).join(" · ") + (p.calls.length > 3 ? " …" : ""), `${p.n}박 · ${p.c.ship}`],
         say: `항구 ${p.calls.length}곳에 들르는 ${p.n}박 크루즈예요. ${p.m}월 ${p.d}일에 떠나요.` };
@@ -455,8 +471,36 @@ const B = {
       const rest = p.calls.filter((x) => x !== first);
       const dep = it.find((x) => x.port === p.c.embark_port && x.depart);
       say = `${pre}${dep ? `${p.c.embark_port}에서 ${clock(dep.depart)}에 떠나요. ` : ""}${first}엔 ${clock(at(first).arrive)}에 닿아요.${rest.length ? ` 이어서 ${rest.slice(0, 3).join(", ")}${rest.length > 3 ? " 등" : ""} 순서로 들러요.` : ""}`;
-      stops = p.calls.slice(0, 6).map((x) => ({ name: x, ...(at(x) ? { tag: at(x).arrive } : {}), ...(p.c.korea_ports?.includes(x) ? { hi: true } : {}) }));
-      ctx.facts.push({ id: "f-arrive", label: `${first} 도착`, text: `${at(first).date} ${at(first).arrive}`, src: p.src.id });
+      stops = p.calls.slice(0, 6).map((x) => ({ name: x, ...(at(x) ? { tag: clock(at(x).arrive) } : {}), /* 12-19: 화면은 한국어 시각만 */ ...(p.c.korea_ports?.includes(x) ? { hi: true } : {}) }));
+      ctx.facts.push({ id: "f-arrive", label: `${first} 도착`, text: `${at(first).date} ${clock(at(first).arrive)}`, src: p.src.id });
+      // 12-19 대장: 대사·화면에 쓰는 시각은 모두 사실(facts)로 남긴다(출발 시각·항구마다 도착 시각) — facts 에 없는 값은 쓰지 않는다
+      if (dep) ctx.facts.push({ id: "f-depart", label: `${p.c.embark_port} 출발`, text: `${dep.date || p.c.depart_date} ${clock(dep.depart)}`, src: p.src.id });
+      for (const x of p.calls.slice(0, 6)) if (x !== first && at(x)) ctx.facts.push({ id: `f-arrive-${x}`, label: `${x} 도착`, text: `${at(x).date} ${clock(at(x).arrive)}`, src: p.src.id });
+      // 12-19 대장 "같은 카드가 컷만 바뀌고 반복 → 줄마다 다른 볼거리": 항구마다 한 장면(그 항구 사진 전체 화면 + 항구 이름 크게).
+      //   사진은 make.mjs 가 place{ko,en} 로 위키미디어에서 찾는다(kit/portphoto.mjs). 말·화면의 날짜·시각은 모두 일정표 값이고 사실(facts)로 남긴다
+      if (p.calls.length >= 2) {
+        const md = (iso) => { const [, mm, dd] = String(iso).split("-").map(Number); return `${mm}월 ${dd}일`; };
+        const shown = p.calls.slice(0, ctx.portMax ?? 3), more = p.calls.length - shown.length, ord = ["첫", "두 번째", "세 번째"];
+        // 일정표 항구 이름이 영어 그대로인 칸(예: "San Diego")은 같은 순서의 칸으로 맞춘다(바다 위·출발 항구 뺀 도착 칸 순서)
+        const stopsIt = it.filter((y) => y.arrive && y.port !== p.c.embark_port);
+        const rowOf = (x, k) => it.find((y) => y.port === x && y.date) || (stopsIt[k] && /^[A-Za-z]/.test(stopsIt[k].port) ? stopsIt[k] : null);
+        const portScs = shown.map((x, k) => {
+          const a = rowOf(x, k), arr = a?.arrive ? a : null, last = k === shown.length - 1;
+          const day = a?.date ? md(a.date) : "", tm = arr ? clock(arr.arrive) : "";
+          if (a?.date && (!arr || a.port !== x)) ctx.facts.push({ id: `f-call-${x}`, label: `${x} ${arr ? "도착" : "들르는 날"}`, text: `${a.date}${arr ? ` ${clock(arr.arrive)}` : ""}`, src: p.src.id });
+          // 12-19 대표 "자랑": 나라 이름을 붙여 그림이 그려지게("멕시코 카보산루카스 찍고, 코스타리카 푼타레나스, 콜롬비아 카르타헤나까지 가요"). 나라는 지리 상식(PORT_COUNTRY), 앞 항구와 같으면 생략
+          const ctry = PORT_COUNTRY[x] && PORT_COUNTRY[x] !== PORT_COUNTRY[shown[k - 1]] ? `${PORT_COUNTRY[x]} ` : "";
+          const say = k === 0 ? `${ctry}${x} 찍고요.` : !last ? `${ctry}${x} 들르고요.` : more > 0 ? `${ctry}${x}까지, 모두 ${p.calls.length}곳 들러요.` : `${ctry}${x}까지 가요.`; // 12-19: 쉼표로 끝난 조각은 목소리가 말을 지어내서("찍고 요금해요") 줄마다 끝맺음
+          return { use: "v3", src: p.src.id, enter: ["stamp"], broll: BROLL[1], say, place: { ko: x, en: a?.port_en || it.find((y) => y.port === x)?.port_en || null },
+            chunks: [{ label: PORT_COUNTRY[x] || `${ord[k]} 항구`, big: x, max: 130, ...(day ? { sub: `${day}${tm ? ` ${tm}` : ""} 도착` } : {}) }] };
+        });
+        // 출발 장면(그 항구 사진): "9월 25일, 시애틀에서 떠나서" — 시각은 화면에만
+        const depRow = it.find((y) => y.port === p.c.embark_port && y.depart);
+        const departSc = { use: "v3", src: p.src.id, enter: ["stamp"], broll: BROLL[0], say: `${pre}${p.m}월 ${p.d}일, ${p.c.embark_port.replace(/\s*\(.*\)/, "")}에서 떠나요.`,
+          place: { ko: p.c.embark_port, en: depRow?.port_en || it[0]?.port_en || null },
+          chunks: [{ label: "출발", big: p.c.embark_port.replace(/\s*\(.*\)/, ""), max: 130, sub: `${p.m}월 ${p.d}일${depRow ? ` ${clock(depRow.depart)}` : ""} 출발` }] };
+        return [departSc, ...portScs];
+      }
     } else {
       const list = p.calls.length <= 3 ? p.calls.join(", ") : `${p.calls.slice(0, 2).join(", ")} 등`;
       say = pre + (p.calls.length === 1 ? `${p.calls[0]}에 들러요.${p.c.sea_days ? ` 바다 위에서 ${p.c.sea_days}일을 보내요.` : ""}` : `${list}에 들러요. 항구는 모두 ${p.calls.length}곳이에요.`);
@@ -466,12 +510,13 @@ const B = {
   },
   price(ctx, line) {
     const p = ctx.lead, showDrop = p.drop && (/내린 폭/.test(line) || ctx.hookKind === "drop");
-    let say = `지금 1인 ${comma(p.fare.amount)}달러부터, ${ieyo(p.taxWord)}. ` + (showDrop ? `하루로 치면 약 ${ieyo(p.perDay.text)}.` : `원화로는 총 약 ${p.total / 1e4}만 원이에요.`);
+    // 12-19 대표 '값 공개(펀치라인)': 자랑 다음에 값을 터뜨린다. 원화·하루 값은 화면에(말은 짧게)
+    let say = showDrop ? `방값만 1인 ${comma(p.fare.amount)}달러, 하루로 치면 약 ${ieyo(p.perDay.text)}.` : `방값만 1인 ${comma(p.fare.amount)}달러, ${p.fare.tax_included ? "세금까지 포함이에요" : "세금은 따로예요"}.`;
     if (p.tip) say += ` 선상팁은 하루 ${p.tip}달러씩 따로 내요.`;
     return { use: "v3", src: p.src.id, enter: ["stamp", "rise"], broll: BROLL[2], say,
       chunks: [{ label: "얼마예요?", big: usd(p.fare.amount), wheel: true, max: 150, sub: `1인부터 · ${p.taxWord}` },
-        showDrop ? { big: `하루 약 ${p.perDay.text}`, mark: true, max: 96, sub: [`총 약 ${p.total / 1e4}만 원`, `1달러 ${comma(p.fxb.rate)}원 · ${dot(p.fxb.date)} 기준`] }
-          : { big: `총 약 ${p.total / 1e4}만 원`, mark: true, max: 96, sub: [`1달러 ${comma(p.fxb.rate)}원 · ${dot(p.fxb.date)} 기준`] }] };
+        showDrop ? { big: `하루 약 ${p.perDay.text}`, mark: true, max: 96, sub: [`원화로 약 ${p.total / 1e4}만 원`, `1달러 ${comma(p.fxb.rate)}원 · ${dot(p.fxb.date)} 기준`] }
+          : { big: `원화로 약 ${p.total / 1e4}만 원`, mark: true, max: 96, sub: [`1달러 ${comma(p.fxb.rate)}원 · ${dot(p.fxb.date)} 기준`] }] };
   },
   access(ctx) {
     const p = ctx.lead;
@@ -563,7 +608,7 @@ const B = {
     const p = ctx.lead;
     // 레퍼런스 포맷은 끝 장면을 행동 한 줄로(설명은 캡션·일정 페이지로)
     if (/^ref-/.test(ctx.f.id)) return { use: "allimi", src: p.src.id, broll: ["deck-view-sea.mp4", "sunset-sea.mp4"], dur: 4.2, say: "일정 정리는 댓글에 '크루즈'라고 남겨 주세요." };
-    return { use: "allimi", src: p.src.id, broll: ["deck-view-sea.mp4", "sunset-sea.mp4"], dur: 4.2, say: `${p.fit}께 맞아요.` };
+    return { use: "allimi", src: p.src.id, broll: ["deck-view-sea.mp4", "sunset-sea.mp4"], dur: 1.7, say: `${p.y}년 ${p.m}월 ${p.d}일 ${p.c.embark_port.replace(/\s*\(.*\)/, "")} 출발, 1인 ${comma(p.fare.amount)}달러부터예요.` }; // 12-19 대표 틀 4) 끝 — 카드 대사는 날짜·출발지·값 요약(대장: 장면마다 구체적 사실): 카드는 끝 안내 목소리(card.last_say "일정 전부는 댓글에 '크루즈'!") 동안 보임 // 12-19 대장: "~하고 싶은 분" 같은 데이터에 없는 일반 문구는 안 씀
   },
 };
 
@@ -908,7 +953,7 @@ function buildTip(f, s) {
     }
     const len = scenes.reduce((a, x) => a + x.say.length, 0);
     const opt = f.scenes.map((x, i) => i).filter((i) => optionalScene(f.scenes[i]) && !drop.has(i));
-    if (len <= SAY_MAX || !opt.length) break;
+    if ((len <= SAY_MAX && scenes.length <= SCENES_MAX) || !opt.length) break;
     drop.add(opt.at(-1));
   }
   const val = (t) => (t.topic === "check" ? `${t.pre || ""}${num2(t.value)}${t.unit}` : t.topic === "entry" ? `${t.need} · ${t.amount > 0 ? `1인 ${curSym(t)}${num2(t.amount)}` : "비용 없음"}` : `1인 하루 US$${num2(t.amount)}`);
@@ -944,7 +989,7 @@ function buildTip(f, s) {
     // 표지 3줄(대장 12-12): ① 선사+주제 ② 날짜·출발 항구·박수(일정이 없으면 박수 기준·확인일) ③ 핵심 숫자
     card: { dm: DM_ON, cover_kicker: `꿀팁 알림 · ${s.line_ko || "선사 비교"}`, cover_title: titleKey, cover_sub: `${shorts} 기준 · ${dot(checked)}`,
       cover_lines: [s.groups ? `${s.groups[0].rows.map((r) => r.line_ko).join("·")} ${s.groups.map((g) => g.label).join("·")} 비교` : titleKey.replace(/\[|\]/g, ""), p ? `${p.y}.${p.m}.${p.d} ${p.c.embark_port} 출발 ${p.n}박` : `${s.nights || 7}박 기준 · ${dot(checked)} 확인`, /만 원/.test(scenes[0].num) ? `1인 ${scenes[0].num}` : `${scenes[0].num_badge || ""} ${scenes[0].num}`.trim()],
-      last_line: "이런 꿀팁 받으려면 팔로우, 일정 정리는 댓글에 '크루즈'", last_say: "일정 정리는 댓글에 '크루즈'라고 남겨 주세요." },
+      last_line: "이런 꿀팁 받으려면 팔로우, 일정 정리는 댓글에 '크루즈'", last_say: "일정 전부는 댓글에 '크루즈'!" },
     posts: {
       youtube_title: `${titleKey} #크루즈꿀팁`,
       youtube_description: `꿀팁 알림 · ${shorts} 기준(확인 ${dot(checked)}).\n${tipItems.map((t) => `${name(t)}: ${t.topic === "check" ? t.say : val(t)}(${t.basis})`).join("\n")}${p ? `\n예시 일정: ${p.c.ship} ${p.y}년 ${p.m}월 ${p.d}일 ${p.c.embark_port} 출발 ${p.n}박` : ""}\n출처: ${[...new Set(sources.map((x) => new URL(x.url).hostname))].join(", ")}`,
@@ -991,7 +1036,7 @@ function fitOf(p) {
 }
 // 캡션 본문(12-16): 이모지 요약 카드(📅·✔️·💰)는 cloud/instagram.mjs buildCaption 이 정보 파일에서 만든다(인스타 세션 452d79e). 여기서는 카드에 없는 것만 — 배 크기·원화
 const captionLine = (q, krw) => { const sd = q.sd || sdOf(q); return `${q.c.ship} ${q.m}월 ${q.d}일 출발${sd?.gross_tonnage ? `, 배 크기 ${comma(sd.gross_tonnage)}톤` : ""}${krw ? `, 원화로 1인 약 ${q.total / 1e4}만 원` : ""}.`; };
-function build(f, s) {
+function build(f, s, opt = {}) {
   const lead = s.items[0], fxb = lead.fxb, fx = FX_SRC[fxb.src]?.(fxb);
   { const ft = fitOf(lead); lead.fit = ft.text; lead.fitKind = ft.kind; }
   if (!fx) throw new Error(`환율 출처 모름: ${fxb.src}`);
@@ -1000,13 +1045,17 @@ function build(f, s) {
   const kinds = f.scenes.map((x) => sceneKind(x));
   const hk = hookKind(f.scenes[0]);
   const alertKind = hk === "drop" || (hk === "best" && lead.drop) ? "가격 알림" : s.question ? "질문 알림" : s.items.length > 1 ? "비교 알림" : "추천 알림";
-  const ctx = { f, s, lead, fx, ev: [], facts: [], extraSrc: [], alertKind, hookKind: hk,
-    needShipLine: !kinds.some((k) => ["shipdate", "item", "example"].includes(k)),
+  const ctx = { f, s, lead, fx, ev: [], facts: [], extraSrc: [], alertKind, hookKind: hk, portMax: opt.portMax ?? 3,
+    needShipLine: !kinds.some((k) => ["shipdate", "item", "example"].includes(k)) && !(kinds.includes("allimi") && !/^ref-/.test(f.id)), // 12-19: 알리미 카드 장면이 배 이름을 말함
     where: (p) => (p.c.korea_departure ? `${p.c.embark_port}에서 타는` : `${p.c.embark_port}에서 출발하는`) };
   const sd = lead.c.ship_facts?.src_file && readJson(path.join(ROOT, lead.c.ship_facts.src_file), null);
   const ss = sd?.sources?.find((y) => /ship/.test(y.id)) || sd?.sources?.[0];
   ctx.shipSrc = ss ? { ...ss, id: `ship-${ss.id}` } : null;
-  const scenes = f.scenes.map((line, i) => { let sc; try { sc = B[kinds[i]](ctx, line); } catch (err) { if (optionalScene(line)) return null; throw err; } if (i === 0 && [].concat(sc.num_sub || []).some((x) => /1달러/.test(x))) ctx.fxShown = true; return sc; }).filter(Boolean); // '?' 장면은 못 그리면 뺌(12-14)
+  const scenes0 = f.scenes.map((line, i) => { let sc; try { sc = B[kinds[i]](ctx, line); } catch (err) { if (optionalScene(line)) return null; throw err; } if (i === 0 && [].concat(sc.num_sub || []).some((x) => /1달러/.test(x))) ctx.fxShown = true; return sc; }); // '?' 장면은 못 그리면 뺌(12-14)
+  // 12-19 대장 결정 1: 장면 9개·대본 SAY_MAX 를 넘으면 '?' 장면을 뒤에서부터 뺀다(꼭 있어야 하는 장면은 그대로)
+  { const optIdx = f.scenes.map((l, i) => (optionalScene(l) && scenes0[i] ? i : -1)).filter((i) => i >= 0), live = () => scenes0.filter(Boolean).flat();
+    while ((live().length > SCENES_MAX || live().reduce((n, x) => n + x.say.length, 0) > SAY_MAX) && optIdx.length) scenes0[optIdx.pop()] = null; }
+  const scenes = scenes0.filter(Boolean).flat(); // 경로 장면은 항구마다 한 장면(배열)
   for (const q of s.items) {
     const tag = s.items.length > 1 ? `-${q.k}` : "";
     ctx.facts.push({ id: `f-ship${tag}`, label: "배", text: q.c.ship, src: q.src.id },
@@ -1014,7 +1063,7 @@ function build(f, s) {
       { id: `f-fare${tag}`, label: `${q.cabinWord} ${q.fare.occupancy} 1인`, text: `${usd(q.fare.amount)}부터 · ${q.taxWord} · ${q.n}박`, value: q.fare.amount, src: q.src.id });
     if (q.tip) ctx.facts.push({ id: `f-tip${tag}`, label: "선상팁", text: `1인 1일 US$${q.tip} 따로`, value: q.tip, src: q.src.id });
   }
-  ctx.facts.push({ id: "f-krw", label: `원화로(1달러 ${comma(fxb.rate)}원, ${fxb.date})`, text: `${lead.c.ship} 총 약 ${lead.total / 1e4}만 원`, value: lead.total / 1e4, src: fx.id });
+  ctx.facts.push({ id: "f-krw", label: `원화로(1달러 ${comma(fxb.rate)}원, ${fxb.date})`, text: `${lead.c.ship} 원화로 약 ${lead.total / 1e4}만 원`, value: lead.total / 1e4, src: fx.id });
   if (lead.calls.length) ctx.facts.push({ id: "f-ports", label: "들르는 항구", text: `${lead.calls.length}곳(${lead.calls.join(", ")})`, value: lead.calls.length, src: lead.src.id });
   if (lead.c.ship_facts?.passengers && ctx.shipSrc) ctx.facts.push({ id: "f-guests", label: `${lead.c.ship} 승객`, text: `${comma(lead.c.ship_facts.passengers)}명`, value: lead.c.ship_facts.passengers, src: ctx.shipSrc.id });
   const srcMap = new Map();
@@ -1045,7 +1094,6 @@ function build(f, s) {
       { k: "어디서", v: `${p.c.embark_port} 출발`, v3: `${p.c.embark_port.replace(/\s*\(.*\)/, "")} 출발` }, // 카드 칸에서는 괄호 설명(올랜도 등)을 뺌(칸 넘침)
       { k: "며칠", v: `[${p.n}박]${p.calls.length ? ` · 항구 ${p.calls.length}곳` : ""}`, v3: `[${p.n}박]${p.calls.length ? ` · 항구 ${p.calls.length}곳` : ""}` },
       { k: "얼마부터", v: `1인 [${usd(p.fare.amount)}]부터`, s: `${p.fare.occupancy} · ${p.taxWord}`, v3: `1인 [${usd(p.fare.amount)}]부터` },
-      { k: "이런 분께", v: p.fit, who: true, v3: splitTwo(p.fit) },
     ], foot: [shorts, `${dot(p.c.checked_at)} 확인`] }, // 출처는 끝 카드 한 줄만(v4)
     video: {
       template: "schedule", badge: ctx.alertKind, design: "v4", layout: layoutFor(f.id), clip_scope: { lines: [...new Set(s.items.flatMap((q) => [q.c.line, q.c.ship]))], places: [...new Set(s.items.flatMap((q) => q.c.route))] }, // 대장 12-14(kit/clips.mjs) font: "blackhan", body_font: "pretendard", speed: SPEED_OF(f),
@@ -1055,7 +1103,7 @@ function build(f, s) {
     },
     // 표지 3줄(대장 12-12): ① 배 이름 ② 날짜·출발 항구·박수 ③ 핵심 숫자(가격이 내렸으면 ▼인하폭, 아니면 1인 US$부터)
     card: { dm: DM_ON, cover_lines: [p.c.ship, `${p.y}.${p.m}.${p.d} ${p.c.embark_port} 출발 ${p.n}박`, hk === "wow" ? `1박 ${p.perDay.text}` : p.drop && (hk === "drop" || hk === "best") ? `1인 ▼약 ${p.dropKrw.text} 내림` : `1인 ${usd(p.fare.amount)}부터`], cover_kicker: `${ctx.alertKind} · ${p.y}년 ${p.m}월`, cover_title: multi || s.question ? titleKey : `${p.c.embark_port} 출발 [${p.n}박]`, cover_sub: `${p.c.ship} · 1인 ${usd(p.fare.amount)}부터(${p.fare.occupancy}, ${p.taxWord})`,
-      last_line: "이런 알림 받으려면 팔로우, 일정 정리는 댓글에 '크루즈'", last_say: "일정 정리는 댓글에 '크루즈'라고 남겨 주세요." },
+      last_line: "일정 전부는 댓글에 '크루즈'", last_say: "일정 전부는 댓글에 '크루즈'!" }, // 12-19 대표 틀 4) 끝
     posts: {
       youtube_title: `${multi || s.question ? titleKey : `${titleKey} ${p.c.ship}`}, 1인 ${usd(p.fare.amount)}부터 #크루즈`,
       youtube_description: `${ctx.alertKind} · ${shorts} 기준(확인 ${dot(p.c.checked_at)}).\n${s.items.map((q) => `${q.c.ship} ${q.y}년 ${q.m}월 ${q.d}일 ${q.c.embark_port} 출발 ${q.n}박, ${q.cabinWord} ${q.fare.occupancy} 1인 ${usd(q.fare.amount)}부터(${q.taxWord})`).join("\n")}\n${scenes.some((x) => /만 원/.test(x.say)) ? `원화는 1달러 ${comma(fxb.rate)}원(${fx.short} ${fxb.date}) 기준.\n` : ""}출처: ${[...new Set(sources.map((x) => new URL(x.url).hostname))].join(", ")}`,
@@ -1215,7 +1263,9 @@ for (let t = 0; t < MAX_TRIES && live.length; t++) {
   if (!slot.subjects.length) live.splice(live.indexOf(slot), 1);
   const who = s.tip ? s.key : s.items.map((q) => `${q.c.ship} ${q.c.depart_date}`).join(" + ") + (s.question ? ` [질문 ${s.question.id}]` : "");
   try {
-    const { data, names } = s.tip ? buildTip(slot.f, s) : build(slot.f, s);
+    let { data, names } = s.tip ? buildTip(slot.f, s) : build(slot.f, s);
+    // 12-19: 항구 장면(항구마다 한 장면)이 대본을 SAY_MAX 넘게 하면 항구 2곳만 장면으로, 나머지는 "모두 N곳" 한마디로
+    if (!s.tip && data.video.scenes.reduce((a, x) => a + x.say.length, 0) > SAY_MAX && data.video.scenes.filter((x) => x.place).length > 2) ({ data, names } = build(slot.f, s, { portMax: 2 }));
     const tpl = data.video.scenes.map((x) => x.say);
     let p = await polish(tpl, names);
     const len = (a) => a.reduce((n, x) => n + x.length, 0);

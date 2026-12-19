@@ -601,7 +601,7 @@ export function capChunks(text) {
   }
   return merged.map((t) => t.replace(/[,.]$/, "").replace(/ /g, " "));
 }
-export function buildReel({ beats, style = "neon", endDur, endLine = "자세한 내용은 설명란 링크", out = ".", meta = "", headline = null, endVo = null, extraVo = {}, noBreak = null, badge = "", design = "", font = "", bodyFont = "", layout = "" }) {
+export function buildReel({ beats, style = "neon", endDur, endLine = "자세한 내용은 설명란 링크", out = ".", meta = "", headline = null, endVo = null, extraVo = {}, noBreak = null, badge = "", design = "", font = "", bodyFont = "", layout = "", voPad = 0.32, beatMin = 1.7 }) {
   if (noBreak) setNoBreak(noBreak);
   // v4(2026-12-12)는 v3 합성·검사를 그대로 쓰고 모양만 바꾼다(kit/v3.mjs setStyle)
   const v3 = design === "v3" || design === "v4";
@@ -644,16 +644,18 @@ export function buildReel({ beats, style = "neon", endDur, endLine = "자세한 
     if (existsSync(vo)) {
       const d = parseFloat(execFileSync("ffprobe", ["-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", vo]).toString());
       b.vo = { src: `assets/vo/${b.id}.wav`, dur: +d.toFixed(3) };
-      b.dur = Math.max(b.dur, +(d + 0.35).toFixed(2));
+      // 12-19 대장·대표 "소리 없이 너무 긴 구간": 장면 길이는 그 장면 목소리 + voPad(말과 말 사이 0.4초 이하). 예전엔 정해 둔 길이(카드 4.2초)가 더 길면 말 없이 떠 있었다
+      b.dur = +Math.max(d + voPad, beatMin).toFixed(2); // 글자가 1.2초 넘게 보이게(frames.mjs holdMin) — 짧은 줄은 beatMin
     }
   });
   const hasVo = beats.some((b) => b.vo);
+  if (hasVo) for (const b of beats) if (!b.vo) b.dur = Math.min(b.dur, 0.5); // 말 없는 장면은 0.5초 안(12-19 대장)
   // 내레이션 대본(장면 id → 읽을 문장) — kit/voice.py 가 읽는다. sayTts(숫자를 한글로 푼 것)가 있으면 그것을 쓴다
   writeFileSync(join(out, "vo-script.json"), JSON.stringify({ ...Object.fromEntries(beats.filter((b) => b.say).map((b) => [b.id, b.sayTts || b.say])), ...extraVo, tag: TAG_SAY }, null, 1));
   // 끝 안내 목소리를 앞당겨 읽는 만큼 마지막 장면을 늘린다(마지막 장면 목소리가 끝난 뒤 0.3초 쉬고 시작)
   if (endVoLead) { const lb = beats[beats.length - 1]; lb.dur = +Math.max(lb.dur, 0.12 + (lb.vo?.dur || 0) + 0.3 + endVoLead - 0.2).toFixed(2); }
   // 최소 길이(2026-12-14): 목소리가 빨라 30초에 조금 못 미치면(29.9초로 두 번 보류) 마지막 장면(알리미 카드)을 그만큼 더 보여 준다
-  const MIN_TOTAL = +(process.env.CRUISE_MIN_TOTAL || 30.4);
+  const MIN_TOTAL = +(process.env.CRUISE_MIN_TOTAL || 15); // 12-19: 릴스 15~30초 — 예전 30.4초 채우기가 끝 카드에 4초 무음을 만들었음
   { const sum = beats.reduce((a, b) => a + b.dur, 0) + endDur; if (hasVo && sum < MIN_TOTAL) { const lb = beats[beats.length - 1]; lb.dur = +(lb.dur + (MIN_TOTAL - sum)).toFixed(2); } }
   let acc = 0;
   beats.forEach((b) => { b.start = +acc.toFixed(2); acc += b.dur; });

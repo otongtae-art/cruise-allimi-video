@@ -85,7 +85,7 @@ function resolve(sc, data) {
       const f = (data.fares || [])[sc.index || 0];
       // 콘텐츠 기준(2026-12-07): 요금 칸이 비면 '예약할 때 확인' 같은 대체 장면을 만들지 않고 장면을 뺀다(null)
       if (!fareOk(f)) return null;
-      return { type: "fare", amount: fareText(f), per: `${f.occupancy} ${f.per}`, conds: [...(cabinLabeled(f) ? [f.cabin] : []), taxTip(f), `확인 ${ymd(f.checked_at)}`], note: sc.note };
+      return { type: "fare", amount: fareText(f), per: `${f.occupancy} ${f.per}`, conds: [...(cabinLabeled(f) ? [f.cabin] : []), taxTip(f)] /* 12-19: 확인 날짜(출처 줄)는 화면에 안 씀 */, note: sc.note };
     }
     case "incl":
       return { type: "incl", yes: { title: sc.yes_title || "요금에 포함", items: (sc.yes || data.included || []).map((x) => x.text || x), one: sc.one }, no: { title: sc.no_title || "따로 내는 것", items: (sc.no || data.not_included || []).map((x) => x.text || x), one: sc.one }, note: sc.note };
@@ -112,7 +112,7 @@ function resolve(sc, data) {
       // 알리미 카드: data.allimi = { kind, rows:[{k,v,s?,who?}] }(없으면 장면을 뺀다 — 콘텐츠 기준 1장)
       const a = data.allimi;
       if (!a?.rows?.length) return null;
-      return { type: "allimi", kind: a.kind || data.video?.badge, head: a.head, rows: a.rows, foot: [].concat(a.foot || []).filter((x) => !/공식|출처|파트너|위키|기준$/.test(x)) /* 12-17 대표: 화면에 출처 금지 — 확인 날짜만 남김 */, note: sc.note };
+      return { type: "allimi", kind: a.kind || data.video?.badge, head: a.head, rows: a.rows, foot: [] /* 12-19 대장: 카드 아래 "선사 · 날짜 확인" 같은 출처 줄은 화면에 안 씀(템플릿 공통, 출처는 데이터에만) */ /* 12-17 대표: 화면에 출처 금지 — 확인 날짜만 남김 */, note: sc.note };
     }
     default:
       throw new Error(`모르는 장면 종류: ${t}`);
@@ -188,7 +188,7 @@ export function plan(data) {
   const nextClips = (n, own) => (scope ? [] : own?.length ? own : Array.from({ length: n }, () => pool[k++ % pool.length]));
   const beats = [], cards = [], dropped = [], hookPhotos = new Set();
   scenes.forEach((sc, i) => {
-    if (sc.use === "v3") { beats.push({ dur: sc.dur || 3, say: sc.say, v3: sc, broll: nextClips(3, sc.broll).map((c) => `clips/${c}`) }); return; }
+    if (sc.use === "v3") { beats.push({ dur: sc.dur || 3, say: sc.say, v3: sc, ...(sc.photo ? { photo: sc.photo, broll: [] } : { broll: nextClips(3, sc.broll).map((c) => `clips/${c}`) }) }); return; } // 12-19 항구 장면: 그 항구 사진(make.mjs 가 붙임)
     if (sc.use === "hook" || sc.use === "media") {
       const m = { ...stock, ...sc };
       if (scope && !m.img && (!clipOk(m.clip, scope) || avoid.has(m.clip) || (recent.has(m.clip) && fresh(allowedClips(scope)).some((c) => !recent.has(c))))) m.clip = fresh(allowedClips(scope)).find((c) => !isMood(c) && !recent.has(c)) || fresh(allowedClips(scope)).find((c) => !isMood(c)) || fresh(allowedClips(scope))[0] || m.clip; // 훅 클립도 같은 규칙. 12-19: 30일 안에 쓴 클립이면 안 쓴 클립으로
@@ -210,7 +210,7 @@ export function plan(data) {
     let moodLeft = [...used].some(isMood) ? 0 : 1;
     const cand = fresh(allowedClips(scope)).filter((c) => !used.has(c)).filter((c) => !isMood(c) || moodLeft-- > 0);
     // 12-19: 30일 안에 쓴 클립(old)은 사진(배·항구)으로도 못 채운 장면에만
-    const left = cand.filter((c) => !recent.has(c)), old = cand.filter((c) => recent.has(c)), bg = beats.filter((b) => Array.isArray(b.broll));
+    const left = cand.filter((c) => !recent.has(c)), old = cand.filter((c) => recent.has(c)), bg = beats.filter((b) => Array.isArray(b.broll) && !b.photo); // 항구 사진이 이미 붙은 장면은 그대로
     const want = (b) => Math.max(1, Math.ceil((b.dur || 3) / 1.6));
     // 12-19 말=장면: 대사에 나오는 것(항구·배·바다·음식…)이 보이는 클립을 그 장면에 먼저 준다(낱말표는 video-gate rules.json scene_match.glossary 와 같은 것)
     //   두 항구를 말하는 줄이면 둘 다(장면 길이만큼). 배를 말하는데 보일 배 클립이 없으면 그 배의 위키미디어 사진(겉모습 먼저)을 그 장면에 먼저 준다
