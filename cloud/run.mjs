@@ -202,11 +202,19 @@ function make() {
     for (const date of [now.date, addDays(now.date, 1)]) {
       const day = readDay(date);
       if (!day) continue;
+      // 예약 영상이 바뀐 편(12-19 대장 "예약 9편을 v2 로 교체"): 이미 made 라도 예약의 영상 sha 가 만든 때와 다르면 다시 만든다(게시 전만)
+      for (const e of day.filter((x) => x.status === "made")) {
+        const pre = prerenderedOf(e.data_file);
+        if (!pre) continue;
+        let was = e.pre_sha;
+        if (!was) try { was = JSON.parse(execFileSync("gh", ["release", "download", e.release, "-p", "manifest.json", "-O", "-"], { cwd: ROOT, encoding: "utf8" })).prerendered?.sha256; } catch {}
+        if (was && was !== pre.sha256) { log(`예약 영상이 바뀜 → 다시 만듦: ${e.data_file} (${String(was).slice(0, 8)} → ${pre.sha256.slice(0, 8)})`); Object.assign(e, { status: "planned", note: `예약 영상 바뀜(${String(was).slice(0, 8)}→${pre.sha256.slice(0, 8)}) — 다시 만듦`, old_release: e.release }); writeDay(date, day); }
+      }
       for (const e of day.filter((x) => x.status === "planned")) {
         try {
           if (!fs.existsSync(path.join(ROOT, e.data_file)) && fs.existsSync(path.join(QUEUE, e.data_file))) { fs.mkdirSync(path.dirname(path.join(ROOT, e.data_file)), { recursive: true }); fs.copyFileSync(path.join(QUEUE, e.data_file), path.join(ROOT, e.data_file)); }
           const r = makeOne(e.data_file);
-          Object.assign(e, { status: "made", made_at: new Date().toISOString(), release: tagOf(date, e.slot, r.ep), episode: r.ep, verifier: r.verdict });
+          Object.assign(e, { status: "made", made_at: new Date().toISOString(), release: tagOf(date, e.slot, r.ep), episode: r.ep, verifier: r.verdict, ...(prerenderedOf(e.data_file) ? { pre_sha: prerenderedOf(e.data_file).sha256 } : {}) });
           made.push({ ...r, date, slot: e.slot });
         } catch (err) {
           failed++;
