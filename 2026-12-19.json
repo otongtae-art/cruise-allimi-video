@@ -38,5 +38,16 @@
     "format": "tip-compare",
     "status": "held",
     "note": "만들기 실패: 최소 검사 보류(episodes/run-tip-compare-lines-2026-12-19/out/gate.json)"
+  },
+  {
+    "slot": "evening",
+    "time": "19:50",
+    "data_file": "data/pick-diamond-princess-japan-2027-07.json",
+    "format": "price-drop",
+    "status": "made",
+    "made_at": "2026-12-19T03:20:44.304Z",
+    "release": "cruise-2026-12-19-evening-r50436474563-1",
+    "episode": "run-pick-diamond-princess-japan-9n",
+    "verifier": "skipped"
   }
 ]
