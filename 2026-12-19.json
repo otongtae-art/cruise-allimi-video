@@ -14,5 +14,13 @@
     "format": "tip-checklist",
     "status": "held",
     "note": "만들기 실패: 최소 검사 보류(episodes/run-tip-checklist-carnival-2026-12-19/out/gate.json)"
+  },
+  {
+    "slot": "evening",
+    "time": "19:50",
+    "data_file": "data/tip-warning-carnival-2026-12-19.json",
+    "format": "tip-warning",
+    "status": "held",
+    "note": "만들기 실패: 최소 검사 보류(episodes/run-tip-warning-carnival-2026-12-19/out/gate.json)"
   }
 ]

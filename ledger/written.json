@@ -260,5 +260,13 @@
   "line": "carnival",
   "ships": [],
   "data_file": "data/tip-checklist-carnival-2026-12-19.json"
+ },
+ {
+  "date": "2026-12-19",
+  "format": "tip-warning",
+  "layout": "b",
+  "line": "carnival",
+  "ships": [],
+  "data_file": "data/tip-warning-carnival-2026-12-19.json"
  }
 ]
