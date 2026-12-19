@@ -23,3 +23,25 @@ export const PORT_KO = {
   'Provence (Marseille)': '마르세유(프로방스)', 'Naples / Capri': '나폴리(카프리)', Lima: '리마', 'La Serena': '라세레나', Algeciras: '알헤시라스', Limassol: '리마솔',
 };
 export const portKo = (p) => (p && PORT_KO[p.trim()]) || p;
+// 12-19 밤 실행에서 새로 나온 항구(셀러브리티 리버 크루즈·갈라파고스 등)
+Object.assign(PORT_KO, {
+  Muara: '무아라(브루나이)', 'Northeast Penang Island': '페낭', Malaka: '믈라카', Maslog: '마슬로그(필리핀)', Buleleng: '불렐렝(발리)', Lembar: '렘바르(롬복)',
+  Antwerp: '안트베르펜', 'Arctic Circle (Cruising)': '북극권(해상 관광)', Argostoli: '아르고스톨리', 'Baltra Island': '발트라섬(갈라파고스)', Bamberg: '밤베르크', 'Bangkok/Laemchabang': '램차방(방콕)',
+  'Bartolome Island': '바르톨로메섬(갈라파고스)', Basel: '바젤', Belgrade: '베오그라드', 'Berlin (Warnemunde)': '바르네뮌데(베를린)', Bodrum: '보드룸', Bratislava: '브라티슬라바', Breisach: '브라이자흐', Brussels: '브뤼셀',
+  'Bucharest (Oltenita) Hotel': '올테니차(부쿠레슈티)', Budapest: '부다페스트', 'Cabo Rojo': '카보로호(푸에르토리코)', Cologne: '쾰른', 'Cormorant Point': '코모란트 포인트(갈라파고스)', 'Corner Brook': '코너브룩',
+  'Daphne Island': '다프네섬(갈라파고스)', 'Donji Milanovac': '도니밀라노바츠', Dordrecht: '도르드레흐트', 'Doubtful Sound (Cruising)': '다우트풀 사운드(해상 관광)', 'Dragon Hill (Santa Cruz Island)': '드래곤 힐(갈라파고스)',
+  'Dun Laoghaire': '던레리(더블린)', Durnstein: '뒤른슈타인', 'Dusky Sound (Cruising)': '더스키 사운드(해상 관광)', Dusseldorf: '뒤셀도르프', Edinburgh: '에든버러', 'Edinburgh( newhaven)': '뉴헤이븐(에든버러)',
+  'Egas Port': '에가스 포트(갈라파고스)', 'Elizabeth Bay': '엘리자베스만(갈라파고스)', 'Endicott Arm & Dawes Glacier': '엔디콧 암·도스 빙하', Engelhartszell: '엥겔하르트첼', 'Espinoza Point': '에스피노사 포인트(갈라파고스)',
+  'Florence / Pisa (La Spezia)': '라스페치아(피렌체·피사)', 'Florence / Pisa (Livorno)': '리보르노(피렌체·피사)', Galway: '골웨이', 'Gardner Bay (Espanola)': '가드너만(갈라파고스)', Ghent: '헨트', Gijon: '히혼', Golubac: '골루바츠',
+  Grein: '그라인', 'Gönyű': '괴뉘', Hainburg: '하인부르크', Honningsvag: '호닝스보그', 'Inverness/Loch Ness Scotland': '인버네스(네스호)', 'Iraklion (Heraklion)': '이라클리온(크레타)', 'Iron Gates - Scenic': '철문 협곡(경관 구간)',
+  Kirkwall: '커크월', Koblenz: '코블렌츠', Koper: '코페르', Krems: '크렘스', 'Las Bachas': '라스 바차스(갈라파고스)', Lerwick: '러윅', Linz: '린츠', Luganville: '루간빌(바누아투)', 'Lyttelton (Christchurch)': '리틀턴(크라이스트처치)',
+  'Maas Scenic': '마스강(경관 구간)', Maastricht: '마스트리흐트', Mainz: '마인츠', Melilla: '멜리야', Melk: '멜크', Middelburg: '미델뷔르흐', 'Milford Sound (Cruising)': '밀퍼드 사운드(해상 관광)', Miltenberg: '밀텐베르크',
+  Mohacs: '모하치', 'Moreno Point': '모레노 포인트(갈라파고스)', 'Mt. Fuji (Shimizu)': '시미즈(후지산)', 'Napali Coast (Cruising)': '나팔리 해안(해상 관광)', 'Nha Trang': '나트랑', Nijmegen: '네이메헌',
+  'North Seymour Island': '북시모어섬(갈라파고스)', 'Novi Sad': '노비사드', Nuremberg: '뉘른베르크', 'Pago Pago': '파고파고', Papeete: '파페에테(타히티)', Passau: '파사우', Ponce: '폰세(푸에르토리코)', 'Port Vila': '포트빌라(바누아투)',
+  'Post Office Bay': '포스트오피스만(갈라파고스)', 'Prins Christian Sund (Cruising)': '프린스 크리스티안 해협(해상 관광)', 'Provence (Toulon)': '툴롱(프로방스)', 'Puerto Ayora': '푸에르토아요라(갈라파고스)',
+  'Puerto Baquerizo Moreno': '푸에르토바케리소모레노(갈라파고스)', 'Punta Pitt': '푼타 피트(갈라파고스)', 'Punta Suarez': '푼타 수아레스(갈라파고스)', Qaqortoq: '카코르톡(그린란드)', 'Quebec City': '퀘벡시티',
+  'Rabida Island': '라비다섬(갈라파고스)', Raiatea: '라이아테아', Regensburg: '레겐스부르크', Riga: '리가', Ruse: '루세', 'Rüdesheim': '뤼데스하임', 'Sardinia (Cagliari)': '칼리아리(사르데냐)', 'Scenic Budapest': '부다페스트(경관 구간)',
+  'Scenic Rhine': '라인강(경관 구간)', 'Sicily (Catania)': '카타니아(시칠리아)', 'South Plaza (Santa Cruz Island)': '사우스 플라사(갈라파고스)', Speyer: '슈파이어', Spitz: '슈피츠', Strasbourg: '스트라스부르', Straubing: '슈트라우빙',
+  'Sullivan Bay (Santiago Island)': '설리번만(갈라파고스)', 'Tagus Cove': '타구스 코브(갈라파고스)', 'Tracy Arm Fjord': '트레이시 암 피오르', Tulln: '툴른', 'Urvina Bay': '우르비나만(갈라파고스)', Veere: '페이러',
+  'Veerse Meer': '페이르서 호수', 'Vicente Roca Point': '비센테 로카 포인트(갈라파고스)', Vidin: '비딘', Vienna: '빈', Vilshofen: '필스호펜', Vukovar: '부코바르', 'Wachau Valley': '바하우 계곡', Wertheim: '베르트하임', 'Würzburg': '뷔르츠부르크',
+});

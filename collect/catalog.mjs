@@ -168,6 +168,7 @@ for (const x of all.values()) {
 }
 // 항구 이름 한글로(표에 없으면 원문)
 for (const x of all.values()) { x.embark_port = portKo(x.embark_port); x.disembark_port = portKo(x.disembark_port); x.ports = (x.ports || []).map(portKo); x.route = (x.route || []).map(portKo); }
+{ const left = new Set(); for (const x of all.values()) for (const p of x.route || []) if (/^[A-Za-z]/.test(p)) left.add(p); if (left.size) notes.push(`한글 표에 없는 항구 ${left.size}개(원문 그대로): ${[...left].slice(0, 30).join(', ')}`); }
 // 일정 사진(배 → 없으면 출발 항구). 라이선스와 저작자를 함께 적는다
 try { const P = await fillPhotos([...all.values()], { stateFile: path.join(OUT_DIR, '_photos.json'), today, offline: OFFLINE }); notes.push(...P.notes); fails.push(...P.fails); } catch (e) { fails.push('사진: ' + e.message); }
 const sailings = [...all.values()].sort((a, b) => a.depart_date.localeCompare(b.depart_date) || a.id.localeCompare(b.id));
