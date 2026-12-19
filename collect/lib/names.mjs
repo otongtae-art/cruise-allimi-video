@@ -69,6 +69,21 @@ export const SHIP_KO = {
   'panstar miracle': '팬스타 미라클', 'mitsui ocean fuji': '미쓰이 오션 후지', 'asuka ii': '아스카 II', 'asuka iii': '아스카 III', 'nippon maru': '닛폰마루',
   'oceania nautica': '오셔니아 노티카', 'oceania riviera': '오셔니아 리비에라', 'silver moon': '실버 문', 'star seeker': '스타 시커', 'mein schiff 6': '마인 쉬프 6',
   'norwegian jade': '노르웨이지안 제이드', 'europa 2': '오이로파 2', 'explora iii': '익스플로라 III',
+  // 12-19 대장 "같은 배가 영문/한글로 따로": 일정 목록에 영문으로만 나오던 배
+  'freedom of the seas': '프리덤 오브 더 시즈', 'oasis of the seas': '오아시스 오브 더 시즈', 'utopia of the seas': '유토피아 오브 더 시즈', 'harmony of the seas': '하모니 오브 더 시즈',
+  'wonder of the seas': '원더 오브 더 시즈', 'grandeur of the seas': '그랜저 오브 더 시즈', 'icon of the seas': '아이콘 오브 더 시즈', 'enchantment of the seas': '인챈트먼트 오브 더 시즈',
+  'odyssey of the seas': '오디세이 오브 더 시즈', 'independence of the seas': '인디펜던스 오브 더 시즈', 'vision of the seas': '비전 오브 더 시즈', 'explorer of the seas': '익스플로러 오브 더 시즈',
+  'rhapsody of the seas': '랩소디 오브 더 시즈', 'adventure of the seas': '어드벤처 오브 더 시즈', 'allure of the seas': '얼루어 오브 더 시즈', 'brilliance of the seas': '브릴리언스 오브 더 시즈',
+  'mariner of the seas': '마리너 오브 더 시즈', 'liberty of the seas': '리버티 오브 더 시즈', 'jewel of the seas': '주얼 오브 더 시즈', 'star of the seas': '스타 오브 더 시즈',
+  'symphony of the seas': '심포니 오브 더 시즈', 'hero of the seas': '히어로 오브 더 시즈',
+  'celebrity beyond': '셀러브리티 비욘드', 'celebrity infinity': '셀러브리티 인피니티', 'celebrity reflection': '셀러브리티 리플렉션', 'celebrity ascent': '셀러브리티 어센트',
+  'celebrity xcel': '셀러브리티 엑셀', 'celebrity eclipse': '셀러브리티 이클립스', 'celebrity constellation': '셀러브리티 컨스텔레이션', 'celebrity silhouette': '셀러브리티 실루엣',
+  'celebrity equinox': '셀러브리티 이퀴녹스', 'celebrity summit': '셀러브리티 서밋', 'celebrity apex': '셀러브리티 에이펙스', 'celebrity flora': '셀러브리티 플로라',
+  'celebrity compass': '셀러브리티 컴퍼스', 'celebrity seeker': '셀러브리티 시커', 'celebrity wanderer': '셀러브리티 원더러', 'celebrity roamer': '셀러브리티 로머',
+  'celebrity boundless': '셀러브리티 바운들리스', 'celebrity xcite': '셀러브리티 엑사이트',
+  'star voyager': '스타 보이저', 'adora flora city': '아도라 플로라 시티', 'adora magic city': '아도라 매직 시티', 'mediterranea': '아도라 메디테라니아',
+  'mitsui ocean sakura': '미쓰이 오션 사쿠라', 'paul gauguin': '폴 고갱', 'century legend': '센추리 레전드', 'le jacques cartier': '르 자크 카르티에',
+  'silver cloud': '실버 클라우드', 'volendam': '볼렌담', 'msc orchestra': 'MSC 오케스트라', 'msc grandiosa': 'MSC 그란디오사', 'msc euribia': 'MSC 에우리비아',
   'crystal symphony': '크리스털 심포니', 'crystal serenity': '크리스털 세레니티', 'explora i': '익스플로라 I', 'explora ii': '익스플로라 II',
 };
 

@@ -13,6 +13,8 @@ import { fileURLToPath } from 'node:url';
 import { listUrls, fetchMany } from './adapters/rccl.mjs';
 import { regionOfItin } from './adapters/princess.mjs';
 import { collectAgencies, attachOffers, attachTrip } from './agency.mjs';
+import { SHIP_KO as SHIP_KO_TABLE } from './lib/names.mjs';
+import * as trip from './adapters/tripcom.mjs';
 import { fillPhotos } from './photos.mjs';
 import { portKo } from './lib/ports_ko.mjs';
 
@@ -161,6 +163,31 @@ if (agency.offers) {
   for (const x of A.solo) if (!all.has(x.id) && x.depart_date >= today) all.set(x.id, x);
   notes.push(`여행사 판매가: 상품 출발 ${agency.offers.length}, 선사 일정에 붙은 것 ${A.matched}, 여행사 단독 일정 ${A.solo.length}`);
   if (A.noShip?.length) notes.push(`배 이름을 못 찾은 여행사 단독 상품 ${A.noShip.length}개: ${A.noShip.slice(0, 20).join(' / ')}`);
+}
+// 배 이름 한 가지 한국어 표기로(12-19 대장 "Msc Bellissima 와 MSC 벨리시마가 따로"): 같은 배(영문 열쇠)끼리 묶어
+// 1) 표(lib/names.mjs SHIP_KO)에 있으면 그 이름 2) 없으면 묶음 안에서 가장 많이 쓴 한글 이름 3) 그래도 없으면 원래 이름. ship_en 은 그대로 둔다(사진·짝 맞추기용)
+{
+  const KO_TO_EN = new Map(Object.entries(SHIP_KO_TABLE).map(([en, ko]) => [ko.replace(/\s+/g, ''), en]));
+  const koEn = (n) => (n && /[가-힣]/.test(n) ? KO_TO_EN.get(n.replace(/\s+/g, '').replace(/호$/, '')) : null);
+  const canonKey = (x) => trip.shipEnKey(x.ship_en || koEn(x.ship) || x.ship);
+  const enOf = (x) => [x.ship_en, x.ship].find((n) => n && !/[가-힣]/.test(n)) || (koEn(x.ship) ? koEn(x.ship).replace(/\b\w/g, (m) => m.toUpperCase()).replace(/ Of The /, ' of the ').replace(/^Msc /, 'MSC ') : null);
+  const groups = new Map();
+  for (const x of all.values()) { if (/^(null|undefined)?$/i.test(String(x.ship ?? '').trim())) x.ship = null; if (/^(null|undefined)?$/i.test(String(x.ship_en ?? '').trim())) x.ship_en = null; const k = canonKey(x); if (!k || !x.ship) continue; if (!groups.has(k)) groups.set(k, []); groups.get(k).push(x); }
+  const renamed = new Map(), noKo = new Set();
+  for (const L of groups.values()) {
+    let name = null;
+    for (const x of L) { const en = enOf(x); if (en) { const k = en.normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim().toLowerCase().replace(/\s+/g, ' '); if (SHIP_KO_TABLE[k]) { name = SHIP_KO_TABLE[k]; break; } } }
+    if (!name) { const cnt = new Map(); for (const x of L) if (/[가-힣]/.test(x.ship)) cnt.set(x.ship.replace(/\s*호$/, ''), (cnt.get(x.ship.replace(/\s*호$/, '')) || 0) + 1); name = [...cnt].sort((a, b) => b[1] - a[1])[0]?.[0] || null; }
+    const enCnt = new Map(); for (const x of L) if (x.ship_en && !/[가-힣]/.test(x.ship_en)) enCnt.set(x.ship_en.trim(), (enCnt.get(x.ship_en.trim()) || 0) + 1);
+    const groupEn = [...enCnt].sort((p, q) => q[1] - p[1])[0]?.[0] || L.map(enOf).find(Boolean)?.trim() || null; // 같은 배 영문 이름도 한 가지로(사진 열쇠)
+    if (!name) { for (const x of L) noKo.add(x.ship); continue; }
+    for (const x of L) {
+      if (groupEn) x.ship_en = groupEn;
+      if (x.ship !== name) { const k = `${x.ship} → ${name}`; renamed.set(k, (renamed.get(k) || 0) + 1); x.ship = name; }
+    }
+  }
+  if (renamed.size) notes.push(`배 이름 맞춤 ${[...renamed.values()].reduce((a, b) => a + b, 0)}편: ${[...renamed].map(([k, n]) => `${k}(${n})`).join(', ')}`);
+  if (noKo.size) notes.push(`한글 이름 표에 없는 배 ${noKo.size}척(영문 그대로): ${[...noKo].join(', ')}`);
 }
 for (const x of all.values()) {
   // 링크 없는 줄·4일 넘게 다시 확인 못 한 여행사 줄(판매 끝났거나 링크가 죽었을 수 있음)은 뺀다
