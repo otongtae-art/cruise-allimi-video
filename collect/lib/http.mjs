@@ -85,6 +85,7 @@ export async function get(url, opts = {}) {
         ...(opts.body ? { body: opts.body } : {}),
         headers: {
           ...(opts.body ? { 'content-type': opts.contentType || 'application/x-www-form-urlencoded; charset=UTF-8' } : {}),
+          ...(opts.headers || {}),
           'user-agent': UA,
           'accept-language': 'ko-KR,ko;q=0.9,en;q=0.8',
           accept: opts.accept || 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8',

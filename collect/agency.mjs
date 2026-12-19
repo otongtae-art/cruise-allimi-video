@@ -9,6 +9,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { get } from './lib/http.mjs';
 import * as vg from './adapters/verygood.mjs';
+import * as kw from './adapters/kyowon.mjs';
 
 const days = (a, b) => Math.round((Date.parse(b) - Date.parse(a)) / 864e5);
 const yymmOf = (d) => d.slice(2, 4) + d.slice(5, 7);
@@ -75,6 +76,27 @@ export async function collectAgencies({ stateFile, today, budget = 250, offline 
       notes.push(`하나투어: 출발일 있는 카드 ${cards.length}`);
     } catch (e) { fails.push('하나투어 크루즈 메인: ' + e.message); }
 
+    // ── 교원투어: 검색 화면 상품 → 상품마다 두 달 창으로 출발일(최대 12달) ──
+    try {
+      const L = await kw.listMasters();
+      const deps = [];
+      let req = 1;
+      const start = (L.min && L.min > today ? L.min : today).slice(0, 7);
+      const end = (L.max || today).slice(0, 7);
+      for (const m of L.masters.slice(0, 30)) {
+        for (let i = 0; i < 12; i += 2) {
+          const a = addMonths(start + '-01', i).slice(0, 7), b = addMonths(start + '-01', i + 1).slice(0, 7);
+          if (a > end) break;
+          if (req++ > 60) break;
+          try { deps.push(...await kw.tours(m.master_id, a, b)); } catch (e) { fails.push(`교원투어 출발일 ${m.code} ${a}: ${e.message}`); }
+        }
+      }
+      const uniq = new Map(deps.map((d) => [d.product_code, { ...d, checked_at: today }]));
+      if (L.masters.length && uniq.size) st.kyowon = { deps: [...uniq.values()] };
+      else if (!L.masters.length) fails.push('교원투어 크루즈 검색: 상품을 못 읽음(모양 바뀜?) — 지난 목록 유지');
+      notes.push(`교원투어: 상품 ${L.masters.length}, 출발 ${uniq.size}`);
+    } catch (e) { fails.push('교원투어: ' + e.message); }
+
     // ── 롯데관광: 크루즈 메인이 부르는 공개 추천 목록(/md/recommend/products, robots 허용). 행사마다 출발일(evtCd)·이름·원화 가격·상세 주소 ──
     try {
       const r = await get('https://www.lottetour.com/md/recommend/products?menu1Lvl=847&menu2Lvl=&menu3Lvl=&menu4Lvl=&pageCode=23&template=cruiseMD&maxCnt=100&mode=default', { minGapMs: 3000 });
@@ -94,11 +116,13 @@ export async function collectAgencies({ stateFile, today, budget = 250, offline 
   // 지난 출발·3주 넘게 확인 못 한 것 정리
   for (const [pc, d] of Object.entries(st.vg.deps)) if (d.depart_date < today || days(d.checked_at, today) > 21) delete st.vg.deps[pc];
   st.hana.cards = (st.hana.cards || []).filter((c) => c.depart_date >= today && days(c.checked_at, today) <= 21);
+  st.kyowon = { deps: (st.kyowon?.deps || []).filter((c) => c.depart_date >= today && days(c.checked_at, today) <= 21) };
   st.lotte = { cards: (st.lotte?.cards || []).filter((c) => c.depart_date >= today && days(c.checked_at, today) <= 21) };
   fs.writeFileSync(stateFile, JSON.stringify(st) + '\n');
 
   const offers = [
     ...Object.values(st.vg.deps).filter((d) => d.status !== '예약마감').map((d) => ({ seller: vg.SELLER, product_name: d.name, depart_date: d.depart_date, trip_nights: d.trip_nights, amount: d.amount, currency: 'KRW', status: d.status, includes: st.vg.masters[d.master]?.includes || null, checked_at: d.checked_at, url: d.url, key: 'vg-' + d.product_code })),
+    ...st.kyowon.deps.filter((d) => d.status !== '예약마감').map((d) => ({ seller: kw.SELLER, product_name: d.name, depart_date: d.depart_date, trip_nights: d.trip_nights, amount: d.amount, currency: 'KRW', status: d.status, includes: inclFromTitle(d.name + ' ' + (d.flight || '')), checked_at: d.checked_at, url: d.url, key: 'kw-' + d.product_code })),
     ...st.lotte.cards.map((c) => ({ seller: { id: 'lottetour', name: '롯데관광' }, product_name: c.name, depart_date: c.depart_date, trip_nights: c.trip_nights, amount: c.amount, currency: 'KRW', status: null, includes: inclFromTitle(c.name), checked_at: c.checked_at, url: c.url, key: 'lotte-' + c.url })),
     ...st.hana.cards.map((c) => ({ seller: { id: 'hanatour', name: '하나투어' }, product_name: c.name, depart_date: c.depart_date, trip_nights: c.trip_nights, amount: c.amount, currency: 'KRW', status: null, includes: inclFromTitle(c.name), checked_at: c.checked_at, url: c.url, key: `hana-${c.depart_date}-${c.amount}` })),
   ];
