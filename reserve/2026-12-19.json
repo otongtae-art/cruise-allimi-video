@@ -8,9 +8,9 @@
   "frames": "video-gate FAIL 0 + thumb.py PASS + 눈 검사 서명 2026-12-17 01:42:20"
  },
  "video": {
-  "url": "https://github.com/otongtae-art/cruise-allimi-video/releases/download/prerendered/pick-diamond-princess-japan-9n-v1217.mp4",
-  "sha256": "3df3fa55d133cbf9578ae2814462cbdc994e9a1de8ad605cc44590d75c69b74c",
-  "gate": "video-gate PASS 2026-12-17 01:42:20 FAIL 0 WARN 0 (eyes signed)"
+  "url": "https://github.com/otongtae-art/cruise-allimi-video/releases/download/prerendered/pick-diamond-princess-japan-9n-v1219.mp4",
+  "sha256": "a4f857b85f790acab56490e85a3bc4a3439919af8282f702f65065301eb7fba1",
+  "gate": "video-gate PASS 2026-12-19 FAIL 0 WARN 0 (eyes signed) — 소리 -14 LUFS로 다시 맞춤"
  },
  "cover": {
   "reels": {

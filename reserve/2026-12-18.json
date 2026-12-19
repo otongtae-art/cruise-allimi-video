@@ -8,9 +8,9 @@
   "frames": "video-gate FAIL 0 + thumb.py PASS + 눈 검사 서명 2026-12-17 01:42:15"
  },
  "video": {
-  "url": "https://github.com/otongtae-art/cruise-allimi-video/releases/download/prerendered/busan-msc-bellissima-2027-01-30-v1217.mp4",
-  "sha256": "eaec897f27c9145efae17f877e732bd6cab04967bbf87da30f25ce01b68a176d",
-  "gate": "video-gate PASS 2026-12-17 01:42:15 FAIL 0 WARN 0 (eyes signed)"
+  "url": "https://github.com/otongtae-art/cruise-allimi-video/releases/download/prerendered/busan-msc-bellissima-2027-01-30-v1219.mp4",
+  "sha256": "453031514e9f7510bb6acade1d5a1b11488f4c836690aab2b2acdd702b0d0daa",
+  "gate": "video-gate PASS 2026-12-19 FAIL 0 WARN 0 (eyes signed) — 소리 -14 LUFS로 다시 맞춤"
  },
  "cover": {
   "reels": {

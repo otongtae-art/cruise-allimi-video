@@ -8,9 +8,9 @@
   "frames": "video-gate FAIL 0 + thumb.py PASS + 눈 검사 서명 2026-12-17 01:42:33"
  },
  "video": {
-  "url": "https://github.com/otongtae-art/cruise-allimi-video/releases/download/prerendered/korea-ports-2027-v1217.mp4",
-  "sha256": "2ebfc6d3041f7dea5fa8ab133a251aade9e38250d066e4a21764460321b0c612",
-  "gate": "video-gate PASS 2026-12-17 01:42:33 FAIL 0 WARN 0 (eyes signed)"
+  "url": "https://github.com/otongtae-art/cruise-allimi-video/releases/download/prerendered/korea-ports-2027-v1219.mp4",
+  "sha256": "3ae85fc612b52aa7ef7937196d52b45508ccaba38b19fc3379f71cfa7739d6d2",
+  "gate": "video-gate PASS 2026-12-19 FAIL 0 WARN 0 (eyes signed) — 소리 -14 LUFS로 다시 맞춤"
  },
  "cover": {
   "reels": {

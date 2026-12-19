@@ -8,9 +8,9 @@
   "frames": "video-gate FAIL 0 + thumb.py PASS + 눈 검사 서명 2026-12-17 01:42:38"
  },
  "video": {
-  "url": "https://github.com/otongtae-art/cruise-allimi-video/releases/download/prerendered/whats-included-v1217.mp4",
-  "sha256": "7a14ed5ace5a3f20da2dae1edc563984d3bf253583fb953f60d40edc5d16fda1",
-  "gate": "video-gate PASS 2026-12-17 01:42:38 FAIL 0 WARN 0 (eyes signed)"
+  "url": "https://github.com/otongtae-art/cruise-allimi-video/releases/download/prerendered/whats-included-v1219.mp4",
+  "sha256": "9b9afcd2711eba8eb95ee99ec33ca951d28693a2ecb3d0be671a2351bbe12629",
+  "gate": "video-gate PASS 2026-12-19 FAIL 0 WARN 0 (eyes signed) — 소리 -14 LUFS로 다시 맞춤"
  },
  "cover": {
   "reels": {

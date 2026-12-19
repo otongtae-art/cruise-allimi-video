@@ -8,9 +8,9 @@
   "frames": "video-gate FAIL 0 + thumb.py PASS + 눈 검사 서명 2026-12-17 01:42:41"
  },
  "video": {
-  "url": "https://github.com/otongtae-art/cruise-allimi-video/releases/download/prerendered/cabin-types-v1217.mp4",
-  "sha256": "93e92898a3c19c7313be9d5d0063bd0a65043746a8cb3dff92ba0ccbef8999db",
-  "gate": "video-gate PASS 2026-12-17 01:42:41 FAIL 0 WARN 0 (eyes signed)"
+  "url": "https://github.com/otongtae-art/cruise-allimi-video/releases/download/prerendered/cabin-types-v1219.mp4",
+  "sha256": "529c4d1a57e3b2c58be4ddeac8db226a19f157d387bc03526355379d0b9731eb",
+  "gate": "video-gate PASS 2026-12-19 FAIL 0 WARN 0 (eyes signed) — 소리 -14 LUFS로 다시 맞춤"
  },
  "cover": {
   "reels": {

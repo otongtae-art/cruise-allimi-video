@@ -8,9 +8,9 @@
   "frames": "video-gate FAIL 0 + thumb.py PASS + 눈 검사 서명 2026-12-17 01:42:29"
  },
  "video": {
-  "url": "https://github.com/otongtae-art/cruise-allimi-video/releases/download/prerendered/tip-checklist-carnival-2026-12-10-v1217.mp4",
-  "sha256": "f0117b7ad4689fff178f0dd44d8e2d39610858ade04ed23a2e930ae050f79478",
-  "gate": "video-gate PASS 2026-12-17 01:42:29 FAIL 0 WARN 0 (eyes signed)"
+  "url": "https://github.com/otongtae-art/cruise-allimi-video/releases/download/prerendered/tip-checklist-carnival-2026-12-10-v1219.mp4",
+  "sha256": "2df173aa9d2961dc09c1c204334cdb1e5f92241fc38ab23f36a3154ed54e03a5",
+  "gate": "video-gate PASS 2026-12-19 FAIL 0 WARN 0 (eyes signed) — 소리 -14 LUFS로 다시 맞춤"
  },
  "cover": {
   "reels": {

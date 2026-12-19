@@ -70,3 +70,7 @@
 
 - 받아서 sha256·크기를 확인하고 `covers/reels-cover.jpg`(인스타 cover_url)·`covers/thumb.jpg`(유튜브 썸네일)로 릴리스에 올린다. 하나라도 틀리면 보류.
 - `cover` 가 없으면 자동 v5 표지(`kit/cover.mjs`)를 쓰고, 그 표지 검사(`out/vgate-covers.json`)가 PASS 여야 한다.
+
+### 다시 올리기(repost, 2026-12-19)
+
+예전에 자동판으로 이미 게시한 정보 파일을 새 미리 렌더 영상으로 한 번 더 올리려면 예약 json 에 `"repost": true` 를 넣는다(video 칸 필수). 미리 렌더 판끼리는 두 번 올리지 않는다.

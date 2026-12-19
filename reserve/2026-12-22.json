@@ -8,9 +8,9 @@
   "frames": "video-gate FAIL 0 + thumb.py PASS + 눈 검사 서명 2026-12-17 01:42:45"
  },
  "video": {
-  "url": "https://github.com/otongtae-art/cruise-allimi-video/releases/download/prerendered/carnival-firenze-v1217.mp4",
-  "sha256": "a9efbf281c564538d267cb03d2ef2c515b2337e0e285c98d6b719f2717ca7cba",
-  "gate": "video-gate PASS 2026-12-17 01:42:45 FAIL 0 WARN 0 (eyes signed)"
+  "url": "https://github.com/otongtae-art/cruise-allimi-video/releases/download/prerendered/carnival-firenze-v1219.mp4",
+  "sha256": "3736f0a6de11a3a0967f5e1720af876afc162712a7addaff3d4bfe78d4fac8b8",
+  "gate": "video-gate PASS 2026-12-19 FAIL 0 WARN 0 (eyes signed) — 소리 -14 LUFS로 다시 맞춤"
  },
  "cover": {
   "reels": {

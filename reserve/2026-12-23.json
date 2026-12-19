@@ -8,9 +8,9 @@
   "frames": "video-gate FAIL 0 + thumb.py PASS + 눈 검사 서명 2026-12-17 01:42:47"
  },
  "video": {
-  "url": "https://github.com/otongtae-art/cruise-allimi-video/releases/download/prerendered/sapphire-princess-v1217.mp4",
-  "sha256": "e745cb8b82ea321886b7baaa48c599a897587d52bf168b90f8120798c0689652",
-  "gate": "video-gate PASS 2026-12-17 01:42:47 FAIL 0 WARN 0 (eyes signed)"
+  "url": "https://github.com/otongtae-art/cruise-allimi-video/releases/download/prerendered/sapphire-princess-v1219.mp4",
+  "sha256": "70b386890211b52e608f2d1881ffcd3d53e89d4636029679c1cb1271842aaadc",
+  "gate": "video-gate PASS 2026-12-19 FAIL 0 WARN 0 (eyes signed) — 소리 -14 LUFS로 다시 맞춤"
  },
  "cover": {
   "reels": {
