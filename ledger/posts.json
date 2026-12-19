@@ -46,5 +46,16 @@
   "ig_media_id": "17914075980669333",
   "prerendered": true,
   "posted_at": "2026-12-17T10:57:41.924Z"
+ },
+ {
+  "date": "2026-12-19",
+  "slot": "evening",
+  "data_file": "data/pick-diamond-princess-japan-2027-07.json",
+  "release": "cruise-2026-12-19-evening-r50437836667-1",
+  "practice": false,
+  "ig_media_id": "18006942131801604",
+  "prerendered": true,
+  "comment_mode": "keyword",
+  "posted_at": "2026-12-19T03:58:56.923Z"
  }
 ]
