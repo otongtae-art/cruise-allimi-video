@@ -64,9 +64,11 @@ export async function collectAgencies({ stateFile, today, budget = 250, offline 
     // ── 하나투어 크루즈 메인 카드 ──
     try {
       const r = await get('https://www.hanatour.com/v2/package/cruise', { minGapMs: 3000 });
-      const t = String(r.text);
-      const cards = [...t.matchAll(/<span class="tag">(\d\d)\/(\d\d)\/(\d\d) 출발<\/span><\/div><strong class="item_title" title="([^"]+)"[\s\S]{0,400}?<strong class="price now inline">([\d,]+)/g)]
-        .map((m) => ({ depart_date: `20${m[1]}-${m[2]}-${m[3]}`, name: m[4].replace(/&amp;/g, '&'), amount: Number(m[5].replace(/,/g, '')), currency: 'KRW', trip_days: Number((m[4].match(/(\d+)일/) || [])[1]) || null, checked_at: today, url: 'https://www.hanatour.com/v2/package/cruise' }));
+      const t = String(r.text).replace(/\\"/g, '"').replace(/\\u0026/g, '&');
+      // 페이지 데이터의 카드 객체: displayInfo.title·subtitle("27/01/06 출발")·anchor.url(상품 묶음 페이지)·price
+      const cards = [...t.matchAll(/"displayInfo":\{"title":"([^"]+)","subtitle":"(\d\d)\/(\d\d)\/(\d\d) 출발"[^}]*\}[\s\S]{0,600}?"anchor":\{"url":"([^"]+)"[^}]*\},"price":\{"origin":(\d+),"afterDiscount":(\d+|null)/g)]
+        .map((m) => ({ depart_date: `20${m[2]}-${m[3]}-${m[4]}`, name: m[1], amount: Number(m[7] !== 'null' ? m[7] : m[6]), currency: 'KRW', trip_days: Number((m[1].match(/(\d+)일/) || [])[1]) || null, checked_at: today, url: m[5].startsWith('http') ? m[5] : 'https://www.hanatour.com' + m[5] }))
+        .filter((c, i, a) => a.findIndex((x) => x.name === c.name && x.depart_date === c.depart_date) === i);
       if (cards.length) st.hana.cards = cards.map((c) => ({ ...c, trip_nights: c.trip_days ? c.trip_days - 1 : null }));
       else fails.push('하나투어 크루즈 메인: 출발일 있는 카드를 못 읽음(화면 모양 바뀜?) — 지난 목록 유지');
       notes.push(`하나투어: 출발일 있는 카드 ${cards.length}`);
@@ -79,7 +81,7 @@ export async function collectAgencies({ stateFile, today, budget = 250, offline 
 
   const offers = [
     ...Object.values(st.vg.deps).filter((d) => d.status !== '예약마감').map((d) => ({ seller: vg.SELLER, product_name: d.name, depart_date: d.depart_date, trip_nights: d.trip_nights, amount: d.amount, currency: 'KRW', status: d.status, includes: st.vg.masters[d.master]?.includes || null, checked_at: d.checked_at, url: d.url, key: 'vg-' + d.product_code })),
-    ...st.hana.cards.map((c) => ({ seller: { id: 'hanatour', name: '하나투어', kind: 'travel_agency' }, product_name: c.name, depart_date: c.depart_date, trip_nights: c.trip_nights, amount: c.amount, currency: 'KRW', status: null, includes: inclFromTitle(c.name), checked_at: c.checked_at, url: c.url, key: `hana-${c.depart_date}-${c.amount}` })),
+    ...st.hana.cards.map((c) => ({ seller: { id: 'hanatour', name: '하나투어' }, product_name: c.name, depart_date: c.depart_date, trip_nights: c.trip_nights, amount: c.amount, currency: 'KRW', status: null, includes: inclFromTitle(c.name), checked_at: c.checked_at, url: c.url, key: `hana-${c.depart_date}-${c.amount}` })),
   ];
   return { offers, fails, notes };
 }
@@ -111,7 +113,7 @@ export function attachOffers(sailings, offers, today) {
     }
     cands.sort((a, b) => a[0] - b[0]);
     const best = cands.length === 1 || (cands.length > 1 && cands[0][0] < cands[1][0]) ? cands[0][1] : null;
-    const row = { id: o.seller.id, name: o.seller.name, kind: 'travel_agency', amount: o.amount, currency: 'KRW', per: '1인', price_kind: 'from', package: true, product_name: o.product_name, agency_depart_date: o.depart_date, agency_nights: o.trip_nights, includes: o.includes, status: o.status, checked_at: o.checked_at, url: o.url };
+    const row = { id: o.seller.id, name: o.seller.name, seller_type: 'travel_agency', kind: 'package', amount: o.amount, currency: 'KRW', per: '1인', price_kind: 'from', package: true, product_name: o.product_name, agency_depart_date: o.depart_date, agency_nights: o.trip_nights, includes: o.includes, status: o.status, checked_at: o.checked_at, url: o.url };
     if (best) {
       best.sellers = best.sellers || [];
       const same = best.sellers.find((x) => x.id === row.id);
