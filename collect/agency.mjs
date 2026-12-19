@@ -257,14 +257,43 @@ export function attachTrip(sailings, items) {
     by.set(`${k}|${s.depart_date}`, [...(by.get(`${k}|${s.depart_date}`) || []), s]);
   }
   let matched = 0, unmatched = 0;
+  const extra = new Map();
   for (const x of items) {
-    const L = (by.get(`${trip.shipEnKey(x.ship_en)}|${x.depart_date}`) || []).filter((s) => !x.nights || s.nights === x.nights);
-    if (L.length !== 1 || !x.url) { unmatched++; continue; }
+    const k = trip.shipEnKey(x.ship_en);
+    const L = (by.get(`${k}|${x.depart_date}`) || []).filter((s) => !x.nights || s.nights === x.nights);
+    if (L.length !== 1 || !x.url) {
+      unmatched++;
+      // 우리 목록에 없는 한국·아시아 출발 일정은 트립닷컴 값으로 새 일정을 만든다(2026-12-19 대장 "한국 출발 일정 더")
+      const near = [-1, 1].some((d) => (by.get(`${k}|${new Date(Date.parse(x.depart_date) + d * 864e5).toISOString().slice(0, 10)}`) || []).length);
+      const route = String(x.product_name || '').replace(/^\d+일\s*·\s*/, '').split('·').pop().split(/\s+-\s+/).map((p) => p.replace(/\(.*?\)/g, '').trim()).filter((p) => p && !COUNTRY.test(p) && !/\s현$/.test(p));
+      const emb = x.embark || route[0];
+      const kr = KR_PORT.test(emb);
+      if (!L.length && !near && k && x.nights && x.url && (kr || ASIA_PORT.test(emb))) {
+        const id = `trip-${k}-${x.depart_date}-${x.nights}n`;
+        const row = { id: trip.SELLER.id, name: trip.SELLER.name, seller_type: 'ota', kind: 'cruise_only', amount: x.amount, currency: 'KRW', per: '1인', price_kind: 'from', tax_included: true, package: false, product_name: x.product_name, checked_at: x.checked_at, url: x.url };
+        if (!extra.has(id) || extra.get(id).lowest.amount > x.amount) extra.set(id, {
+          id, line: LINE_KO[x.line_en] || x.line_en || null, ship: x.ship_en, ship_en: x.ship_en,
+          depart_date: x.depart_date, nights: x.nights, arrive_date: new Date(Date.parse(x.depart_date) + x.nights * 864e5).toISOString().slice(0, 10),
+          embark_port: emb, disembark_port: route[route.length - 1] || null, ports: route.slice(1, -1).filter((p) => p !== '해상 항해'), route: route.filter((p) => p !== '해상 항해'),
+          region: kr ? '한국 출발' : JP_PORT.test(emb) ? '일본' : '동남아·아시아', korea_departure: kr, korea_ports: route.filter((p) => KR_PORT.test(p)),
+          fares: [{ cabin: null, amount: x.amount, currency: 'KRW', per: '1인', occupancy: null, tax_included: true, tip_included: null, kind: 'from' }],
+          lowest: { amount: x.amount, currency: 'KRW', tax_included: true, cabin: null, per: '1인' }, per_night: Math.round(x.amount / x.nights),
+          tip_per_day: null, sellers: [row], checked_at: x.checked_at, source: 'tripcom', src_url: x.url,
+        });
+      }
+      continue;
+    }
     const s = L[0];
     const row = { id: trip.SELLER.id, name: trip.SELLER.name, seller_type: 'ota', kind: 'cruise_only', amount: x.amount, currency: 'KRW', per: '1인', price_kind: 'from', tax_included: true, package: false, product_name: x.product_name, checked_at: x.checked_at, url: x.url };
     s.sellers = s.sellers || [];
     const same = s.sellers.find((r) => r.id === row.id);
     if (!same) { s.sellers.push(row); matched++; } else if (row.amount < same.amount) Object.assign(same, row);
   }
-  return { matched, unmatched };
+  return { matched, unmatched, extra: [...extra.values()] };
 }
+
+const KR_PORT = /^(부산|인천|속초|제주|서귀포|여수|포항|동해)/;
+const JP_PORT = /요코하마|도쿄|고베|오사카|후쿠오카|하카타|나가사키|가고시마|나하|오키나와|고치|시미즈|오타루|하코다테|가나자와|사카이미나토|마이즈루|아오모리|사세보|이시가키|미야코지마|기륭|나고야|히로시마|벳푸|구시로|모지/;
+const ASIA_PORT = new RegExp(JP_PORT.source + '|지룽|가오슝|타이베이|홍콩|싱가포르|상하이|톈진|칭다오|샤먼|다롄|광저우|선전|포트클랑|클랑|페낭|푸껫|푸켓|램차방|방콕|호찌민|호치민|푸미|마닐라|다낭|하롱|나트랑|발리|베노아|코타키나발루|랑카위|시아누크빌|자카르타');
+const COUNTRY = /^(대한민국|한국|일본|중국|대만|타이완|베트남|태국|필리핀|말레이시아|인도네시아|캄보디아|브루나이|미국|캐나다|호주|러시아)$/;
+const LINE_KO = { 'Adora Cruises': '아도라 크루즈', 'Azamara Cruise': '아자마라', 'CENTURY CRUISES': '센추리 크루즈', 'Explora Journeys': '익스플로라 저니', 'MSC Cruises': 'MSC', 'Royal Caribbean': '로열캐리비안', 'Royal Caribbean International': '로열캐리비안', 'Celebrity Cruises': '셀러브리티 크루즈', 'Princess Cruises': '프린세스 크루즈', 'Carnival Cruise Line': '카니발 크루즈', 'Costa Cruises': '코스타 크루즈', 'Norwegian Cruise Line': '노르웨이지안 크루즈 라인', 'Disney Cruise Line': '디즈니 크루즈', Ponant: 'PONANT', 'Silversea Cruises': '실버시', 'Dream Cruises': '드림 크루즈', 'Star Cruises': '스타 크루즈', 'Resorts World Cruises': '리조트 월드 크루즈', 'Holland America Line': '홀랜드 아메리카', Cunard: '큐나드', 'Oceania Cruises': '오세아니아 크루즈', 'Mitsui Ocean Cruises': '미쓰이 오션 크루즈', 'Swan Hellenic': '스완 헬레닉', 'Seabourn': '시본', 'Azamara': '아자마라', 'Viking': '바이킹', 'Regent Seven Seas Cruises': '리젠트 세븐 시즈' };

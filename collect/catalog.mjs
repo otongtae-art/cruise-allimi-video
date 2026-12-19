@@ -152,7 +152,7 @@ for (const [id, x] of all) if (x.depart_date < today || days(x.checked_at, today
 if (agency.offers) {
   const A = attachOffers([...all.values()], agency.offers, today);
   for (const x of A.solo) if (!all.has(x.id) && x.depart_date >= today) all.set(x.id, x);
-  if (agency.tripItems?.length) { const T = attachTrip([...all.values()], agency.tripItems); notes.push(`트립닷컴 판매가: 출발일 가격 ${agency.tripItems.length}, 선사 일정에 붙은 것 ${T.matched}`); }
+  if (agency.tripItems?.length) { const T = attachTrip([...all.values()], agency.tripItems); let add = 0; for (const x of T.extra) if (!all.has(x.id) && x.depart_date >= today) { all.set(x.id, x); add++; } notes.push(`트립닷컴 판매가: 출발일 가격 ${agency.tripItems.length}, 선사 일정에 붙은 것 ${T.matched}, 새 한국·아시아 일정 ${add}`); }
   notes.push(`여행사 판매가: 상품 출발 ${agency.offers.length}, 선사 일정에 붙은 것 ${A.matched}, 여행사 단독 일정 ${A.solo.length}`);
 }
 for (const x of all.values()) {
