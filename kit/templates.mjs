@@ -5,6 +5,7 @@
 import { readFileSync } from "node:fs";
 import { allowedClips, clipOk, CLIPS } from "./clips.mjs";
 import { photosFor, portPhotosFor } from "./photos.mjs";
+import { applyConcept } from "./allimi.mjs";
 const clipKind = (c) => CLIPS[String(c).split("/").pop()]?.kind || "";
 const ymd = (s) => String(s || "").replace(/-/g, ".");
 const md = (s) => { const [, m, d] = String(s).split("-"); return `${+m}/${+d}`; };
@@ -216,6 +217,8 @@ export function plan(data) {
       b.reuse = Array.from({ length: 1 }, (_, k) => { let c = sea[r++ % sea.length]; if (prev.has(c) && sea.length > 1) c = sea[r++ % sea.length]; return { clip: `clips/${c}`, at: 1.6, flip: (r + k) % 2 === 0 }; });
     }
   }
+  // 12-19 대표 확정 컨셉 B "알리미 언니": 알림 카드·종류 딱지·첫 문장·말버릇(kit/allimi.mjs)
+  const conceptBadge = applyConcept(data, tpl, beats);
   const c = data.card || {};
   // 제휴 칸이 채워지면 카드 표지에 광고 표시를 찍는다(문구는 affiliate.disclosure, 없으면 기본 문구)
   const aff = data.affiliate && (data.affiliate.partner || data.affiliate.url) ? data.affiliate : null;
@@ -236,7 +239,7 @@ export function plan(data) {
     lastLine: c.last_line || (c.dm === false ? PROFILE_LINE : DM_LINE),
     lastSay: c.last_say || c.last_line || (c.dm === false ? PROFILE_SAY : DM_SAY), // 따로 안 주면 화면 글자를 그대로 읽는다
     scope: data.scope_note || "",
-    badge: data.video?.badge || "",
+    badge: conceptBadge || data.video?.badge || "",
     design: data.video?.design || "", font: data.video?.font || "", bodyFont: data.video?.body_font || "", layout: data.video?.layout || "", // 알림 종류 딱지(추천·가격·새 배·출발·궁금증 알림) — 위 고정 띠 첫 줄
   };
 }

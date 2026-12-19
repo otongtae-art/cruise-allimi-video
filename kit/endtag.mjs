@@ -5,12 +5,14 @@
 import { execFileSync } from "child_process";
 import { existsSync } from "fs";
 
-export const TAG = 1.0;            // 0.8~1.2초
+// 12-19 컨셉 B(대장): 꼬리표 문장 "다음 알림도 받으려면 팔로우. 크루즈알리미!" — 작게·빠르게(1.35배). 빠르게 읽어 약 2.0초라 2.3초
+export const TAG = 2.3;
+export const TAG_LEAD = "다음 알림도 받으려면 팔로우";
 export const TAG_TEXT = "크루즈알리미";
-export const TAG_SAY = "크루즈알리미!";
+export const TAG_SAY = "다음 알림도 받으려면 팔로우. 크루즈알리미!";
 
-// 아래 안전 영역 안(y ≤ 1560): 1440~1520 사이 작은 알약 모양
-export const endtagHtml = (at, dur = TAG) => `<div id="endtag" class="clip" data-start="${at}" data-duration="${dur}" data-track-index="9" style="position:absolute;left:0;right:0;top:1440px;display:flex;justify-content:center;z-index:60"><div id="endtag-in" style="padding:10px 26px;border-radius:999px;background:rgba(0,0,0,.55);color:#fff;font-weight:800;font-size:40px;letter-spacing:-0.01em;line-height:1.2">${TAG_TEXT}</div></div>`;
+// 아래 안전 영역 안(y ≤ 1540): 1380~1530 사이 작은 두 줄 알약
+export const endtagHtml = (at, dur = TAG) => `<div id="endtag" class="clip" data-start="${at}" data-duration="${dur}" data-track-index="9" style="position:absolute;left:0;right:0;top:1380px;display:flex;justify-content:center;z-index:60"><div id="endtag-in" style="padding:10px 26px;border-radius:999px;background:rgba(0,0,0,.62);color:#fff;font-weight:800;font-size:40px;letter-spacing:-0.01em;line-height:1.3;text-align:center"><div style="font-weight:700;opacity:.9">${TAG_LEAD}</div><div>${TAG_TEXT}</div></div></div>`;
 
 export const endtagTw = (at) => `tl.fromTo("#endtag-in",{scale:0.6,opacity:0,y:16},{scale:1,opacity:1,y:0,duration:0.22,ease:"back.out(2.6)"},${at});\n`;
 

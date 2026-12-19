@@ -184,6 +184,23 @@
    "gain_db": -8,
    "realness": 0.86,
    "default": false
+  },
+  "notif": {
+   "src": "mixkit",
+   "id": 2575,
+   "url": "https://assets.mixkit.co/active_storage/sfx/2575/2575.wav",
+   "page": "https://mixkit.co/free-sound-effects/notification/",
+   "author": "Mixkit",
+   "license": "mixkit-sfx-free",
+   "role": "alert",
+   "use": "첫 1초 알림 카드가 닿는 순간(컨셉 B 알리미 언니, 대장 12-19)",
+   "title": "Positive notification",
+   "trim": [
+    0,
+    1.2
+   ],
+   "gain_db": -3,
+   "evidence": "earshot rank: 스마트폰 알림 띵 z+4.5(후보 8개 중 1위)"
   }
  }
 }

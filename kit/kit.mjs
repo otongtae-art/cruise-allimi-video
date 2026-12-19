@@ -9,6 +9,7 @@ import { writeFileSync, mkdirSync, existsSync, copyFileSync } from "node:fs";
 import { execFileSync } from "node:child_process";
 import { sfx as bankSfx } from "./sfxbank.mjs";
 import { TAG, TAG_SAY, endtagHtml, endtagTw } from "./endtag.mjs";
+import { kindStyle } from "./allimi.mjs";
 import { dirname, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { GFX_CSS, gfxHtml, gfxTexts, C, esc, shape, setNoBreak, noBreakNames, bell } from "./gfx.mjs";
@@ -282,7 +283,7 @@ function alertHookHtml(b) {
   #${id}-nt .top{display:flex;align-items:center;gap:14px;font-size:32px;font-weight:800;color:#3c4a52;background:rgba(248,250,252,.96)}
   #${id}-nt .ap{display:flex;width:56px;height:56px;border-radius:13px;overflow:hidden;flex:none}
   #${id}-nt .now{margin-left:auto;font-weight:600;color:#6b7a82}
-  #${id}-nt .kd{align-self:flex-start;display:flex;align-items:center;gap:8px;background:${C.yellow};color:${C.ink};border-radius:99px;padding:4px 18px 6px 12px;font-size:34px;font-weight:900}
+  #${id}-nt .kd{align-self:flex-start;display:flex;align-items:center;gap:8px;background:${kindStyle(a.kind)?.bg || C.yellow};color:${kindStyle(a.kind)?.fg || C.ink};border-radius:99px;padding:4px 18px 6px 12px;font-size:34px;font-weight:900}
   #${id}-nt .kd .bell{width:34px;height:34px}
   #${id}-nt .ln{font-size:${lineSize}px;font-weight:900;letter-spacing:-1.5px;line-height:1.22;word-break:keep-all;text-wrap:balance;background:rgba(248,250,252,.96)}
   #${id}-nt .sb{font-size:36px;font-weight:700;color:#3c4a52;line-height:1.3;background:rgba(248,250,252,.96)}
@@ -295,7 +296,7 @@ function alertHookHtml(b) {
     <div id="${id}-shade"></div>
     <div id="${id}-nt">
       <div class="top"><span class="ap">${mark(56)}</span><span>${BRAND.name}</span><span class="now">지금</span></div>
-      <div class="kd">${bell(34, C.ink)}<span>${esc(a.kind)}</span></div>
+      <div class="kd">${bell(34, kindStyle(a.kind)?.fg || C.ink)}<span>${esc(a.kind)}</span></div>
       <div class="ln">${keepDot(a.line)}</div>${a.sub ? `
       <div class="sb">${keepDot(a.sub)}</div>` : ""}
     </div>${b.key ? `
@@ -627,7 +628,7 @@ export function buildReel({ beats, style = "neon", endDur, endLine = "자세한 
   const LEN = {};
   // 대표 2026-12-19 "효과음은 다운받아서, 만들지 말고": 같은 자리 이름에 실제 녹음(kit/sfxbank.json, 릴스 19편 분석으로 고름)을 넣는다.
   // 받기에 실패한 소리만 예전 kit/sfx 파일로 두고 sfx-source.json 에 적는다(video-gate·보고에서 보임)
-  const BANK_OF = { "whoosh_1.wav": "whoosh-b", "whoosh_2.wav": "whoosh-a", "pop_3.wav": "pop-a", "pop_21.wav": "pop-b", "pop_22.wav": "pop-c", "thump.wav": "hit", "ding.wav": "chime" };
+  const BANK_OF = { "whoosh_1.wav": "whoosh-b", "whoosh_2.wav": "whoosh-a", "pop_3.wav": "pop-a", "pop_21.wav": "pop-b", "pop_22.wav": "pop-c", "thump.wav": "hit", "ding.wav": "notif" };
   const sfxSource = {};
   for (const f of SFX) {
     const b = BANK_OF[f] ? bankSfx(BANK_OF[f]) : null;

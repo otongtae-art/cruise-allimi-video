@@ -9,6 +9,7 @@
 //  - 글자는 나타난 뒤 1.2초 이상 멈춰 있다(검사: kit/frames.mjs)
 import { C, esc, bell } from "./gfx.mjs";
 import { photoOf, photoCredit } from "./photos.mjs";
+import { kindStyle } from "./allimi.mjs";
 
 export const W = 1080, H = 1920;
 export const SAFE3 = { l: 140, r: 940, t: 240, b: 1540 }; // 오른쪽 140·위 220·아래 380 을 비우고 가운데 정렬(540 기준 좌우 400)
@@ -192,9 +193,19 @@ function hookV4(b) {
   const num = String(b.num || ""), tl2 = titleLines(b.numTitle), note = hookNote(b);
   const tPx = Math.min(...tl2.map((t) => dFit(t, 124, COL - 20)));
   const numPx = dFit(num, 250, Math.round(COL / 1.07));
+  // 12-19 컨셉 B: 첫 1초 알림 카드(남색·흰 글씨·종 + 종류 딱지 색). 카드가 위 240~ 자리를 쓰므로 숫자 자리를 아래로 내린다
+  const a = b.alert, ks = a ? kindStyle(a.kind) || { bg: PAL4.y, fg: PAL4.navy } : null;
+  const lnPx = a ? Math.max(TOK.labelMin, Math.min(TOK.body, Math.floor((COL - 2 * TOK.pad) / Math.max(1, widthEm(a.line || ""))))) : 0;
+  const numTop = a ? 520 : ZONE.t;
   const css = `${base()}
+  #${id}-nt{position:absolute;left:${SAFE3.l}px;top:${SAFE3.t}px;width:${COL}px;background:${PAL4.navy};color:#fff;border-radius:32px;padding:18px ${TOK.pad}px 22px;box-shadow:0 18px 50px rgba(0,0,0,.5),0 0 0 2px rgba(255,255,255,.18) inset;display:flex;flex-direction:column;gap:10px}
+  #${id}-nt .top{display:flex;align-items:center;gap:12px;font-size:${TOK.labelMin}px;font-weight:800;color:rgba(255,255,255,.92);line-height:${TOK.lh};white-space:nowrap}
+  #${id}-nt .top svg{width:42px;height:42px;flex:none}
+  #${id}-nt .now{margin-left:auto;font-weight:700;color:rgba(255,255,255,.7)}
+  #${id}-nt .kd{align-self:flex-start;background:${ks ? ks.bg : "#000"};color:${ks ? ks.fg : "#fff"};border-radius:99px;padding:0 22px 2px;font-size:${TOK.labelMin}px;font-weight:900;line-height:${TOK.lh};white-space:nowrap}
+  #${id}-nt .ln{font-size:${lnPx}px;font-weight:900;letter-spacing:-1.5px;line-height:${TOK.lh};white-space:nowrap}
   #${id}-shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(11,31,58,.62) 0%,rgba(11,31,58,.42) 40%,rgba(11,31,58,.52) 70%,rgba(11,31,58,.78) 100%)}
-  #${id}-num{position:absolute;left:${SAFE3.l}px;width:${COL}px;top:${ZONE.t}px;height:${ZONE.b - ZONE.t}px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:${TOK.gap + 8}px}
+  #${id}-num{position:absolute;left:${SAFE3.l}px;width:${COL}px;top:${numTop}px;height:${ZONE.b - numTop}px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:${TOK.gap + 8}px}
   #${id}-tt{font-size:${tPx}px;color:#fff;text-align:center}
   #${id}-tt span{display:block}
   #${id}-nn{font-size:${numPx}px;color:${PAL4.y};line-height:calc(var(--dlh) - .1);letter-spacing:0}
@@ -203,6 +214,11 @@ function hookV4(b) {
     <div id="${id}-tr" style="position:absolute;inset:0;background:#000">
     <div id="${id}-frame" data-layout-allow-overflow style="position:absolute;inset:0;overflow:hidden"><div id="${id}-mw" style="position:absolute;inset:0">${media(id, b, md)}</div></div>
     <div id="${id}-shade"></div>
+    ${a ? `<div id="${id}-nt" data-box data-fade="${id}">
+      <div class="top" data-label>${bell(42, "#fff")}<span>크루즈알리미</span><span class="now">지금</span></div>
+      <div class="kd" data-label>${esc(a.kind || "")}</div>
+      <div class="ln">${esc(a.line || "")}</div>
+    </div>` : ""}
     <div id="${id}-num" data-fade="${id}">
       <div id="${id}-tt" class="dp">${tl2.map((t) => `<span>${esc(t).replace(/절대|꼭/, (w) => `<b style="color:${PAL4.r};font-weight:inherit">${w}</b>`)}</span>`).join("")}</div>
       <div id="${id}-nn" class="dp">${wheel(num)}</div>
@@ -215,6 +231,11 @@ function hookV4(b) {
   // 숫자 카운트업: 자리마다 0 → 목표 숫자로 굴러 올라가 0.5초에 멈추고, 끝에서 1.06배로 튀었다 돌아온다
   gsap.utils.toArray("#${id}-nn .ws").forEach((s, k) => { const d = +s.dataset.d; tl.fromTo(s, { y: 0 }, { y: -d * ${DF().lh} + "em", duration: .48, ease: "power2.out" }, k * .02); });
   tl.to("#${id}-nn", { scale: 1.06, duration: .08, ease: "power2.out" }, .5); tl.to("#${id}-nn", { scale: 1, duration: .16, ease: "power2.in" }, .58);
+  if (document.querySelector("#${id}-nt")) { // 알림 카드: 위에서 내려와 ${ALERT_LAND3}초에 닿고(알림음) 살짝 눌렸다 돌아옴, 종이 흔들림
+    tl.fromTo("#${id}-nt", { y: -18, opacity: 0 }, { y: 0, opacity: 1, duration: ${ALERT_LAND3 - 0.06}, ease: "power3.out" }, .06);
+    tl.fromTo("#${id}-nt", { scale: 1 }, { scale: .97, duration: .07, yoyo: true, repeat: 1, ease: "power1.inOut" }, ${ALERT_LAND3});
+    tl.fromTo("#${id}-nt .kd", { scale: .6, opacity: 0 }, { scale: 1, opacity: 1, duration: .26, ease: "back.out(2.4)", transformOrigin: "0% 50%" }, ${ALERT_LAND3 + 0.04});
+    tl.fromTo("#${id}-nt .top svg", { rotation: -22 }, { rotation: 0, duration: .5, ease: "elastic.out(1.2,.35)", transformOrigin: "50% 10%" }, ${ALERT_LAND3 + 0.03}); }
   ${b.tail ? whipOut(id, b.dur) : ""}
   ${b.mdur && b.mdur > b.dur ? `tl.to('[data-fade="${id}"]', { opacity: 0, duration: .2 }, ${(b.dur - 0.05).toFixed(2)});` : ""}
   window.__timelines["${id}"] = tl;`;
@@ -233,7 +254,7 @@ export function hookV3(b) {
   #${id}-nt{position:absolute;left:${SAFE3.l}px;top:${SAFE3.t}px;width:${COL}px;background:rgba(248,250,252,.97);color:${C.ink};border-radius:36px;padding:${TOK.pad - 8}px ${TOK.pad}px ${TOK.pad}px;box-shadow:0 18px 50px rgba(0,0,0,.45);display:flex;flex-direction:column;gap:10px}
   #${id}-nt .top{display:flex;align-items:center;gap:14px;font-size:${TOK.labelMin}px;font-weight:800;color:#2f3c44;line-height:${TOK.lh}}
   #${id}-nt .now{margin-left:auto;font-weight:700;color:#55636b}
-  #${id}-nt .kd{display:flex;align-items:center;gap:8px;background:${C.yellow};color:${C.ink};border-radius:99px;padding:0 18px 0 10px;font-size:${TOK.labelMin}px;font-weight:900;line-height:${TOK.lh}}
+  #${id}-nt .kd{display:flex;align-items:center;gap:8px;background:${kindStyle(a.kind)?.bg || C.yellow};color:${kindStyle(a.kind)?.fg || C.ink};border-radius:99px;padding:0 18px 0 10px;font-size:${TOK.labelMin}px;font-weight:900;line-height:${TOK.lh}}
   #${id}-nt .kd svg{width:36px;height:36px}
   #${id}-nt .ln{font-size:${TOK.body}px;font-weight:900;letter-spacing:-1.5px;line-height:${TOK.lh};white-space:nowrap}
   #${id}-nt .sb2{font-size:${TOK.body}px;font-weight:700;color:#2f3c44;line-height:${TOK.lh};white-space:nowrap}
@@ -249,7 +270,7 @@ export function hookV3(b) {
     <div id="${id}-frame" data-layout-allow-overflow style="position:absolute;inset:0;overflow:hidden"><div id="${id}-mw" style="position:absolute;inset:0">${media(id, b, md)}</div></div>
     <div id="${id}-shade"></div>
     <div id="${id}-nt" data-box data-fade="${id}">
-      <div class="top" data-label><span style="display:flex;width:52px;height:52px;border-radius:12px;overflow:hidden;flex:none">${b.markSvg || ""}</span><span>크루즈알리미</span><span class="kd">${bell(36, C.ink)}<span>${esc(a.kind || "")}</span></span><span class="now">지금</span></div>
+      <div class="top" data-label><span style="display:flex;width:52px;height:52px;border-radius:12px;overflow:hidden;flex:none">${b.markSvg || ""}</span><span>크루즈알리미</span><span class="kd">${bell(36, kindStyle(a.kind)?.fg || C.ink)}<span>${esc(a.kind || "")}</span></span><span class="now">지금</span></div>
       <div class="ln">${esc(a.line || "")}</div>${a.sub ? `
       <div class="sb2">${esc(a.sub)}</div>` : ""}
     </div>
@@ -385,11 +406,12 @@ export function brandV3(total, endDur, endLine, { badge = "", caps = [], badgeFr
   #brand-end .en{font-size:${TOK.labelMin}px;font-weight:800;color:${C.peach};letter-spacing:12px;white-space:nowrap}
   #brand-end .line{background:${C.yellow};color:${C.ink};border-radius:24px;padding:${TOK.pad - 8}px ${TOK.pad}px;font-size:${TOK.body}px;font-weight:900;letter-spacing:-1.5px;line-height:${TOK.lh};text-align:center;margin-top:${TOK.gap}px}
   #brand-end .line span{display:block;white-space:nowrap}${isV4() ? `
-  #bd{background:${PAL4.navy};color:#fff;box-shadow:0 0 0 3px rgba(255,255,255,.85)}
+  #bd{background:${PAL4.navy};color:#fff;box-shadow:0 0 0 3px rgba(255,255,255,.85)}${kindStyle(badge) ? `
+  #bd{background:${kindStyle(badge).bg};color:${kindStyle(badge).fg}}` : ""}
   #brand-end{background:rgba(11,31,58,.96)} #brand-end .line{background:#fff;color:${PAL4.ink}}` : ""}
   </style>
   <div id="root" data-composition-id="brand" data-width="${W}" data-height="${H}">
-    ${badge ? `<div id="bd" class="clip" data-start="${badgeFrom}" data-duration="${+(endAt - badgeFrom).toFixed(2)}" data-label>${bell(42, isV4() ? "#fff" : C.ink)}<span>${esc(badge)}</span></div>` : ""}
+    ${badge ? `<div id="bd" class="clip" data-start="${badgeFrom}" data-duration="${+(endAt - badgeFrom).toFixed(2)}" data-label>${bell(42, kindStyle(badge) ? kindStyle(badge).fg : isV4() ? "#fff" : C.ink)}<span>${esc(badge)}</span></div>` : ""}
 ${caps.map((c, k) => `    <div id="cap${k}" class="cap" style="opacity:0"><span class="ct" data-box>${capLines(c.t).map(esc).join("<br>")}</span></div>`).join("\n")}
     <div id="brand-end" class="clip" data-start="${endAt}" data-duration="${endDur}"><div class="in">
       <div class="big"><div class="dot">${markBig}</div><div class="t">${[...brandName].map((c) => `<span>${c}</span>`).join("")}</div></div>

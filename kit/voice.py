@@ -15,6 +15,7 @@ sys.path.insert(0, COSY)
 sys.path.insert(0, os.path.join(COSY, "third_party", "Matcha-TTS"))
 
 import time  # noqa: E402
+SPEED = float(os.environ.get("CRUISE_VO_SPEED") or 1.0)  # 12-19 목소리 견본 폴더의 voice.json {"speed"} 를 make.mjs 가 넣어 줌(알리미 목소리는 조금 빠르게)
 import torch  # noqa: E402
 import torchaudio  # noqa: E402
 
@@ -101,7 +102,7 @@ def main_groups(model, script, prompt, prompt_wav, out, groups, only):
             continue
         text = " ".join(script[sid] for sid in g)
         t1 = time.time()
-        wav = _t.cat([j["tts_speech"] for j in model.inference_zero_shot(text, prompt, prompt_wav, stream=False)], dim=1)
+        wav = _t.cat([j["tts_speech"] for j in model.inference_zero_shot(text, prompt, prompt_wav, stream=False, speed=SPEED)], dim=1)
         sr = model.sample_rate
         save_wav(os.path.join(out, "_" + "+".join(g) + ".wav"), wav, sr)
         cuts = split_points(wav, sr, [len(script[sid].replace(" ", "")) for sid in g]) if len(g) > 1 else []
@@ -110,7 +111,7 @@ def main_groups(model, script, prompt, prompt_wav, out, groups, only):
             cuts = []
             # 자를 자리를 못 찾으면 줄마다 따로 합성한다
             for sid in g:
-                w = _t.cat([j["tts_speech"] for j in model.inference_zero_shot(script[sid], prompt, prompt_wav, stream=False)], dim=1)
+                w = _t.cat([j["tts_speech"] for j in model.inference_zero_shot(script[sid], prompt, prompt_wav, stream=False, speed=SPEED)], dim=1)
                 save_wav(os.path.join(out, f"{sid}.wav"), w, sr)
             continue
         edges = [0] + cuts + [wav.shape[1]]
@@ -141,7 +142,7 @@ def main():
         if only and sid not in only:
             continue
         t1 = time.time()
-        chunks = [j["tts_speech"] for j in model.inference_zero_shot(text, prompt, prompt_wav, stream=False)]
+        chunks = [j["tts_speech"] for j in model.inference_zero_shot(text, prompt, prompt_wav, stream=False, speed=SPEED)]
         wav = torch.cat(chunks, dim=1)
         save_wav(os.path.join(out, f"{sid}.wav"), wav, model.sample_rate)
         print(sid, round(wav.shape[1] / model.sample_rate, 2), "s", "gen_s", round(time.time() - t1, 1), text, flush=True)

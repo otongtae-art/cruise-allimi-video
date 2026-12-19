@@ -33,6 +33,8 @@ const HF = toolPath("HF_BIN");
 if (!COSY_PY || !HF) { console.error("COSY_PY·HF_BIN 이 없어요 — 환경변수나 local-paths.json(kit/paths.mjs 참고)"); process.exit(1); }
 const VOICE_DIR = process.env.CRUISE_VOICE_DIR || join(ROOT, "sources/voice"); // 러너: 암호 풀어 둔 임시 폴더
 const VOICE = { wav: join(VOICE_DIR, "prompt.wav"), txt: join(VOICE_DIR, "prompt.txt") };
+// 12-19 컨셉 B: 목소리 견본 폴더에 voice.json {"speed":1.3} 이 있으면 합성 때부터 그 빠르기로(알리미 목소리는 원래 느림). 견본과 같이 다닌다
+const VOICE_CFG = (() => { try { return JSON.parse(readFileSync(join(VOICE_DIR, "voice.json"), "utf8")); } catch { return {}; } })();
 // 2026-12-09 대표 선택(목소리 비교 A안): 배속 없이 1.0, 2~3줄 묶어 한 번에 합성. 길이는 대본을 줄여 맞춘다
 const SPEED = 1.0, PASS = 0.9, RETRY = 2;
 
@@ -237,7 +239,7 @@ function synth(ids, single = false) {
   const groups = single ? ids.map((id) => [id]) : voGroups(Object.keys(voScript)).filter((g) => g.some((id) => ids.includes(id)));
   const all = groups.flat();
   log(`묶음 합성: ${groups.map((g) => g.join("+")).join(" / ")}`);
-  run(COSY_PY, [join(KIT, "voice.py"), EP, VOICE.wav, VOICE.txt, all.join(",")], { env: { ...process.env, CRUISE_VO_GROUPS: JSON.stringify(groups) } });
+  run(COSY_PY, [join(KIT, "voice.py"), EP, VOICE.wav, VOICE.txt, all.join(",")], { env: { ...process.env, CRUISE_VO_GROUPS: JSON.stringify(groups), ...(VOICE_CFG.speed ? { CRUISE_VO_SPEED: String(VOICE_CFG.speed) } : {}) } });
   mkdirSync(join(EP, "assets/vo-raw"), { recursive: true });
   for (const id of all) renameSync(join(EP, "assets/vo", `${id}.wav`), join(EP, "assets/vo-raw", `${id}.wav`));
   polish(all);
