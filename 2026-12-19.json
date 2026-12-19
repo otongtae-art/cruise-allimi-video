@@ -45,9 +45,12 @@
     "data_file": "data/pick-diamond-princess-japan-2027-07.json",
     "format": "price-drop",
     "status": "made",
-    "made_at": "2026-12-19T03:20:44.304Z",
-    "release": "cruise-2026-12-19-evening-r50436474563-1",
+    "made_at": "2026-12-19T03:35:07.084Z",
+    "release": "cruise-2026-12-19-evening-r50437836667-1",
     "episode": "run-pick-diamond-princess-japan-9n",
-    "verifier": "skipped"
+    "verifier": "skipped",
+    "note": "예약 영상 바뀜(a4f857b8→47f0d8c0) — 다시 만듦",
+    "old_release": "cruise-2026-12-19-evening-r50436474563-1",
+    "pre_sha": "47f0d8c0ee6d40bcd0e94d142ebda0b9bfcf72ca855d253dbd5c2c32cfca5a55"
   }
 ]
