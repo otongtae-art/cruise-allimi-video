@@ -160,6 +160,7 @@ if (agency.offers) {
   const A = attachOffers([...all.values()], agency.offers, today);
   for (const x of A.solo) if (!all.has(x.id) && x.depart_date >= today) all.set(x.id, x);
   notes.push(`여행사 판매가: 상품 출발 ${agency.offers.length}, 선사 일정에 붙은 것 ${A.matched}, 여행사 단독 일정 ${A.solo.length}`);
+  if (A.noShip?.length) notes.push(`배 이름을 못 찾은 여행사 단독 상품 ${A.noShip.length}개: ${A.noShip.slice(0, 20).join(' / ')}`);
 }
 for (const x of all.values()) {
   // 링크 없는 줄·4일 넘게 다시 확인 못 한 여행사 줄(판매 끝났거나 링크가 죽었을 수 있음)은 뺀다

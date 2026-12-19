@@ -181,6 +181,29 @@ export async function collectAgencies({ stateFile, today, budget = 250, offline 
     ...st.lotte.cards.map((c) => ({ seller: { id: 'lottetour', name: '롯데관광' }, product_name: c.name, depart_date: c.depart_date, trip_nights: c.trip_nights, amount: c.amount, currency: 'KRW', status: null, includes: inclFromTitle(c.name), checked_at: c.checked_at, url: c.url, key: 'lotte-' + c.url })),
     ...st.hana.cards.map((c) => ({ seller: { id: 'hanatour', name: '하나투어' }, product_name: c.name, depart_date: c.depart_date, trip_nights: c.trip_nights, amount: c.amount, currency: 'KRW', status: null, includes: inclFromTitle(c.name), checked_at: c.checked_at, url: c.url, key: `hana-${c.depart_date}-${c.amount}` })),
   ];
+  // 상품명에 배 이름이 없으면 공개 상세 페이지 설명(meta description)에서 찾는다(12-19 대장 "한국 출발 30편 배 이름 비어 있음").
+  // 상품 주소당 14일에 한 번, 하루 DETAIL_BUDGET(20)번까지. 하나투어 상세는 빈 껍데기라(가격·내용은 robots 금지 API) 안 본다
+  st.detail = Object.fromEntries(Object.entries(st.detail || {}).filter(([, e]) => days(e.checked_at, today) <= 30));
+  let dUsed = 0, dFound = 0;
+  const D_BUDGET = Number(process.env.DETAIL_BUDGET || 20);
+  const krFirst = [...offers].sort((x, y) => (KOREA_FROM.some(([, re]) => re.test(y.product_name)) ? 1 : 0) - (KOREA_FROM.some(([, re]) => re.test(x.product_name)) ? 1 : 0));
+  for (const o of krFirst) {
+    if (shipFromText(o.product_name) || !o.url || /hanatour\.com/.test(o.url)) continue;
+    const key = o.url.split('#')[0];
+    let e = st.detail[key];
+    if ((!e || days(e.checked_at, today) > 14) && !offline && dUsed < D_BUDGET) {
+      dUsed++;
+      try {
+        const r = await get(key, { minGapMs: 3000 });
+        const desc = r.status === 200 ? [...String(r.text || '').matchAll(/<meta\b[^>]*>/gi)].map((m) => m[0]).filter((m) => /(name|property)="(og:)?description"/i.test(m)).map((m) => (m.match(/content="([^"]*)"/i) || [])[1] || '').join(' ') : '';
+        e = st.detail[key] = { ship: shipFromText(desc), checked_at: today };
+        if (e.ship) dFound++;
+      } catch (err) { fails.push(`상세 페이지 배 이름 ${key}: ${err.message}`); }
+    }
+    if (e?.ship) o.ship_hint = e.ship;
+  }
+  if (dUsed) notes.push(`상세 페이지에서 배 이름 찾기: 오늘 ${dUsed}곳 열어 ${dFound}곳 찾음`);
+  fs.writeFileSync(stateFile, JSON.stringify(st) + '\n');
   return { offers, tripItems: st.trip.items, fails, notes };
 }
 
@@ -208,6 +231,7 @@ const SHIP_KO = {
   jade: ['제이드'], spirit: ['스피릿'], dream: ['드림'], genting: ['겐팅드림', '겐팅'], resorts: ['리조트월드'], adventure: ['어드벤처'], muse: ['뮤즈'], soleal: ['솔레알'], miracle: ['미라클'],
   westerdam: ['웨스테르담', '웨스터담'], noordam: ['누르담'], zaandam: ['잔담'], volendam: ['볼렌담'],
 };
+const KNOWN_KO = [...new Set(Object.values(SHIP_KO).flat().map((w) => norm(w)))].filter((w) => w.length >= 3);
 const EN_SKIP = new Set(['msc', 'of', 'the', 'seas', 'celebrity', 'carnival', 'norwegian', 'costa', 'princess', 'silver', 'le', 'disney', 'adora', 'city', 'mv', 'ms']);
 /** 한 일정의 배를 가리킬 수 있는 한글 낱말들 */
 export function shipTokens(s) {
@@ -220,6 +244,14 @@ export function shipTokens(s) {
   if (/(^|\s)(MSC\s*)?벨리시마/.test(s.ship || '')) out.add('벨리시마');
   return [...out].filter((w) => w.length >= 3);
 }
+/** 글(상품명·상세 설명)에서 배 이름 낱말을 찾는다. 표에 있는 이름 우선, 없으면 'OO호 탑승' */
+export function shipFromText(text) {
+  const t = norm(text);
+  const hits = KNOWN_KO.filter((w) => t.includes(w)).sort((a, b) => b.length - a.length);
+  if (hits.length) return hits[0];
+  const m = String(text || '').match(/([가-힣]{3,10})\s*호\s*(?:탑승|승선|이용)/);
+  return m && !LINE_WORD.test(m[1]) ? m[1] : null;
+}
 const LINE_OF_TITLE = [[/MSC/i, /^MSC/], [/로열|로얄/, /로열캐리비안/], [/코스타/, /코스타/], [/프린세스/, /프린세스/], [/아도라/, /아도라/i], [/셀러브리티/, /셀러브리티/], [/NCL|노르웨이지안/, /노르웨이지안|NCL/], [/디즈니/, /디즈니/], [/겐팅|드림크루즈/, /드림/], [/스타크루즈/, /스타 크루즈/]];
 const KOREA_FROM = [['부산', /부산출|부산\/영도|영도출|부산 출발|\[부산/], ['인천', /인천출|인천항 출발|\[인천/], ['속초', /속초출/], ['제주', /제주출/]];
 
@@ -230,7 +262,7 @@ export function attachOffers(sailings, offers, today) {
   const real = sailings.filter((s) => !s.agency_only);
   let matched = 0; const solo = [];
   for (const o of offers) {
-    const t = norm(o.product_name);
+    const t = norm(o.product_name + ' ' + (o.ship_hint || ''));
     const cands = [];
     const fit = (s) => { const dd = days(o.depart_date, s.depart_date), dn = (o.trip_nights ?? s.nights) - s.nights; return dd >= -1 && dd <= 2 && dn >= 0 && dn <= 3 ? Math.abs(dd) + dn : null; };
     const seenC = new Set();
@@ -258,7 +290,9 @@ export function attachOffers(sailings, offers, today) {
   const soloMap = new Map();
   for (const { o, row, from } of solo) {
     const tag = (o.product_name.match(/#([^#]*?호)(?=\s|#|$)/) || o.product_name.match(/#([^#\s]+)/) || [])[1]?.trim() || null;
-    const ship = tag && !LINE_WORD.test(tag) ? tag : null; // '#로얄캐리비안'처럼 선사 이름뿐이면 배 이름 아님
+    const tok = o.ship_hint || shipFromText(o.product_name);
+    const full = tok && ((byKey.get(tok) || []).map((x) => x.ship).find((n) => /[가-힣]/.test(n || '')) || (byKey.get(tok) || [])[0]?.ship);
+    const ship = (tag && !LINE_WORD.test(tag) ? tag : null) || full || tok || null; // '#로얄캐리비안'처럼 선사 이름뿐이면 배 이름 아님
     const id = `agency-${norm(ship || o.product_name.slice(0, 12))}-${o.depart_date}-${o.trip_nights}n`;
     if (!soloMap.has(id)) soloMap.set(id, {
       id, line: lineOfTitle(o.product_name), ship: ship ? ship.replace(/\s*호$/, '') : null, ship_en: null,
@@ -271,7 +305,8 @@ export function attachOffers(sailings, offers, today) {
     const same = s.sellers.find((x) => x.id === row.id);
     if (!same) s.sellers.push(row); else if (row.amount < same.amount) Object.assign(same, row);
   }
-  return { matched, solo: [...soloMap.values()] };
+  const noShip = [...new Set([...soloMap.values()].filter((x) => !x.ship).map((x) => x.sellers[0]?.product_name).filter(Boolean))];
+  return { matched, solo: [...soloMap.values()], noShip };
 }
 const LINE_WORD = /^(MSC|로얄캐리비안|로열캐리비안|코스타|프린세스|셀러브리티|NCL|노르웨이지안|카니발|아도라|팬스타|겐팅|디즈니)$/i;
 function lineOfTitle(s) {
