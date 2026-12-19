@@ -186,12 +186,14 @@ export function plan(data) {
   // 2026-12-14 대장: video.clip_scope(선사·항구)가 있으면 그 편에서 써도 되는 클립만, 한 편 안에서 같은 클립은 한 번만(아래에서 나눠 줌)
   const scope = data.video?.clip_scope;
   const nextClips = (n, own) => (scope ? [] : own?.length ? own : Array.from({ length: n }, () => pool[k++ % pool.length]));
-  const beats = [], cards = [], dropped = [];
+  const beats = [], cards = [], dropped = [], hookPhotos = new Set();
   scenes.forEach((sc, i) => {
     if (sc.use === "v3") { beats.push({ dur: sc.dur || 3, say: sc.say, v3: sc, broll: nextClips(3, sc.broll).map((c) => `clips/${c}`) }); return; }
     if (sc.use === "hook" || sc.use === "media") {
       const m = { ...stock, ...sc };
-      if (scope && !m.img && (!clipOk(m.clip, scope) || avoid.has(m.clip))) m.clip = fresh(allowedClips(scope)).find((c) => !isMood(c)) || fresh(allowedClips(scope))[0] || m.clip; // 훅 클립도 같은 규칙
+      if (scope && !m.img && (!clipOk(m.clip, scope) || avoid.has(m.clip) || (recent.has(m.clip) && fresh(allowedClips(scope)).some((c) => !recent.has(c))))) m.clip = fresh(allowedClips(scope)).find((c) => !isMood(c) && !recent.has(c)) || fresh(allowedClips(scope)).find((c) => !isMood(c)) || fresh(allowedClips(scope))[0] || m.clip; // 훅 클립도 같은 규칙. 12-19: 30일 안에 쓴 클립이면 안 쓴 클립으로
+      // 12-19: 써도 되는 클립이 모두 30일 안에 쓴 것이면(예: 미주 카니발 = 바다 클립 4개뿐) 그 배의 안 쓴 사진(겉모습 먼저)으로 훅을 연다
+      if (scope && !m.img && (recent.has(m.clip) || avoid.has(m.clip))) { const q = fresh(photosFor(scope), (p) => p.file).filter((p) => !recent.has(p.file)).sort((a, b) => (a.kind === "onboard") - (b.kind === "onboard"))[0]; if (q) { m.img = `photos/${q.file}`; hookPhotos.add(q.file); } }
       beats.push({ dur: sc.dur || 2.4, say: sc.say, num: sc.num, numLabel: sc.num_label, numSub: sc.num_sub, numTitle: sc.num_title, numBadge: sc.num_badge, numArrow: sc.num_arrow, clip: m.img ? undefined : `clips/${m.clip}`, img: m.img, pos: m.pos, zoom: m.zoom || [1.15, 1.02], strip: sc.strip, key: sc.key, keyMax: sc.keyMax, keyColor: sc.keyColor, lines: sc.lines, log: sc.log, alert: sc.alert, _src: m });
       return;
     }
@@ -206,12 +208,14 @@ export function plan(data) {
     const used = new Set(beats.map((b) => b.clip && b.clip.split("/").pop()).filter(Boolean));
     // 12-19 대장: 분위기 컷(물살·난간·하늘)은 한 편에 1개까지(훅 포함). 남는 장면은 이 편 일정의 항구·배 사진으로
     let moodLeft = [...used].some(isMood) ? 0 : 1;
-    const left = fresh(allowedClips(scope)).filter((c) => !used.has(c)).filter((c) => !isMood(c) || moodLeft-- > 0), bg = beats.filter((b) => Array.isArray(b.broll));
+    const cand = fresh(allowedClips(scope)).filter((c) => !used.has(c)).filter((c) => !isMood(c) || moodLeft-- > 0);
+    // 12-19: 30일 안에 쓴 클립(old)은 사진(배·항구)으로도 못 채운 장면에만
+    const left = cand.filter((c) => !recent.has(c)), old = cand.filter((c) => recent.has(c)), bg = beats.filter((b) => Array.isArray(b.broll));
     const want = (b) => Math.max(1, Math.ceil((b.dur || 3) / 1.6));
     // 12-19 말=장면: 대사에 나오는 것(항구·배·바다·음식…)이 보이는 클립을 그 장면에 먼저 준다(낱말표는 video-gate rules.json scene_match.glossary 와 같은 것)
     //   두 항구를 말하는 줄이면 둘 다(장면 길이만큼). 배를 말하는데 보일 배 클립이 없으면 그 배의 위키미디어 사진(겉모습 먼저)을 그 장면에 먼저 준다
     const pp = fresh(portPhotosFor(scope), (p) => p.file);
-    const ph = fresh(photosFor(scope), (p) => p.file).sort((a, b) => (a.kind === "onboard") - (b.kind === "onboard") || recent.has(a.file) - recent.has(b.file));
+    const ph = fresh(photosFor(scope), (p) => p.file).filter((p) => !hookPhotos.has(p.file)).sort((a, b) => (a.kind === "onboard") - (b.kind === "onboard") || recent.has(a.file) - recent.has(b.file));
     for (const b of bg) {
       if (/배|크루즈/.test(b.say || "") && ph.length) { b.photo = `photos/${ph.shift().file}`; continue; } // 그 배 사진이 갑판·바다 클립보다 '배'를 더 잘 보여 준다
       for (const c of left.filter((x) => sayShows(b.say, x)).slice(0, want(b))) { b.broll.push(`clips/${c}`); left.splice(left.indexOf(c), 1); }
@@ -228,6 +232,7 @@ export function plan(data) {
     let r = 0;
     // 12-19 대장: 남은 빈 장면에는 이 편 항구 사진을 먼저, 바다 클립 다시 쓰기는 한 편에 한 번만(한 구간). 30일 장부는 같은 원본 파일로 센다(assetledger 는 파일 이름·해시로 셈)
     for (const b of bg) if (!b.broll.length && !b.photo && pp.length) b.photo = `photos/${pp.shift().file}`;
+    for (const b of bg) if (!b.broll.length && !b.photo && !b.reuse && old.length) b.broll.push(`clips/${old.shift()}`);
     let reused = 0;
     for (const b of bg) if (!b.broll.length && !b.photo && !b.reuse && sea.length && reused++ < 1) {
       const prev = new Set((beats[beats.indexOf(b) - 1]?.broll || []).map((c) => c.split("/").pop()));
