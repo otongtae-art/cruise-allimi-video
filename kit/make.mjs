@@ -471,7 +471,7 @@ const manifest = {
   checks,
   sound_scores: scores,
   cards: cards.map((c) => ({ file: c.file, bytes: c.bytes, sha256: sha(c.file) })),
-  covers: covers.map((c) => ({ file: c.file, bytes: c.bytes, sha256: sha(c.file), ...(c.box ? { lines: c.lines, box: c.box, crop: c.crop } : {}), ...(c.clip ? { clip: c.clip } : {}) })),
+  covers: covers.map((c) => ({ file: c.file, bytes: c.bytes, sha256: sha(c.file), ...(c.box ? { lines: c.lines, box: c.box, crop: c.crop } : {}), ...(c.clip ? { clip: c.clip } : {}), ...(c.design ? { design: c.design, text: c.text, stamp: c.stamp, photo: c.photo, credit: c.credit, crop: c.crop } : {}) })), // v5 표지 칸(12-19: 빠져서 gate 16 이 옛 표지로 보고 보류하던 것)
   final,
   problems,
   note: "연습용 견본. 게시·업로드하지 않음. 승인 칸은 건드리지 않음.",

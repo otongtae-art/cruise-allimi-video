@@ -276,13 +276,13 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
     try { return +execFileSync("ffprobe", ["-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", f]).toString(); } catch { return 0; }
   });
   const frameFiles = {};
-  for (const k of ["youtube", "reels", "covers", "pre-youtube", "pre-reels"]) { const f = join(EP, "out", `frames-${k}.json`); if (existsSync(f)) frameFiles[k] = JSON.parse(readFileSync(f, "utf8")); }
+  for (const k of ["youtube", "reels"]) { const f = join(EP, "out", `frames-${k}.json`); if (existsSync(f)) frameFiles[k] = JSON.parse(readFileSync(f, "utf8")); }
   // 렌더에 들어간 자막 글자(compositions 안 .ct)
   const capTexts = [];
   const compDir = join(EP, "compositions");
   if (existsSync(compDir)) for (const f of readdirSync(compDir).filter((x) => x.endsWith(".html"))) for (const m of readFileSync(join(compDir, f), "utf8").matchAll(/class="ct"[^>]*>(.*?)<\/span>/g)) capTexts.push(m[1].replace(/<br\s*\/?>/g, " ").replace(/<[^>]+>/g, "").replace(/&nbsp;| /g, " ").replace(/&amp;/g, "&").trim());
   const vgateFiles = {};
-  for (const k of ["youtube", "reels"]) { const f = join(EP, "out", `vgate-${k}.json`); if (existsSync(f)) vgateFiles[k] = JSON.parse(readFileSync(f, "utf8")); }
+  for (const k of ["youtube", "reels", "covers", "pre-youtube", "pre-reels"]) { const f = join(EP, "out", `vgate-${k}.json`); if (existsSync(f)) vgateFiles[k] = JSON.parse(readFileSync(f, "utf8")); }
   const r = gate(data, manifest, durs, frameFiles, capTexts, vgateFiles);
   if (manifest) writeFileSync(join(EP, "out", "gate.json"), JSON.stringify({ checked_at: new Date().toISOString(), ...r }, null, 1));
   console.log(`최소 검사 ${r.pass ? "통과" : "보류"} — ${JSON.stringify(r.measured)}`);
