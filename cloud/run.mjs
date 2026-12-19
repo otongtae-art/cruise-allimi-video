@@ -207,7 +207,7 @@ function make() {
         const pre = prerenderedOf(e.data_file);
         if (!pre) continue;
         let was = e.pre_sha;
-        if (!was) try { was = JSON.parse(execFileSync("gh", ["release", "download", e.release, "-p", "manifest.json", "-O", "-"], { cwd: ROOT, encoding: "utf8" })).prerendered?.sha256; } catch {}
+        if (!was && e.release) try { was = JSON.parse(execFileSync("curl", ["-fsSL", `https://github.com/${process.env.GITHUB_REPOSITORY || "otongtae-art/cruise-allimi-video"}/releases/download/${e.release}/manifest.json`], { encoding: "utf8" })).prerendered?.sha256; } catch (err) { log(`예약 영상 비교 못 함(${e.data_file}): ${String(err.message).split("\n")[0].slice(0, 120)}`); } // make 단계엔 gh 토큰이 없어 공개 릴리스 주소로 받음(12-19)
         if (was && was !== pre.sha256) { log(`예약 영상이 바뀜 → 다시 만듦: ${e.data_file} (${String(was).slice(0, 8)} → ${pre.sha256.slice(0, 8)})`); Object.assign(e, { status: "planned", note: `예약 영상 바뀜(${String(was).slice(0, 8)}→${pre.sha256.slice(0, 8)}) — 다시 만듦`, old_release: e.release }); writeDay(date, day); }
       }
       for (const e of day.filter((x) => x.status === "planned")) {
