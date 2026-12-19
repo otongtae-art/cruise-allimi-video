@@ -10,7 +10,7 @@ import { get } from './lib/http.mjs';
 const GAP = 2000;
 const days = (a, b) => Math.round((Date.parse(b) - Date.parse(a)) / 864e5);
 const dec = (s) => String(s || '').replace(/<[^>]+>/g, '').replace(/&#95;/g, '_').replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&#0?39;/g, "'").replace(/\s+/g, ' ').trim();
-const FREE = /^(CC0|Public domain|PD|CC BY(-SA)? [\d.]+)/i;
+const FREE = /^(CC0|Public domain|PD|CC BY(-SA)? [\d.]+|KOGL Type 1)/i; // KOGL 1유형 = 공공누리 출처표시(상업 이용 가능)
 
 function titleCase(name) {
   return String(name || '').trim().split(/\s+/).map((w) => (/^msc$/i.test(w) ? 'MSC' : w)).join(' ');
@@ -25,8 +25,13 @@ async function infoboxFile(wikiHost, title, mustBeShip) {
   if (box < 0) return null;
   const boxText = t.slice(box, box + 20000);
   if (mustBeShip && !/Class and type|Ship name|Tonnage|Gross tonnage/i.test(boxText)) return null;
-  const m = boxText.match(/infobox-image"?[^>]*>[\s\S]{0,400}?href="(?:https:\/\/[^/]+)?\/wiki\/(?:File|파일):([^"]+)"/) || boxText.match(/href="(?:https:\/\/[^/]+)?\/wiki\/(?:File|파일):([^"]+\.(?:jpe?g|png|webp))"/i);
-  return m ? { file: decodeURIComponent(m[1]), article: r.url } : null;
+  // 정보 상자 안 첫 '사진'(jpg·webp). 깃발·문장·지도·로고·위치도는 건너뛴다
+  const JUNK = /flag|emblem|coat_of_arms|seal|logo|map|locator|location|symbol|깃발|휘장|문장|지도|위치/i;
+  for (const m of boxText.matchAll(/href="(?:https:\/\/[^/]+)?\/wiki\/(?:File|파일):([^"]+)"/g)) {
+    const f = decodeURIComponent(m[1]);
+    if (/\.(jpe?g|webp)$/i.test(f) && !JUNK.test(f)) return { file: f, article: r.url };
+  }
+  return null;
 }
 
 async function commonsInfo(file) {
