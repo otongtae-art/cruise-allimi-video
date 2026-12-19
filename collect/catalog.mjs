@@ -13,6 +13,7 @@ import { fileURLToPath } from 'node:url';
 import { listUrls, fetchMany } from './adapters/rccl.mjs';
 import { regionOfItin } from './adapters/princess.mjs';
 import { collectAgencies, attachOffers, attachTrip } from './agency.mjs';
+import { fillPhotos } from './photos.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const OUT_DIR = path.join(ROOT, 'data', 'catalog');
@@ -160,6 +161,8 @@ for (const x of all.values()) {
   x.sellers = (x.sellers || []).filter((r) => r.url && !((r.seller_type === 'travel_agency' || r.seller_type === 'ota') && days(r.checked_at, today) > 4));
   x.seller_count = x.sellers.length;
 }
+// 일정 사진(배 → 없으면 출발 항구). 라이선스와 저작자를 함께 적는다
+try { const P = await fillPhotos([...all.values()], { stateFile: path.join(OUT_DIR, '_photos.json'), today, offline: OFFLINE }); notes.push(...P.notes); fails.push(...P.fails); } catch (e) { fails.push('사진: ' + e.message); }
 const sailings = [...all.values()].sort((a, b) => a.depart_date.localeCompare(b.depart_date) || a.id.localeCompare(b.id));
 const drops = sailings.filter((s) => s.price_drop && s.price_drop.to_date === s.checked_at && s.checked_at === today);
 const count = (k) => sailings.reduce((m, s) => ((m[s[k]] = (m[s[k]] || 0) + 1), m), {});
