@@ -27,7 +27,7 @@ import { join, dirname, resolve } from "node:path";
 import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { check as ledgerCheck } from "./assetledger.mjs";
-import { fareTag, coverLines } from "./templates.mjs";
+import { fareTag, coverLines, capScenes } from "./templates.mjs";
 import { KNOWN_PLACES } from "./brief.mjs";
 import { daysOf } from "./formats.mjs";
 
@@ -78,7 +78,7 @@ const flat = (v) => (v == null ? [] : Array.isArray(v) ? v.flatMap(flat) : typeo
 
 export function gate(data, manifest, voDurations, frameFiles = {}, capTexts = [], vgateFiles) {
   const fails = [];
-  const v = data.video || {}, card = data.card || {};
+  const v0 = data.video || {}, v = { ...v0, scenes: capScenes(v0.scenes || [], data) }, card = data.card || {}; // 12-19: 만든 영상과 같은 장면(장면 수 제한 뒤)으로 잰다
   const speech = [...(v.scenes || []).map((s) => s.say), v.end_say, card.last_say].filter(Boolean);
   const screen = [
     ...(manifest?.beats || []).flatMap((b) => b.texts || []),
@@ -273,7 +273,7 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
   const EP = join(ROOT, "episodes", ep);
   const mf = join(EP, "out", "manifest.json");
   const manifest = existsSync(mf) ? JSON.parse(readFileSync(mf, "utf8")) : null;
-  const durs = (data.video?.scenes || []).map((_, i) => {
+  const durs = capScenes(data.video?.scenes || [], data).map((_, i) => {
     const f = join(EP, "assets", "vo", `b${i + 1}.wav`);
     try { return +execFileSync("ffprobe", ["-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", f]).toString(); } catch { return 0; }
   });

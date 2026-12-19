@@ -16,7 +16,7 @@ import { buildReel } from "./kit.mjs";
 import { photoOf } from "./photos.mjs";
 import { videoGate, coverCheck } from "./vgate.mjs";
 import { auditFrames } from "./frames.mjs";
-import { plan, fareOk } from "./templates.mjs";
+import { plan, fareOk, capScenes } from "./templates.mjs";
 import { toSpeech, normalizeKo } from "./konum.mjs";
 import { buildCards } from "./cards.mjs";
 import { buildCovers } from "./cover.mjs";
@@ -34,7 +34,15 @@ if (!COSY_PY || !HF) { console.error("COSY_PY·HF_BIN 이 없어요 — 환경�
 const VOICE_DIR = process.env.CRUISE_VOICE_DIR || join(ROOT, "sources/voice"); // 러너: 암호 풀어 둔 임시 폴더
 const VOICE = { wav: join(VOICE_DIR, "prompt.wav"), txt: join(VOICE_DIR, "prompt.txt") };
 // 12-19 컨셉 B: 목소리 견본 폴더에 voice.json {"speed":1.3} 이 있으면 합성 때부터 그 빠르기로(알리미 목소리는 원래 느림). 견본과 같이 다닌다
-const VOICE_CFG = (() => { try { return JSON.parse(readFileSync(join(VOICE_DIR, "voice.json"), "utf8")); } catch { return {}; } })();
+// 12-19 대장 결정 4: CosyVoice-300M-SFT 한국어 여성 고정 화자(韩语女, 복제·견본 없음)는 CRUISE_VO_SFT=韩语女 일 때만.
+//   시험 결과 받아 적기가 대본과 크게 달라(예: "알림 왔어요" → "알리마서로", "80만 원" → "애치만 원") 기본값으로는 켜지 않는다 — 대장 판단 대기
+const VO_SFT = process.env.CRUISE_VO_SFT && process.env.CRUISE_VO_SFT !== "off" ? process.env.CRUISE_VO_SFT : "";
+// 고정 화자 원래 빠르기는 약 4.6자/초 → 1.3배로 합성하면 5.6~5.9자/초(12-19 시험: 25자 4.21초)
+const VOICE_CFG_RAW = (() => { try { return JSON.parse(readFileSync(join(VOICE_DIR, "voice.json"), "utf8")); } catch { return {}; } })();
+const VOICE_CFG = VOICE_CFG_RAW;
+const VO_SPEED = process.env.CRUISE_VO_SPEED || (VO_SFT ? 1.3 : VOICE_CFG.speed);
+// 합성 빠르기: 정보 파일의 video.vo_speed(자동 고치기가 말이 너무 느릴 때 넣음)가 먼저. 바뀌면 목소리를 새로 합성한다
+const synthSpeed = () => +(data.video?.vo_speed || VO_SPEED || 1);
 // 2026-12-09 대표 선택(목소리 비교 A안): 배속 없이 1.0, 2~3줄 묶어 한 번에 합성. 길이는 대본을 줄여 맞춘다
 const SPEED = 1.0, PASS = 0.9, RETRY = 2;
 
@@ -58,6 +66,7 @@ const run = (cmd, a, opt = {}) => execFileSync(cmd, a, { stdio: opt.quiet ? "pip
 
 // ── 0. 정보 파일 읽기 + 사전 검사 ──
 const data = JSON.parse(readFileSync(dataPath, "utf8"));
+if (data.video?.scenes?.length) data.video.scenes = capScenes(data.video.scenes, data); // 12-19: 장면 수 제한을 대본·말 속도·검사 모두에 같게(잘린 장면 글자가 말 속도에 들어가던 일)
 const problems = [];
 function precheck(d) {
   const out = [];
@@ -239,7 +248,7 @@ function synth(ids, single = false) {
   const groups = single ? ids.map((id) => [id]) : voGroups(Object.keys(voScript)).filter((g) => g.some((id) => ids.includes(id)));
   const all = groups.flat();
   log(`묶음 합성: ${groups.map((g) => g.join("+")).join(" / ")}`);
-  run(COSY_PY, [join(KIT, "voice.py"), EP, VOICE.wav, VOICE.txt, all.join(",")], { env: { ...process.env, CRUISE_VO_GROUPS: JSON.stringify(groups), ...(VOICE_CFG.speed ? { CRUISE_VO_SPEED: String(VOICE_CFG.speed) } : {}) } });
+  run(COSY_PY, [join(KIT, "voice.py"), EP, VOICE.wav, VOICE.txt, all.join(",")], { env: { ...process.env, CRUISE_VO_GROUPS: JSON.stringify(groups), ...(synthSpeed() !== 1 ? { CRUISE_VO_SPEED: String(synthSpeed()) } : {}), ...(VO_SFT ? { CRUISE_VO_SFT: VO_SFT } : {}) } });
   mkdirSync(join(EP, "assets/vo-raw"), { recursive: true });
   for (const id of all) renameSync(join(EP, "assets/vo", `${id}.wav`), join(EP, "assets/vo-raw", `${id}.wav`));
   polish(all);
@@ -292,7 +301,7 @@ if (!flag("--no-voice")) {
   // 문장이 바뀌지 않았고 이미 통과한 목소리는 다시 만들지 않는다
   const cacheFile = join(EP, "assets/vo/.done.json");
   const cache = existsSync(cacheFile) ? JSON.parse(readFileSync(cacheFile, "utf8")) : {};
-  let todo = Object.keys(voScript).filter((id) => !(cache[id] && cache[id].tts === voScript[id] && cache[id].pass && !numberMismatch(sayOf[id], cache[id].heard).length && existsSync(join(EP, "assets/vo", `${id}.wav`))));
+  let todo = Object.keys(voScript).filter((id) => !(cache[id] && cache[id].tts === voScript[id] && (cache[id].vo_speed || 1) === synthSpeed() && cache[id].pass && !numberMismatch(sayOf[id], cache[id].heard).length && existsSync(join(EP, "assets/vo", `${id}.wav`))));
   for (const id of Object.keys(voScript)) if (!todo.includes(id)) voReport[id] = { ...cache[id], reused: true };
   polish(Object.keys(voScript).filter((id) => !todo.includes(id))); // 이미 통과한 목소리도 지금 다듬기 설정으로 다시 다듬는다
   for (let attempt = 0; attempt <= RETRY && todo.length; attempt++) {
@@ -303,7 +312,7 @@ if (!flag("--no-voice")) {
     for (const id of todo) {
       const s = sim(voScript[id], heard[id]);
       const wrongNums = numberMismatch(sayOf[id], heard[id]);
-      voReport[id] = { script: sayOf[id], tts: voScript[id], heard: heard[id], similarity: +s.toFixed(3), wrong_numbers: wrongNums, attempts: attempt + 1, pass: s >= PASS && !wrongNums.length };
+      voReport[id] = { script: sayOf[id], tts: voScript[id], heard: heard[id], similarity: +s.toFixed(3), wrong_numbers: wrongNums, attempts: attempt + 1, vo_speed: synthSpeed(), pass: s >= PASS && !wrongNums.length };
       if (!voReport[id].pass) fail.push(id);
     }
     log(`받아 적기 대조: 통과 ${todo.length - fail.length} / ${todo.length}`);
@@ -311,14 +320,14 @@ if (!flag("--no-voice")) {
   }
   if (todo.length) problems.push(`받아 적기 대조 미통과(사람이 들어 볼 것): ${todo.join(", ")}`);
   // 말 속도 맞춤(12-16): gate 와 같은 식(띄어쓰기 뺀 글자 ÷ (장면 목소리 합 + 줄 사이 0.35초))으로 재서 5.6~6.9 밖이면
-  // 원본(vo-raw)에서 빠르기만 바꿔 다시 다듬는다(1.0~1.25배). 12-15 tip-table 5.08·same-money 5.09 로 보류돼 하루가 빈 일
+  // 원본(vo-raw)에서 빠르기만 바꿔 다시 다듬는다(0.85~1.25배, 12-19: 너무 빠른 목소리는 늦춤). 12-15 tip-table 5.08·same-money 5.09 로 보류돼 하루가 빈 일
   {
     const sc = data.video?.scenes || [], chars = sc.reduce((a, x) => a + (x.say || "").replace(/\s/g, "").length, 0);
     const durNow = () => sc.map((_, i) => { try { return +execFileSync("ffprobe", ["-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", join(EP, "assets/vo", `b${i + 1}.wav`)]).toString(); } catch { return 0; } }).filter((x) => x > 0);
     const rateNow = () => { const d = durNow(); const sec = d.reduce((a, b) => a + b, 0) + 0.35 * Math.max(0, d.length - 1); return sec ? chars / sec : null; };
     for (let k = 0; k < 2; k++) {
       const rt = rateNow(); if (!rt || (rt >= 5.6 && rt <= 6.9)) break;
-      const next = +Math.min(1.25, Math.max(1, speedNow * (rt < 5.6 ? 5.75 / rt : 6.7 / rt))).toFixed(3);
+      const next = +Math.min(1.25, Math.max(0.85, speedNow * (rt < 5.6 ? 5.75 / rt : 6.7 / rt))).toFixed(3);
       if (next === speedNow) break;
       log(`말 속도 ${rt.toFixed(2)}자/초 → 빠르기 ${speedNow} → ${next}배로 다시 다듬음`);
       speedNow = next; polish(Object.keys(voScript));
@@ -345,6 +354,7 @@ const phone = join(outDir, `${data.slug}.mp4`), phoneReels = join(outDir, `${dat
 const variants = [{ key: "youtube", line: p.endLine, file: phone, sheet: "sheet.jpg", crit: "critique.json", check: "check.json" }];
 if (!flag("--no-reels")) variants.push({ key: "reels", line: p.lastLine, file: phoneReels, sheet: "sheet-reels.jpg", crit: "critique-reels.json", check: "check-reels.json" });
 const timing = {}, audioReport = {}, scores = {}, checks = {}, wraps = {}, frameRes = {}, vgateRes = {};
+timing.vo_atempo = speedNow; timing.vo_synth_speed = synthSpeed(); // 12-19 자동 고치기가 다듬기 빠르기 끝값인지 본다
 let checkErrors = 0;
 const endLines = [];
 // 릴스판은 배경음악을 인스타 릴스 음원으로 게시할 때 붙인다(2026-12-14 대표 결정, cloud/instagram.mjs pickTrendingAudio).
@@ -353,6 +363,8 @@ const IG_MUSIC = process.env.CRUISE_IG_MUSIC !== "0" /* 12-17 대표 "인스타�
 for (const v of variants) {
   if (IG_MUSIC && v.key === "reels" && existsSync(BGM)) { renameSync(BGM, BGM_KEEP); log("[reels] 코드 배경음악 뺌 — 게시할 때 릴스 음원을 붙임"); }
   ({ p, r } = assemble(v.line));
+  // 12-19 대장: 판마다 index·장면 파일이 달라(릴스판은 배경음악·끝 안내가 다름) 최종 검사(video-gate gate.py --html-dir)가 그 판 그대로 보게 남겨 둔다
+  { const snap = join(outDir, `snap-${v.key}`); rmSync(snap, { recursive: true, force: true }); mkdirSync(join(snap, "compositions"), { recursive: true }); copyFileSync(join(EP, "index.html"), join(snap, "index.html")); for (const f of readdirSync(join(EP, "compositions")).filter((x) => x.endsWith(".html"))) copyFileSync(join(EP, "compositions", f), join(snap, "compositions", f)); }
   endLines.push(r.endLine);
   wraps[v.key] = r.wrap;
   // 프레임 검사(gate 9): 렌더 전 완성 합성을 1/15초마다 재서 겹침·UI 자리·넘침·크기·줄 길이·명암비·멈춤 시간을 본다

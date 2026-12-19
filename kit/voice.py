@@ -23,6 +23,15 @@ if os.environ.get("CRUISE_CPU_THREADS"):
     torch.set_num_threads(int(os.environ["CRUISE_CPU_THREADS"]))
 from cosyvoice.cli.cosyvoice import AutoModel  # noqa: E402
 
+# 12-19 대장 결정: 알리미 목소리는 복제 없이 CosyVoice-300M-SFT 의 한국어 여성 고정 화자(韩语女). CRUISE_VO_SFT=화자 이름이면 이 방식.
+SFT = os.environ.get("CRUISE_VO_SFT") or ""
+
+
+def synth(model, text, prompt, prompt_wav):
+    if SFT:
+        return model.inference_sft(text, SFT, stream=False, speed=SPEED)
+    return model.inference_zero_shot(text, prompt, prompt_wav, stream=False, speed=SPEED)
+
 
 def save_wav(path, wav, sr):
     # 러너(ubuntu, torch 2.3.1 CPU)에서 torchaudio.save 가 시스템 libsox 와 맞지 않아 SIGSEGV 로 죽었다(2026-12-09) → soundfile 로 쓴다
@@ -102,7 +111,7 @@ def main_groups(model, script, prompt, prompt_wav, out, groups, only):
             continue
         text = " ".join(script[sid] for sid in g)
         t1 = time.time()
-        wav = _t.cat([j["tts_speech"] for j in model.inference_zero_shot(text, prompt, prompt_wav, stream=False, speed=SPEED)], dim=1)
+        wav = _t.cat([j["tts_speech"] for j in synth(model, text, prompt, prompt_wav)], dim=1)
         sr = model.sample_rate
         save_wav(os.path.join(out, "_" + "+".join(g) + ".wav"), wav, sr)
         cuts = split_points(wav, sr, [len(script[sid].replace(" ", "")) for sid in g]) if len(g) > 1 else []
@@ -111,7 +120,7 @@ def main_groups(model, script, prompt, prompt_wav, out, groups, only):
             cuts = []
             # 자를 자리를 못 찾으면 줄마다 따로 합성한다
             for sid in g:
-                w = _t.cat([j["tts_speech"] for j in model.inference_zero_shot(script[sid], prompt, prompt_wav, stream=False, speed=SPEED)], dim=1)
+                w = _t.cat([j["tts_speech"] for j in synth(model, script[sid], prompt, prompt_wav)], dim=1)
                 save_wav(os.path.join(out, f"{sid}.wav"), w, sr)
             continue
         edges = [0] + cuts + [wav.shape[1]]
@@ -127,10 +136,12 @@ def main():
     only = set(sys.argv[4].split(",")) if len(sys.argv) > 4 else None
     with open(os.path.join(ep, "vo-script.json"), encoding="utf-8") as f:
         script = json.load(f)
-    with open(prompt_txt, encoding="utf-8") as f:
-        ptext = f.read().strip()
+    ptext = ""
+    if not SFT:
+        with open(prompt_txt, encoding="utf-8") as f:
+            ptext = f.read().strip()
     t0 = time.time()
-    model = AutoModel(model_dir=os.path.join(COSY, "pretrained_models", "Fun-CosyVoice3-0.5B"))
+    model = AutoModel(model_dir=os.path.join(COSY, "pretrained_models", "CosyVoice-300M-SFT" if SFT else "Fun-CosyVoice3-0.5B"))
     out = os.path.join(ep, "assets", "vo")
     os.makedirs(out, exist_ok=True)
     print("model_load_s", round(time.time() - t0, 1), flush=True)
@@ -142,7 +153,7 @@ def main():
         if only and sid not in only:
             continue
         t1 = time.time()
-        chunks = [j["tts_speech"] for j in model.inference_zero_shot(text, prompt, prompt_wav, stream=False, speed=SPEED)]
+        chunks = [j["tts_speech"] for j in synth(model, text, prompt, prompt_wav)]
         wav = torch.cat(chunks, dim=1)
         save_wav(os.path.join(out, f"{sid}.wav"), wav, model.sample_rate)
         print(sid, round(wav.shape[1] / model.sample_rate, 2), "s", "gen_s", round(time.time() - t1, 1), text, flush=True)

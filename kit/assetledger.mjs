@@ -14,7 +14,10 @@ import { CLIPS } from "./clips.mjs";
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const LEDGER = process.env.CRUISE_ASSET_LEDGER || join(ROOT, "data", "asset-ledger.json");
 const DAYS = 30, MOOD_MAX = 1;
-const MOOD_RE = /wake|deck-|horizon|sunset-sea|ship-night-calm|sky|railing|seaday/i; // 배·장소가 안 보이는 공용 분위기 컷
+export const MOOD_RE = /wake|deck-|horizon|sunset-sea|ship-night-calm|sky|railing|seaday/i; // 배·장소가 안 보이는 공용 분위기 컷
+export const isMood = (name) => MOOD_RE.test(String(name)) || CLIPS[String(name).split("/").pop()]?.kind === "sea";
+// 최근 30일 안에 쓴 소재 이름(템플릿이 새 소재를 먼저 고르게, 12-19 대장)
+export function recentNames(date = today()) { try { return new Set(load().entries.filter((e) => daysBetween(e.date, date) < DAYS && daysBetween(e.date, date) >= 0).map((e) => e.name)); } catch { return new Set(); } }
 const sha = (f) => createHash("sha256").update(readFileSync(f)).digest("hex");
 const load = () => (existsSync(LEDGER) ? JSON.parse(readFileSync(LEDGER, "utf8")) : { note: "소재 장부 — kit/assetledger.mjs", entries: [] });
 const save = (l) => writeFileSync(LEDGER, JSON.stringify(l, null, 1) + "\n");

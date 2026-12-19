@@ -1,10 +1,10 @@
 // 채널 컨셉 B "알리미 언니"(대표 확정 2026-12-19, 크루즈로그/채널컨셉_기획_2026-12-19.md 후보 B, 대장 지시 ①~④)
 //  ① 첫 1초: 위에서 내려오는 알림 카드(남색·흰 글씨·종) + 실제 알림음(kit/sfxbank.json notif) + "띵! 크루즈 알림 왔어요."
-//  ② 매 편 같은 여자 목소리(make.mjs 의 목소리 견본 폴더). 말버릇은 한 편에 한두 번만: 근거 있는 가격 내림은 "~라고요?", 요금 줄 앞 "알리미가 보니까요,"
+//  ② 매 편 같은 여자 목소리(make.mjs 의 목소리 견본 폴더). 말버릇은 한 편에 한 번만: 근거 있는 가격 내림은 "~라고요?", 요금 줄 앞 "알리미가 보니까요,"
 //  ③ 알림 종류 딱지 색: 가격=빨강, 출발=초록, 처음=노랑. 요일 고정 없이 그날 데이터로 고른다. '내렸다'는 가격 기록 근거(hook_evidence)가 있을 때만
 //  ④ 끝 꼬리표는 kit/endtag.mjs
 // data.video.concept === "off" 인 편(예전 편 다시 만들기)은 손대지 않는다. data.video.alert_kind(price|depart|first)로 손으로 고를 수도 있다
-export const ALERT_SAY = "띵! 크루즈 알림 왔어요.";
+export const ALERT_SAY = "알림 왔어요!"; // 12-19 대장 결정 1: 첫 문장은 1초 안(5글자 ≈ 0.9초). "띵"은 실제 알림음이 내고, 크루즈알리미 이름은 카드에 보인다
 export const KINDS = {
   price: { label: "가격 알림", bg: "#C62828", fg: "#fff" },
   depart: { label: "출발 알림", bg: "#1B7A43", fg: "#fff" },
@@ -35,11 +35,12 @@ export function applyConcept(data, tpl, beats) {
     hook.alert = { ...(hook.alert || {}), kind: k.label, line: hook.alert?.line || data.ship || data.title || "" };
     let say = String(hook.say || "").trim();
     if (dropEvidence(data)) say = say.replace(/내렸어요\./, "내렸다고요?"); // 놀랄 때 말버릇은 근거 있는 가격 내림에만
-    if (!/^띵/.test(say)) say = `${ALERT_SAY} ${say}`.trim();
+    if (!say.startsWith(ALERT_SAY)) say = `${ALERT_SAY} ${say}`.trim();
     hook.say = say;
-    if (hook.sayTts) hook.sayTts = /^띵/.test(hook.sayTts) ? hook.sayTts : `${ALERT_SAY} ${hook.sayTts}`;
+    if (hook.sayTts) hook.sayTts = hook.sayTts.startsWith(ALERT_SAY) ? hook.sayTts : `${ALERT_SAY} ${hook.sayTts}`;
   }
-  // 정리할 때 말버릇: 요금을 말하는 첫 줄 앞에 한 번만
+  // 정리할 때 말버릇: 요금을 말하는 첫 줄 앞에 한 번만. 12-19 대장 결정 1: 말버릇은 한 편에 한 번 — 이미 "~라고요?"를 썼으면 넣지 않는다
+  if (/라고요\?/.test(beats.map((b) => b.say || "").join(" "))) return k.label;
   const fare = beats.slice(1).find((b) => /요금|달러|만 원|원부터/.test(b.say || ""));
   if (fare && !/알리미가 보니까요/.test(beats.map((b) => b.say || "").join(" "))) {
     fare.say = `알리미가 보니까요, ${fare.say}`;

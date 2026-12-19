@@ -10,6 +10,7 @@ import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { fileURLToPath } from "node:url";
 import { seoulNow, addDays, readDay, CATCHUP, PUBLISH_LEAD_MIN, plusMin } from "./due.mjs";
+import { fix as autoFix } from "../kit/autofix.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const QUEUE = process.env.CRUISE_QUEUE || path.join(ROOT, "cloud", "queue");
@@ -174,11 +175,26 @@ function makeOne(dataFile) {
   const dataHash = createHash("sha256").update(fs.readFileSync(path.join(ROOT, dataFile))).digest("hex"); // 시작 시점의 해시
   sh("node", ["kit/brief.mjs", dataFile]);           // 기획표 검사(빠짐·빈 장면)
   sh("node", ["kit/lint-ko.mjs", dataFile]);         // 말투 검사
-  sh("node", ["kit/make.mjs", dataFile, ep]);        // 목소리·받아 적기 대조·조립·렌더·카드·표지·검사
-  stamp(dataFile, ep, startedAt, dataHash);
-  // 최소 검사(kit/gate.mjs, 로컬과 같은 코드). 걸리면 결과물을 held/ 로 옮겨 올리기·게시 단계에 안 넘긴다
-  try { sh("node", ["kit/gate.mjs", dataFile, ep]); }
-  catch { holdOutputs(ep); throw new Error("최소 검사 보류(episodes/" + ep + "/out/gate.json)"); }
+  // 12-19 대표 "자동검사에서 거르면 고쳐서 올려야지": 최소 검사(kit/gate.mjs)에 걸리면 실패 항목을 읽어(kit/autofix.mjs)
+  //   영상 설정만 바꾼 고침판(episodes/<편>/fix-<n>.json)으로 다시 만든다. 최대 FIX_MAX 번. 검사 기준은 그대로
+  const FIX_MAX = +(process.env.CRUISE_FIX_MAX ?? 2);
+  let use = dataFile;
+  for (let n = 0; ; n++) {
+    sh("node", ["kit/make.mjs", use, ep]);           // 목소리·받아 적기 대조·조립·렌더·카드·표지·검사
+    stamp(dataFile, ep, startedAt, dataHash);
+    // 최소 검사(kit/gate.mjs, 로컬과 같은 코드). 걸리면 결과물을 held/ 로 옮겨 올리기·게시 단계에 안 넘긴다
+    try { sh("node", ["kit/gate.mjs", use, ep]); break; }
+    catch {
+      const out = path.join(ROOT, "episodes", ep, "out");
+      const gate = readJson(path.join(out, "gate.json"), null), manifest = readJson(path.join(out, "manifest.json"), null);
+      log(`최소 검사 보류(${n + 1}번째): ${(gate?.fails || []).join(" / ").slice(0, 400)}`);
+      const fx = n < FIX_MAX && gate ? autoFix(readJson(path.join(ROOT, use), {}), gate, manifest, n) : null;
+      if (!fx) { holdOutputs(ep); throw new Error(`최소 검사 보류(episodes/${ep}/out/gate.json)${n ? ` — 자동 고치기 ${n}번 뒤에도` : ""}`); }
+      use = path.posix.join("episodes", ep, `fix-${n + 1}.json`);
+      fs.writeFileSync(path.join(ROOT, use), JSON.stringify(fx.data, null, 1));
+      log(`자동 고치기 ${n + 1}: ${fx.did.join(" / ")}`);
+    }
+  }
   const verdict = verify(dataFile, ep);
   if (!["pass", "skipped"].includes(verdict)) { holdOutputs(ep); throw new Error(`검사기 판정 ${verdict}`); }
   log(`만들기 끝: ${ep} ${Math.round((Date.now() - t) / 1000)}초, 검사기 ${verdict}`);
@@ -189,6 +205,38 @@ function makeOne(dataFile) {
 // Actions 에서는 run_id·시도 번호를 붙이고, 로컬에서는 시각을 붙인다
 const RUN_TAG = process.env.GITHUB_RUN_ID ? `r${process.env.GITHUB_RUN_ID}-${process.env.GITHUB_RUN_ATTEMPT || 1}` : `l${Date.now()}`;
 const tagOf = (date, slot, ep) => (slot === "manual" ? `cruise-${date}-manual-${ep}` : `cruise-${date}-${slot}`) + "-" + RUN_TAG;
+
+// 12-19 대장 "하루가 비는 일 0": 오늘 저녁 칸이 비었고(만든·게시한 편 없음) 자동 편이 3번 이상 보류됐거나 17시가 지났으면
+// 예약함(reserve/)의 다음 예비 편(오늘 이후 날짜, ready·미리 렌더 영상 있음, 아직 안 만든 편)을 오늘 칸에 넣어 만든다.
+// 예약함 파일은 고치지 않는다(대장 담당). 돌려주는 값: 예비 편으로 메운 실패 수(실행을 빨간 실패로 끝내지 않게)
+function fillFromReserve(now, made) {
+  const day = readDay(now.date) || [];
+  if (day.some((e) => ["made", "posted"].includes(e.status))) return 0;
+  const held = day.filter((e) => e.status === "held").length;
+  if (held < 3 && now.time < "17:00") return 0;
+  const dir = path.join(ROOT, "reserve");
+  if (!fs.existsSync(dir)) return 0;
+  const usedFiles = new Set();
+  for (let k = -30; k <= 14; k++) for (const e of readDay(addDays(now.date, k)) || []) if (["made", "posted"].includes(e.status)) usedFiles.add(e.data_file);
+  const next = fs.readdirSync(dir).filter((f) => /^\d{4}-\d{2}-\d{2}\.json$/.test(f) && f.slice(0, 10) > now.date).sort()
+    .map((f) => ({ f, rv: readJson(path.join(dir, f), null) })).find(({ rv }) => rv?.ready && rv.data_file && rv.video?.url && !usedFiles.has(rv.data_file) && !day.some((e) => e.data_file === rv.data_file && e.status === "held"));
+  if (!next) { log("예비 편 없음 — 오늘 칸을 못 채움"); return 0; }
+  log(`오늘 칸이 비어 예비 편으로 채움: ${next.rv.data_file} (reserve/${next.f}, 자동 편 보류 ${held}번)`);
+  const e = { slot: "evening", time: "19:50", data_file: next.rv.data_file, format: "reserve", status: "planned", note: `예비 편(reserve/${next.f}) — 오늘 자동 편 보류 ${held}번` };
+  day.push(e);
+  try {
+    if (!fs.existsSync(path.join(ROOT, e.data_file)) && fs.existsSync(path.join(QUEUE, e.data_file))) { fs.mkdirSync(path.dirname(path.join(ROOT, e.data_file)), { recursive: true }); fs.copyFileSync(path.join(QUEUE, e.data_file), path.join(ROOT, e.data_file)); } // 보관함에만 있는 정보 파일
+    const r = makeOne(e.data_file);
+    Object.assign(e, { status: "made", made_at: new Date().toISOString(), release: tagOf(now.date, e.slot, r.ep), episode: r.ep, verifier: r.verdict, ...(prerenderedOf(e.data_file) ? { pre_sha: prerenderedOf(e.data_file).sha256 } : {}) });
+    made.push({ ...r, date: now.date, slot: e.slot });
+    writeDay(now.date, day);
+    return held ? 1 : 0;
+  } catch (err) {
+    Object.assign(e, { status: "held", note: `예비 편 만들기 실패: ${String(err.message).split("\n")[0].slice(0, 200)}` });
+    writeDay(now.date, day);
+    return 0;
+  }
+}
 
 function make() {
   const now = seoulNow();
@@ -225,6 +273,7 @@ function make() {
       }
     }
   }
+  if (!process.env.CRUISE_DATA_FILE) failed = Math.max(0, failed - fillFromReserve(now, made));
   fs.mkdirSync(TMP, { recursive: true });
   fs.writeFileSync(STATE, JSON.stringify(made, null, 1));
   fs.writeFileSync(path.join(TMP, "uploads.txt"), made.flatMap((m) => m.files).join("\n"));

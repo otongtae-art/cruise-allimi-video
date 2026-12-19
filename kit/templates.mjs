@@ -6,6 +6,7 @@ import { readFileSync } from "node:fs";
 import { allowedClips, clipOk, CLIPS } from "./clips.mjs";
 import { photosFor, portPhotosFor } from "./photos.mjs";
 import { applyConcept } from "./allimi.mjs";
+import { isMood, recentNames } from "./assetledger.mjs";
 const clipKind = (c) => CLIPS[String(c).split("/").pop()]?.kind || "";
 const ymd = (s) => String(s || "").replace(/-/g, ".");
 const md = (s) => { const [, m, d] = String(s).split("-"); return `${+m}/${+d}`; };
@@ -159,9 +160,23 @@ export function seeShows(say, see) {
   return Object.entries(GLOSSARY).some(([k, v]) => new RegExp(k).test(say || "") && new RegExp(v, "i").test(see));
 }
 
+// 12-19 대장: 자동 편은 장면 9개 이하(목표 30초 안팎). data.video.max_scenes 가 있으면 그 수(자동 고치기가 길이 초과 때 줄임).
+//   첫 장면(훅)·마지막 장면(안내)·요금·날짜 줄은 남기고, 뒤에서부터 나머지 정보 줄을 뺀다
+export function capScenes(scenes, data) {
+  const max = data.video?.max_scenes ?? (data.auto ? 9 : Infinity);
+  if (scenes.length <= max) return scenes;
+  const keep = (sc, i) => i === 0 || i === scenes.length - 1 || /요금|달러|만 원|원부터|떠나|출발/.test(sc.say || "");
+  const out = [...scenes];
+  for (let i = out.length - 2; i > 0 && out.length > max; i--) if (!keep(out[i], scenes.indexOf(out[i]))) out.splice(i, 1);
+  return out;
+}
+
 export function plan(data) {
   const tpl = data.video?.template || TEMPLATE_OF[data.kind];
-  const scenes = data.video?.scenes?.length ? data.video.scenes : defaults(tpl, data);
+  const scenes = capScenes(data.video?.scenes?.length ? data.video.scenes : defaults(tpl, data), data);
+  // 12-19 대장: 자동 고치기(cloud/run.mjs → kit/autofix.mjs)가 뺄 소재를 적는다(말=장면 불일치·같은 컷). 최근 30일에 쓴 소재는 뒤로 미룬다(새 소재 먼저)
+  const avoid = new Set(data.video?.avoid_assets || []), recent = recentNames();
+  const fresh = (arr, key = (x) => x) => arr.filter((x) => !avoid.has(key(x))).sort((a, b) => recent.has(key(a)) - recent.has(key(b)));
   // 자료화면: 저작자 표시가 필요 없는 것만(Pexels). 화면에 '자료화면 · Pexels' 같은 표기는 하지 않는다
   const { credit: _c, ...stock } = data.video?.stock || { clip: "sea-travel-ship.mp4" };
   if (stock.img && /wikimedia|commons/i.test(stock.img)) throw new Error(`저작자 표시 의무가 있는 사진은 쓸 수 없습니다(화면에 출처를 적지 않음): ${stock.img}`);
@@ -176,7 +191,7 @@ export function plan(data) {
     if (sc.use === "v3") { beats.push({ dur: sc.dur || 3, say: sc.say, v3: sc, broll: nextClips(3, sc.broll).map((c) => `clips/${c}`) }); return; }
     if (sc.use === "hook" || sc.use === "media") {
       const m = { ...stock, ...sc };
-      if (scope && !m.img && !clipOk(m.clip, scope)) m.clip = allowedClips(scope)[0] || m.clip; // 훅 클립도 같은 규칙
+      if (scope && !m.img && (!clipOk(m.clip, scope) || avoid.has(m.clip))) m.clip = fresh(allowedClips(scope)).find((c) => !isMood(c)) || fresh(allowedClips(scope))[0] || m.clip; // 훅 클립도 같은 규칙
       beats.push({ dur: sc.dur || 2.4, say: sc.say, num: sc.num, numLabel: sc.num_label, numSub: sc.num_sub, numTitle: sc.num_title, numBadge: sc.num_badge, numArrow: sc.num_arrow, clip: m.img ? undefined : `clips/${m.clip}`, img: m.img, pos: m.pos, zoom: m.zoom || [1.15, 1.02], strip: sc.strip, key: sc.key, keyMax: sc.keyMax, keyColor: sc.keyColor, lines: sc.lines, log: sc.log, alert: sc.alert, _src: m });
       return;
     }
@@ -189,12 +204,14 @@ export function plan(data) {
   if (scope) {
     // 배경 클립 나누기: 훅 클립은 빼고, 장면마다 먼저 하나씩, 남으면 긴 장면부터 1.6초에 하나꼴로 더. 모자라면 그 장면은 남색 바탕(반복·다른 배 화면 대신)
     const used = new Set(beats.map((b) => b.clip && b.clip.split("/").pop()).filter(Boolean));
-    const left = allowedClips(scope).filter((c) => !used.has(c)), bg = beats.filter((b) => Array.isArray(b.broll));
+    // 12-19 대장: 분위기 컷(물살·난간·하늘)은 한 편에 1개까지(훅 포함). 남는 장면은 이 편 일정의 항구·배 사진으로
+    let moodLeft = [...used].some(isMood) ? 0 : 1;
+    const left = fresh(allowedClips(scope)).filter((c) => !used.has(c)).filter((c) => !isMood(c) || moodLeft-- > 0), bg = beats.filter((b) => Array.isArray(b.broll));
     const want = (b) => Math.max(1, Math.ceil((b.dur || 3) / 1.6));
     // 12-19 말=장면: 대사에 나오는 것(항구·배·바다·음식…)이 보이는 클립을 그 장면에 먼저 준다(낱말표는 video-gate rules.json scene_match.glossary 와 같은 것)
     //   두 항구를 말하는 줄이면 둘 다(장면 길이만큼). 배를 말하는데 보일 배 클립이 없으면 그 배의 위키미디어 사진(겉모습 먼저)을 그 장면에 먼저 준다
-    const pp = portPhotosFor(scope);
-    const ph = photosFor(scope).sort((a, b) => (a.kind === "onboard") - (b.kind === "onboard"));
+    const pp = fresh(portPhotosFor(scope), (p) => p.file);
+    const ph = fresh(photosFor(scope), (p) => p.file).sort((a, b) => (a.kind === "onboard") - (b.kind === "onboard") || recent.has(a.file) - recent.has(b.file));
     for (const b of bg) {
       if (/배|크루즈/.test(b.say || "") && ph.length) { b.photo = `photos/${ph.shift().file}`; continue; } // 그 배 사진이 갑판·바다 클립보다 '배'를 더 잘 보여 준다
       for (const c of left.filter((x) => sayShows(b.say, x)).slice(0, want(b))) { b.broll.push(`clips/${c}`); left.splice(left.indexOf(c), 1); }
@@ -207,7 +224,7 @@ export function plan(data) {
     //   b.reuse 로 따로 적어 gate 18(같은 클립 반복)의 '그대로 반복'과 구분하고, manifest 에는 reuse 로 남긴다. 바다(sea) 클립만(항구·배 화면은 다시 안 씀)
     // 12-16 대표("2번과 3번으로"): 클립이 모자란 장면에는 먼저 그 배의 위키미디어 사진(kit/photos.mjs)을 켄번스로. 사진마다 한 번만, 배 안 사진은 뒤쪽 장면에
     for (const b of bg) if (!b.broll.length && !b.photo && !b.reuse && ph.length) b.photo = `photos/${ph.shift().file}`;
-    const sea = allowedClips(scope).filter((c) => /sea/.test(clipKind(c)));
+    const sea = allowedClips(scope).filter((c) => /sea/.test(clipKind(c)) && !avoid.has(c));
     let r = 0;
     // 12-19 대장: 남은 빈 장면에는 이 편 항구 사진을 먼저, 바다 클립 다시 쓰기는 한 편에 한 번만(한 구간). 30일 장부는 같은 원본 파일로 센다(assetledger 는 파일 이름·해시로 셈)
     for (const b of bg) if (!b.broll.length && !b.photo && pp.length) b.photo = `photos/${pp.shift().file}`;

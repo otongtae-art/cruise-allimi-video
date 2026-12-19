@@ -684,7 +684,7 @@ export function buildReel({ beats, style = "neon", endDur, endLine = "자세한 
   const beatAt = (c) => beats.reduce((k, b, i) => (c.s >= b.start - 1e-6 ? i : k), -1);
   const capsOut = v3 ? capsV3(caps, beatAt) : caps;
   files.brand = v3
-    ? brandV3(total, endDur, endLine, { badge, caps: capsOut, badgeFrom: beats.length > 1 ? beats[1].start : 0, markBig: mark(110, "endmk") })
+    ? brandV3(total, endDur, endLine, { badge, caps: capsOut, badgeFrom: beats.length > 1 ? +(beats[1].start + (beats[0].alert ? 0.45 : 0)).toFixed(2) : 0, /* 12-19: 알림 카드가 다음 장면에 덮일 때까지(약 0.42초) 딱지를 미뤄 겹치지 않게 */ markBig: mark(110, "endmk") })
     : brandHtml(total, endDur, endLine, { headline, badge, caps, headStart: beats.length > 1 ? beats[1].start : 0 });
   for (const [id, html] of Object.entries(files)) writeFileSync(join(out, "compositions", `${id}.html`), html);
 
