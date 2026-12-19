@@ -3,7 +3,8 @@
 import fs from 'node:fs';
 import { execFileSync } from 'node:child_process';
 
-const h = JSON.parse(fs.readFileSync('data/catalog/health.json', 'utf8'));
+let h;
+try { h = JSON.parse(fs.readFileSync('data/catalog/health.json', 'utf8')); } catch (e) { h = { fails: ['health.json 을 읽지 못함(올리기 충돌 등): ' + e.message] }; }
 if (!h.fails?.length) { console.log(`[catalog-alert] ${h.today} 실패 없음 (${h.count}편)`); process.exit(0); }
 const repo = process.env.GITHUB_REPOSITORY;
 const title = `크루즈 일정 목록 ${h.today} 일부 소스 실패`;

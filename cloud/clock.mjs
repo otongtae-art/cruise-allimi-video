@@ -41,11 +41,36 @@ function dispatch(wf, inputs) {
   return false;
 }
 
+// 감시(2026-12-19 대장 "21:10 예약 실행이 아예 안 떴다"): GitHub 예약은 빠지거나 늦는다.
+// 30분마다 마지막 '성공' 실행이 너무 오래됐고 지금 돌거나 기다리는 실행도 없으면 직접 다시 띄운다.
+export const WATCH = [
+  { wf: "cruise-catalog.yml", maxHours: 14 },  // 하루 2~3번 도는 일정 목록
+  { wf: "cruise-collect.yml", maxHours: 26 },  // 하루 1번 도는 매일 수집
+];
+export function needsKick(runs, maxHours, nowMs = Date.now()) {
+  if (runs.some((r) => ["in_progress", "queued", "pending", "waiting", "requested"].includes(r.status))) return false;
+  const ok = runs.filter((r) => r.conclusion === "success").map((r) => Date.parse(r.createdAt)).sort((a, b) => b - a)[0];
+  return !ok || (nowMs - ok) / 36e5 > maxHours;
+}
+function watch() {
+  for (const { wf, maxHours } of WATCH) {
+    try {
+      const runs = JSON.parse(execFileSync("gh", ["run", "list", "-R", REPO, "-w", wf, "-L", "20", "--json", "status,conclusion,createdAt"], { encoding: "utf8" }));
+      if (needsKick(runs, maxHours)) { console.log(`::warning::${wf} 마지막 성공이 ${maxHours}시간보다 오래됨 → 다시 띄움`); dispatch(wf, {}); }
+    } catch (e) { console.log(`::warning::${wf} 감시 확인 실패: ${e.message}`); }
+  }
+}
+
 if (process.argv[1]?.endsWith("clock.mjs")) {
   if (process.argv[2] === "--self-test") {
     const t = (h, m, wd = "Tue") => jobsAt({ h, m, wd }).map((x) => x[0]).join(",");
     const ok = t(7, 17) === "cruise-video.yml" && t(19, 52) === "cruise-video.yml,cruise-comments.yml" && t(19, 50) === "" && t(19, 40) === "cruise-video.yml" && t(6, 40, "Mon") === "cruise-tips.yml" && t(3, 7) === "cruise-comments.yml" && t(12, 47) === "cruise-video.yml" && t(9, 5) === "cruise-token.yml";
-    console.log(ok ? "self-test ok" : "self-test FAIL"); process.exit(ok ? 0 : 1);
+    const H = 36e5, now = Date.parse("2026-12-19T13:00:00Z"), at = (h) => new Date(now - h * H).toISOString();
+    const ok2 = needsKick([{ status: "completed", conclusion: "success", createdAt: at(15) }], 14, now) === true
+      && needsKick([{ status: "completed", conclusion: "success", createdAt: at(3) }], 14, now) === false
+      && needsKick([{ status: "in_progress", conclusion: "", createdAt: at(1) }, { status: "completed", conclusion: "success", createdAt: at(20) }], 14, now) === false
+      && needsKick([{ status: "completed", conclusion: "failure", createdAt: at(1) }], 14, now) === true;
+    console.log(ok && ok2 ? "self-test ok" : "self-test FAIL"); process.exit(ok && ok2 ? 0 : 1);
   }
   const fired = new Set();
   console.log(`시계 시작 ${kst().date} ${kst().hm} KST, ${LIMIT_MIN}분 뒤 다음 시계로 넘김`);
@@ -54,6 +79,7 @@ if (process.argv[1]?.endsWith("clock.mjs")) {
     if (!fired.has(key)) {
       fired.add(key);
       for (const [wf, inputs] of jobsAt(now)) { console.log(`${key} KST → ${wf}`); dispatch(wf, inputs); }
+      if (now.m === 12 || now.m === 42) watch(); // 30분마다 예약 실행 감시
     }
     if ((Date.now() - started) / 60000 >= LIMIT_MIN) {
       console.log("다음 시계 부르고 끝냄");

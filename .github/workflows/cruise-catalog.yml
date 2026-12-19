@@ -27,6 +27,7 @@ jobs:
     steps:
       - uses: actions/checkout@v5
         with:
+          ref: main   # 12-19: 기다리던 실행이 옛 커밋을 받아 지난 목록과 충돌 → 늘 최신 main 에서
           sparse-checkout: |
             collect
             cloud
@@ -48,7 +49,9 @@ jobs:
           node cloud/leakcheck.mjs data/catalog
           git config user.name "cruise-allimi-bot" && git config user.email "noreply@github.com"
           git commit -q -m "일정 목록 $(date +%F) [skip ci]"
-          for i in 1 2 3; do git pull --rebase -q origin main && git push -q origin HEAD:main && break; sleep 5; done
+          # 충돌 나면 이번 실행이 새로 만든 목록을 쓴다(-X theirs = 다시 얹는 내 커밋 쪽)
+          ok=0; for i in 1 2 3; do git pull --rebase -X theirs -q origin main && git push -q origin HEAD:main && { ok=1; break; }; git rebase --abort 2>/dev/null || true; sleep 5; done
+          [ "$ok" = 1 ] || { echo "::error::일정 목록 올리기 3번 실패"; exit 1; }
       - name: 실패 알림(일부 소스 실패면 이슈로)
         if: ${{ !cancelled() }}
         env: { GH_TOKEN: "${{ github.token }}" }
