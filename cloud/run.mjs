@@ -145,7 +145,7 @@ function prerenderedOf(dataFile) {
   if (!fs.existsSync(dir)) return null;
   for (const f of fs.readdirSync(dir).filter((x) => /^\d{4}-\d{2}-\d{2}\.json$/.test(x)).sort().reverse()) {
     const rv = readJson(path.join(dir, f), null);
-    if (rv?.data_file === dataFile && rv.video?.url && rv.video?.sha256) return { ...rv.video, cover: rv.cover || null, reserve: f };
+    if (rv?.data_file === dataFile && rv.video?.url && rv.video?.sha256) return { ...rv.video, cover: rv.cover || null, repost: rv.repost === true, reserve: f };
   }
   return null;
 }
@@ -283,7 +283,8 @@ async function publish() {
   const realPost = (l) => !l.practice && (l.ig_media_id || l.ig_container);
   let failed = 0;
   for (const e of due) {
-    if (ledger.some((l) => realPost(l) && l.data_file === e.data_file)) {
+    const rp = prerenderedOf(e.data_file)?.repost; // 예약 repost: 예전 자동판 게시는 막지 않음(미리 렌더 판을 한 번 더). 미리 렌더 판끼리는 막음
+    if (ledger.some((l) => realPost(l) && l.data_file === e.data_file && !(rp && !l.prerendered))) {
       Object.assign(e, { status: "posted", note: "이미 게시한 편(ledger) — 다시 올리지 않음" });
       log(`건너뜀(이미 게시): ${e.data_file}`);
       continue;

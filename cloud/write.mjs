@@ -1118,7 +1118,7 @@ function checkFile(file) {
   const rf = path.join(ROOT, "reserve", `${TODAY}.json`), rv = readJson(rf, null);
   if (rv && rv.ready === true && !arg("--format") && !flag("--no-reserve")) {
     const df = String(rv.data_file || ""), abs = path.join(ROOT, df);
-    const posted = readJson(path.join(QUEUE, "ledger", "posts.json"), []).some((l) => l.data_file === df && !l.practice);
+    const posted = readJson(path.join(QUEUE, "ledger", "posts.json"), []).some((l) => l.data_file === df && !l.practice && !(rv.repost === true && rv.video?.url && !l.prerendered)); // repost: 예전에 자동판으로 올린 편을 새 미리 렌더 영상으로 다시(12-19 대장)
     const dayQ = readJson(path.join(QUEUE, `${TODAY}.json`), []);
     const why = !/^data\/[\w.-]+\.json$/.test(df) || !fs.existsSync(abs) ? `정보 파일 없음(${df})`
       : posted ? "이미 게시한 편" : dayQ.some((e) => e.data_file === df) ? "오늘 보관함에 이미 있음(만들었거나 보류됨)" : null;
