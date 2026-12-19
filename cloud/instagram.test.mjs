@@ -2,7 +2,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { apiBase, assetUrls, buildCaption as buildCaptionAt, hookLine, captionCard, COMMENT_CTA_V2, COMMENT_CTA_ANY, V2_FROM, checkCaption, stripSources, plainCabin, publishReel, pickTrendingAudio, BRAND_TAG, COMMENT_CTA } from "./instagram.mjs";
+import { apiBase, assetUrls, buildCaption as buildCaptionAt, hookLine, alertKind, captionCard, COMMENT_CTA_V2, COMMENT_CTA_ANY, V2_FROM, checkCaption, stripSources, plainCabin, publishReel, pickTrendingAudio, BRAND_TAG, COMMENT_CTA } from "./instagram.mjs";
 // 예전 모양 시험은 v2 시작(12-27) 전 날짜로 고정 — 날짜가 지나도 깨지지 않게
 const buildCaption = (d, o = {}) => buildCaptionAt(d, { date: "2026-12-20", ...o });
 
@@ -180,7 +180,7 @@ test("기획안 v2(12-27 게시분부터): 첫 줄 영상 훅 · 둘째 줄 이�
   const { caption, problems, hashtags } = buildCaptionAt(d, { date: V2_FROM });
   assert.deepEqual(problems, [], caption);
   const ls = caption.split("\n");
-  assert.equal(ls[0], hookLine(d));
+  assert.equal(ls[0], `띵! 크루즈 출발 알림, ${hookLine(d)}`); // 컨셉 B(12-19): 부산 출발 → 출발 알림
   assert.match(ls[0], /\d/);
   assert.equal(ls[1], COMMENT_CTA_V2);
   assert.match(caption, /📅 .*\n🚢 .*\n✔️ .*\n💰 /);
@@ -189,4 +189,10 @@ test("기획안 v2(12-27 게시분부터): 첫 줄 영상 훅 · 둘째 줄 이�
   assert.equal(buildCaptionAt(d, { date: V2_FROM, any: true }).caption.split("\n")[1], COMMENT_CTA_ANY);
   assert.deepEqual(buildCaptionAt(d, { date: V2_FROM, any: true }).problems, []);
   assert.ok(!captionCard(d).some((l) => l.startsWith("🚢")));
+});
+
+test("컨셉 B 알림 종류 딱지: 한국 항구 출발=출발, 배·요금 없는 안내=처음, 나머지=가격", () => {
+  assert.equal(alertKind({ ship: "MSC 벨리시마", embark_port: "부산", fares: [{ amount: 369 }] }), "출발");
+  assert.equal(alertKind({ ship: "다이아몬드 프린세스", embark_port: "요코하마", fares: [{ amount: 1149 }] }), "가격");
+  assert.equal(alertKind({ posts: {} }), "처음 타요");
 });

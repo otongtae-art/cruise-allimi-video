@@ -11,8 +11,19 @@ export const BRAND_TAG = "#크루즈알리미";
 export const COMMENT_CTA = "댓글에 '크루즈' 남기면 이 일정 정리 페이지를 DM으로 보내 드려요.";
 // 기획안 v2(대표 12-18 승인 "ㅇㅇ 진행해", 릴스_기획안_v2_2026-12-18.md 1·6장): 12-27 게시분부터. 예약 10편(12-17~26)은 예전 모양 그대로
 export const V2_FROM = "2026-12-27";
-export const COMMENT_CTA_V2 = "👉 팔로우하고 댓글에 '크루즈' 남기면 일정 정리 DM 드려요";
-export const COMMENT_CTA_ANY = "👉 팔로우하고 아무 댓글이나 남기면 일정 정리 DM 드려요"; // '아무 댓글' 시험 주(cloud/comment-any.on)
+// 채널 컨셉 B "알리미 언니의 크루즈 알림"(대표 12-19 확정, 채널컨셉_기획_2026-12-19.md): 첫 줄 "띵! 크루즈 ○○ 알림, <훅>", 둘째 줄 "알림 전문은 댓글에 '크루즈'"
+export const COMMENT_CTA_V2 = "👉 알림 전문은 댓글에 '크루즈' 남겨 주세요. 팔로우하면 DM으로 바로 와요";
+export const COMMENT_CTA_ANY = "👉 알림 전문은 아무 댓글이나 남겨 주세요. 팔로우하면 DM으로 바로 와요"; // '아무 댓글' 시험 주(cloud/comment-any.on)
+// 알림 종류 딱지(가격/출발/처음): 한국 항구에서 바로 타면 출발, 배·요금이 없는 꿀팁·안내 편은 처음, 나머지(가격·특가·추천)는 가격
+const KOREA_PORTS = ["부산", "인천", "속초", "제주", "여수", "포항"];
+export function alertKind(data = {}) {
+  const port = String(data.embark_port || data.sailings?.[0]?.embark_port || "");
+  if (KOREA_PORTS.some((k) => port.startsWith(k))) return "출발";
+  const hasFare = (data.fares || []).some((f) => f && f.amount != null);
+  if (!hasFare && !data.ship && !(data.sailings || []).length) return "처음 타요";
+  return "가격";
+}
+export const alertHead = (data) => `띵! 크루즈 ${alertKind(data)} 알림`;
 const seoulDate = () => new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Seoul", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
 export const isV2 = (date) => String(date || seoulDate()) >= V2_FROM;
 // 첫 화면 훅 문장(영상 첫 장면 use:"hook"). 없으면 null → 예전 첫 줄(posts.instagram_first_line)
@@ -89,7 +100,8 @@ export function buildCaption(data, { date, any = false } = {}) {
   const problems = [];
   const v2 = isV2(date);
   const hk = v2 ? hookLine(data) : null; // 훅에 구체적 사실(숫자·배·항구)이 없으면 예전 첫 줄을 쓴다(콘텐츠_기준 첫 줄 사실)
-  const first = (hk && hasFact(hk, data) ? hk : "") || stripSources(p.instagram_first_line);
+  const fact = (hk && hasFact(hk, data) ? hk : "") || stripSources(p.instagram_first_line);
+  const first = v2 && fact ? `${alertHead(data)}, ${fact}` : fact;
   const body = stripSources(p.instagram_caption);
   if (!first) problems.push("posts.instagram_first_line 없음");
   else if (!hasFact(first, data)) problems.push("첫 줄에 구체적 사실(배·날짜·항구·금액) 없음");

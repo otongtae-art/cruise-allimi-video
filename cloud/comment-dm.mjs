@@ -11,7 +11,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { apiBase, checkDm } from "./instagram.mjs";
+import { apiBase, checkDm, alertKind } from "./instagram.mjs";
 import { SITE } from "./dm-pack.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -22,28 +22,32 @@ export const dmState = () => readJson(STATE, { ok: false });
 function saveState(st) { const cur = dmState(); if (cur.ok === st.ok && (cur.why || "") === (st.why || "")) return; fs.mkdirSync(path.dirname(STATE), { recursive: true }); fs.writeFileSync(STATE, JSON.stringify({ ...cur, ...st, changed_at: new Date().toISOString() }, null, 1) + "\n"); }
 // 끝 링크(2026-12-14 대장): 그 편 정리본 페이지 SITE/v/<slug> — slug 는 정보 파일의 slug 칸, 없으면 파일 이름. 페이지가 없으면 /v 목록
 // 게시물 id → 그 편 정리 페이지 slug(페이지가 실제로 있을 때만, 없으면 "" → 버튼이 /v 목록으로)
+// 반환 { slug, kind } — kind 는 DM 알림 카드 딱지(가격/출발/처음), 정보 파일이 없으면 ""
 async function slugFor(mediaId, { pageCheck = pageExists } = {}) {
   const led = readJson(path.join(QUEUE, "ledger", "posts.json"), []).find((l) => !l.practice && l.ig_media_id === mediaId);
-  if (!led) return "";
+  if (!led) return { slug: "", kind: "" };
   const data = readJson(path.join(QUEUE, led.data_file), null) ?? readJson(path.join(HERE, "..", led.data_file), null);
-  if (!data) return "";
+  if (!data) return { slug: "", kind: "" };
   const url = summaryUrl(led.data_file, data);
-  return (await pageCheck(url)) ? slugOf(data, led.data_file) : "";
+  return { slug: (await pageCheck(url)) ? slugOf(data, led.data_file) : "", kind: alertKind(data) };
 }
 // 첫 DM(비공개 답장): 그 릴스 사실 한 줄 + 팔로우 안내 + 버튼 하나. 정보 본문은 페이지에서 본다
 export const GATE_SUB = "@cruise_allimi 팔로우하고 아래 버튼을 누르면 일정 페이지가 열려요.";
 export const GATE_BUTTON = "팔로우했어요";
-export const factOf = (caption) => (String(caption || "").split("\n").map((x) => x.trim()).find((x) => x && !x.startsWith("[광고]") && !x.startsWith("#")) || "크루즈알리미 일정 정리").slice(0, 80);
+// 캡션 첫 사실 줄. 컨셉 B 캡션의 "띵! 크루즈 ○○ 알림, " 머리는 떼고(DM 카드는 딱지를 따로 붙임)
+export const factOf = (caption) => (String(caption || "").split("\n").map((x) => x.trim()).find((x) => x && !x.startsWith("[광고]") && !x.startsWith("#")) || "크루즈알리미 일정 정리").replace(/^띵!\s*크루즈\s*\S*\s*알림,\s*/, "").slice(0, 80);
 // 첫 DM 은 글자 120자 이하·버튼 1개, 링크는 버튼 누른 뒤 두 번째 메시지(기획안 v2 1장 DM 설계, Inrō 자료). 제목을 줄여 맞춘다
 export const DM_FIRST_MAX = 120;
 const fit = (t, n) => (t.length <= n ? t : t.slice(0, Math.max(0, n - 1)).trimEnd() + "…");
-const gateTitle = (caption) => fit(factOf(caption), DM_FIRST_MAX - GATE_SUB.length - 1);
-export function gateMessage(caption, slug) {
-  return { attachment: { type: "template", payload: { template_type: "generic", elements: [{ title: gateTitle(caption), subtitle: GATE_SUB, buttons: [{ type: "postback", title: GATE_BUTTON, payload: `CRUISE:${slug || ""}` }] }] } } };
+// 첫 DM 은 알림 카드 모양(컨셉 B): 제목 "[가격 알림] <사실>" — 딱지는 가격/출발/처음, 모르면 "크루즈 알림"
+const tagOf = (kind) => `[${kind ? `${kind} 알림` : "크루즈 알림"}] `;
+const gateTitle = (caption, kind) => fit(tagOf(kind) + factOf(caption), DM_FIRST_MAX - GATE_SUB.length - 1);
+export function gateMessage(caption, slug, kind = "") {
+  return { attachment: { type: "template", payload: { template_type: "generic", elements: [{ title: gateTitle(caption, kind), subtitle: GATE_SUB, buttons: [{ type: "postback", title: GATE_BUTTON, payload: `CRUISE:${slug || ""}` }] }] } } };
 }
 // 카드가 안 될 때 글로만: 답장으로 '크루즈'를 보내면 웹훅이 같은 흐름으로 이어 받는다
 const GATE_TEXT_TAIL = "@cruise_allimi 팔로우하고 이 메시지에 '크루즈'라고 답장하면 일정 페이지 버튼을 보내 드려요.";
-export const gateText = (caption) => `${fit(factOf(caption), DM_FIRST_MAX - GATE_TEXT_TAIL.length - 1)}\n${GATE_TEXT_TAIL}`;
+export const gateText = (caption, kind = "") => `${fit(tagOf(kind) + factOf(caption), DM_FIRST_MAX - GATE_TEXT_TAIL.length - 1)}\n${GATE_TEXT_TAIL}`;
 // 홈페이지 _build/episodes.py slug_of 와 같은 규칙: 소문자, 영문·숫자·하이픈 밖은 하이픈, 앞뒤 하이픈 제거, 숫자만이면 e- 붙임
 export function slugOf(data = {}, dataFile = "") {
   const raw = String(data.slug || path.basename(String(dataFile || "")).replace(/\.[^.]*$/, "") || data.id || "");
@@ -67,7 +71,7 @@ const NOT_ALLOWED = /\(#(3|10|200|230|190)\)|permission|capability|not allowed|2
 // 2026-12-14 대표: 키워드 '정리본' → '크루즈'. 우리 계정 댓글은 빼고, '크루즈'가 들어간 댓글이면 보낸다
 export const KEYWORD = "크루즈";
 // 이미 올린 릴스(캡션을 API 로 고칠 수 없음)에는 우리 계정이 안내 댓글을 한 번 단다. DM 이 실제로 나가는 실행(live)에서만 — 약속과 발송이 같이 켜지게
-export const CTA_COMMENT = "댓글에 '크루즈' 남기면 이 일정 정리 페이지를 DM으로 보내 드려요.";
+export const CTA_COMMENT = "알림 전문은 댓글에 '크루즈' 남겨 주세요. 팔로우하면 DM으로 바로 보내 드려요."; // 컨셉 B(12-19)
 // 2026-12-14 휴머나이즈(인스타 세션): 이모지·감탄 없이 짧게
 export const PUBLIC_REPLY = "DM 보냈어요. 팔로우하면 일정 페이지 버튼이 열려요.";
 // 공개 답글은 편마다·댓글마다 돌려 쓴다(기획안 v2 1장 "같은 말 반복 금지"). 시작 위치는 게시물마다, 그 뒤는 이미 단 답글 수만큼 넘김
@@ -82,7 +86,7 @@ export const PUBLIC_REPLIES = [
 const hashN = (t) => [...String(t)].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7);
 export const replyFor = (mid, nth) => PUBLIC_REPLIES[(hashN(mid) + nth) % PUBLIC_REPLIES.length];
 // '아무 댓글' 시험(기획안 v2 9장 1번, 기본 끔): 게시 때 cloud/comment-any.on 이 있었던 편(장부 comment_mode:"any")은 키워드 없이 모든 새 댓글에 같은 흐름
-export const CTA_COMMENT_ANY = "아무 댓글이나 남기면 이 일정 정리 페이지를 DM으로 보내 드려요.";
+export const CTA_COMMENT_ANY = "알림 전문은 아무 댓글이나 남겨 주세요. 팔로우하면 DM으로 바로 보내 드려요.";
 export const modeFor = (mediaId, ledger) => (ledger.find((l) => !l.practice && l.ig_media_id === mediaId)?.comment_mode === "any" ? "any" : "keyword");
 const WINDOW_MS = 7 * 24 * 3600 * 1000 - 3600 * 1000; // 7일보다 1시간 짧게(경계 실패 방지)
 const MAX_PER_RUN = 30;
@@ -139,7 +143,7 @@ export async function run({ token = process.env.INSTAGRAM_ACCESS_TOKEN, igUserId
       const r = await api("GET", `${base}/${m.id}/comments`, p, token);
       for (const c of r.data || []) {
         seen++;
-        if (c.username === me.username) { if (/남기면/.test(String(c.text || ""))) hasCta = true; continue; }
+        if (c.username === me.username) { if (/남기면|남겨 주세요/.test(String(c.text || ""))) hasCta = true; continue; }
         if ((c.replies?.data || []).some((x) => x.username === me.username)) { done.set(m.id, (done.get(m.id) || 0) + 1); continue; } // 이미 처리
         if (now - Date.parse(c.timestamp) > WINDOW_MS) continue;
         if (!matches(c.text, mode)) continue;
@@ -164,11 +168,12 @@ export async function run({ token = process.env.INSTAGRAM_ACCESS_TOKEN, igUserId
   for (const { id, mid, caption } of todo.slice(0, MAX_PER_RUN)) {
     if (!slugs.has(mid)) slugs.set(mid, await slugFor(mid));
     try {
-      const bad = checkDm([factOf(caption), GATE_SUB, GATE_BUTTON, gateText(caption)].join("\n"));
+      const { slug, kind } = slugs.get(mid);
+      const bad = checkDm([factOf(caption), GATE_SUB, GATE_BUTTON, gateText(caption, kind)].join("\n"));
       if (bad.length) throw new Error(`DM 문구 검사: ${bad.join(", ")}`);
       try {
-        try { await send(gateMessage(caption, slugs.get(mid)), id); }
-        catch (e) { if (NOT_ALLOWED.test(String(e.message)) || /already|once|10903|2534023/i.test(String(e.message))) throw e; await send({ text: gateText(caption) }, id); } // 카드가 안 되면 글로
+        try { await send(gateMessage(caption, slug, kind), id); }
+        catch (e) { if (NOT_ALLOWED.test(String(e.message)) || /already|once|10903|2534023/i.test(String(e.message))) throw e; await send({ text: gateText(caption, kind) }, id); } // 카드가 안 되면 글로
       } catch (e) { if (!/already|once|10903|2534023/i.test(String(e.message))) throw e; } // 이미 비공개 답장을 보낸 댓글이면 공개 답글만 단다
       const nth = done.get(mid) || 0; done.set(mid, nth + 1);
       await api("POST", `${base}/${id}/replies`, { message: replyFor(mid, nth) }, token);
@@ -196,7 +201,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
     const cap = "다이아몬드 프린세스 2027년 7월 2일 요코하마 출발 9박, 1인 US$1,249부터\n\n본문\n#크루즈";
     const g = gateMessage(cap, "pick-diamond-princess-japan-9n").attachment.payload.elements[0];
     const ok = [...pages, matches("크루즈"), matches("크 루 즈!!"), matches("크루즈 정보 주세요"), !matches("정리본"),
-      g.title.startsWith("다이아몬드 프린세스 2027년") && g.title.length <= 80, g.subtitle.length <= 80, g.buttons[0].title.length <= 20,
+      g.title.startsWith("[크루즈 알림] 다이아몬드 프린세스 2027년") && gateMessage(cap, "s", "가격").attachment.payload.elements[0].title.startsWith("[가격 알림] 다이아몬드") && factOf("띵! 크루즈 출발 알림, 부산 출발 4박\n x") === "부산 출발 4박" && g.title.length <= 80, g.subtitle.length <= 80, g.buttons[0].title.length <= 20,
       g.buttons[0].payload === "CRUISE:pick-diamond-princess-japan-9n", gateMessage("", "").attachment.payload.elements[0].buttons[0].payload === "CRUISE:",
       checkDm(gateText(cap)).length === 0, checkDm(PUBLIC_REPLY).length === 0, checkDm(CTA_COMMENT).length === 0, !matches("좋아요"),
       // v2: 첫 DM 120자 이하·버튼 1개 · 아무 댓글 모드 · 답글 돌려쓰기
