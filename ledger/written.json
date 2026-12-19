@@ -268,5 +268,20 @@
   "line": "carnival",
   "ships": [],
   "data_file": "data/tip-warning-carnival-2026-12-19.json"
+ },
+ {
+  "date": "2026-12-19",
+  "format": "one-number",
+  "layout": "b",
+  "fit_kind": "korea",
+  "hook_kind": "deal",
+  "line": "MSC",
+  "region": "한국 출발",
+  "ship": "MSC 벨리시마",
+  "depart_date": "2027-02-04",
+  "ships": [
+   "MSC 벨리시마|2027-02-04"
+  ],
+  "data_file": "data/auto-msc-벨리시마-2027-02-04.json"
  }
 ]

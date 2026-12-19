@@ -22,5 +22,13 @@
     "format": "tip-warning",
     "status": "held",
     "note": "만들기 실패: 최소 검사 보류(episodes/run-tip-warning-carnival-2026-12-19/out/gate.json)"
+  },
+  {
+    "slot": "evening",
+    "time": "19:50",
+    "data_file": "data/auto-msc-벨리시마-2027-02-04.json",
+    "format": "one-number",
+    "status": "held",
+    "note": "만들기 실패: 최소 검사 보류(episodes/run-auto-msc-벨리시마-2027-02-04/out/gate.json)"
   }
 ]
