@@ -283,5 +283,13 @@
    "MSC 벨리시마|2027-02-04"
   ],
   "data_file": "data/auto-msc-벨리시마-2027-02-04.json"
+ },
+ {
+  "date": "2026-12-19",
+  "format": "tip-compare",
+  "layout": "b",
+  "line": null,
+  "ships": [],
+  "data_file": "data/tip-compare-lines-2026-12-19.json"
  }
 ]
