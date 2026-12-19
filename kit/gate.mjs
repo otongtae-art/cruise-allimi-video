@@ -20,6 +20,7 @@
 //  6) 길이 30~40초(쇼츠·릴스 두 판 모두), 말 속도 5.5~7.0자/초(대본 글자 수, 띄어쓰기 포함 ÷ 목소리 길이. 2026-12-09 대장: 배속 없는 1.0 묶음 합성 A안 기준)
 // 사용: node kit/gate.mjs <data.json> <편 폴더 이름>   → episodes/<편>/out/gate.json, 실패면 exit 1
 import { clipOk, clipWhy, CLIPS } from "./clips.mjs";
+import { photoOf } from "./photos.mjs";
 import { readFileSync, writeFileSync, existsSync, readdirSync } from "node:fs";
 import { CAP_OPEN_END } from "./v3.mjs";
 import { join, dirname, resolve } from "node:path";
@@ -289,7 +290,9 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
   // 화면↔장면 설명 순위·대사 낱말 대응표는 kit/videogate/scenematch.py(rules.json scene_match). 도구가 없거나 못 돌면 보류(FAIL). CRUISE_SCENEMATCH=0 이면 건너뜀(로컬 시험용)
   const reelsMp4 = existsSync(join(EP, "out")) ? readdirSync(join(EP, "out")).find((x) => /-reels\.mp4$/.test(x)) : null;
   if (manifest?.beats?.length && reelsMp4 && process.env.CRUISE_SCENEMATCH !== "0") {
-    const cuts = manifest.beats.map((b) => ({ start: b.start, dur: b.dur, text: b.say || "", see: CLIPS[(b.clips || [])[0]]?.see || "" })).filter((c) => c.see && c.text && c.dur > 0.4);
+    // 한 장면에 클립이 여럿이면 설명을 이어 붙이고(두 항구를 말하는 줄), 위키미디어 배 사진 장면은 사진 종류로 설명한다
+    const photoSee = (f) => { const p = photoOf(f); return p ? (p.see || (p.kind === "onboard" ? "inside a cruise ship" : "a large cruise ship exterior")) : ""; };
+    const cuts = manifest.beats.map((b) => ({ start: b.start, dur: b.dur, text: b.say || "", see: [...(b.clips || []), ...(b.reuse || []).map((x) => (x?.clip ? String(x.clip).split("/").pop() : String(x).split("@")[0]))].map((c) => CLIPS[c]?.see).filter(Boolean).join("; ") || (b.photo ? photoSee(b.photo) : "") })).filter((c) => c.see && c.text && c.dur > 0.4);
     const cf = join(EP, "out", "scene-cuts.json"), jf = join(EP, "out", "scenematch.json");
     writeFileSync(cf, JSON.stringify({ crop: null, cuts }, null, 1));
     const PY = process.env.PYTHON || (process.platform === "win32" ? `${process.env.LOCALAPPDATA}/Programs/Python/Python312/python.exe` : "python3");

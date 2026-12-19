@@ -28,3 +28,16 @@
 31927151 jeju-coast
 33633467 sunset-sea
 12913827 sea-travel-ship
+15911227 shanghai-pearl-night
+15911231 shanghai-pearl-aerial
+31770420 shanghai-towers-day
+16483447 yokohama-marine-tower
+28388999 taipei-101-day
+29150651 taipei-101-dusk
+29018595 tokyo-rainbow-bridge
+31336742 tokyo-rainbow-night
+34186550 singapore-mbs-night
+32035829 singapore-mbs-day
+35441335 hongkong-ferry
+32077429 hongkong-skyline-sea
+39438148 osaka-dotonbori

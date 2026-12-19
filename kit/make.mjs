@@ -146,6 +146,14 @@ function beatsNow() {
     }
     if (b.photo) { // 12-16 위키미디어 사진(kit/photos.mjs) — 러너에는 비공개 저장소 tar 의 photos/ 로 들어옴
       const src = join(ROOT, "sources", b.photo);
+      const pm = photoOf(b.photo);
+      if (!existsSync(src) && pm?.url) { // 12-19 항구 사진은 저장소·tar 에 없고 위키미디어에서 바로 받는다(키 없음)
+        mkdirSync(dirname(src), { recursive: true });
+        const raw = src + ".raw";
+        execFileSync("curl", ["-sfL", "--retry", "3", "-A", "cruise-allimi-video/1.0", "-o", raw, pm.url]);
+        execFileSync("ffmpeg", ["-loglevel", "error", "-y", "-i", raw, "-vf", "scale=-2:2200", "-q:v", "3", src]);
+        rmSync(raw, { force: true });
+      }
       if (!existsSync(src)) throw new Error(`사진이 없음: ${src}`);
       mkdirSync(join(EP, "assets/bg"), { recursive: true }); copyFileSync(src, join(EP, "assets/bg", basename(b.photo)));
     }
@@ -448,7 +456,7 @@ const manifest = {
   data_sha256: sha(join(EP, "data.json")),
   duration_s: r.total,
   hook_pick: data.video?.hook_pick || null, // 훅 후보·점수(대장 12-14, 훅 유형별 성과용)
-  beats: r.beats.map((b) => ({ id: b.id, start: b.start, dur: b.dur, say: b.say, texts: b.texts, clips: b.clips })),
+  beats: r.beats.map((b) => ({ id: b.id, start: b.start, dur: b.dur, say: b.say, texts: b.texts, clips: b.clips, ...(b.photo ? { photo: b.photo } : {}), ...(b.reuse ? { reuse: b.reuse } : {}) })), // photo: 말=장면 검사가 배 사진 장면도 본다
   sources: data.sources.map((s) => ({ id: s.id, name: s.name, url: s.url, checked_at: s.checked_at, official_kind: s.official_kind })),
   lint: { pass: !lint.hold, hits: lint.hits.map((h) => `${h.level} ${h.rule}: ${h.hit} (${h.where})`) },
   lint_screen: { pass: !lintScreen.hold, hits: lintScreen.hits.map((h) => `${h.level} ${h.rule}: ${h.hit} (${h.where})`) },

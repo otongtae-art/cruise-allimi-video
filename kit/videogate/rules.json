@@ -126,8 +126,12 @@
    "대만|타이베이|기륭|지룽": "Taipei|Keelung|Taiwan",
    "발코니": "balcony",
    "공연|쇼": "show|theater|stage",
-   "워터슬라이드|슬라이드": "slide"
-  }
+   "워터슬라이드|슬라이드": "slide",
+   "홍콩": "Hong Kong",
+   "싱가포르": "Singapore|Marina Bay",
+   "타이베이|대만": "Taipei|Taiwan"
+  },
+  "info_skip": true
  },
  "asset_ledger": {
   "why": "대표 2026-12-19 같은 영상 반복 금지 — 최근 30일 안에 쓴 컷 재사용 FAIL, 한 편 안 같은 컷 2번 FAIL, 분위기 컷(물살·난간·하늘) 한 편 최대 1개",

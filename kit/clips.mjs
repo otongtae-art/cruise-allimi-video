@@ -1,3 +1,4 @@
+import { existsSync } from "node:fs";
 // 자료화면 목록과 쓸 수 있는 곳(2026-12-14 대장: 배 이름이 나오는 장면에는 그 선사 자료화면만, 없으면 배가 특정되지 않는 바다·항구 화면).
 // kind: sea(배가 특정되지 않는 바다·물결) · port(도시·항구, place 와 일정 항구가 맞을 때만) · ship(배 겉모습·갑판·수영장 — line 이 맞을 때만, line 모르면 배 이름이 나오는 편에는 안 씀)
 //       food · people(배 이름이 나오는 편에는 안 씀)
@@ -20,8 +21,21 @@ export const CLIPS = {
   "deck-aerial-wake.mp4": { kind: "ship", see: "aerial view of a ship deck and its wake" }, "deck-view-sea.mp4": { kind: "ship", see: "a ship deck with a view of the sea" }, "deck-scenic.mp4": { kind: "ship", see: "a scenic view from a ship deck" }, "man-deck-walk.mp4": { kind: "ship", see: "a man walking on a ship deck" },
   "buffet-plate.mp4": { kind: "food", see: "a plate of buffet food" }, "buffet-serving.mp4": { kind: "food", see: "buffet food being served" }, "buffet-warm.mp4": { kind: "food", see: "warm dishes at a buffet" },
   "couple-happy.mp4": { kind: "people", see: "a happy couple traveling" }, "elderly-wine.mp4": { kind: "people", see: "an older couple drinking wine" }, "elderly-harbor.mp4": { kind: "people", see: "an older couple at a harbor" },
-};
-const LINE_KEYS = { "로열캐리비안": /로열|로얄|royal/i, MSC: /MSC/i, "카니발": /카니발|carnival/i, "프린세스": /프린세스|princess/i };
+  // 12-19 소재 창고 넓히기(항구 랜드마크, Pexels 세로). 러너가 PEXELS_API_KEY 로 받는다 — 파일이 아직 없으면 allowedClips 가 빼서 편이 깨지지 않는다
+  "shanghai-pearl-night.mp4": { kind: "port", see: "the Oriental Pearl Tower in Shanghai at night", place: ["상하이"] },
+  "shanghai-pearl-aerial.mp4": { kind: "port", see: "aerial view of the Oriental Pearl Tower in Shanghai by the river", place: ["상하이"] },
+  "shanghai-towers-day.mp4": { kind: "port", see: "Shanghai skyscrapers in daytime", place: ["상하이"] },
+  "yokohama-marine-tower.mp4": { kind: "port", see: "Yokohama Marine Tower lit up at night", place: ["요코하마"] },
+  "taipei-101-day.mp4": { kind: "port", see: "the Taipei 101 tower over Taipei city in Taiwan", place: ["타이베이", "지룽", "기륭"] },
+  "taipei-101-dusk.mp4": { kind: "port", see: "the Taipei 101 tower in Taiwan at dusk", place: ["타이베이", "지룽", "기륭"] },
+  "tokyo-rainbow-bridge.mp4": { kind: "port", see: "Tokyo Rainbow Bridge over the bay", place: ["도쿄"] },
+  "tokyo-rainbow-night.mp4": { kind: "port", see: "Tokyo Rainbow Bridge at night with a boat", place: ["도쿄"] },
+  "singapore-mbs-night.mp4": { kind: "port", see: "Marina Bay Sands in Singapore at night", place: ["싱가포르"] },
+  "singapore-mbs-day.mp4": { kind: "port", see: "Marina Bay Sands in Singapore in daytime", place: ["싱가포르"] },
+  "hongkong-ferry.mp4": { kind: "port", see: "a ferry crossing Victoria Harbour in Hong Kong", place: ["홍콩"] },
+  "hongkong-skyline-sea.mp4": { kind: "port", see: "Hong Kong skyline seen from the harbor water", place: ["홍콩"] },
+  "osaka-dotonbori.mp4": { kind: "port", see: "Osaka Dotonbori canal with signs", place: ["오사카"] },
+};const LINE_KEYS = { "로열캐리비안": /로열|로얄|royal/i, MSC: /MSC/i, "카니발": /카니발|carnival/i, "프린세스": /프린세스|princess/i };
 const name = (c) => String(c).split("/").pop();
 const lineOk = (clipLine, lines) => (lines || []).some((l) => (LINE_KEYS[clipLine] || new RegExp(clipLine)).test(l));
 const placeOk = (places, scopePlaces) => (places || []).some((p) => (scopePlaces || []).some((q) => String(q).includes(p)));
@@ -36,8 +50,11 @@ export function clipOk(c, scope) {
   return !(scope.lines || []).length; // food·people: 선사·배 이름이 없는 편에서만
 }
 // 쓸 수 있는 클립 순서: 그 선사 배 → 그 항구 → 바다
+// 파일이 있는 클립만(새 클립은 러너가 출처 API 로 받은 뒤에야 생긴다)
+const HERE = new URL("../sources/", import.meta.url);
+export const clipHere = (c) => ["pexels-graded", "pexels"].some((d) => existsSync(new URL(`${d}/${name(c)}`, HERE)));
 export function allowedClips(scope) {
-  const all = Object.keys(CLIPS).filter((c) => clipOk(c, scope)), rank = { ship: 0, port: 1, sea: 2 };
+  const all = Object.keys(CLIPS).filter((c) => clipOk(c, scope) && clipHere(c)), rank = { ship: 0, port: 1, sea: 2 };
   return all.sort((a, b) => (rank[CLIPS[a].kind] ?? 3) - (rank[CLIPS[b].kind] ?? 3));
 }
 // gate 용: 왜 안 되는지 한 줄

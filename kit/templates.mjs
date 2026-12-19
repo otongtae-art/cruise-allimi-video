@@ -2,8 +2,9 @@
 // 다섯 틀: schedule(일정 정리) · ship(배 소개) · compare(둘 비교) · question(질문 하나) · steps(순서 안내)
 // data.video.scenes 가 있으면 그 순서대로, 없으면 틀의 기본 순서로 만든다.
 // 장면의 내용은 되도록 데이터 칸에서 끌어온다(from). 그래야 화면 글자가 검증된 데이터와 어긋나지 않는다.
+import { readFileSync } from "node:fs";
 import { allowedClips, clipOk, CLIPS } from "./clips.mjs";
-import { photosFor } from "./photos.mjs";
+import { photosFor, portPhotosFor } from "./photos.mjs";
 const clipKind = (c) => CLIPS[String(c).split("/").pop()]?.kind || "";
 const ymd = (s) => String(s || "").replace(/-/g, ".");
 const md = (s) => { const [, m, d] = String(s).split("-"); return `${+m}/${+d}`; };
@@ -150,6 +151,13 @@ export function dropRepeat(label, head) {
   while (w.length > 1 && head.includes(w[0])) w.shift();
   return w.join(" ");
 }
+// 대사 낱말 → 화면 낱말(말=장면 검사와 같은 표). 대사에 나오는 낱말이 있고, 그 낱말이 클립 see 에 보이면 true
+const GLOSSARY = (() => { try { return JSON.parse(readFileSync(new URL("./videogate/rules.json", import.meta.url), "utf8")).scene_match?.glossary || {}; } catch { return {}; } })();
+export function sayShows(say, clip) { return seeShows(say, CLIPS[String(clip).split("/").pop()]?.see || ""); }
+export function seeShows(say, see) {
+  return Object.entries(GLOSSARY).some(([k, v]) => new RegExp(k).test(say || "") && new RegExp(v, "i").test(see));
+}
+
 export function plan(data) {
   const tpl = data.video?.template || TEMPLATE_OF[data.kind];
   const scenes = data.video?.scenes?.length ? data.video.scenes : defaults(tpl, data);
@@ -182,16 +190,26 @@ export function plan(data) {
     const used = new Set(beats.map((b) => b.clip && b.clip.split("/").pop()).filter(Boolean));
     const left = allowedClips(scope).filter((c) => !used.has(c)), bg = beats.filter((b) => Array.isArray(b.broll));
     const want = (b) => Math.max(1, Math.ceil((b.dur || 3) / 1.6));
-    for (const b of bg) if (left.length) b.broll.push(`clips/${left.shift()}`);
-    for (let more = true; more && left.length; ) { more = false; for (const b of [...bg].sort((x, y) => (y.dur || 3) - (x.dur || 3))) if (left.length && b.broll.length < want(b)) { b.broll.push(`clips/${left.shift()}`); more = true; } }
+    // 12-19 말=장면: 대사에 나오는 것(항구·배·바다·음식…)이 보이는 클립을 그 장면에 먼저 준다(낱말표는 video-gate rules.json scene_match.glossary 와 같은 것)
+    //   두 항구를 말하는 줄이면 둘 다(장면 길이만큼). 배를 말하는데 보일 배 클립이 없으면 그 배의 위키미디어 사진(겉모습 먼저)을 그 장면에 먼저 준다
+    const pp = portPhotosFor(scope);
+    const ph = photosFor(scope).sort((a, b) => (a.kind === "onboard") - (b.kind === "onboard"));
+    for (const b of bg) {
+      if (/배|크루즈/.test(b.say || "") && ph.length) { b.photo = `photos/${ph.shift().file}`; continue; } // 그 배 사진이 갑판·바다 클립보다 '배'를 더 잘 보여 준다
+      for (const c of left.filter((x) => sayShows(b.say, x)).slice(0, want(b))) { b.broll.push(`clips/${c}`); left.splice(left.indexOf(c), 1); }
+      // 말한 항구 클립을 훅이 이미 썼으면 그 클립을 다른 구간·좌우 반전으로 다시 쓴다(b.reuse — gate 18 의 '그대로 반복'과 구분)
+      if (!b.broll.length) { const u = [...used].find((x) => sayShows(b.say, x)); if (u) b.reuse = [{ clip: `clips/${u}`, at: 1.6, flip: true }]; }
+      if (!b.broll.length && !b.reuse) { const q = pp.find((x) => seeShows(b.say, x.see)); if (q) { b.photo = `photos/${q.file}`; pp.splice(pp.indexOf(q), 1); } } // 항구 사진(위키미디어)
+    }
+    for (const b of bg) if (left.length && !b.broll.length && !b.photo && !b.reuse) b.broll.push(`clips/${left.shift()}`);
+    for (let more = true; more && left.length; ) { more = false; for (const b of [...bg].sort((x, y) => (y.dur || 3) - (x.dur || 3))) if (left.length && !b.photo && !b.reuse && b.broll.length < want(b)) { b.broll.push(`clips/${left.shift()}`); more = true; } }
     // 12-16 대장: 남색 단색 장면을 남기지 않는다 — 클립이 모자란 장면은 이 편이 쓴 바다 클립을 다른 구간(뒤쪽 시작)·좌우 반전·반대 확대로 다시 쓴다.
     //   b.reuse 로 따로 적어 gate 18(같은 클립 반복)의 '그대로 반복'과 구분하고, manifest 에는 reuse 로 남긴다. 바다(sea) 클립만(항구·배 화면은 다시 안 씀)
     // 12-16 대표("2번과 3번으로"): 클립이 모자란 장면에는 먼저 그 배의 위키미디어 사진(kit/photos.mjs)을 켄번스로. 사진마다 한 번만, 배 안 사진은 뒤쪽 장면에
-    const ph = photosFor(scope).sort((a, b) => (a.kind === "onboard") - (b.kind === "onboard"));
-    for (const b of bg) if (!b.broll.length && ph.length) b.photo = `photos/${ph.shift().file}`;
+    for (const b of bg) if (!b.broll.length && !b.photo && !b.reuse && ph.length) b.photo = `photos/${ph.shift().file}`;
     const sea = allowedClips(scope).filter((c) => /sea/.test(clipKind(c)));
     let r = 0;
-    for (const b of bg) if (!b.broll.length && !b.photo && sea.length) {
+    for (const b of bg) if (!b.broll.length && !b.photo && !b.reuse && sea.length) {
       const prev = new Set((beats[beats.indexOf(b) - 1]?.broll || []).map((c) => c.split("/").pop()));
       b.reuse = Array.from({ length: want(b) }, (_, k) => { let c = sea[r++ % sea.length]; if (prev.has(c) && sea.length > 1) c = sea[r++ % sea.length]; return { clip: `clips/${c}`, at: 1.6, flip: (r + k) % 2 === 0 }; });
     }

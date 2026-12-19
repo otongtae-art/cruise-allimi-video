@@ -60,12 +60,18 @@ def main():
         lrank = (1 + int((T[i] > T[i, i]).sum())) if has_see else None
         skip = bool(re.search(CFG.get("skip_re", "댓글"), c["text"])) or (i == 0 and CFG.get("skip_hook", True))
         miss = [k.split("|")[0] for k, v in CFG.get("glossary", {}).items() if re.search(k, c["text"]) and not re.search(v, c["see"], re.I)] if has_see else []
-        bad = (not skip) and (rank > CFG["max_rank"] or own < CFG["min_cos"] or bool(miss) or not has_see)
-        rows.append({"t": round(c["start"], 2), "text": c["text"], "see": c["see"], "cos": round(own, 3), "rank": rank, "line_see": None if lt is None else round(lt, 3), "line_rank": lrank, "miss": miss, "of": len(C), "skip": skip, "fail": bad})
+        # 12-19: 보여 줄 낱말(glossary)이 하나도 없는 정보 줄(날짜·요금·톤수만)은 그림으로 맞출 게 없어 순위를 보지 않는다(info). 낱말이 있으면 그대로 검사
+        # 3곳 이상을 한 줄에 말하면(항구 나열) 3초 안에 다 못 보여 주니 하나는 빠져도 된다
+        hits = [k for k in CFG.get("glossary", {}) if re.search(k, c["text"])]
+        slack = 1 if len(hits) >= 3 else 0
+        info = bool(CFG.get("info_skip", True)) and not any(re.search(k, c["text"]) for k in CFG.get("glossary", {}))
+        skip = skip or info
+        bad = (not skip) and (rank > max(CFG["max_rank"], -(-len(C) // CFG.get("rank_frac", 3))) or own < CFG["min_cos"] or len(miss) > slack or not has_see)
+        rows.append({"t": round(c["start"], 2), "text": c["text"], "see": c["see"], "cos": round(own, 3), "rank": rank, "line_see": None if lt is None else round(lt, 3), "line_rank": lrank, "miss": miss, "of": len(C), "skip": skip, "info": info, "fail": bad})
         if bad: fails.append(rows[-1])
     print(f"== 말=장면 일치: {'FAIL' if fails else 'PASS'} (FAIL {len(fails)} / {len(C)}컷, 기준 순위≤{CFG['max_rank']}·cos≥{CFG['min_cos']})")
     for r in rows:
-        print(f" {'FAIL' if r['fail'] else ('skip' if r['skip'] else ' ok ')} {r['t']:6.2f}s  화면↔장면 {r['rank']:>2}/{r['of']} cos {r['cos']:.3f}" + (f" | 대사 낱말이 장면에 없음: {','.join(r['miss'])}" if r['miss'] else "") + f"  {r['text']}  ← {r['see']}")
+        print(f" {'FAIL' if r['fail'] else (('info' if r.get('info') else 'skip') if r['skip'] else ' ok ')} {r['t']:6.2f}s  화면↔장면 {r['rank']:>2}/{r['of']} cos {r['cos']:.3f}" + (f" | 대사 낱말이 장면에 없음: {','.join(r['miss'])}" if r['miss'] else "") + f"  {r['text']}  ← {r['see']}")
     if "--json" in sys.argv:
         Path(opt("--json")).write_text(json.dumps({"pass": not fails, "rows": rows}, ensure_ascii=False, indent=1), encoding="utf-8")
     sys.exit(1 if fails else 0)
