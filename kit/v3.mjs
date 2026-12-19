@@ -145,7 +145,7 @@ const trWrap = (id, inner, on) => `
     <div id="${id}-tr" data-layout-allow-overflow style="position:absolute;inset:0;overflow:hidden;background:${isV4() ? "linear-gradient(180deg,#0B1F3A 0%,#12305a 100%)" : "#000"}${on ? ";box-shadow:-30px 0 50px rgba(0,0,0,.55)" : ""}">${inner}
     </div>${on ? `<div id="${id}-seam" data-layout-ignore style="position:absolute;left:0;top:0;width:10px;height:${H}px;background:${C.yellow};opacity:0"></div>` : ""}`;
 const bgVideos = (id, b, md) => {
-  if (!(b.broll || []).length && b.photo) { // 12-16: 그 배의 위키미디어 사진 — 높이를 화면보다 조금 크게 채우고 좌우로 천천히 이동 + 살짝 확대(켄번스). 출처는 화면 아래 작게(CC 조건)
+  if (!(b.broll || []).length && b.photo) { // 12-16: 그 배의 위키미디어 사진 — 높이를 화면보다 조금 크게 채우고 좌우로 천천히 이동 + 살짝 확대(켄번스). 출처(작가·라이선스)는 화면에 쓰지 않고 유튜브 설명란·홈페이지 /credits 에만(12-17 대표)
     const p = photoOf(b.photo), h = Math.round(H * 1.1), w = Math.round((p?.w || 3000) * h / (p?.h || 2200)), x0 = -Math.round((w - W) / 2), d = Math.min(Math.round((w - W) / 2) - 10, 260);
     const dir = (id.charCodeAt(id.length - 1) % 2) ? 1 : -1;
     return {

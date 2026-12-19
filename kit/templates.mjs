@@ -197,9 +197,8 @@ export function plan(data) {
     for (const b of bg) {
       if (/배|크루즈/.test(b.say || "") && ph.length) { b.photo = `photos/${ph.shift().file}`; continue; } // 그 배 사진이 갑판·바다 클립보다 '배'를 더 잘 보여 준다
       for (const c of left.filter((x) => sayShows(b.say, x)).slice(0, want(b))) { b.broll.push(`clips/${c}`); left.splice(left.indexOf(c), 1); }
-      // 말한 항구 클립을 훅이 이미 썼으면 그 클립을 다른 구간·좌우 반전으로 다시 쓴다(b.reuse — gate 18 의 '그대로 반복'과 구분)
-      if (!b.broll.length) { const u = [...used].find((x) => sayShows(b.say, x)); if (u) b.reuse = [{ clip: `clips/${u}`, at: 1.6, flip: true }]; }
-      if (!b.broll.length && !b.reuse) { const q = pp.find((x) => seeShows(b.say, x.see)); if (q) { b.photo = `photos/${q.file}`; pp.splice(pp.indexOf(q), 1); } } // 항구 사진(위키미디어)
+      // 12-19 대장: 실제 장소 클립을 뒤집거나 다시 쓰지 않는다 — 같은 항구는 다른 사진(위키미디어 항구 사진)으로, 없으면 그 줄은 다른 볼거리
+      if (!b.broll.length) { const q = pp.find((x) => seeShows(b.say, x.see)); if (q) { b.photo = `photos/${q.file}`; pp.splice(pp.indexOf(q), 1); } } // 항구 사진(위키미디어)
     }
     for (const b of bg) if (left.length && !b.broll.length && !b.photo && !b.reuse) b.broll.push(`clips/${left.shift()}`);
     for (let more = true; more && left.length; ) { more = false; for (const b of [...bg].sort((x, y) => (y.dur || 3) - (x.dur || 3))) if (left.length && !b.photo && !b.reuse && b.broll.length < want(b)) { b.broll.push(`clips/${left.shift()}`); more = true; } }
