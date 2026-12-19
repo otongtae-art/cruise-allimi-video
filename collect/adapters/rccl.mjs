@@ -1,0 +1,83 @@
+// 로열캐리비안·셀러브리티 공식 일정 상세(2026-12-19 대장: 홈페이지 비교용으로 일정 수를 크게 넓힘).
+// 조사(2026-12-19):
+// - robots.txt: User-agent:* 는 /booking/·/room-selection/·로그인 등만 금지. /itinerary/ 는 허용.
+// - 공식 사이트맵 sitemap_itineraries.xml(미국판)에 일정 상세 주소가 있고, 주소 하나 = 출발일 하나(packageCode).
+// - 페이지 HTML(일반 요청, 정직한 UA)에 schema.org 구조화 데이터가 있다:
+//   TouristTrip 의 "Day N - 항구", AggregateOffer 의 lowPrice·priceCurrency·validFrom(출발일).
+//   그리고 페이지 데이터에 packageCode·sailDate·totalNights·ship.name·destination.name.
+// - 방 종류별 요금은 브라우저가 나중에 따로 불러와서 HTML 에 없다 → 최저가 하나만(price_kind "from").
+//   세금 포함 여부·1인/2인 기준은 그 값 옆에 적혀 있지 않다 → tax_included:null, per:null (홈페이지에서 조건 미표기로).
+// - 헤드리스 브라우저로 열면 "점검 중" 화면이 나온다 → 브라우저는 쓰지 않는다(우회하지 않음). 일반 요청 HTML 만 읽는다.
+import { get } from '../lib/http.mjs';
+import { portKo, shipKo, KOREA_PORTS } from '../lib/names.mjs';
+
+export const BRANDS = {
+  rci: { line: '로열캐리비안', line_en: 'Royal Caribbean', host: 'https://www.royalcaribbean.com', sitemap: 'https://www.royalcaribbean.com/sitemap/sitemap_itineraries.xml' },
+  cel: { line: '셀러브리티 크루즈', line_en: 'Celebrity Cruises', host: 'https://www.celebritycruises.com', sitemap: 'https://www.celebritycruises.com/sitemap/sitemap_itineraries.xml' },
+};
+
+const unesc = (s) => String(s).replace(/\\"/g, '"').replace(/\\u0026/g, '&');
+const attr = (s) => String(s).replace(/&amp;/g, '&').replace(/&#x27;|&#39;/g, "'").replace(/&quot;/g, '"').trim();
+
+/** 사이트맵 → 일정 상세 주소(미국판만, 언어판 제외) */
+export async function listUrls(brand) {
+  const b = BRANDS[brand];
+  const r = await get(b.sitemap, { minGapMs: 3000 });
+  return [...String(r.text).matchAll(/<loc>\s*([^<\s]+)\s*<\/loc>/g)].map((m) => attr(m[1]))
+    .filter((u) => u.startsWith(b.host + '/itinerary/'));
+}
+
+/** "Day 3 - Busan, South Korea" → 항구 영문 이름(바다·경치는 null) */
+function dayPort(s) {
+  const x = s.replace(/^Day \d+\s*-\s*/, '').replace(/^(Departure from|Depart from|Return to|Arrive in|Arrival in|Disembark in)\s+/i, '').trim();
+  if (/^(Day at Sea|At Sea|Cruising|Scenic Cruising|Cruise|Sea Day)/i.test(x)) return null;
+  return x;
+}
+
+export function parsePage(html, url, brand) {
+  const t = String(html);
+  const code = (url.match(/-([A-Z0-9]{6,12})$/) || [])[1] || null;
+  const data = unesc(t);
+  const k = code ? data.indexOf(`"packageCode":"${code}"`) : -1;
+  const seg = k >= 0 ? data.slice(k, k + 60000) : '';
+  const sailDate = (seg.match(/"sailDate":"(\d{4}-\d{2}-\d{2})"/) || [])[1] || (t.match(/itemProp="validFrom" content="(\d{4}-\d{2}-\d{2})/) || [])[1] || null;
+  const nights = Number((seg.match(/"totalNights":(\d+)/) || [])[1]) || Number((url.match(/\/(\d+)-night-/) || [])[1]) || null;
+  const shipEn = ((seg.match(/"ship":\{"code":"[A-Z0-9]+","name":"([^"]+)"/) || [])[1] || '').replace(/\s+$/, '') || null;
+  const dest = (seg.match(/"destination":\{"code":"[^"]*","name":"([^"]+)"/) || [])[1] || null;
+  const days = [...t.matchAll(/itemProp="name" content="(Day \d+ - [^"]+)"/g)].map((m) => attr(m[1]));
+  const low = Number((t.match(/itemProp="lowPrice" content="([\d.]+)"/) || [])[1]) || null;
+  const cur = (t.match(/itemProp="priceCurrency" content="([A-Z]{3})"/) || [])[1] || null;
+  const offers = Number((t.match(/itemProp="offerCount" content="(\d+)"/) || [])[1]) || null;
+  if (!code || !sailDate || !nights || !days.length) return null;
+  const portsEn = days.map(dayPort).filter(Boolean);
+  const route = portsEn.map((p) => portKo(p));
+  const b = BRANDS[brand];
+  return {
+    id: `${brand}-${code.toLowerCase()}-${sailDate}`, source_id: brand, line: b.line, line_en: b.line_en,
+    ship: shipKo(shipEn) || shipEn, ship_en: shipEn, depart_date: sailDate,
+    arrive_date: new Date(Date.parse(sailDate) + nights * 864e5).toISOString().slice(0, 10), nights,
+    embark_port: route[0] || null, disembark_port: route[route.length - 1] || null, route, route_en: portsEn,
+    korea_ports: [...new Set(route.filter((p) => KOREA_PORTS.has(p)))], korea_departure: KOREA_PORTS.has(route[0]),
+    destination_en: dest,
+    fares: low ? [{ amount: low, currency: cur || 'USD', cabin: null, per: null, occupancy: null, tax_included: null, tip_included: false, price_kind: 'from',
+      basis: `schema.org AggregateOffer lowPrice ${low} ${cur || ''} (offerCount ${offers ?? '?'})` }] : [],
+    official_url: url, page_url: url, official_kind: 'cruise_line', voyage_code: code,
+  };
+}
+
+/** urls 를 차례로(3초 간격) 읽는다. budget 쪽까지만. */
+export async function fetchMany(urls, brand, { budget = 600, onItem } = {}) {
+  const out = [], errors = [];
+  let n = 0;
+  for (const u of urls) {
+    if (n >= budget) break; n++;
+    try {
+      const r = await get(u, { minGapMs: 3000, timeoutMs: 45000 });
+      if (r.status !== 200) { errors.push(`${u}: HTTP ${r.status}`); onItem?.(u, null, r.status); continue; }
+      const s = parsePage(r.text, u, brand);
+      if (s) { s.fetched_at = r.fetched_at; s.sha256 = r.sha256; out.push(s); }
+      onItem?.(u, s, r.status);
+    } catch (e) { errors.push(`${u}: ${e.message}`); onItem?.(u, null, 0); }
+  }
+  return { sailings: out, errors, opened: n };
+}

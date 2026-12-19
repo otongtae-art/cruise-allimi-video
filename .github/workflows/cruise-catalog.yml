@@ -1,0 +1,43 @@
+# 홈페이지 검색·비교용 일정 목록(data/catalog/sailings.json) 매일 갱신.
+# 로열캐리비안·셀러브리티 공식 일정 상세를 하루 예산만큼 돌아가며 보고(각 3초 간격),
+# 카니발·프린세스·MSC(ICK)는 매일 수집(cruise-collect)이 남긴 상태를 합친다. 가격이 내려가면 price-drops.jsonl 에 덧붙인다.
+name: cruise-catalog
+on:
+  schedule:
+    - cron: "10 0 * * *"   # 09:10 KST (매일 수집 06:20 뒤)
+  workflow_dispatch:
+    inputs:
+      budget: { description: "선사마다 오늘 열 페이지 수", default: "700" }
+permissions:
+  contents: write
+concurrency: { group: cruise-catalog, cancel-in-progress: false }
+jobs:
+  catalog:
+    runs-on: ubuntu-latest
+    timeout-minutes: 80
+    env:
+      TZ: Asia/Seoul
+      CATALOG_BUDGET: ${{ github.event.inputs.budget || '700' }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          sparse-checkout: |
+            collect
+            cloud
+            data/catalog
+            data/tips
+            data/reels
+      - uses: actions/setup-node@v5
+        with: { node-version: 22 }
+      - name: 매일 수집 상태 가져오기(cruise-collect 브랜치)
+        run: git clone --depth 1 --branch cruise-collect "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" state || mkdir -p state
+      - name: 일정 목록 만들기
+        run: node collect/catalog.mjs --state state --budget "$CATALOG_BUDGET" | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: 올리기(새는 것 검사 통과할 때만)
+        run: |
+          git add data/catalog
+          if git diff --cached --quiet; then echo "바뀐 것 없음"; exit 0; fi
+          node cloud/leakcheck.mjs data/catalog
+          git config user.name "cruise-allimi-bot" && git config user.email "noreply@github.com"
+          git commit -q -m "일정 목록 $(date +%F) [skip ci]"
+          for i in 1 2 3; do git pull --rebase -q origin main && git push -q origin HEAD:main && break; sleep 5; done
