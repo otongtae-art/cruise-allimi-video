@@ -41,7 +41,7 @@
   },
   {
     "slot": "evening",
-    "time": "19:50",
+    "time": "12:55",
     "data_file": "data/pick-diamond-princess-japan-2027-07.json",
     "format": "price-drop",
     "status": "made",
@@ -49,8 +49,9 @@
     "release": "cruise-2026-12-19-evening-r50437836667-1",
     "episode": "run-pick-diamond-princess-japan-9n",
     "verifier": "skipped",
-    "note": "예약 영상 바뀜(a4f857b8→47f0d8c0) — 다시 만듦",
+    "note": "예약 영상 바뀜(a4f857b8→47f0d8c0) — 다시 만듦 대표 12-19 \"지금 바로 올려\" → 12:55",
     "old_release": "cruise-2026-12-19-evening-r50436474563-1",
-    "pre_sha": "47f0d8c0ee6d40bcd0e94d142ebda0b9bfcf72ca855d253dbd5c2c32cfca5a55"
+    "pre_sha": "47f0d8c0ee6d40bcd0e94d142ebda0b9bfcf72ca855d253dbd5c2c32cfca5a55",
+    "time_orig": "19:50"
   }
 ]
