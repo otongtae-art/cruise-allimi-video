@@ -94,7 +94,8 @@ jobs:
           # 말=장면 검사(kit/gate.mjs → kit/videogate/scenematch.py, CLIP). 대표 2026-12-19 설치 허락. torch 는 CPU 판
           pip install -q --index-url https://download.pytorch.org/whl/cpu torch
           pip install -q sentence-transformers pillow
-          npm install --no-save --no-package-lock --prefix "$RUNNER_TEMP/hf" hyperframes@0.10.10 >/dev/null
+          # 버전 고정(0.10.10, 사람 손 0 — 새 판이 막 나온 때 받기 실패 방지). 실패하면 2번까지 다시
+          for i in 1 2 3; do npm install --no-save --no-package-lock --prefix "$RUNNER_TEMP/hf" hyperframes@0.10.10 >/dev/null && break; [ $i = 3 ] && exit 1; echo "HyperFrames 설치 실패 — 다시($i)"; sleep $((i*30)); done
           echo "HF_BIN=$RUNNER_TEMP/hf/node_modules/hyperframes/bin/hyperframes.mjs" >> "$GITHUB_ENV"
           mkdir -p kit/fonts && curl -sSfL -o kit/fonts/NotoSansKR-VF.ttf "https://raw.githubusercontent.com/google/fonts/main/ofl/notosanskr/NotoSansKR%5Bwght%5D.ttf"
           # v3 제목·훅 숫자 글꼴(대표 선택 2026-12-09: Black Han Sans, OFL) — 다른 글꼴은 kit/FONTS.md

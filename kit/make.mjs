@@ -375,7 +375,11 @@ for (const v of variants) {
   log(`[${v.key}] 렌더 시작(${r.total}초, 끝 문구 "${r.endLine}")`);
   const master = join(outDir, "master.mp4");
   let t0 = Date.now();
-  run("node", [HF, "render", "-o", "out/master.mp4"], { cwd: EP });
+  // 12-19 대장: 사람 손 0 — 렌더가 한 번 실패하면(받기·브라우저 일시 오류) 20초, 60초 뒤 두 번까지 다시
+  for (let k = 0; ; k++) {
+    try { run("node", [HF, "render", "-o", "out/master.mp4"], { cwd: EP }); break; }
+    catch (e) { if (k >= 2) throw e; log(`[${v.key}] 렌더 실패 — ${k ? 60 : 20}초 뒤 다시(${k + 1}/2)`); execFileSync(process.execPath, ["-e", `setTimeout(()=>{}, ${k ? 60000 : 20000})`]); }
+  }
   timing[`${v.key}_render_s`] = +((Date.now() - t0) / 1000).toFixed(1);
   // 최종 음량 맞춤: 2회 측정 loudnorm(유튜브·인스타가 맞추는 재생 음량)
   const mixed = join(outDir, "mix-master.wav");

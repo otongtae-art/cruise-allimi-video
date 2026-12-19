@@ -208,9 +208,12 @@ export function plan(data) {
     for (const b of bg) if (!b.broll.length && !b.photo && !b.reuse && ph.length) b.photo = `photos/${ph.shift().file}`;
     const sea = allowedClips(scope).filter((c) => /sea/.test(clipKind(c)));
     let r = 0;
-    for (const b of bg) if (!b.broll.length && !b.photo && !b.reuse && sea.length) {
+    // 12-19 대장: 남은 빈 장면에는 이 편 항구 사진을 먼저, 바다 클립 다시 쓰기는 한 편에 한 번만(한 구간). 30일 장부는 같은 원본 파일로 센다(assetledger 는 파일 이름·해시로 셈)
+    for (const b of bg) if (!b.broll.length && !b.photo && pp.length) b.photo = `photos/${pp.shift().file}`;
+    let reused = 0;
+    for (const b of bg) if (!b.broll.length && !b.photo && !b.reuse && sea.length && reused++ < 1) {
       const prev = new Set((beats[beats.indexOf(b) - 1]?.broll || []).map((c) => c.split("/").pop()));
-      b.reuse = Array.from({ length: want(b) }, (_, k) => { let c = sea[r++ % sea.length]; if (prev.has(c) && sea.length > 1) c = sea[r++ % sea.length]; return { clip: `clips/${c}`, at: 1.6, flip: (r + k) % 2 === 0 }; });
+      b.reuse = Array.from({ length: 1 }, (_, k) => { let c = sea[r++ % sea.length]; if (prev.has(c) && sea.length > 1) c = sea[r++ % sea.length]; return { clip: `clips/${c}`, at: 1.6, flip: (r + k) % 2 === 0 }; });
     }
   }
   const c = data.card || {};
