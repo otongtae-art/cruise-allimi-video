@@ -1,12 +1,16 @@
 # data/catalog — 홈페이지 검색·비교용 일정 목록
 
-만드는 곳: `collect/catalog.mjs` (매일 09:10 KST, `.github/workflows/cruise-catalog.yml`). 정보수집 세션 담당.
+만드는 곳: `collect/catalog.mjs` (`.github/workflows/cruise-catalog.yml`: 매일 09:10·21:10 KST + 매일 수집이 끝날 때마다). 사람 손 없이 돈다.
+
+자동 규칙: 지난 출발일·3주 넘게 확인 못 한 일정·공식 사이트맵에서 빠진(판매 끝난) 일정은 저절로 빠지고, 새 일정은 저절로 들어오고, 가격이 바뀌면 그날 값으로 바뀐다(내리면 price_drop·price-drops.jsonl). 한 소스가 실패하면 그 소스만 지난 목록을 유지하고 나머지는 갱신, 실패는 저장소 이슈로 알림.
 
 ## 파일
 | 파일 | 내용 |
 |---|---|
 | `sailings.json` | 홈페이지가 읽는 일정 전체(아래 스키마). 한 줄 JSON |
 | `price-drops.jsonl` | 최저가가 지난번보다 내려간 날마다 한 줄씩 덧붙임(지우지 않음) |
+| `find-sailings.json` | 홈페이지 /find 받는 모양 그대로(notes 홈페이지_일정데이터_받는모양_2026-12-19.md). fares[].seller·price_kind, book_url 포함 |
+| `health.json` | 소스별 실패 목록(fails). 실패한 소스는 지난 목록 유지, 이슈로 알림 |
 | `_seen.json` | 수집기 내부용(주소별 마지막 확인일). 홈페이지는 안 읽음 |
 
 ## sailings.json

@@ -27,7 +27,7 @@ fs.mkdirSync(OUT_DIR, { recursive: true });
 const prevDoc = readJson(path.join(OUT_DIR, 'sailings.json'), { sailings: [] });
 const prev = new Map((prevDoc.sailings || []).map((s) => [s.id, s]));
 const seen = readJson(path.join(OUT_DIR, '_seen.json'), {});
-const notes = [];
+const notes = [], fails = [];
 
 // ── 선사별 팁(1인 1일, data/tips 에서 확인된 것만) ──
 function tipOf(file, id) { const d = readJson(path.join(ROOT, 'data', 'tips', file), { items: [] }); const x = d.items.find((i) => i.id === id); return x && (x.verified || x.manual) ? { amount: x.value, currency: 'USD', basis: x.fact_ko, checked_at: x.checked_at } : null; }
@@ -88,7 +88,11 @@ const put = (o) => { if (o.depart_date >= today && o.nights > 0) all.set(o.id, o
 for (const [file, src] of [['auto-carnival.json', 'carnival'], ['auto-princess.json', 'princess'], ['auto-ick.json', 'ick']]) {
   const d = readJson(path.join(STATE, file), null);
   const L = !d ? [] : Array.isArray(d) ? d : d.sailings || Object.values(d);
-  if (!d) notes.push(`${file} 없음(--state ${STATE})`);
+  const stale = !L.length || L.every((x) => days(String(x.fetched_at || x.checked_at || '2000-01-01').slice(0, 10), today) > 3);
+  if (stale) {
+    fails.push(`${src}: 매일 수집 결과가 없거나 3일 넘게 안 바뀜 — 지난 목록 유지`);
+    for (const p of prev.values()) if (p.source === src) all.set(p.id, p);
+  }
   for (const s of L) put(norm(s, src));
 }
 // 2) 실버시·포낭(공식 확인한 한국 출발)
@@ -100,13 +104,17 @@ for (const x of mat.korea_departures_2027H1.filter((x) => x.line !== 'MSC')) {
 }
 // 3) 지난 목록의 로열캐리비안·셀러브리티(이번에 못 본 것도 남김)
 for (const s of prev.values()) if ((s.source === 'rci' || s.source === 'cel') && s.depart_date >= today) all.set(s.id, s);
+const sitemapOk = {};
 
 // 4) 로열캐리비안·셀러브리티 돌아가며 갱신(두 회사는 서로 다른 주소라 동시에, 각자 3초 간격)
 if (!OFFLINE) {
   const ASIA = /japan|korea|busan|incheon|jeju|tokyo|yokohama|kobe|osaka|shanghai|tianjin|hong-kong|singapore|taiwan|keelung|asia|alaska/i;
   await Promise.all(['rci', 'cel'].map(async (brand) => {
     let urls = [];
-    try { urls = await listUrls(brand); } catch (e) { notes.push(`${brand} 사이트맵: ${e.message}`); return; }
+    try { urls = await listUrls(brand); } catch (e) { fails.push(`${brand} 사이트맵: ${e.message} — 지난 목록 유지`); return; }
+    if (urls.length < 100) { fails.push(`${brand} 사이트맵이 ${urls.length}개뿐 — 지난 목록 유지`); return; }
+    const live = new Set(urls);
+    for (const [id, x] of all) if (x.source === brand && x.src_url && !live.has(x.src_url)) all.delete(id); // 판매 끝나 사이트맵에서 빠짐
     const pri = (u) => {
       const x = seen[u];
       if (!x) return [0, 0];                                     // 처음 보는 주소
@@ -118,13 +126,18 @@ if (!OFFLINE) {
       return [8, -age];
     };
     const order = urls.map((u) => [u, pri(u)]).filter(([, p]) => p[0] < 8).sort((a, b) => a[1][0] - b[1][0] || a[1][1] - b[1][1]).map(([u]) => u);
-    const r = await fetchMany(order, brand, { budget: BUDGET, onItem: (u, s, st) => { seen[u] = { checked: today, status: st, depart: s?.depart_date || seen[u]?.depart || null }; } });
+    const r = await fetchMany(order, brand, { budget: BUDGET, onItem: (u, s, st) => {
+      seen[u] = { checked: today, status: st, depart: s?.depart_date || seen[u]?.depart || null };
+      if (st === 404 || st === 410) for (const [id, x] of all) if (x.src_url === u) all.delete(id); // 페이지 없어짐
+    } });
+    if (r.opened >= 20 && r.sailings.length < r.opened * 0.3) fails.push(`${brand}: 연 ${r.opened}쪽 중 ${r.sailings.length}쪽만 읽힘(페이지 모양 바뀜?)`);
     for (const s of r.sailings) put(norm(s, brand));
     notes.push(`${brand}: 사이트맵 ${urls.length}, 이번에 연 것 ${r.opened}, 읽은 일정 ${r.sailings.length}, 오류 ${r.errors.length}`);
   }));
 }
 
 // ── 쓰기 ──
+for (const [id, x] of all) if (x.depart_date < today || days(x.checked_at, today) > 21) all.delete(id); // 지난 출발·3주 넘게 확인 못 한 일정
 const sailings = [...all.values()].sort((a, b) => a.depart_date.localeCompare(b.depart_date) || a.id.localeCompare(b.id));
 const drops = sailings.filter((s) => s.price_drop && s.price_drop.to_date === s.checked_at && s.checked_at === today);
 const count = (k) => sailings.reduce((m, s) => ((m[s[k]] = (m[s[k]] || 0) + 1), m), {});
@@ -132,11 +145,24 @@ const doc = {
   kind: 'catalog', generated_at: new Date().toISOString(), today,
   count: sailings.length, by_line: count('line'), by_region: count('region'),
   korea_departures: sailings.filter((s) => s.korea_departure).length,
-  notes,
+  notes, fails,
   sailings,
 };
 fs.writeFileSync(path.join(OUT_DIR, 'sailings.json'), JSON.stringify(doc) + '\n');
+// 홈페이지(/find) 받는 모양(notes 홈페이지_일정데이터_받는모양_2026-12-19.md)
+const SELLER = { ick: 'ick', rci: 'royalcaribbean', cel: 'celebrity', carnival: 'carnival', princess: 'princess', silversea: 'silversea', ponant: 'ponant' };
+const find = sailings.map((x) => ({
+  ship: x.ship, line: x.line, depart_date: x.depart_date, nights: x.nights, embark_port: x.embark_port, disembark_port: x.disembark_port,
+  route: x.route, region: x.region, ...(x.tip_per_day && x.tip_per_day.amount != null && x.tip_per_day.currency === 'USD' ? { tip_per_day: x.tip_per_day.amount } : {}),
+  checked_at: x.checked_at, book_url: x.src_url || '',
+  fares: x.fares.map((f) => ({ cabin: f.cabin || '', amount: f.amount, currency: f.currency, per: f.per, occupancy: f.occupancy, tax_included: f.tax_included, price_kind: f.kind || 'from', seller: SELLER[x.source] || x.source })),
+  ...(x.price_drop ? { price_drop: x.price_drop } : {}),
+  id: x.id, source_url: x.src_url || '',
+}));
+fs.writeFileSync(path.join(OUT_DIR, 'find-sailings.json'), JSON.stringify({ generated_at: doc.generated_at, count: find.length, sailings: find }) + '\n');
+fs.writeFileSync(path.join(OUT_DIR, 'health.json'), JSON.stringify({ generated_at: doc.generated_at, today, count: doc.count, by_line: doc.by_line, fails }, null, 1) + '\n');
 fs.writeFileSync(path.join(OUT_DIR, '_seen.json'), JSON.stringify(seen) + '\n');
 if (drops.length) fs.appendFileSync(path.join(OUT_DIR, 'price-drops.jsonl'), drops.map((s) => JSON.stringify({ date: today, id: s.id, line: s.line, ship: s.ship, depart_date: s.depart_date, nights: s.nights, embark_port: s.embark_port, ...s.price_drop })).join('\n') + '\n');
 console.log(`[일정 목록] ${doc.count}편 (한국 출발 ${doc.korea_departures}) · 선사 ${JSON.stringify(doc.by_line)} · 오늘 내린 값 ${drops.length}`);
 for (const n of notes) console.log('  ' + n);
+for (const n of fails) console.log('  [실패] ' + n);

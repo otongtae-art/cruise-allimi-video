@@ -5,11 +5,16 @@ name: cruise-catalog
 on:
   schedule:
     - cron: "10 0 * * *"   # 09:10 KST (매일 수집 06:20 뒤)
+    - cron: "10 12 * * *"  # 21:10 KST (낮 실패분 다시)
+  workflow_run:            # 매일 수집이 끝나면(성공·실패 상관없이) 바로 한 번 더
+    workflows: [cruise-collect]
+    types: [completed]
   workflow_dispatch:
     inputs:
       budget: { description: "선사마다 오늘 열 페이지 수", default: "700" }
 permissions:
   contents: write
+  issues: write     # 실패 알림(collect/catalog_alert.mjs)
 concurrency: { group: cruise-catalog, cancel-in-progress: false }
 jobs:
   catalog:
@@ -33,6 +38,7 @@ jobs:
         run: git clone --depth 1 --branch cruise-collect "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" state || mkdir -p state
       - name: 일정 목록 만들기
         run: node collect/catalog.mjs --state state --budget "$CATALOG_BUDGET" | tee -a "$GITHUB_STEP_SUMMARY"
+        timeout-minutes: 60
       - name: 올리기(새는 것 검사 통과할 때만)
         run: |
           git add data/catalog
@@ -41,3 +47,7 @@ jobs:
           git config user.name "cruise-allimi-bot" && git config user.email "noreply@github.com"
           git commit -q -m "일정 목록 $(date +%F) [skip ci]"
           for i in 1 2 3; do git pull --rebase -q origin main && git push -q origin HEAD:main && break; sleep 5; done
+      - name: 실패 알림(일부 소스 실패면 이슈로)
+        if: ${{ !cancelled() }}
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: node collect/catalog_alert.mjs
