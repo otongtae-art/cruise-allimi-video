@@ -1,0 +1,148 @@
+// 국내 여행사 판매가(2026-12-19 대표 "국내 여행사 판매가도 비교되게"). catalog.mjs 가 부른다.
+// - 참좋은여행: 공개 목록·달력 요청으로 출발일마다 성인 1인 원화 가격 + 상세의 포함/불포함(adapters/verygood.mjs)
+// - 하나투어: 크루즈 메인(/v2/package/cruise, 서버 HTML)의 상품 카드(이름·출발일·원화 "~부터"). 상세 가격은 api.hanatour.com(robots 전체 금지)이라 안 씀
+// - 노랑풍선(/api/ robots 금지)·모두투어(robots 금지)는 안 씀. 롯데관광은 가격이 화면에서 그려져 아직 없음.
+// 짝 맞추기: 같은 배(이름의 고유 낱말), 선사 출발일 - 여행사 출발일 ∈ [-1, +2]일, 여행사 박수 - 선사 박수 ∈ [0, 3], 후보가 하나일 때만.
+// 국내 상품은 항공·숙박·인솔이 붙은 패키지라 선사 1인 요금과 그대로 비교하지 않는다 → sellers[] 에 package:true·includes 와 함께 원화로 넣는다.
+import fs from 'node:fs';
+import path from 'node:path';
+import { get } from './lib/http.mjs';
+import * as vg from './adapters/verygood.mjs';
+
+const days = (a, b) => Math.round((Date.parse(b) - Date.parse(a)) / 864e5);
+const yymmOf = (d) => d.slice(2, 4) + d.slice(5, 7);
+const addMonths = (d, n) => { const x = new Date(Date.parse(d.slice(0, 7) + '-01') ); x.setUTCMonth(x.getUTCMonth() + n); return x.toISOString().slice(0, 10); };
+
+/** 상태 파일을 읽고, 오늘 예산만큼 새로 받아 갱신한 여행사 출발 목록을 돌려준다 */
+export async function collectAgencies({ stateFile, today, budget = 250, offline = false }) {
+  const st = fs.existsSync(stateFile) ? JSON.parse(fs.readFileSync(stateFile, 'utf8')) : { vg: { masters: {}, months: {}, deps: {} }, hana: { cards: [] } };
+  const fails = [], notes = [];
+  if (!offline) {
+    // ── 참좋은여행 ──
+    let used = 0;
+    const L = await vg.listMasters(); used += vg.MENUS.length;
+    if (L.errors.length) fails.push(...L.errors.map((e) => '참좋은여행 ' + e));
+    if (L.masters.length) {
+      for (const m of L.masters) st.vg.masters[m.master] = { ...(st.vg.masters[m.master] || {}), ...m, seen: today };
+      for (const k of Object.keys(st.vg.masters)) if (st.vg.masters[k].seen !== today) delete st.vg.masters[k]; // 목록에서 빠진 상품
+    }
+    // 달력: 상품마다 이번 달~12달 뒤, 안 본 달부터·오래된 달부터
+    const todo = [];
+    for (const m of Object.values(st.vg.masters)) {
+      const start = m.next && m.next > today ? m.next : today;
+      for (let i = 0; i < 12; i++) {
+        const d = addMonths(start, i); if (days(today, d) > 400) break;
+        const key = `${m.master}-${yymmOf(d)}`;
+        const last = st.vg.months[key];
+        if (last && days(last, today) < 2) continue;
+        todo.push([last ? days(last, today) : 999, i, key, m]);
+      }
+    }
+    todo.sort((a, b) => b[0] - a[0] || a[1] - b[1]);
+    const monthBudget = budget - 40; // 포함/불포함 상세 몫을 남김
+    let got = 0;
+    for (const [, , key, m] of todo) {
+      if (used >= monthBudget) break; used++;
+      try {
+        const deps = await vg.monthDepartures(m.master, m.menu, key.split('-').pop());
+        for (const [pc, d] of Object.entries(st.vg.deps)) if (d.master === m.master && yymmOf(d.depart_date) === key.split('-').pop()) delete st.vg.deps[pc]; // 그 달은 새로 받은 것으로 바꿈
+        for (const d of deps) st.vg.deps[d.product_code] = { ...d, master: m.master, checked_at: today };
+        st.vg.months[key] = today; got += deps.length;
+      } catch (e) { fails.push(`참좋은여행 달력 ${key}: ${e.message}`); }
+    }
+    // 포함/불포함: 상품마다 14일에 한 번
+    for (const m of Object.values(st.vg.masters)) {
+      if (used >= budget) break;
+      if (m.includes_at && days(m.includes_at, today) < 14) continue;
+      const one = Object.values(st.vg.deps).find((d) => d.master === m.master);
+      if (!one) continue;
+      used++;
+      try { const inc = await vg.includesOf(one.url); if (inc) { m.includes = inc; m.includes_at = today; } } catch (e) { fails.push(`참좋은여행 상세 ${m.master}: ${e.message}`); }
+    }
+    notes.push(`참좋은여행: 상품 ${Object.keys(st.vg.masters).length}, 오늘 요청 ${used}, 오늘 받은 출발 ${got}, 저장된 출발 ${Object.keys(st.vg.deps).length}`);
+
+    // ── 하나투어 크루즈 메인 카드 ──
+    try {
+      const r = await get('https://www.hanatour.com/v2/package/cruise', { minGapMs: 3000 });
+      const t = String(r.text);
+      const cards = [...t.matchAll(/<span class="tag">(\d\d)\/(\d\d)\/(\d\d) 출발<\/span><\/div><strong class="item_title" title="([^"]+)"[\s\S]{0,400}?<strong class="price now inline">([\d,]+)/g)]
+        .map((m) => ({ depart_date: `20${m[1]}-${m[2]}-${m[3]}`, name: m[4].replace(/&amp;/g, '&'), amount: Number(m[5].replace(/,/g, '')), currency: 'KRW', trip_days: Number((m[4].match(/(\d+)일/) || [])[1]) || null, checked_at: today, url: 'https://www.hanatour.com/v2/package/cruise' }));
+      if (cards.length) st.hana.cards = cards.map((c) => ({ ...c, trip_nights: c.trip_days ? c.trip_days - 1 : null }));
+      else fails.push('하나투어 크루즈 메인: 출발일 있는 카드를 못 읽음(화면 모양 바뀜?) — 지난 목록 유지');
+      notes.push(`하나투어: 출발일 있는 카드 ${cards.length}`);
+    } catch (e) { fails.push('하나투어 크루즈 메인: ' + e.message); }
+  }
+  // 지난 출발·3주 넘게 확인 못 한 것 정리
+  for (const [pc, d] of Object.entries(st.vg.deps)) if (d.depart_date < today || days(d.checked_at, today) > 21) delete st.vg.deps[pc];
+  st.hana.cards = (st.hana.cards || []).filter((c) => c.depart_date >= today && days(c.checked_at, today) <= 21);
+  fs.writeFileSync(stateFile, JSON.stringify(st) + '\n');
+
+  const offers = [
+    ...Object.values(st.vg.deps).filter((d) => d.status !== '예약마감').map((d) => ({ seller: vg.SELLER, product_name: d.name, depart_date: d.depart_date, trip_nights: d.trip_nights, amount: d.amount, currency: 'KRW', status: d.status, includes: st.vg.masters[d.master]?.includes || null, checked_at: d.checked_at, url: d.url, key: 'vg-' + d.product_code })),
+    ...st.hana.cards.map((c) => ({ seller: { id: 'hanatour', name: '하나투어', kind: 'travel_agency' }, product_name: c.name, depart_date: c.depart_date, trip_nights: c.trip_nights, amount: c.amount, currency: 'KRW', status: null, includes: inclFromTitle(c.name), checked_at: c.checked_at, url: c.url, key: `hana-${c.depart_date}-${c.amount}` })),
+  ];
+  return { offers, fails, notes };
+}
+
+function inclFromTitle(s) {
+  return { flight: /항공|에어/.test(s) ? true : /부산출|인천항 출발|부산출도착|영도/.test(s) ? false : null, hotel: /호텔|\d박 포함/.test(s) ? true : null, tips: /선상팁 포함|팁 포함/.test(s) ? true : null, guide: /인솔/.test(s) ? true : null, tax: null, from_title_only: true };
+}
+
+// ── 짝 맞추기 ──
+const SKIP = new Set(['MSC', '카니발', '셀러브리티', '코스타', '노르웨이지안', '오브', '더', '시즈', '프린세스', '실버', '호', '로얄캐리비안', '로열캐리비안', '오셔니아', '홀랜드']);
+export function shipKey(shipKo) {
+  const w = String(shipKo || '').split(/\s+/).filter((x) => x.length >= 2 && !SKIP.has(x));
+  return w[0] || null;
+}
+const norm = (s) => String(s || '').replace(/\s+/g, '');
+const KOREA_FROM = [['부산', /부산출|부산\/영도|영도출|부산 출발|\[부산/], ['인천', /인천출|인천항 출발|\[인천/], ['속초', /속초출/], ['제주', /제주출/]];
+
+/** sailings(catalog 일정)에 offers 를 붙인다. 짝이 없는 한국 출발 상품은 여행사 단독 일정으로 돌려준다 */
+export function attachOffers(sailings, offers, today) {
+  const byKey = new Map();
+  for (const s of sailings) { const k = shipKey(s.ship); if (!k) continue; if (!byKey.has(k)) byKey.set(k, []); byKey.get(k).push(s); }
+  let matched = 0; const solo = [];
+  for (const o of offers) {
+    const t = norm(o.product_name);
+    const cands = [];
+    for (const [k, L] of byKey) if (t.includes(norm(k))) for (const s of L) {
+      const dd = days(o.depart_date, s.depart_date), dn = (o.trip_nights ?? s.nights) - s.nights;
+      if (dd >= -1 && dd <= 2 && dn >= 0 && dn <= 3) cands.push([Math.abs(dd) + dn, s]);
+    }
+    cands.sort((a, b) => a[0] - b[0]);
+    const best = cands.length === 1 || (cands.length > 1 && cands[0][0] < cands[1][0]) ? cands[0][1] : null;
+    const row = { id: o.seller.id, name: o.seller.name, kind: 'travel_agency', amount: o.amount, currency: 'KRW', per: '1인', price_kind: 'from', package: true, product_name: o.product_name, agency_depart_date: o.depart_date, agency_nights: o.trip_nights, includes: o.includes, status: o.status, checked_at: o.checked_at, url: o.url };
+    if (best) {
+      best.sellers = best.sellers || [];
+      const same = best.sellers.find((x) => x.id === row.id);
+      if (!same) best.sellers.push(row); else if (row.amount < same.amount) Object.assign(same, row);
+      matched++;
+    } else {
+      const from = KOREA_FROM.find(([, re]) => re.test(o.product_name));
+      if (from && /크루즈/.test(o.product_name) && o.trip_nights) solo.push({ o, row, from: from[0] });
+    }
+  }
+  // 여행사 단독(한국 출발 전세선 등): 같은 배 이름 낱말·같은 출발일·같은 박수끼리 묶는다
+  const soloMap = new Map();
+  for (const { o, row, from } of solo) {
+    const tag = (o.product_name.match(/#([^#]*?호)(?=\s|#|$)/) || o.product_name.match(/#([^#\s]+)/) || [])[1]?.trim() || null;
+    const ship = tag && !LINE_WORD.test(tag) ? tag : null; // '#로얄캐리비안'처럼 선사 이름뿐이면 배 이름 아님
+    const id = `agency-${norm(ship || o.product_name.slice(0, 12))}-${o.depart_date}-${o.trip_nights}n`;
+    if (!soloMap.has(id)) soloMap.set(id, {
+      id, line: lineOfTitle(o.product_name), ship: ship ? ship.replace(/\s*호$/, '') : null, ship_en: null,
+      depart_date: o.depart_date, nights: o.trip_nights, arrive_date: new Date(Date.parse(o.depart_date) + o.trip_nights * 864e5).toISOString().slice(0, 10),
+      embark_port: from, disembark_port: /출도착|도착\]|부산\/영도출발/.test(o.product_name) ? from : null, ports: [], route: [from],
+      region: '한국 출발', korea_departure: true, korea_ports: [from], fares: [], lowest: null, per_night: null, tip_per_day: null,
+      sellers: [], checked_at: o.checked_at, source: 'agency', src_url: o.url, agency_only: true,
+    });
+    const s = soloMap.get(id);
+    const same = s.sellers.find((x) => x.id === row.id);
+    if (!same) s.sellers.push(row); else if (row.amount < same.amount) Object.assign(same, row);
+  }
+  return { matched, solo: [...soloMap.values()] };
+}
+const LINE_WORD = /^(MSC|로얄캐리비안|로열캐리비안|코스타|프린세스|셀러브리티|NCL|노르웨이지안|카니발|아도라|팬스타|겐팅|디즈니)$/i;
+function lineOfTitle(s) {
+  for (const [re, l] of [[/MSC/i, 'MSC'], [/로얄|로열/, '로열캐리비안'], [/코스타/, '코스타'], [/프린세스/, '프린세스'], [/아도라/, '아도라 크루즈'], [/팬스타/, '팬스타'], [/셀러브리티/, '셀러브리티 크루즈'], [/NCL|노르웨이지안/, 'NCL'], [/카니발/, '카니발 크루즈'], [/겐팅|드림/, '리조트월드 크루즈']]) if (re.test(s)) return l;
+  return null;
+}

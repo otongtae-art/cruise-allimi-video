@@ -22,6 +22,7 @@ jobs:
     timeout-minutes: 80
     env:
       TZ: Asia/Seoul
+      NODE_OPTIONS: --max-old-space-size=3072
       CATALOG_BUDGET: ${{ github.event.inputs.budget || '700' }}
     steps:
       - uses: actions/checkout@v5
@@ -37,6 +38,7 @@ jobs:
       - name: 매일 수집 상태 가져오기(cruise-collect 브랜치)
         run: git clone --depth 1 --branch cruise-collect "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" state || mkdir -p state
       - name: 일정 목록 만들기
+        shell: bash   # pipefail: 수집이 죽으면 tee 뒤에 숨지 않게
         run: node collect/catalog.mjs --state state --budget "$CATALOG_BUDGET" | tee -a "$GITHUB_STEP_SUMMARY"
         timeout-minutes: 60
       - name: 올리기(새는 것 검사 통과할 때만)

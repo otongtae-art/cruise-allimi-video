@@ -67,6 +67,7 @@ export async function robotsAllows(url) {
  * 페이지 하나 가져오기. 반환 {status, text, sha256, fetched_at, url}
  * opts.minGapMs: 같은 사이트 요청 간격(기본 2000ms, robots crawl-delay 가 더 크면 그것)
  * opts.rawDir: 원문 보관 폴더(없으면 보관 안 함)
+ * opts.method/body/contentType: 공개 목록이 POST 폼으로만 열리는 곳(2026-12-19 참좋은여행 상품 목록)
  */
 export async function get(url, opts = {}) {
   const robots = await robotsAllows(url);
@@ -80,7 +81,10 @@ export async function get(url, opts = {}) {
     lastHit.set(host, Date.now());
     try {
       const r = await fetch(url, {
+        method: opts.method || 'GET',
+        ...(opts.body ? { body: opts.body } : {}),
         headers: {
+          ...(opts.body ? { 'content-type': opts.contentType || 'application/x-www-form-urlencoded; charset=UTF-8' } : {}),
           'user-agent': UA,
           'accept-language': 'ko-KR,ko;q=0.9,en;q=0.8',
           accept: opts.accept || 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8',

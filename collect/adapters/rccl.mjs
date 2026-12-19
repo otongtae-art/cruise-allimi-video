@@ -34,6 +34,8 @@ function dayPort(s) {
   return x;
 }
 
+const fresh = (o) => JSON.parse(JSON.stringify(o));
+
 export function parsePage(html, url, brand) {
   const t = String(html);
   const code = (url.match(/-([A-Z0-9]{6,12})$/) || [])[1] || null;
@@ -52,7 +54,8 @@ export function parsePage(html, url, brand) {
   const portsEn = days.map(dayPort).filter(Boolean);
   const route = portsEn.map((p) => portKo(p));
   const b = BRANDS[brand];
-  return {
+  // 2026-12-19: 정규식 결과 글자가 850KB 원문을 붙잡아 1,400쪽에서 메모리가 넘쳤다 → JSON 으로 한 번 복사해 원문과 끊는다
+  return fresh({
     id: `${brand}-${code.toLowerCase()}-${sailDate}`, source_id: brand, line: b.line, line_en: b.line_en,
     ship: shipKo(shipEn) || shipEn, ship_en: shipEn, depart_date: sailDate,
     arrive_date: new Date(Date.parse(sailDate) + nights * 864e5).toISOString().slice(0, 10), nights,
@@ -62,7 +65,7 @@ export function parsePage(html, url, brand) {
     fares: low ? [{ amount: low, currency: cur || 'USD', cabin: null, per: null, occupancy: null, tax_included: null, tip_included: false, price_kind: 'from',
       basis: `schema.org AggregateOffer lowPrice ${low} ${cur || ''} (offerCount ${offers ?? '?'})` }] : [],
     official_url: url, page_url: url, official_kind: 'cruise_line', voyage_code: code,
-  };
+  });
 }
 
 /** urls 를 차례로(3초 간격) 읽는다. budget 쪽까지만. */

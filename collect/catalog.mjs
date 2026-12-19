@@ -12,6 +12,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { listUrls, fetchMany } from './adapters/rccl.mjs';
 import { regionOfItin } from './adapters/princess.mjs';
+import { collectAgencies, attachOffers } from './agency.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const OUT_DIR = path.join(ROOT, 'data', 'catalog');
@@ -103,12 +104,14 @@ for (const x of mat.korea_departures_2027H1.filter((x) => x.line !== 'MSC')) {
     price: { amount: x.price.amount, currency: x.price.currency, per: x.price.per, occupancy: x.price.occupancy, cabin: x.price.cabin, tax_included: x.price.tax_included, price_kind: 'from' }, fare_terms: { tip_included: x.price.tip_included }, checked_at: x.src.checked_at, official_url: x.src.url }, src));
 }
 // 3) 지난 목록의 로열캐리비안·셀러브리티(이번에 못 본 것도 남김)
-for (const s of prev.values()) if ((s.source === 'rci' || s.source === 'cel') && s.depart_date >= today) all.set(s.id, s);
+for (const s of prev.values()) if ((s.source === 'rci' || s.source === 'cel') && s.depart_date >= today) all.set(s.id, { ...s, sellers: (s.sellers || []).filter((x) => x.kind !== 'travel_agency') });
 const sitemapOk = {};
 
 // 4) 로열캐리비안·셀러브리티 돌아가며 갱신(두 회사는 서로 다른 주소라 동시에, 각자 3초 간격)
 if (!OFFLINE) {
   const ASIA = /japan|korea|busan|incheon|jeju|tokyo|yokohama|kobe|osaka|shanghai|tianjin|hong-kong|singapore|taiwan|keelung|asia|alaska/i;
+  const agencyJob = collectAgencies({ stateFile: path.join(OUT_DIR, '_agency.json'), today, budget: Number(process.env.AGENCY_BUDGET || 250) })
+    .catch((e) => ({ offers: null, fails: ['여행사 수집: ' + e.message], notes: [] }));
   await Promise.all(['rci', 'cel'].map(async (brand) => {
     let urls = [];
     try { urls = await listUrls(brand); } catch (e) { fails.push(`${brand} 사이트맵: ${e.message} — 지난 목록 유지`); return; }
@@ -134,10 +137,21 @@ if (!OFFLINE) {
     for (const s of r.sailings) put(norm(s, brand));
     notes.push(`${brand}: 사이트맵 ${urls.length}, 이번에 연 것 ${r.opened}, 읽은 일정 ${r.sailings.length}, 오류 ${r.errors.length}`);
   }));
+  var agency = await agencyJob;
+} else {
+  var agency = await collectAgencies({ stateFile: path.join(OUT_DIR, '_agency.json'), today, offline: true });
 }
+notes.push(...agency.notes); fails.push(...agency.fails);
 
 // ── 쓰기 ──
 for (const [id, x] of all) if (x.depart_date < today || days(x.checked_at, today) > 21) all.delete(id); // 지난 출발·3주 넘게 확인 못 한 일정
+// 국내 여행사 판매가 붙이기(같은 배·출발일 ±·박수). 짝 없는 한국 출발 상품은 여행사 단독 일정으로
+if (agency.offers) {
+  const A = attachOffers([...all.values()], agency.offers, today);
+  for (const x of A.solo) if (!all.has(x.id) && x.depart_date >= today) all.set(x.id, x);
+  notes.push(`여행사 판매가: 상품 출발 ${agency.offers.length}, 선사 일정에 붙은 것 ${A.matched}, 여행사 단독 일정 ${A.solo.length}`);
+}
+for (const x of all.values()) if (x.sellers) x.seller_count = x.sellers.length;
 const sailings = [...all.values()].sort((a, b) => a.depart_date.localeCompare(b.depart_date) || a.id.localeCompare(b.id));
 const drops = sailings.filter((s) => s.price_drop && s.price_drop.to_date === s.checked_at && s.checked_at === today);
 const count = (k) => sailings.reduce((m, s) => ((m[s[k]] = (m[s[k]] || 0) + 1), m), {});
