@@ -1,0 +1,14 @@
+[
+  {
+    "slot": "evening",
+    "time": "19:50",
+    "data_file": "data/tip-checklist-carnival-2026-12-10.json",
+    "format": "tip-checklist",
+    "status": "made",
+    "made_at": "2026-12-20T22:22:33.537Z",
+    "release": "cruise-2026-12-21-evening-r50687459994-1",
+    "episode": "run-tip-checklist-carnival-2026-12-10",
+    "verifier": "skipped",
+    "pre_sha": "523b5a15c4d9c89ca3b456a46be14dfc2a8e7206426f59e34ff95e8af360169d"
+  }
+]
