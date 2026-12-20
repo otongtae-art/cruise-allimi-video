@@ -57,5 +57,16 @@
   "prerendered": true,
   "comment_mode": "keyword",
   "posted_at": "2026-12-19T03:58:56.923Z"
+ },
+ {
+  "date": "2026-12-20",
+  "slot": "evening",
+  "data_file": "data/pick-sapphire-princess-tokyo-2027-06.json",
+  "release": "cruise-2026-12-20-evening-r50546790465-1",
+  "practice": false,
+  "ig_media_id": "18438597073150361",
+  "prerendered": true,
+  "comment_mode": "keyword",
+  "posted_at": "2026-12-20T10:44:46.804Z"
  }
 ]
