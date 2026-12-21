@@ -33,7 +33,10 @@ const lines = S.lines, TAG_SAY = S.tag?.say || "다음 알림도, 크루즈알�
 // 다듬기 빠르기: 지난번 말 속도 맞추기에서 정한 값(vo-tempo.json)이 있으면 그것부터
 const tempoF = join(EP, "vo-tempo.json");
 let tempo = existsSync(tempoF) ? JSON.parse(readFileSync(tempoF, "utf8")).tempo : (S.speed || 1.0);
-if (!flag("--no-voice")) makeVoice({ EP, lines, tag: { id: "tag", say: TAG_SAY }, glossary: S.glossary || [], speed: tempo, synthSpeed: S.synthSpeed || 1.0, promptTempo: S.promptTempo || 1.0, instruct: S.instruct || "", ref: S.ref || "", tape: S.tape || 1.0, takes: S.takes || 3, log });
+const synthF = join(EP, "vo-synth.json");
+let synth = existsSync(synthF) ? JSON.parse(readFileSync(synthF, "utf8")).synth : (S.synthSpeed || 1.0);
+const voice = () => makeVoice({ EP, lines, tag: { id: "tag", say: TAG_SAY }, glossary: S.glossary || [], speed: tempo, synthSpeed: synth, promptTempo: S.promptTempo || 1.0, instruct: S.instruct || "", ref: S.ref || "", tape: S.tape || 1.0, takes: S.takes || 3, log });
+if (!flag("--no-voice")) voice();
 
 // ── 2. 시간표: 첫 말 0초, 줄 사이 숨 간격은 문장 끝 모양대로 ──
 const chars0 = lines.reduce((a, l) => a + l.say.replace(/\s/g, "").length, 0);
@@ -45,8 +48,12 @@ if (S.rate) {
     const rate = chars0 / (BODY - 0.3); if (rate >= S.rate[0] && rate <= S.rate[1]) break;
     const want = (S.rate[0] + S.rate[1]) / 2, vo = lines.reduce((a, l) => a + l.vo, 0), gaps = lines.reduce((a, l) => a + l.gap, 0);
     const voWant = chars0 / want - gaps, next = +(tempo * vo / voWant).toFixed(3);
-    if (next > 1.1 || next < 1.0) log(`말 속도 ${rate.toFixed(2)}자/초 — 다듬기 ${next}배가 필요해 1.00~1.10 밖(합성 빠르기를 바꿀 것)`);
-    tempo = repolish(EP, next); writeFileSync(tempoF, JSON.stringify({ tempo }));
+    if ((next > 1.1 || next < 1.0) && !flag("--no-voice") && k === 0) { // 다듬기로 못 맞추면 합성 빠르기를 바꿔 한 번 다시 뽑음(기계 배속 금지 — 다듬기는 1.00~1.10 안에서만)
+      synth = +(synth * (next < 1 ? next * 0.99 : next / 1.1)).toFixed(3); tempo = 1.0; writeFileSync(synthF, JSON.stringify({ synth })); writeFileSync(tempoF, JSON.stringify({ tempo }));
+      log(`말 속도 ${rate.toFixed(2)}자/초 — 다듬기 ${next}배는 1.00~1.10 밖 → 합성 빠르기 ${synth}로 다시 뽑음`); voice(); BODY = timing(); continue;
+    }
+    if (next > 1.1 || next < 1.0) log(`말 속도 ${rate.toFixed(2)}자/초 — 다듬기 ${next}배가 필요해 1.00~1.10 밖`);
+    tempo = repolish(EP, Math.min(1.1, Math.max(1.0, next))); writeFileSync(tempoF, JSON.stringify({ tempo }));
     BODY = timing(); log(`말 속도 ${rate.toFixed(2)} → 다듬기 ${tempo}배 → ${(chars0 / (BODY - 0.3)).toFixed(2)}자/초`);
   }
 }
@@ -62,8 +69,11 @@ const cuts = [];
 for (const l of lines) {
   const cs = l.cuts || [], span = l.end - l.start;
   let st = l.start;
+  // until: "cap" = 이 컷은 j 번째 자막이 끝날 때 끝남(자막 한 줄 = 장면 하나, 말=장면 검사)
+  const caps = l.caps || [l.say], w = caps.map((c) => c.replace(/\s/g, "").length), tot = w.reduce((a, b) => a + b, 0);
+  const capEnd = (j) => +(l.start + l.vo * (w.slice(0, j + 1).reduce((a, b) => a + b, 0) / tot)).toFixed(3);
   cs.forEach((c, j) => {
-    const en = j === cs.length - 1 ? l.end : +(l.start + span * (c.until ?? (j + 1) / cs.length)).toFixed(3);
+    const en = j === cs.length - 1 ? l.end : c.until === "cap" ? capEnd(j) : +(l.start + span * (c.until ?? (j + 1) / cs.length)).toFixed(3);
     cuts.push({ ...c, line: l.id, start: +st.toFixed(3), dur: +(en - st).toFixed(3), id: `c${String(cuts.length + 1).padStart(2, "0")}` });
     st = en;
   });
@@ -122,35 +132,87 @@ const body = (n) => {
     default: return tt;
   }
 };
-// 자리 계산: 새 알림이 오면 맨 위(TOP), 앞의 것들은 그 높이만큼 아래로·조금 작게, 바닥(FLOOR)을 넘는 것은 사라짐
+// 화면 장치(12-21 기획 자동화): 기획서의 device 에 따라 알림을 다르게 놓는다. 알림 모양·띵·채널 표시·끝 카드는 그대로
+//   stack 쌓기 · footage 작게 쌓기(실제 영상이 보이게) · single 한 장씩 · bignum 한 장씩 + 큰 숫자 · bottom 아래 잠금화면 알림(자막은 위)
+//   table 한눈에 정리표 · receipt 영수증(줄이 하나씩 붙고 답이 합계 줄)
+const DEV = S.device || "stack";
+if (S.plan) writeFileSync(join(EP, "plan.json"), JSON.stringify(S.plan, null, 1)); // 기획서 → gate 기획 겹침 검사
 const life = Object.fromEntries(notis.map((n) => [n.id, BODY]));
-const ys = {};
-for (const [k, n] of notis.entries()) {
-  let y = TOP; const shown = [];
-  for (let j = k; j >= 0; j--) {
-    const m = notis[j]; if (life[m.id] < n.at) continue;
-    const h = nh(m) * (j === k ? 1 : 0.9);
-    if (j !== k && y + h > FLOOR) { life[m.id] = Math.min(life[m.id], n.at + 0.2); continue; }
-    shown.push([m.id, y, j === k ? 1 : 0.9]); y += h + GAPN;
-  }
-  ys[n.at] = shown;
-}
-for (const n of notis) {
+const emitNoti = (n, top, { from = -90 } = {}) => {
   const dur = +(life[n.id] - n.at).toFixed(3);
-  html += `<div id="${n.id}" class="clip noti-w" data-card="${n.kind}" data-start="${n.at}" data-duration="${dur}" data-track-index="${30 + (notis.indexOf(n) % 4)}" style="z-index:${40 + notis.indexOf(n)}"><div class="noti k-${n.kind}" style="top:${TOP}px">${head}${body(n)}</div></div>\n`;
+  html += `<div id="${n.id}" class="clip noti-w" data-card="${n.kind}" data-start="${n.at}" data-duration="${dur}" data-track-index="${30 + (notis.indexOf(n) % 4)}" style="z-index:${40 + notis.indexOf(n)}"><div class="noti k-${n.kind}" style="top:${top}px">${head}${body(n)}</div></div>\n`;
   cards.push({ kind: n.kind, at: n.at });
-  tw += `tl.fromTo("#${n.id} .noti",{y:-90,opacity:0},{y:0,opacity:1,duration:0.22,ease:"back.out(1.6)"},${n.at});\n`;
+  tw += `tl.fromTo("#${n.id} .noti",{y:${from},opacity:0},{y:0,opacity:1,duration:0.22,ease:"back.out(1.6)"},${n.at});\n`;
   cues.push({ at: n.at, role: n.first ? "ding" : "noti", key: "notif" });
   if (/^[\d,]+$/.test(String(n.value || "")) && +String(n.value).replace(/,/g, "") > 9) { const v = +String(n.value).replace(/,/g, ""); tw += `{const o={v:${Math.round(v * 0.5)}};tl.to(o,{v:${v},duration:0.45,ease:"power2.out",onUpdate:()=>{document.querySelector("#${n.id}v").textContent=Math.round(o.v).toLocaleString("en-US")}},${(n.at + 0.05).toFixed(3)});}\n`; cues.push({ at: n.at + 0.45, role: "price-ding", key: "pop-c" }); }
   if (n.kind === "compare") n.rows.forEach((r, j) => { tw += `tl.fromTo("#${n.id}r${j}",{x:-30,opacity:0},{x:0,opacity:1,duration:0.18,ease:"power2.out"},${(n.at + 0.15 + j * 0.3).toFixed(3)});\n`; });
   if (n.kind === "choice") tw += `tl.fromTo("#${n.id} .btns span",{scale:0.7,opacity:0},{scale:1,opacity:1,duration:0.22,stagger:0.12,ease:"back.out(2)"},${(n.at + 0.15).toFixed(3)});\n`;
+  if (life[n.id] < BODY - 0.01) tw += `tl.to("#${n.id} .noti",{opacity:0,duration:0.16},${(life[n.id] - 0.18).toFixed(3)});\n`;
+};
+const singleLife = (list) => list.forEach((n, k) => { if (list[k + 1]) life[n.id] = +(list[k + 1].at + 0.12).toFixed(3); });
+if (DEV === "stack" || DEV === "footage") {
+  const k0 = DEV === "footage" ? 0.8 : 1, k1 = DEV === "footage" ? 0.7 : 0.9, floor = DEV === "footage" ? 820 : FLOOR;
+  const ys = {};
+  for (const [k, n] of notis.entries()) {
+    let y = TOP; const shown = [];
+    for (let j = k; j >= 0; j--) {
+      const m = notis[j]; if (life[m.id] < n.at) continue;
+      const sc = j === k ? k0 : k1, h = nh(m) * sc;
+      if (j !== k && y + h > floor) { life[m.id] = Math.min(life[m.id], n.at + 0.2); continue; }
+      shown.push([m.id, y, sc]); y += h + GAPN * k0;
+    }
+    ys[n.at] = shown;
+  }
+  for (const n of notis) emitNoti(n, TOP);
+  if (k0 !== 1) for (const n of notis) tw += `tl.set("#${n.id} .noti",{scale:${k0}},${n.at});\n`;
+  for (const n of notis) for (const [id, y, sc] of ys[n.at] || []) { if (id === n.id) continue; tw += `tl.to("#${id} .noti",{y:${(y - TOP).toFixed(1)},scale:${sc},opacity:${sc === k0 ? 1 : 0.82},duration:0.24,ease:"power2.out"},${n.at});\n`; }
+} else if (DEV === "single" || DEV === "bignum") {
+  singleLife(notis);
+  for (const n of notis) emitNoti(n, TOP);
+  if (DEV === "bignum") for (const n of notis) {
+    const big = n.kind === "calc" ? n.value : n.value ? `${n.value}${n.unit || ""}` : null; if (!big) continue;
+    const fs = Math.min(210, Math.floor(1500 / Math.max(4, String(big).length)));
+    html += `<div id="${n.id}g" class="clip bigw" data-start="${n.at}" data-duration="${(life[n.id] - n.at).toFixed(3)}" data-track-index="45" style="z-index:39"><div class="bign" style="font-size:${fs}px">${esc(big)}</div></div>\n`;
+    tw += `tl.fromTo("#${n.id}g .bign",{scale:0.6,opacity:0},{scale:1,opacity:1,duration:0.26,ease:"back.out(2)"},${(n.at + 0.12).toFixed(3)});\n`;
+  }
+} else if (DEV === "bottom") {
+  singleLife(notis);
+  for (const n of notis) emitNoti(n, 1540 - nh(n), { from: 140 });
+} else if (DEV === "table" || DEV === "receipt") {
+  // 첫 알림(훅)과 고르기·댓글 안내는 한 장 알림, 나머지 사실은 정리표(영수증) 줄로
+  const isRow = (n) => !n.first && !["choice", "cta"].includes(n.kind);
+  const rowsOf = (n) => (n.kind === "compare" ? n.rows.map((r) => [r[0], r[1]]) : [[n.title || "", n.kind === "route" ? n.chips.join(" · ") : n.kind === "calc" ? n.value : n.value ? `${/^\d{4,}$/.test(n.value) ? Number(n.value).toLocaleString("en-US") : n.value}${n.unit || ""}` : n.text || ""]]);
+  const singles = notis.filter((n) => !isRow(n)), rowsN = notis.filter(isRow);
+  // 표 묶음: 6줄까지 한 장, 넘으면 새 장
+  const groups = []; let g = null;
+  for (const n of rowsN) { const rs = rowsOf(n); if (!g || g.count + rs.length > 6) { g = { at: n.at, items: [], count: 0 }; groups.push(g); } g.items.push({ n, rs }); g.count += rs.length; }
+  const RH = 108, PH = 150;
+  // 한 장 알림·표 묶음을 시간순으로 이어 붙임(앞의 것은 다음 것이 오면 사라짐)
+  const seq = [...singles.map((n) => ({ at: n.at, n })), ...groups.map((x) => ({ at: x.at, g: x }))].sort((a, b) => a.at - b.at);
+  seq.forEach((x, k) => { x.end = seq[k + 1] ? +(seq[k + 1].at + 0.12).toFixed(3) : BODY; if (x.n) life[x.n.id] = x.end; });
+  for (const x of seq) {
+    if (x.n) { emitNoti(x.n, TOP); continue; }
+    // 표 한 장 = 한 클립(줄은 카드 안 자식이라 겹침이 아님). 줄은 말할 때 하나씩 나타남
+    const id = `tb${groups.indexOf(x.g)}`, h = PH + x.g.count * RH + 36, ttl = DEV === "receipt" ? "크루즈 영수증" : "한눈에 정리";
+    let rows = "", r = 0;
+    for (const { n, rs } of x.g.items) {
+      rs.forEach((row, j) => {
+        const rid = `${n.id}t${j}`, total = DEV === "receipt" && n.line?.role === "answer";
+        rows += `<div id="${rid}" class="tbr${DEV === "receipt" ? " rc" : ""}${total ? " tot" : ""}" style="top:${PH + r * RH}px"><span>${esc(row[0])}</span><b>${esc(row[1])}</b></div>`;
+        tw += `tl.fromTo("#${rid}",{x:-40,opacity:0},{x:0,opacity:1,duration:0.2,ease:"power2.out"},${(n.at + j * 0.2).toFixed(3)});\n`;
+        r++;
+      });
+      // 줄이 붙을 때마다 카드가 그만큼 길어짐(처음부터 빈 칸이 큰 카드가 보이지 않게)
+      tw += `tl.to("#${id} .tbl",{height:${PH + r * RH + 36},duration:0.2,ease:"power2.out"},${n.at.toFixed(3)});\n`;
+      html += `<div class="clip cmark" data-card="${n.kind}" data-start="${n.at}" data-duration="0.1" data-track-index="36"></div>\n`;
+      cues.push({ at: n.at, role: "noti", key: "notif" });
+      cards.push({ kind: n.kind, at: n.at });
+    }
+    html += `<div id="${id}" class="clip tbw" data-start="${x.at}" data-duration="${(x.end - x.at).toFixed(3)}" data-track-index="34" style="z-index:40"><div class="tbl ${DEV}" style="top:${TOP}px;height:${PH + x.g.items[0].rs.length * RH + 36}px">${head}<div class="tt">${ttl}</div>${rows}</div></div>\n`;
+    tw += `tl.fromTo("#${id} .tbl",{y:-90,opacity:0},{y:0,opacity:1,duration:0.22,ease:"back.out(1.6)"},${x.at});\n`;
+    if (x.end < BODY - 0.01) tw += `tl.to("#${id} .tbl",{opacity:0,duration:0.16},${(x.end - 0.18).toFixed(3)});\n`;
+  }
 }
-// 밀려 내려가기(새 알림이 올 때마다): 각 알림의 y·크기
-for (const n of notis) for (const [id, y, sc] of ys[n.at] || []) {
-  if (id === n.id) continue;
-  tw += `tl.to("#${id} .noti",{y:${y - TOP},scale:${sc},opacity:${sc === 1 ? 1 : 0.82},duration:0.24,ease:"power2.out"},${n.at});\n`;
-}
-for (const n of notis) if (life[n.id] < BODY - 0.01) tw += `tl.to("#${n.id} .noti",{opacity:0,duration:0.18},${(life[n.id] - 0.2).toFixed(3)});\n`;
 
 // 컷 층
 for (const [i, c] of cuts.entries()) {
@@ -235,9 +297,20 @@ html,body{margin:0;background:#000}
 .et{margin-top:34px;font-family:"BH";font-size:122px;line-height:1.05;color:${P.ink}}
 .es{margin-top:20px;font-size:48px;font-weight:800;color:#3a3f4a}
 .eb{display:inline-block;margin-top:30px;background:${P.red};color:#fff;font-size:56px;font-weight:900;padding:20px 80px;border-radius:999px}
-.sent{display:none}`;
+.sent{display:none}
+.cmark{display:none}
+.bigw,.tbw,.tbr-w{position:absolute;inset:0;pointer-events:none}
+.bign{position:absolute;left:60px;right:60px;top:800px;text-align:center;font-family:"BH";line-height:1.05;color:#fff;paint-order:stroke fill;-webkit-text-stroke:14px #000;white-space:nowrap;pointer-events:auto}
+.tbl{position:absolute;left:60px;right:60px;background:${P.card};border-radius:38px;padding:24px 32px 28px;box-shadow:0 18px 44px rgba(0,0,0,.38);color:${P.ink};box-sizing:border-box;pointer-events:auto}
+.tbl .tt{margin-top:10px;font-size:44px;font-weight:900}
+.tbl.receipt{border-radius:14px;background:#FBFAF6}
+.tbr{position:absolute;left:32px;right:32px;height:92px;display:flex;flex-direction:column;justify-content:center;border-bottom:3px solid #E2E4EA;pointer-events:auto}
+.tbr span{font-size:28px;font-weight:700;color:#5a5f6a;white-space:nowrap}.tbr b{font-size:40px;font-weight:900;color:${P.ink};white-space:nowrap}
+.tbr.rc{border-bottom:3px dashed #C9CCD4}
+.tbr.tot{background:${P.accent};border-radius:14px;padding:0 18px;border-bottom:none}
+.dev-bottom .sub{top:300px}`;
 const doc = `<!doctype html><html><head><meta charset="utf-8"><script src="assets/gsap.min.js"></script><style>${css}</style></head><body>
-<div id="root" class="v2" data-q3="N" data-composition-id="q4" data-cut="ig" data-start="0" data-duration="${END}" data-width="1080" data-height="1920">
+<div id="root" class="v2 dev-${DEV}" data-q3="N" data-composition-id="q4" data-cut="ig" data-start="0" data-duration="${END}" data-width="1080" data-height="1920">
 <div id="stage">
 ${html}</div>
 <audio id="mix" src="assets/mix.wav" data-start="0" data-duration="${END}" data-track-index="50"></audio>

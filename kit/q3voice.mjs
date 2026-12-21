@@ -50,7 +50,7 @@ export function breathGap(say, id, g = {}) {
 // lines: [{id, say, tts?}], tag: {id:"tag", say}
 export function makeVoice({ EP, lines, tag, glossary = [], speed = 1.0, synthSpeed = 1.0, promptTempo = 1.0, instruct = "", ref = "", tape = 1.0, takes = 3, log = console.log, VOICE_DIR = process.env.CRUISE_VOICE_DIR || join(ROOT, "sources/voice") }) {
   const COSY_PY = toolPath("COSY_PY");
-  speed = Math.min(SPEED_MAX, Math.max(SPEED_MIN, speed)); synthSpeed = Math.min(1.4, Math.max(1.0, synthSpeed)); promptTempo = Math.min(1.3, Math.max(1.0, promptTempo));
+  speed = Math.min(SPEED_MAX, Math.max(SPEED_MIN, speed)); synthSpeed = Math.min(1.4, Math.max(0.85, synthSpeed)); promptTempo = Math.min(1.3, Math.max(1.0, promptTempo));
   const key = `${synthSpeed}/${promptTempo}/${instruct ? hash(instruct) : "zs"}/${ref ? ref.split(/[\\/]/).pop() : "prompt"}/${tape}`; // 합성 조건만(다듬기 빠르기가 바뀌면 고른 판을 다시 다듬기만 함)
   const all = [...lines, ...(tag ? [tag] : [])];
   const text = Object.fromEntries(all.map((l) => [l.id, toSpeech(l.tts || l.say)]));

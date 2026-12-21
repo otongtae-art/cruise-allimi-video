@@ -12,7 +12,7 @@ const [specPath, ep] = process.argv.slice(2);
 const S = JSON.parse(readFileSync(specPath, "utf8"));
 const C = S.cover; // { ship, depart, num, say, title, photo, compare:[출발일…] }
 const ALL = JSON.parse(readFileSync(join(ROOT, "data/catalog/sailings.json"), "utf8")).sailings;
-const sail = ALL.find((x) => x.ship === C.ship && x.depart_date === C.depart);
+const sail = ALL.find((x) => x.ship === C.ship && x.depart_date === C.depart && (!C.nights || x.nights === C.nights)); // 같은 날 다른 박수 일정이 있음(12-21: 다이아몬드 프린세스 07-02 9박·19박)
 if (!sail) { console.error("일정을 못 찾음:", C.ship, C.depart); process.exit(2); }
 // 견본 배 사진(위키미디어 공용, 작가·라이선스는 sources/photos/q3/_ships.json)을 표지 사진 목록에 잠시 올린다
 const ships = (() => { try { return JSON.parse(readFileSync(join(ROOT, "sources/photos/q3/_ships.json"), "utf8")); } catch { return {}; } })();

@@ -1,0 +1,399 @@
+{
+ "id": "q4-plan-2026-12-25-358331",
+ "format": "N",
+ "device": "receipt",
+ "plan_id": "plan-2026-12-25-358331",
+ "plan": {
+  "schema": "cruise-plan/1",
+  "id": "plan-2026-12-25-358331",
+  "date": "2026-12-25",
+  "angle": {
+   "id": "direct-flight",
+   "label": "직항으로 닿는 출발 항구",
+   "claim": "인천에서 도쿄 직항, 요코하마 출발"
+  },
+  "claim": "인천에서 도쿄 직항, 요코하마 출발",
+  "hook": "contrast",
+  "structure": "qa-pair",
+  "device": "receipt",
+  "ask": "who",
+  "subject": {
+   "key": "다이아몬드 프린세스|2027-07-02",
+   "ship": "다이아몬드 프린세스",
+   "line": "프린세스 크루즈",
+   "region": "일본",
+   "depart_date": "2027-07-02",
+   "nights": 9,
+   "embark": "요코하마",
+   "route": [
+    "요코하마",
+    "하코다테",
+    "니가타",
+    "부산",
+    "나가사키",
+    "가고시마",
+    "요코하마"
+   ],
+   "route_key": "요코하마>하코다테>니가타>부산>나가사키>가고시마>요코하마",
+   "calls": [
+    "하코다테",
+    "니가타",
+    "부산",
+    "나가사키",
+    "가고시마"
+   ],
+   "usd": 1249,
+   "src": "princess",
+   "url": "https://www.princess.com/itinerary-details?voyageCode=M718",
+   "checked_at": "2026-12-09",
+   "rate": 1318.96,
+   "fx_date": "2026-12-08"
+  },
+  "others": [],
+  "flip_at": 0.45,
+  "chars": 146,
+  "lines": [
+   {
+    "role": "hook",
+    "say": "갈아타기 없이 도쿄까지 가서 9박이에요.",
+    "noti": null,
+    "id": "l1"
+   },
+   {
+    "role": "tease",
+    "say": "값은 끝에 알려요.",
+    "noti": null,
+    "id": "l2"
+   },
+   {
+    "role": "fact",
+    "say": "다이아몬드 프린세스, 요코하마 왕복 9박이에요.",
+    "noti": {
+     "kind": "ship",
+     "title": "다이아몬드 프린세스",
+     "text": "요코하마 출발 · 요코하마 도착 · 9박"
+    },
+    "id": "l3"
+   },
+   {
+    "role": "fact",
+    "say": "창 없는 방 1인 기준, 세금은 포함이에요.",
+    "noti": {
+     "kind": "terms",
+     "title": "요금 기준",
+     "text": "창 없는 방 · 1인(2인 1실) · 세금 포함"
+    },
+    "id": "l4"
+   },
+   {
+    "role": "flip",
+    "say": "그런데 시차도 없어요.",
+    "noti": {
+     "kind": "terms",
+     "title": "시차",
+     "text": "시차 없음"
+    },
+    "id": "l5"
+   },
+   {
+    "role": "answer",
+    "say": "7월 2일 출발, 1인 1,249달러예요.",
+    "noti": {
+     "kind": "price",
+     "title": "7월 2일 출발 · 1인",
+     "value": "1249",
+     "unit": "달러"
+    },
+    "id": "l6"
+   },
+   {
+    "role": "fact",
+    "say": "하코다테, 니가타, 부산, 나가사키 등 5곳을 들러요.",
+    "noti": {
+     "kind": "route",
+     "title": "들르는 항구 5곳",
+     "chips": [
+      "하코다테",
+      "니가타",
+      "부산",
+      "나가사키"
+     ]
+    },
+    "id": "l7"
+   },
+   {
+    "role": "ask",
+    "say": "9박, 누구랑 가고 싶으세요?",
+    "noti": {
+     "kind": "choice",
+     "title": "누구랑 갈까요?",
+     "options": [
+      "가족",
+      "친구"
+     ]
+    },
+    "id": "l8"
+   },
+   {
+    "role": "cta",
+    "say": "일정 전부는 댓글에 '크루즈'!",
+    "noti": {
+     "kind": "cta",
+     "title": "일정 전부 받기",
+     "button": "댓글에 '크루즈'"
+    },
+    "id": "l9"
+   }
+  ]
+ },
+ "alert": {
+  "kind": "alert",
+  "badge": "직항으로 닿는 ",
+  "title": "다이아몬드 프린세스 9박",
+  "value": "9",
+  "unit": "박"
+ },
+ "tag": {
+  "say": "크루즈알리미!"
+ },
+ "glossary": [
+  "다이아몬드 프린세스",
+  "하코다테",
+  "니가타",
+  "부산",
+  "나가사키",
+  "가고시마"
+ ],
+ "lines": [
+  {
+   "id": "l1",
+   "role": "hook",
+   "say": "갈아타기 없이 도쿄까지 가서 9박이에요.",
+   "caps": [
+    "갈아타기 없이 도쿄까지",
+    "가서 9박이에요"
+   ],
+   "hl": "9박",
+   "cuts": [
+    {
+     "img": "sources/photos/diamond-princess-03.jpg",
+     "fit": true,
+     "fitW": 1700,
+     "see": "a cruise ship at sea",
+     "until": 0.5
+    },
+    {
+     "img": "sources/real/clips/r022_sailaway.mp4",
+     "see": "view from stern, wake and pilot boat leaving port"
+    }
+   ]
+  },
+  {
+   "id": "l2",
+   "role": "tease",
+   "say": "값은 끝에 알려요.",
+   "caps": [
+    "값은 끝에 알려요"
+   ],
+   "hl": "",
+   "cuts": [
+    {
+     "img": "sources/real/clips/r050_buffet.mp4",
+     "see": "a ship restaurant"
+    }
+   ]
+  },
+  {
+   "id": "l3",
+   "say": "다이아몬드 프린세스, 요코하마 왕복 9박이에요.",
+   "caps": [
+    "다이아몬드 프린세스",
+    "요코하마 왕복 9박이에요"
+   ],
+   "hl": "9박",
+   "noti": {
+    "kind": "ship",
+    "title": "다이아몬드 프린세스",
+    "text": "요코하마 출발 · 요코하마 도착 · 9박"
+   },
+   "cuts": [
+    {
+     "img": "sources/photos/diamond-princess-05.jpg",
+     "fit": true,
+     "fitW": 1600,
+     "see": "a cruise ship docked at a pier",
+     "until": "cap"
+    },
+    {
+     "img": "sources/photos/ports/port-yokohama-01.jpg",
+     "see": "Yokohama port city view"
+    }
+   ]
+  },
+  {
+   "id": "l4",
+   "say": "창 없는 방 1인 기준, 세금은 포함이에요.",
+   "caps": [
+    "창 없는 방 1인 기준",
+    "세금은 포함이에요"
+   ],
+   "hl": "1",
+   "noti": {
+    "kind": "terms",
+    "title": "요금 기준",
+    "text": "창 없는 방 · 1인(2인 1실) · 세금 포함"
+   },
+   "cuts": [
+    {
+     "img": "sources/real/clips/r041_cabin.mp4",
+     "see": "a cruise cabin with a bed"
+    }
+   ]
+  },
+  {
+   "id": "l5",
+   "role": "flip",
+   "say": "그런데 시차도 없어요.",
+   "caps": [
+    "그런데 시차도 없어요"
+   ],
+   "hl": "",
+   "noti": {
+    "kind": "ship",
+    "title": "시차",
+    "text": "시차 없음"
+   },
+   "cuts": [
+    {
+     "kind": "color",
+     "text": "그런데",
+     "until": 0.3,
+     "see": "a yellow card with the word"
+    },
+    {
+     "img": "sources/real/clips/r043_sunset.mp4",
+     "see": "sunset over harbor from balcony"
+    }
+   ]
+  },
+  {
+   "id": "l6",
+   "say": "7월 2일 출발, 1인 1,249달러예요.",
+   "caps": [
+    "7월 2일 출발",
+    "1인 1,249달러예요"
+   ],
+   "hl": "7월 2일",
+   "noti": {
+    "kind": "price",
+    "title": "7월 2일 출발 · 1인",
+    "value": "1249",
+    "unit": "달러"
+   },
+   "cuts": [
+    {
+     "img": "sources/real/clips/r049_dining.mp4",
+     "see": "dining room with guests eating"
+    }
+   ]
+  },
+  {
+   "id": "l7",
+   "say": "하코다테, 부산 등 5곳을 들러요.",
+   "caps": [
+    "하코다테",
+    "부산 등 5곳을 들러요"
+   ],
+   "hl": "5곳",
+   "noti": {
+    "kind": "route",
+    "title": "들르는 항구 5곳",
+    "chips": [
+     "하코다테",
+     "니가타",
+     "부산",
+     "나가사키"
+    ]
+   },
+   "cuts": [
+    {
+     "img": "sources/photos/ports/port-hakodate-01.jpg",
+     "see": "Hakodate port city view",
+     "until": "cap"
+    },
+    {
+     "img": "sources/photos/ports/port-busan-01.jpg",
+     "see": "Busan port city view"
+    }
+   ]
+  },
+  {
+   "id": "l8",
+   "role": "ask",
+   "say": "9박, 누구랑 가고 싶으세요?",
+   "caps": [
+    "9박",
+    "누구랑 가고 싶으세요?"
+   ],
+   "hl": "9박",
+   "noti": {
+    "kind": "choice",
+    "title": "누구랑 갈까요?",
+    "options": [
+     "가족",
+     "친구"
+    ]
+   },
+   "cuts": [
+    {
+     "img": "sources/real/clips/r032_portview.mp4",
+     "see": "waterfront boardwalk with passengers"
+    }
+   ]
+  },
+  {
+   "id": "l9",
+   "role": "cta",
+   "say": "일정 전부는 댓글에 '크루즈'!",
+   "caps": [
+    "일정 전부는",
+    "댓글에 '크루즈'"
+   ],
+   "hl": "'크루즈'",
+   "noti": {
+    "kind": "cta",
+    "title": "일정 전부 받기",
+    "button": "댓글에 '크루즈'"
+   },
+   "cuts": [
+    {
+     "img": "sources/real/clips/r045_cabin.mp4",
+     "see": "balcony cabin pan, bed and balcony door"
+    }
+   ]
+  }
+ ],
+ "caption": "갈아타기 없이 도쿄까지 가서 9박이에요.\n다이아몬드 프린세스 7월 2일 요코하마 출발 9박, 1인 1,249달러부터.",
+ "cover": {
+  "ship": "다이아몬드 프린세스",
+  "depart": "2027-07-02",
+  "nights": 9,
+  "num": "$1249",
+  "say": "갈아타기 없이 도쿄까지 가서 9박이에요.",
+  "title": "인천에서 도쿄 직항, 요코하마 출발",
+  "photo": "diamond-princess-04.jpg"
+ },
+ "instruct": "You are a helpful assistant. Speak in native Korean with a cheerful, energetic, upbeat tone like a friendly travel guide.",
+ "ref": "prompt.wav",
+ "tape": 1.15,
+ "synthSpeed": 1,
+ "gap": {
+  "scale": 0.8,
+  "min": 0.1,
+  "max": 0.3
+ },
+ "rate": [
+  6.35,
+  6.7
+ ]
+}

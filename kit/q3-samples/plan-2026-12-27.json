@@ -1,0 +1,384 @@
+{
+ "id": "q4-plan-2026-12-27-252688",
+ "format": "N",
+ "device": "single",
+ "plan_id": "plan-2026-12-27-252688",
+ "plan": {
+  "schema": "cruise-plan/1",
+  "id": "plan-2026-12-27-252688",
+  "date": "2026-12-27",
+  "angle": {
+   "id": "hidden-tip",
+   "label": "요금 밖 선상팁",
+   "claim": "MSC 벨리시마 5박, 선상팁 1인 90달러 따로"
+  },
+  "claim": "MSC 벨리시마 5박, 선상팁 1인 90달러 따로",
+  "hook": "big-number",
+  "structure": "flip-mid",
+  "device": "single",
+  "ask": "when",
+  "subject": {
+   "key": "MSC 벨리시마|2027-01-30",
+   "ship": "MSC 벨리시마",
+   "line": "MSC",
+   "region": "한국 출발",
+   "depart_date": "2027-01-30",
+   "nights": 5,
+   "embark": "부산",
+   "route": [
+    "부산",
+    "후쿠오카",
+    "상하이",
+    "제주",
+    "부산"
+   ],
+   "route_key": "부산>후쿠오카>상하이>제주>부산",
+   "calls": [
+    "후쿠오카",
+    "상하이",
+    "제주"
+   ],
+   "usd": 539,
+   "src": "ick",
+   "url": "https://cruisebooking.co.kr/bbs/board.php?bo_table=p1&wr_id=79",
+   "checked_at": "2026-12-09",
+   "rate": 1318.96,
+   "fx_date": "2026-12-08"
+  },
+  "others": [],
+  "flip_at": 0.44,
+  "chars": 139,
+  "lines": [
+   {
+    "role": "hook",
+    "say": "요금 말고 90달러가 더 들어요.",
+    "noti": null,
+    "id": "l1"
+   },
+   {
+    "role": "tease",
+    "say": "다 합친 값은 끝에 알려요.",
+    "noti": null,
+    "id": "l2"
+   },
+   {
+    "role": "fact",
+    "say": "MSC 벨리시마, 부산 왕복 5박이에요.",
+    "noti": {
+     "kind": "ship",
+     "title": "MSC 벨리시마",
+     "text": "부산 출발 · 부산 도착 · 5박"
+    },
+    "id": "l3"
+   },
+   {
+    "role": "fact",
+    "say": "1월 30일 출발, 1인 539달러예요.",
+    "noti": {
+     "kind": "price",
+     "title": "1월 30일 출발 · 1인",
+     "value": "539",
+     "unit": "달러"
+    },
+    "id": "l4"
+   },
+   {
+    "role": "flip",
+    "say": "그런데 선상팁 하루 18달러는 따로예요.",
+    "noti": {
+     "kind": "calc",
+     "title": "선상팁(요금 밖)",
+     "from": "하루 18달러 × 5박",
+     "value": "90달러"
+    },
+    "id": "l5"
+   },
+   {
+    "role": "answer",
+    "say": "팁까지 합치면 1인 629달러예요.",
+    "noti": {
+     "kind": "price",
+     "title": "팁까지 합치면 · 1인",
+     "value": "629",
+     "unit": "달러"
+    },
+    "id": "l6"
+   },
+   {
+    "role": "fact",
+    "say": "가장 싼 방 1인 기준, 세금은 따로예요.",
+    "noti": {
+     "kind": "terms",
+     "title": "요금 기준",
+     "text": "가장 싼 방 · 1인(2인 1실) · 세금 별도"
+    },
+    "id": "l7"
+   },
+   {
+    "role": "ask",
+    "say": "1월 출발, 그때 가능하세요?",
+    "noti": {
+     "kind": "choice",
+     "title": "1월 출발, 가능해요?",
+     "options": [
+      "가능해요",
+      "다른 달"
+     ]
+    },
+    "id": "l8"
+   },
+   {
+    "role": "cta",
+    "say": "일정 전부는 댓글에 '크루즈'!",
+    "noti": {
+     "kind": "cta",
+     "title": "일정 전부 받기",
+     "button": "댓글에 '크루즈'"
+    },
+    "id": "l9"
+   }
+  ]
+ },
+ "alert": {
+  "kind": "alert",
+  "badge": "요금 밖 선상팁",
+  "title": "MSC 벨리시마 5박",
+  "value": "90",
+  "unit": "달러"
+ },
+ "tag": {
+  "say": "크루즈알리미!"
+ },
+ "glossary": [
+  "MSC 벨리시마",
+  "후쿠오카",
+  "상하이",
+  "제주"
+ ],
+ "lines": [
+  {
+   "id": "l1",
+   "role": "hook",
+   "say": "요금 말고 90달러가 더 들어요.",
+   "caps": [
+    "요금 말고 90달러가",
+    "더 들어요"
+   ],
+   "hl": "90달러",
+   "cuts": [
+    {
+     "img": "sources/photos/msc-bellissima-04.jpg",
+     "fit": true,
+     "fitW": 1700,
+     "see": "a cruise ship at sea",
+     "until": 0.5
+    },
+    {
+     "img": "sources/real/clips/r022_sailaway.mp4",
+     "see": "view from stern, wake and pilot boat leaving port"
+    }
+   ]
+  },
+  {
+   "id": "l2",
+   "role": "tease",
+   "say": "다 합친 값은 끝에 알려요.",
+   "caps": [
+    "다 합친 값은",
+    "끝에 알려요"
+   ],
+   "hl": "",
+   "cuts": [
+    {
+     "img": "sources/real/clips/r049_dining.mp4",
+     "see": "a ship restaurant"
+    }
+   ]
+  },
+  {
+   "id": "l3",
+   "say": "MSC 벨리시마, 부산 왕복 5박이에요.",
+   "caps": [
+    "MSC 벨리시마",
+    "부산 왕복 5박이에요"
+   ],
+   "hl": "5박",
+   "noti": {
+    "kind": "ship",
+    "title": "MSC 벨리시마",
+    "text": "부산 출발 · 부산 도착 · 5박"
+   },
+   "cuts": [
+    {
+     "img": "sources/photos/msc-bellissima-02.jpg",
+     "fit": true,
+     "fitW": 1600,
+     "see": "a cruise ship docked at a pier",
+     "until": "cap"
+    },
+    {
+     "img": "sources/photos/ports/port-busan-01.jpg",
+     "see": "Busan port city view"
+    }
+   ]
+  },
+  {
+   "id": "l4",
+   "say": "1월 30일 출발, 1인 539달러예요.",
+   "caps": [
+    "1월 30일 출발",
+    "1인 539달러예요"
+   ],
+   "hl": "1월 30일",
+   "noti": {
+    "kind": "price",
+    "title": "1월 30일 출발 · 1인",
+    "value": "539",
+    "unit": "달러"
+   },
+   "cuts": [
+    {
+     "img": "sources/real/clips/r045_cabin.mp4",
+     "see": "balcony cabin pan, bed and balcony door"
+    }
+   ]
+  },
+  {
+   "id": "l5",
+   "role": "flip",
+   "say": "그런데 선상팁 하루 18달러는 따로예요.",
+   "caps": [
+    "그런데 선상팁 하루",
+    "18달러는 따로예요"
+   ],
+   "hl": "18달러",
+   "noti": {
+    "kind": "calc",
+    "title": "선상팁(요금 밖)",
+    "from": "하루 18달러 × 5박",
+    "value": "90달러"
+   },
+   "cuts": [
+    {
+     "kind": "color",
+     "text": "그런데",
+     "until": 0.3,
+     "see": "a yellow card with the word"
+    },
+    {
+     "img": "sources/real/clips/r043_sunset.mp4",
+     "see": "sunset over harbor from balcony"
+    }
+   ]
+  },
+  {
+   "id": "l6",
+   "say": "팁까지 합치면 1인 629달러예요.",
+   "caps": [
+    "팁까지 합치면",
+    "1인 629달러예요"
+   ],
+   "hl": "1",
+   "noti": {
+    "kind": "price",
+    "title": "팁까지 합치면 · 1인",
+    "value": "629",
+    "unit": "달러"
+   },
+   "cuts": [
+    {
+     "img": "sources/real/clips/r050_buffet.mp4",
+     "see": "bread and pastries at buffet"
+    }
+   ]
+  },
+  {
+   "id": "l7",
+   "say": "가장 싼 방 1인 기준, 세금은 따로예요.",
+   "caps": [
+    "가장 싼 방 1인 기준",
+    "세금은 따로예요"
+   ],
+   "hl": "1",
+   "noti": {
+    "kind": "terms",
+    "title": "요금 기준",
+    "text": "가장 싼 방 · 1인(2인 1실) · 세금 별도"
+   },
+   "cuts": [
+    {
+     "img": "sources/real/clips/r041_cabin.mp4",
+     "see": "a cruise cabin with a bed"
+    }
+   ]
+  },
+  {
+   "id": "l8",
+   "role": "ask",
+   "say": "1월 출발, 그때 가능하세요?",
+   "caps": [
+    "1월 출발",
+    "그때 가능하세요?"
+   ],
+   "hl": "1",
+   "noti": {
+    "kind": "choice",
+    "title": "1월 출발, 가능해요?",
+    "options": [
+     "가능해요",
+     "다른 달"
+    ]
+   },
+   "cuts": [
+    {
+     "img": "sources/real/clips/r031_portview.mp4",
+     "see": "port town street with mountains, Ketchikan"
+    }
+   ]
+  },
+  {
+   "id": "l9",
+   "role": "cta",
+   "say": "일정 전부는 댓글에 '크루즈'!",
+   "caps": [
+    "일정 전부는",
+    "댓글에 '크루즈'"
+   ],
+   "hl": "'크루즈'",
+   "noti": {
+    "kind": "cta",
+    "title": "일정 전부 받기",
+    "button": "댓글에 '크루즈'"
+   },
+   "cuts": [
+    {
+     "img": "sources/real/clips/r046_balcony.mp4",
+     "see": "balcony window view of turquoise port water"
+    }
+   ]
+  }
+ ],
+ "caption": "요금 말고 90달러가 더 들어요.\nMSC 벨리시마 1월 30일 부산 출발 5박, 1인 539달러부터.",
+ "cover": {
+  "ship": "MSC 벨리시마",
+  "depart": "2027-01-30",
+  "nights": 5,
+  "num": "$539",
+  "say": "요금 말고 90달러가 더 들어요.",
+  "title": "MSC 벨리시마 5박, 선상팁 1인 90달러 따로",
+  "photo": "msc-bellissima-06.jpg"
+ },
+ "instruct": "You are a helpful assistant. Speak in native Korean with a cheerful, energetic, upbeat tone like a friendly travel guide.",
+ "ref": "prompt.wav",
+ "tape": 1.15,
+ "synthSpeed": 1,
+ "gap": {
+  "scale": 0.8,
+  "min": 0.1,
+  "max": 0.3
+ },
+ "rate": [
+  6.35,
+  6.7
+ ]
+}
