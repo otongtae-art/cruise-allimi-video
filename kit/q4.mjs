@@ -11,7 +11,7 @@ import { execFileSync } from "node:child_process";
 import { join, dirname, resolve, basename } from "node:path";
 import { fileURLToPath } from "node:url";
 import { path as toolPath } from "./paths.mjs";
-import { makeVoice, breathGap, probe } from "./q3voice.mjs";
+import { makeVoice, breathGap, probe, repolish } from "./q3voice.mjs";
 import { sfx, credits } from "./sfxbank.mjs";
 import { planFx, fxCheck } from "./reelfx.mjs";
 import { photoOf } from "./photos.mjs";
@@ -30,12 +30,26 @@ copyFileSync(join(ROOT, "episodes/ref-sample-bellissima-v3/assets/gsap.min.js"),
 
 // ── 1. 목소리 ──
 const lines = S.lines, TAG_SAY = S.tag?.say || "다음 알림도, 크루즈알리미!";
-if (!flag("--no-voice")) makeVoice({ EP, lines, tag: { id: "tag", say: TAG_SAY }, glossary: S.glossary || [], speed: S.speed || 1.0, takes: S.takes || 3, log });
+// 다듬기 빠르기: 지난번 말 속도 맞추기에서 정한 값(vo-tempo.json)이 있으면 그것부터
+const tempoF = join(EP, "vo-tempo.json");
+let tempo = existsSync(tempoF) ? JSON.parse(readFileSync(tempoF, "utf8")).tempo : (S.speed || 1.0);
+if (!flag("--no-voice")) makeVoice({ EP, lines, tag: { id: "tag", say: TAG_SAY }, glossary: S.glossary || [], speed: tempo, synthSpeed: S.synthSpeed || 1.0, promptTempo: S.promptTempo || 1.0, takes: S.takes || 3, log });
 
 // ── 2. 시간표: 첫 말 0초, 줄 사이 숨 간격은 문장 끝 모양대로 ──
-let t = 0;
-for (const [i, l] of lines.entries()) { l.vo = probe(join(EP, "assets/vo", `${l.id}.wav`)); l.start = +t.toFixed(3); l.gap = i < lines.length - 1 ? breathGap(l.say, l.id) : 0; t += l.vo + l.gap; }
-const BODY = +(t + 0.3).toFixed(3);
+const chars0 = lines.reduce((a, l) => a + l.say.replace(/\s/g, "").length, 0);
+const timing = () => { let t = 0; for (const [i, l] of lines.entries()) { l.vo = probe(join(EP, "assets/vo", `${l.id}.wav`)); l.start = +t.toFixed(3); l.gap = i < lines.length - 1 ? breathGap(l.say, l.id, S.gap) : 0; t += l.vo + l.gap; } return +(t + 0.3).toFixed(3); };
+let BODY = timing();
+// 말 속도 맞추기(S.rate=[낮,높] 자/초): 합성은 그대로, 다듬기 빠르기만(1.00~1.10, rubberband) 바꿔 맞춘다. 모자라면 명세의 synthSpeed·promptTempo 를 올려야 함
+if (S.rate) {
+  for (let k = 0; k < 3; k++) {
+    const rate = chars0 / (BODY - 0.3); if (rate >= S.rate[0] && rate <= S.rate[1]) break;
+    const want = (S.rate[0] + S.rate[1]) / 2, vo = lines.reduce((a, l) => a + l.vo, 0), gaps = lines.reduce((a, l) => a + l.gap, 0);
+    const voWant = chars0 / want - gaps, next = +(tempo * vo / voWant).toFixed(3);
+    if (next > 1.1 || next < 1.0) log(`말 속도 ${rate.toFixed(2)}자/초 — 다듬기 ${next}배가 필요해 1.00~1.10 밖(합성 빠르기를 바꿀 것)`);
+    tempo = repolish(EP, next); writeFileSync(tempoF, JSON.stringify({ tempo }));
+    BODY = timing(); log(`말 속도 ${rate.toFixed(2)} → 다듬기 ${tempo}배 → ${(chars0 / (BODY - 0.3)).toFixed(2)}자/초`);
+  }
+}
 lines.forEach((l, i) => { l.end = i < lines.length - 1 ? lines[i + 1].start : BODY; });
 const tagVo = probe(join(EP, "assets/vo/tag.wav"));
 const TAG = +Math.max(1.6, tagVo + 0.55).toFixed(3); // 끝 카드 1.6초 이상, 목소리보다 0.55초 길게
@@ -91,7 +105,7 @@ const cues = [], cards = [];
 const notis = [{ ...S.alert, at: 0, id: "n0", first: true }, ...lines.filter((l) => l.noti).map((l) => ({ ...l.noti, at: l.start, id: `n${l.id}`, line: l }))];
 const H0 = 168; // 머리줄 + 제목 한 줄
 // 높이는 실제보다 넉넉히(새 알림·밀린 알림 사이 18px 이상 — 간격 검사)
-const HK = { alert: 350, ship: H0 + 84, route: H0 + 116, compare: H0 + 40 + 3 * 110, price: H0 + 176, calc: H0 + 184, choice: H0 + 150, cta: H0 + 136 };
+const HK = { alert: 350, ship: H0 + 84, terms: H0 + 84, route: H0 + 116, compare: H0 + 40 + 3 * 110, price: H0 + 176, calc: H0 + 184, choice: H0 + 150, cta: H0 + 136 };
 const TOP = 214, FLOOR = 1100, GAPN = 34;
 const nh = (n) => HK[n.kind] ?? H0 + (n.rows ? n.rows.length * 104 + 24 : 0);
 const head = `<div class="nh"><i>알</i><span>크루즈알리미</span><em>지금</em></div>`;
@@ -99,7 +113,7 @@ const body = (n) => {
   const tt = n.title ? `<div class="nt">${n.badge ? `<s>${esc(n.badge)}</s>` : ""}${esc(n.title)}</div>` : "";
   switch (n.kind) {
     case "alert": case "price": return tt + `<div class="nbig"><b id="${n.id}v">${esc(n.value)}</b><small>${esc(n.unit || "")}</small>${n.mark ? `<u>${esc(n.mark)}</u>` : ""}</div>`;
-    case "ship": return tt + `<div class="ntx">${esc(n.text)}</div>`;
+    case "ship": case "terms": return tt + `<div class="ntx">${esc(n.text)}</div>`;
     case "route": return tt + `<div class="chips">${n.chips.map((c) => `<span>${esc(c)}</span>`).join("")}</div>`;
     case "compare": return tt + `<div class="rows">${n.rows.map((r, j) => `<div class="r${r[2] ? " on" : ""}" id="${n.id}r${j}"><span>${esc(r[0])}</span><b>${esc(r[1])}</b></div>`).join("")}</div>`;
     case "calc": return tt + `<div class="calc"><span>${esc(n.from)}</span><b>${esc(n.value)}</b></div>`;
@@ -179,7 +193,7 @@ parts.push({ f: join(EP, "assets/vo/tag.wav"), at: BODY + 0.15, vol: 1 });
 const used = [], VOL = { ding: 0.55, noti: 0.32, "price-ding": 0.4, whoosh: 0.45, logo: 0.6 };
 for (const c of cues) { const f = sfx(c.key); if (!f) continue; used.push(c.key); parts.push({ f, at: Math.max(0, c.at), vol: VOL[c.role] ?? 0.4, role: c.role }); }
 const fl = parts.map((p, i) => `[${i}:a]aformat=sample_rates=48000:channel_layouts=stereo,volume=${p.vol},adelay=${Math.round(p.at * 1000)}|${Math.round(p.at * 1000)}[a${i}]`).join(";")
-  + ";" + parts.map((_, i) => `[a${i}]`).join("") + `amix=inputs=${parts.length}:normalize=0,atrim=0:${END},afade=t=out:st=${(END - 0.3).toFixed(2)}:d=0.3,loudnorm=I=-14:TP=-1.5:LRA=11[out]`;
+  + ";" + parts.map((_, i) => `[a${i}]`).join("") + `amix=inputs=${parts.length}:normalize=0,apad=whole_dur=${END},atrim=0:${END},afade=t=out:st=${(END - 0.3).toFixed(2)}:d=0.3,loudnorm=I=-14:TP=-1.5:LRA=11[out]`;
 run("ffmpeg", ["-loglevel", "error", "-y", ...parts.flatMap((p) => ["-i", p.f]), "-filter_complex", fl, "-map", "[out]", "-ar", "48000", join(EP, "assets/mix.wav")]);
 
 // ── 7. index.html ──
