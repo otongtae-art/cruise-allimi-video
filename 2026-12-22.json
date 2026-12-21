@@ -1,0 +1,14 @@
+[
+  {
+    "slot": "evening",
+    "time": "19:50",
+    "data_file": "data/compare-firenze-bellissima.json",
+    "format": "ship-compare",
+    "status": "made",
+    "made_at": "2026-12-21T22:22:33.878Z",
+    "release": "cruise-2026-12-22-evening-r50912512911-1",
+    "episode": "run-compare-firenze-bellissima",
+    "verifier": "skipped",
+    "pre_sha": "f8c46929e026855a8c9fc93124674ba143241f874f76bc5243f78af0d70e0a64"
+  }
+]

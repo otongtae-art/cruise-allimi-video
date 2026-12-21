@@ -322,5 +322,12 @@
   "reserved": true,
   "ships": [],
   "data_file": "data/tip-checklist-carnival-2026-12-10.json"
+ },
+ {
+  "date": "2026-12-22",
+  "format": "ship-compare",
+  "reserved": true,
+  "ships": [],
+  "data_file": "data/compare-firenze-bellissima.json"
  }
 ]
