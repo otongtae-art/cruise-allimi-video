@@ -251,7 +251,8 @@ for (const c of [...cues, ...endtagCues(BODY)]) {
   const f = sfx(key); if (!f) continue;
   used.push(key); parts.push({ f, at: Math.max(0, c.at), vol: VOL[c.role] ?? 0.5, role: c.role });
 }
-const amb = sfx("amb-sea"); if (amb) { used.push("amb-sea"); parts.push({ f: amb, at: 0, vol: S.ambVol ?? 0.06, role: "ambience" }); }
+// 바탕 파도 소리: 기본은 뺀다(12-21 대장: 릴스는 게시 때 인스타 음원이 30으로 붙음 → 음원과 섞이면 탁해짐, earshot 에서 "물속·거품"으로 읽힘). 명세에 ambVol 을 주면 넣는다
+const amb = S.ambVol ? sfx("amb-sea") : null; if (amb) { used.push("amb-sea"); parts.push({ f: amb, at: 0, vol: S.ambVol, role: "ambience" }); }
 const inputs = parts.flatMap((p) => ["-i", p.f]);
 const fl = parts.map((p, i) => `[${i}:a]aformat=sample_rates=48000:channel_layouts=stereo,volume=${p.vol},adelay=${Math.round(p.at * 1000)}|${Math.round(p.at * 1000)}[a${i}]`).join(";")
   + ";" + parts.map((_, i) => `[a${i}]`).join("") + `amix=inputs=${parts.length}:normalize=0,atrim=0:${END},afade=t=out:st=${(END - 0.4).toFixed(2)}:d=0.4,loudnorm=I=-14:TP=-1.5:LRA=11[out]`;
