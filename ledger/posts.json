@@ -68,5 +68,16 @@
   "prerendered": true,
   "comment_mode": "keyword",
   "posted_at": "2026-12-20T10:44:46.804Z"
+ },
+ {
+  "date": "2026-12-21",
+  "slot": "evening",
+  "data_file": "data/tip-checklist-carnival-2026-12-10.json",
+  "release": "cruise-2026-12-21-evening-r50687459994-1",
+  "practice": false,
+  "ig_media_id": "17946362025402812",
+  "prerendered": true,
+  "comment_mode": "keyword",
+  "posted_at": "2026-12-21T10:45:05.798Z"
  }
 ]
