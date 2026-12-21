@@ -33,7 +33,7 @@ const lines = S.lines, TAG_SAY = S.tag?.say || "다음 알림도, 크루즈알�
 // 다듬기 빠르기: 지난번 말 속도 맞추기에서 정한 값(vo-tempo.json)이 있으면 그것부터
 const tempoF = join(EP, "vo-tempo.json");
 let tempo = existsSync(tempoF) ? JSON.parse(readFileSync(tempoF, "utf8")).tempo : (S.speed || 1.0);
-if (!flag("--no-voice")) makeVoice({ EP, lines, tag: { id: "tag", say: TAG_SAY }, glossary: S.glossary || [], speed: tempo, synthSpeed: S.synthSpeed || 1.0, promptTempo: S.promptTempo || 1.0, takes: S.takes || 3, log });
+if (!flag("--no-voice")) makeVoice({ EP, lines, tag: { id: "tag", say: TAG_SAY }, glossary: S.glossary || [], speed: tempo, synthSpeed: S.synthSpeed || 1.0, promptTempo: S.promptTempo || 1.0, instruct: S.instruct || "", ref: S.ref || "", tape: S.tape || 1.0, takes: S.takes || 3, log });
 
 // ── 2. 시간표: 첫 말 0초, 줄 사이 숨 간격은 문장 끝 모양대로 ──
 const chars0 = lines.reduce((a, l) => a + l.say.replace(/\s/g, "").length, 0);

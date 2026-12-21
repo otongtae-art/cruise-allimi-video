@@ -23,7 +23,10 @@ const hash = (s) => [...String(s)].reduce((h, c) => (Math.imul(h, 31) + c.charCo
 // 12-21 대표 "너무 느린 것 같은데": 빠르게는 ① 합성 단계(CosyVoice speed = 멜 길이 줄이기, 음높이 그대로) ② 프롬프트(대표 녹음)를 조금 빠르게 줘서 빠른 말투로 뽑기
 //   ③ 그래도 모자라면 다듬을 때 rubberband(음질 좋은 늘이기)로 1.1배 안쪽만. atempo 로 세게 돌리지 않는다
 export const SPEED_MIN = 1.0, SPEED_MAX = 1.1;
-const AF = (sp) => ["silenceremove=start_periods=1:start_threshold=-45dB:start_silence=0.03", "areverse", "silenceremove=start_periods=1:start_threshold=-45dB:start_silence=0.12", "areverse",
+// 12-21 대표 "반값노트 tts가 더 좋다": 반값노트식 테이프 배속(tape) — 무음 제거(앞뒤 + 줄 안의 긴 쉼은 0.08초만 남김) 뒤 asetrate 로 속도·음높이를 같이 올림
+const TAPE_AF = (tape) => ["aresample=44100", "silenceremove=start_periods=1:start_silence=0.01:start_threshold=-38dB:stop_periods=-1:stop_duration=0.12:stop_threshold=-38dB:stop_silence=0.08",
+  "areverse", "silenceremove=start_periods=1:start_silence=0.01:start_threshold=-38dB", "areverse", `asetrate=${Math.round(44100 * tape)}`, "aresample=44100"];
+export const AF = (sp, tape = 1) => [...(tape !== 1 ? TAPE_AF(tape) : []), "silenceremove=start_periods=1:start_threshold=-45dB:start_silence=0.03", "areverse", "silenceremove=start_periods=1:start_threshold=-45dB:start_silence=0.12", "areverse",
   ...(sp !== 1 ? [`rubberband=tempo=${sp}:formant=preserved:pitchq=quality:transients=smooth`] : []), "highpass=f=80", "equalizer=f=1800:t=q:w=0.9:g=-2", "equalizer=f=6000:t=q:w=1.4:g=-2", "loudnorm=I=-16:TP=-1.5:LRA=11"].join(",");
 
 // 끝 잘림: 합성 원본(다듬기 전, 뒤 무음 그대로)의 마지막 0.06초 RMS 가 전체 RMS 보다 8dB 안쪽이면 말끝이 뚝 끊긴 것(정상이면 말이 끝나고 조용해짐)
@@ -45,32 +48,32 @@ export function breathGap(say, id, g = {}) {
 }
 
 // lines: [{id, say, tts?}], tag: {id:"tag", say}
-export function makeVoice({ EP, lines, tag, glossary = [], speed = 1.0, synthSpeed = 1.0, promptTempo = 1.0, takes = 3, log = console.log, VOICE_DIR = process.env.CRUISE_VOICE_DIR || join(ROOT, "sources/voice") }) {
+export function makeVoice({ EP, lines, tag, glossary = [], speed = 1.0, synthSpeed = 1.0, promptTempo = 1.0, instruct = "", ref = "", tape = 1.0, takes = 3, log = console.log, VOICE_DIR = process.env.CRUISE_VOICE_DIR || join(ROOT, "sources/voice") }) {
   const COSY_PY = toolPath("COSY_PY");
   speed = Math.min(SPEED_MAX, Math.max(SPEED_MIN, speed)); synthSpeed = Math.min(1.4, Math.max(1.0, synthSpeed)); promptTempo = Math.min(1.3, Math.max(1.0, promptTempo));
-  const key = `${synthSpeed}/${promptTempo}`; // 합성 조건만(다듬기 빠르기가 바뀌면 고른 판을 다시 다듬기만 함)
+  const key = `${synthSpeed}/${promptTempo}/${instruct ? hash(instruct) : "zs"}/${ref ? ref.split(/[\\/]/).pop() : "prompt"}/${tape}`; // 합성 조건만(다듬기 빠르기가 바뀌면 고른 판을 다시 다듬기만 함)
   const all = [...lines, ...(tag ? [tag] : [])];
   const text = Object.fromEntries(all.map((l) => [l.id, toSpeech(l.tts || l.say)]));
   mkdirSync(join(EP, "assets/vo"), { recursive: true }); mkdirSync(join(EP, "assets/vo-raw"), { recursive: true }); mkdirSync(join(EP, "assets/vo-takes"), { recursive: true }); mkdirSync(join(EP, "out"), { recursive: true });
   const repF = join(EP, "vo-report.json");
   const rep = existsSync(repF) ? JSON.parse(readFileSync(repF, "utf8")) : {};
   const gloss = [...new Set([...glossary, "크루즈알리미", "알리미"])].map(toSpeech).join(", ");
-  for (const id of all.map((l) => l.id)) if (rep[id]?.v === 4 && rep[id]?.key === key && rep[id]?.tts === text[id] && rep[id]?.pass && rep[id]?.speed !== speed && existsSync(join(EP, "assets/vo-raw", `${rep[id].picked}.wav`))) { run("ffmpeg", ["-y", "-loglevel", "error", "-i", join(EP, "assets/vo-raw", `${rep[id].picked}.wav`), "-af", AF(speed), "-ar", "48000", "-ac", "1", join(EP, "assets/vo", `${id}.wav`)]); rep[id].speed = speed; }
+  for (const id of all.map((l) => l.id)) if (rep[id]?.v === 4 && rep[id]?.key === key && rep[id]?.tts === text[id] && rep[id]?.pass && rep[id]?.speed !== speed && existsSync(join(EP, "assets/vo-raw", `${rep[id].picked}.wav`))) { run("ffmpeg", ["-y", "-loglevel", "error", "-i", join(EP, "assets/vo-raw", `${rep[id].picked}.wav`), "-af", AF(speed, tape), "-ar", "48000", "-ac", "1", join(EP, "assets/vo", `${id}.wav`)]); rep[id].speed = speed; }
   let todo = all.map((l) => l.id).filter((id) => !(rep[id]?.v === 4 && rep[id]?.tts === text[id] && rep[id]?.key === key && rep[id]?.pass && existsSync(join(EP, "assets/vo", `${id}.wav`))));
   // 빠른 프롬프트: 대표 녹음을 rubberband 로 promptTempo 배(같은 대본) — 모델이 그 빠르기로 말하게
-  let promptWav = join(VOICE_DIR, "prompt.wav");
+  let promptWav = ref ? (existsSync(ref) ? ref : join(VOICE_DIR, ref)) : join(VOICE_DIR, "prompt.wav");
   if (promptTempo > 1) { promptWav = join(EP, "assets", `prompt-x${promptTempo}.wav`); if (!existsSync(promptWav)) run("ffmpeg", ["-y", "-loglevel", "error", "-i", join(VOICE_DIR, "prompt.wav"), "-af", `rubberband=tempo=${promptTempo}:formant=preserved:pitchq=quality`, "-ar", "16000", "-ac", "1", promptWav]); }
   const pool = {}; // id → [{file, ...점수}]
   for (let round = 0; round < 3 && todo.length; round++) {
     const ids = todo.flatMap((id) => Array.from({ length: takes }, (_, k) => `${id}~${round * takes + k + 1}`));
     log(`목소리 ${todo.length}줄 × ${takes}번 뽑기 (${round + 1}바퀴)`);
     writeFileSync(join(EP, "vo-script.json"), JSON.stringify(Object.fromEntries(ids.map((x) => [x, text[x.split("~")[0]]])), null, 1));
-    run(COSY_PY, [join(KIT, "voice.py"), EP, promptWav, join(VOICE_DIR, "prompt.txt"), ids.join(",")], { env: { ...process.env, CRUISE_VO_SPEED: String(synthSpeed) } });
+    run(COSY_PY, [join(KIT, "voice.py"), EP, promptWav, join(VOICE_DIR, "prompt.txt"), ids.join(",")], { env: { ...process.env, CRUISE_VO_SPEED: String(synthSpeed), CRUISE_VO_INSTRUCT: instruct } });
     const files = [];
     for (const x of ids) {
       const raw = join(EP, "assets/vo-raw", `${x}.wav`), pol = join(EP, "assets/vo-takes", `${x}.wav`);
       renameSync(join(EP, "assets/vo", `${x}.wav`), raw);
-      run("ffmpeg", ["-y", "-loglevel", "error", "-i", raw, "-af", AF(speed), "-ar", "48000", "-ac", "1", pol]);
+      run("ffmpeg", ["-y", "-loglevel", "error", "-i", raw, "-af", AF(speed, tape), "-ar", "48000", "-ac", "1", pol]);
       files.push(pol);
     }
     run(COSY_PY, [join(KIT, "stt.py"), process.env.CRUISE_STT_MODEL || "large-v3", join(EP, "out/stt.json"), ...files], { env: { ...process.env, CRUISE_STT_PROMPT: gloss } });
@@ -94,7 +97,7 @@ export function makeVoice({ EP, lines, tag, glossary = [], speed = 1.0, synthSpe
       const best = ok[0] || (round === 2 ? P.filter((p) => p.pass).sort((a, b) => b.score - a.score)[0] : null);
       if (!best) { next.push(id); continue; }
       copyFileSync(best.file, join(EP, "assets/vo", `${id}.wav`));
-      rep[id] = { v: 4, say: all.find((l) => l.id === id).say, tts: text[id], key, speed, synthSpeed, promptTempo, pass: true, picked: best.take, heard: best.heard, similarity: best.similarity, p_real: best.p_real, abrupt: best.abrupt, tail_db: best.tail_db, takes: P.map(({ file, ...r }) => r) };
+      rep[id] = { v: 4, say: all.find((l) => l.id === id).say, tts: text[id], key, speed, synthSpeed, promptTempo, instruct, ref, tape, pass: true, picked: best.take, heard: best.heard, similarity: best.similarity, p_real: best.p_real, abrupt: best.abrupt, tail_db: best.tail_db, takes: P.map(({ file, ...r }) => r) };
     }
     log(`고름: ${todo.filter((id) => !next.includes(id)).map((id) => `${id}=${rep[id].picked.split("~")[1]}(${rep[id].similarity}/${rep[id].p_real})`).join(" ")}${next.length ? ` — 다시: ${next.join(",")}` : ""}`);
     todo = next;
@@ -110,7 +113,7 @@ export function repolish(EP, tempo) {
   const repF = join(EP, "vo-report.json"), rep = JSON.parse(readFileSync(repF, "utf8"));
   for (const [id, r] of Object.entries(rep)) {
     if (!r?.picked) continue;
-    run("ffmpeg", ["-y", "-loglevel", "error", "-i", join(EP, "assets/vo-raw", `${r.picked}.wav`), "-af", AF(tempo), "-ar", "48000", "-ac", "1", join(EP, "assets/vo", `${id}.wav`)]);
+    run("ffmpeg", ["-y", "-loglevel", "error", "-i", join(EP, "assets/vo-raw", `${r.picked}.wav`), "-af", AF(tempo, r.tape ?? 1), "-ar", "48000", "-ac", "1", join(EP, "assets/vo", `${id}.wav`)]);
     r.speed = tempo;
   }
   writeFileSync(repF, JSON.stringify(rep, null, 1));

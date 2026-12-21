@@ -1,0 +1,310 @@
+{
+ "id": "q4-legend-alaska-i2",
+ "format": "N",
+ "glossary": [
+  "카니발 레전드",
+  "시애틀",
+  "스캐그웨이",
+  "주노",
+  "케치칸",
+  "빅토리아",
+  "크루즈알리미"
+ ],
+ "tag": {
+  "say": "크루즈알리미!"
+ },
+ "lines": [
+  {
+   "id": "l1",
+   "role": "hook",
+   "say": "같은 일정인데 251달러 차이?",
+   "caps": [
+    "같은 일정인데",
+    "251달러 차이?"
+   ],
+   "hl": "251달러",
+   "cuts": [
+    {
+     "img": "sources/photos/carnival-legend-06.jpg",
+     "fit": true,
+     "fitW": 1700,
+     "see": "a cruise ship lit up at dusk on the sea",
+     "until": 0.5
+    },
+    {
+     "img": "sources/real/clips/r008_sailaway.mp4",
+     "see": "a harbor receding behind a sailing ship"
+    }
+   ]
+  },
+  {
+   "id": "l2",
+   "role": "tease",
+   "say": "어느 날이 싼지 끝에 알려요.",
+   "caps": [
+    "어느 날이 싼지",
+    "끝에 알려요"
+   ],
+   "hl": "끝에",
+   "cuts": [
+    {
+     "img": "sources/real/clips/r048_dining.mp4",
+     "see": "a bright buffet restaurant on a ship with sea windows"
+    }
+   ]
+  },
+  {
+   "id": "l3",
+   "say": "카니발 레전드, 시애틀 왕복 7박이에요.",
+   "caps": [
+    "카니발 레전드",
+    "시애틀 왕복 7박이에요"
+   ],
+   "hl": "7박",
+   "noti": {
+    "kind": "ship",
+    "title": "카니발 레전드",
+    "text": "시애틀 출발 · 시애틀 도착 · 7박"
+   },
+   "cuts": [
+    {
+     "img": "sources/photos/carnival-legend-05.jpg",
+     "fit": true,
+     "fitW": 1600,
+     "see": "a cruise ship docked at a pier",
+     "until": 0.5
+    },
+    {
+     "img": "sources/photos/q3/seattle-1.jpg",
+     "see": "Seattle city at dusk"
+    }
+   ]
+  },
+  {
+   "id": "l4",
+   "say": "스캐그웨이, 주노, 케치칸, 빅토리아 4곳을 들러요.",
+   "caps": [
+    "스캐그웨이, 주노",
+    "케치칸, 빅토리아",
+    "4곳을 들러요"
+   ],
+   "hl": "4곳",
+   "noti": {
+    "kind": "route",
+    "title": "들르는 항구 4곳",
+    "chips": [
+     "스캐그웨이",
+     "주노",
+     "케치칸",
+     "빅토리아"
+    ]
+   },
+   "cuts": [
+    {
+     "img": "sources/photos/q3/skagway-1.jpg",
+     "see": "a historic wooden hotel building in Skagway",
+     "until": 0.25
+    },
+    {
+     "img": "sources/photos/q3/juneau5-1.jpg",
+     "see": "Juneau city by the water with mountains",
+     "until": 0.5
+    },
+    {
+     "img": "sources/photos/q3/ketchikan-1.jpg",
+     "see": "downtown Ketchikan waterfront",
+     "until": 0.75
+    },
+    {
+     "img": "sources/photos/q3/victoria-1.jpg",
+     "see": "a street in Victoria, Canada"
+    }
+   ]
+  },
+  {
+   "id": "l5",
+   "role": "flip",
+   "say": "그런데 9월 7일 출발은 815달러예요.",
+   "caps": [
+    "그런데 9월 7일 출발은",
+    "815달러예요"
+   ],
+   "hl": "815달러",
+   "noti": {
+    "kind": "compare",
+    "title": "출발일마다 달라요",
+    "rows": [
+     [
+      "9월 7일 출발",
+      "815달러"
+     ],
+     [
+      "4월 20일 출발",
+      "593달러"
+     ],
+     [
+      "4월 27일 출발",
+      "?"
+     ]
+    ]
+   },
+   "cuts": [
+    {
+     "kind": "color",
+     "text": "그런데",
+     "until": 0.3,
+     "see": "a yellow card with the word"
+    },
+    {
+     "img": "sources/real/clips/r043_sunset.mp4",
+     "see": "sunset over a harbor from a ship balcony"
+    }
+   ]
+  },
+  {
+   "id": "l6",
+   "role": "answer",
+   "say": "가장 싼 날은 4월 27일, 564달러예요.",
+   "caps": [
+    "가장 싼 날은",
+    "4월 27일, 564달러예요"
+   ],
+   "hl": "564달러",
+   "noti": {
+    "kind": "price",
+    "title": "가장 싼 날 · 4월 27일",
+    "value": "564",
+    "unit": "달러",
+    "mark": "세 날짜 중 최저"
+   },
+   "cuts": [
+    {
+     "img": "sources/real/clips/r022_sailaway.mp4",
+     "see": "view from a ship stern leaving port with a wake"
+    }
+   ]
+  },
+  {
+   "id": "l7",
+   "say": "창 없는 방 1인 기준, 세금은 따로예요.",
+   "caps": [
+    "창 없는 방 1인 기준",
+    "세금은 따로예요"
+   ],
+   "hl": "세금은 따로",
+   "noti": {
+    "kind": "terms",
+    "title": "요금 기준",
+    "text": "창 없는 방 · 1인(2인 1실) · 세금 별도"
+   },
+   "cuts": [
+    {
+     "img": "sources/real/clips/r041_cabin.mp4",
+     "see": "a cruise cabin with a bed and sofa"
+    }
+   ]
+  },
+  {
+   "id": "l8",
+   "say": "하루 약 10만 8천 원꼴이에요.",
+   "caps": [
+    "하루",
+    "약 10만 8천 원꼴이에요"
+   ],
+   "hl": "10만 8천 원",
+   "noti": {
+    "kind": "calc",
+    "title": "하루로 치면",
+    "from": "564달러 ÷ 7박 ≈ 80.6달러",
+    "value": "약 10만 8천 원"
+   },
+   "cuts": [
+    {
+     "img": "sources/real/clips/r029_sea.mp4",
+     "see": "deep blue ocean waves from a ship deck"
+    }
+   ]
+  },
+  {
+   "id": "l9",
+   "role": "ask",
+   "say": "4월, 9월, 어느 쪽이 좋으세요?",
+   "caps": [
+    "4월, 9월",
+    "어느 쪽이 좋으세요?"
+   ],
+   "hl": "어느 쪽",
+   "noti": {
+    "kind": "choice",
+    "title": "어느 쪽이 좋으세요?",
+    "options": [
+     "4월 564달러",
+     "9월 815달러"
+    ]
+   },
+   "cuts": [
+    {
+     "img": "sources/real/clips/r046_balcony.mp4",
+     "see": "a cruise balcony with a sheer curtain and a small table"
+    }
+   ]
+  },
+  {
+   "id": "l10",
+   "role": "cta",
+   "say": "일정 전부는 댓글에 '크루즈'!",
+   "caps": [
+    "일정 전부는",
+    "댓글에 '크루즈'!"
+   ],
+   "hl": "'크루즈'",
+   "noti": {
+    "kind": "cta",
+    "title": "일정 전부 받기",
+    "button": "댓글에 '크루즈'"
+   },
+   "cuts": [
+    {
+     "img": "sources/real/clips/r045_cabin.mp4",
+     "see": "a cruise cabin with a bed and balcony door"
+    }
+   ]
+  }
+ ],
+ "caption": "카니발 레전드 알래스카 7박, 출발일 따라 251달러 차이\n\n🛳 시애틀 출발·도착 7박 (스캐그웨이 · 주노 · 케치칸 · 빅토리아)\n💵 창 없는 방 1인(2인 1실, 세금 별도)\n· 2027년 4월 20일 출발 593달러\n· 2027년 4월 27일 출발 564달러 ← 가장 싸요\n· 2027년 9월 7일 출발 815달러\n🌙 4월 27일 출발은 하루 약 80.6달러 ≈ 10만 8천 원 (1달러 1,341.55원, 12월 15일 기준)\n\n일정 전부는 댓글에 '크루즈'!\n가격은 2026년 12월 19일에 확인한 값이에요. 바뀔 수 있어요.\n\n#크루즈 #크루즈여행 #카니발크루즈 #알래스카크루즈 #크루즈알리미",
+ "cover": {
+  "ship": "카니발 레전드",
+  "depart": "2027-04-27",
+  "num": "$564",
+  "say": "같은 일정인데 251달러 차이?",
+  "title": "알래스카 7박, 날짜 따라 251달러 차이",
+  "photo": "carnival-legend-06.jpg",
+  "compare": [
+   "2027-04-20",
+   "2027-04-27",
+   "2027-09-07"
+  ]
+ },
+ "speed": 1,
+ "rate": [
+  6.35,
+  6.7
+ ],
+ "synthSpeed": 1,
+ "promptTempo": 1,
+ "gap": {
+  "scale": 0.8,
+  "min": 0.1,
+  "max": 0.3
+ },
+ "alert": {
+  "kind": "alert",
+  "badge": "가격 차이",
+  "title": "카니발 레전드 알래스카 7박",
+  "value": "251",
+  "unit": "달러"
+ },
+ "instruct": "You are a helpful assistant. Speak in native Korean with a cheerful, energetic, upbeat tone like a friendly travel guide.",
+ "ref": "prompt.wav",
+ "tape": 1.15
+}

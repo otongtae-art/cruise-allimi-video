@@ -25,11 +25,17 @@ from cosyvoice.cli.cosyvoice import AutoModel  # noqa: E402
 
 # 12-19 대장 결정: 알리미 목소리는 복제 없이 CosyVoice-300M-SFT 의 한국어 여성 고정 화자(韩语女). CRUISE_VO_SFT=화자 이름이면 이 방식.
 SFT = os.environ.get("CRUISE_VO_SFT") or ""
+# 12-21 대표 "반값노트 tts가 더 좋다": 같은 Fun-CosyVoice3 를 inference_instruct2(연기 지시문 + 참조 wav)로 부른다.
+# CRUISE_VO_INSTRUCT=지시문(끝에 <|endofprompt|> 자동)이면 이 방식. 참조 wav 는 대표 본인 녹음만.
+INSTRUCT = os.environ.get("CRUISE_VO_INSTRUCT") or ""
 
 
 def synth(model, text, prompt, prompt_wav):
     if SFT:
         return model.inference_sft(text, SFT, stream=False, speed=SPEED)
+    if INSTRUCT:
+        ins = INSTRUCT if INSTRUCT.endswith("<|endofprompt|>") else INSTRUCT + "<|endofprompt|>"
+        return model.inference_instruct2(text, ins, prompt_wav, stream=False, speed=SPEED, text_frontend=True)
     return model.inference_zero_shot(text, prompt, prompt_wav, stream=False, speed=SPEED)
 
 
