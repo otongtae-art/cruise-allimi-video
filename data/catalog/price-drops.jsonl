@@ -202,3 +202,4 @@
 {"date":"2026-12-20","id":"carnival-ls2-rd-2027-04-25","line":"카니발 크루즈","ship":"카니발 래디언스","depart_date":"2027-04-25","nights":4,"embark_port":"롱비치(LA)","from":340,"to":335,"currency":"USD","from_date":"2026-12-19","to_date":"2026-12-20"}
 {"date":"2026-12-20","id":"carnival-mep-sh-2027-08-04","line":"카니발 크루즈","ship":"카니발 선샤인","depart_date":"2027-08-04","nights":10,"embark_port":"로마(치비타베키아)","from":1030,"to":1020,"currency":"USD","from_date":"2026-12-19","to_date":"2026-12-20"}
 {"date":"2026-12-20","id":"carnival-jpb-li-2027-11-28","line":"카니발 크루즈","ship":"카니발 리버티","depart_date":"2027-11-28","nights":14,"embark_port":"뉴올리언스","from":1089,"to":1069,"currency":"USD","from_date":"2026-12-19","to_date":"2026-12-20"}
+{"date":"2026-12-21","id":"carnival-cwm-fn-2027-05-02","line":"카니발 크루즈","ship":"카니발 피렌체","depart_date":"2027-05-02","nights":6,"embark_port":"마이애미","from":540,"to":500,"currency":"USD","from_date":"2026-12-20","to_date":"2026-12-21"}
