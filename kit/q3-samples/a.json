@@ -1,0 +1,265 @@
+{
+ "id": "q3a-sunshine-1016",
+ "format": "A",
+ "note": "A 머리말 고정형 — 카니발 선샤인 2027-10-16 바르셀로나→마이애미 13박. 자료 data/catalog/sailings.json(카니발 공식, 2026-12-19 확인), 환율 1,341.55원(2026-12-15)",
+ "alert": {
+  "badge": "가격",
+  "text": "카니발 선샤인 13박",
+  "num": "657",
+  "numUnit": "달러",
+  "dur": 1.7
+ },
+ "head": [
+  "카니발 선샤인",
+  "13박 657달러"
+ ],
+ "glossary": [
+  "카니발 선샤인",
+  "바르셀로나",
+  "알리칸테",
+  "말라가",
+  "탕헤르",
+  "그랜드터크",
+  "마이애미"
+ ],
+ "lines": [
+  {
+   "id": "l1",
+   "role": "hook",
+   "say": "13박에 657달러?",
+   "caps": [
+    "13박에 657달러?"
+   ],
+   "hl": "657달러",
+   "cuts": [
+    {
+     "img": "sources/photos/q3/ship-sunshine-1.jpg",
+     "see": "a large cruise ship at sea",
+     "fit": true,
+     "fitW": 1800,
+     "fy": 0.5
+    }
+   ]
+  },
+  {
+   "id": "l2",
+   "role": "tease",
+   "say": "하루 값은 끝에 알려요.",
+   "caps": [
+    "하루 값은",
+    "끝에 알려요"
+   ],
+   "hl": "끝에",
+   "cuts": [
+    {
+     "img": "sources/photos/q3/ship-sunshine-2.jpg",
+     "see": "a cruise ship docked in a colorful harbor",
+     "fit": true,
+     "fitW": 1500,
+     "fy": 0.5
+    }
+   ]
+  },
+  {
+   "id": "l3",
+   "say": "10월 16일, 바르셀로나에서 떠나요.",
+   "caps": [
+    "10월 16일",
+    "바르셀로나에서 떠나요"
+   ],
+   "hl": "10월 16일",
+   "cuts": [
+    {
+     "img": "sources/photos/q3/barcelona-1.jpg",
+     "see": "aerial view of Barcelona city"
+    },
+    {
+     "img": "sources/photos/q3/barcelona-2.jpg",
+     "see": "Barcelona city in evening light"
+    }
+   ]
+  },
+  {
+   "id": "l4",
+   "say": "알리칸테, 말라가, 탕헤르를 들르고요.",
+   "caps": [
+    "알리칸테, 말라가",
+    "탕헤르를 들르고요"
+   ],
+   "hl": "탕헤르",
+   "cuts": [
+    {
+     "img": "sources/photos/q3/alicante-1.jpg",
+     "see": "Alicante coastal city in Spain"
+    },
+    {
+     "img": "sources/photos/q3/mlaga-1.jpg",
+     "see": "Malaga city in Spain"
+    },
+    {
+     "img": "sources/photos/q3/tangier2-1.jpg",
+     "see": "a rocky cape on the Moroccan coast near Tangier"
+    }
+   ]
+  },
+  {
+   "id": "l5",
+   "say": "그랜드터크 지나 13박 뒤 마이애미예요.",
+   "caps": [
+    "그랜드터크 지나",
+    "13박 뒤 마이애미예요"
+   ],
+   "hl": "13박 뒤",
+   "cuts": [
+    {
+     "img": "sources/photos/q3/grandturkisland-1.jpg",
+     "see": "a white sand beach with turquoise water"
+    },
+    {
+     "img": "sources/photos/q3/miami-1.jpg",
+     "see": "aerial view of downtown Miami"
+    }
+   ]
+  },
+  {
+   "id": "l6",
+   "role": "flip",
+   "say": "그런데 이건 창 없는 방 기준, 세금은 따로예요.",
+   "caps": [
+    "그런데 이건",
+    "창 없는 방 기준",
+    "세금은 따로예요"
+   ],
+   "hl": "창 없는 방",
+   "cuts": [
+    {
+     "kind": "color",
+     "text": "그런데",
+     "until": 0.2,
+     "see": "a yellow card with the word"
+    },
+    {
+     "img": "sources/photos/q3/ship-sunshine-5.jpg",
+     "pos": "62% 50%",
+     "see": "the bow of a cruise ship with its name",
+     "until": 0.6
+    },
+    {
+     "img": "sources/photos/q3/ship-sunshine-3.jpg",
+     "see": "a pool deck on a cruise ship with people"
+    }
+   ]
+  },
+  {
+   "id": "l7",
+   "say": "바다가 보이는 방은 907달러부터예요.",
+   "caps": [
+    "바다가 보이는 방은",
+    "907달러부터예요"
+   ],
+   "hl": "907달러",
+   "compare": {
+    "rows": [
+     [
+      "창 없는 방",
+      "657달러"
+     ],
+     [
+      "바다가 보이는 방",
+      "907달러",
+      true
+     ]
+    ],
+    "boxAt": 0.7
+   },
+   "cuts": [
+    {
+     "img": "out/scene-test/gen-window.mp4",
+     "see": "a window with curtains looking at the sea at sunset",
+     "moving": true
+    }
+   ]
+  },
+  {
+   "id": "l8",
+   "role": "answer",
+   "say": "하루로 치면 약 6만 8천 원꼴이에요.",
+   "caps": [
+    "하루로 치면",
+    "약 6만 8천 원꼴이에요"
+   ],
+   "hl": "6만 8천 원",
+   "num": {
+    "value": "68,000",
+    "pre": "하루 약",
+    "unit": "원",
+    "card": "price",
+    "top": 640
+   },
+   "cuts": [
+    {
+     "img": "sources/photos/q3/ship-sunshine-4.jpg",
+     "see": "water slides on the top deck of a cruise ship",
+     "until": 0.55
+    },
+    {
+     "img": "out/scene-test/gen-pool.mp4",
+     "see": "clear blue pool water rippling",
+     "moving": true
+    }
+   ]
+  },
+  {
+   "id": "l9",
+   "role": "ask",
+   "say": "657달러, 907달러, 둘 중 어느 쪽 고르실래요?",
+   "caps": [
+    "657달러, 907달러",
+    "둘 중 어느 쪽",
+    "고르실래요?"
+   ],
+   "hl": "어느 쪽",
+   "choice": [
+    "창 없는 방",
+    "바다가 보이는 방"
+   ],
+   "cuts": [
+    {
+     "img": "sources/photos/q3/miami-2.jpg",
+     "see": "a colorful street in Miami",
+     "until": 0.5
+    },
+    {
+     "img": "sources/photos/q3/grandturk2-1.jpg",
+     "see": "a white sand beach with turquoise water"
+    }
+   ]
+  },
+  {
+   "id": "l10",
+   "say": "일정 전부는 댓글에 '크루즈'라고 남겨 주세요!",
+   "caps": [
+    "일정 전부는",
+    "댓글에 '크루즈'",
+    "남겨 주세요!"
+   ],
+   "hl": "'크루즈'",
+   "cta": "댓글에 '크루즈'",
+   "cuts": [
+    {
+     "img": "sources/photos/q3/tangier-1.jpg",
+     "see": "the city of Tangier in Morocco"
+    }
+   ]
+  }
+ ],
+ "caption": "카니발 선샤인 13박, 1인 657달러부터\n\n🛳 2027년 10월 16일 바르셀로나 출발 → 10월 29일 마이애미 도착\n📍 알리칸테 · 말라가 · 탕헤르 · 그랜드터크\n💵 창 없는 방 657달러 / 바다 보이는 방 907달러 / 발코니 1,347달러 (1인, 2인 1실, 세금 별도)\n🌙 하룻밤 약 50.5달러 ≈ 6만 8천 원 (1달러 1,341.55원, 12월 15일 기준)\n💡 권장 팁 1인 1일 17달러\n\n일정 전부는 댓글에 '크루즈'!\n가격은 2026년 12월 19일에 확인한 값이에요. 바뀔 수 있어요.\n\n#크루즈 #크루즈여행 #카니발크루즈 #대서양횡단 #크루즈알리미",
+ "cover": {
+  "ship": "카니발 선샤인",
+  "depart": "2027-10-16",
+  "num": "$657",
+  "say": "13박에 657달러?",
+  "title": "바르셀로나→마이애미 13박",
+  "photo": "q3/ship-sunshine-1.jpg"
+ }
+}

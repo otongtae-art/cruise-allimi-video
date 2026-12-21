@@ -25,6 +25,7 @@ import { readFileSync, writeFileSync, existsSync, readdirSync } from "node:fs";
 import { CAP_OPEN_END } from "./v3.mjs";
 import { join, dirname, resolve } from "node:path";
 import { execFileSync, spawnSync } from "node:child_process";
+import { qcheck, isQ3 } from "./qcheck.mjs";
 import { fileURLToPath } from "node:url";
 import { check as ledgerCheck } from "./assetledger.mjs";
 import { fareTag, coverLines, capScenes } from "./templates.mjs";
@@ -300,6 +301,8 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
   const vgateFiles = {};
   for (const k of ["youtube", "reels", "covers", "pre-youtube", "pre-reels"]) { const f = join(EP, "out", `vgate-${k}.json`); if (existsSync(f)) vgateFiles[k] = JSON.parse(readFileSync(f, "utf8")); }
   const r = gate(data, manifest, durs, frameFiles, capTexts, vgateFiles);
+  // 12-21 품질 기획 4번 "대충 만든 티" 검사 8개(kit/qcheck.mjs) — 새 형식(뿌리 class q3) 편에 적용. 기준을 더하는 변경
+  { const ih = join(EP, "index.html"); if (existsSync(ih) && isQ3(readFileSync(ih, "utf8"))) { const mp = readdirSync(join(EP, "out")).find((x) => /-reels\.mp4$/.test(x)); const q = qcheck(readFileSync(ih, "utf8"), mp ? join(EP, "out", mp) : null); for (const f of q.fails) { r.fails.push(`대충 만든 티 ${f}`); r.pass = false; } } }
   // 12-19 대표 "소리 없이 너무 긴 구간"(대장): 죽은 구간 — 첫 소리부터 끝 꼬리표 시작까지 소리(대사·효과음)가 0.8초 넘게 없으면 보류.
   //   ffmpeg silencedetect -40dB 로 판마다 잰다. 기준을 높이는 변경(낮추지 않음). 자동 고치기는 그 장면을 줄인다(kit/autofix.mjs)
   if (manifest?.beats?.length && existsSync(join(EP, "out"))) {

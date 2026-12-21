@@ -1,0 +1,260 @@
+{
+ "id": "q3c-legend-alaska",
+ "format": "C",
+ "note": "C 큰 가격 카드형 — 카니발 레전드 알래스카 7박(시애틀 왕복) 출발일 3개 값 비교. 자료 data/catalog/sailings.json(카니발 공식, 2026-12-19 확인), 환율 1,341.55원(2026-12-15)",
+ "alert": {
+  "badge": "가격 차이",
+  "text": "카니발 레전드 알래스카 7박",
+  "num": "251",
+  "numUnit": "달러",
+  "dur": 1.7
+ },
+ "glossary": [
+  "카니발 레전드",
+  "시애틀",
+  "스캐그웨이",
+  "주노",
+  "케치칸",
+  "빅토리아"
+ ],
+ "lines": [
+  {
+   "id": "l1",
+   "role": "hook",
+   "say": "같은 일정인데 251달러 차이?",
+   "caps": [
+    "같은 일정인데",
+    "251달러 차이?"
+   ],
+   "hl": "251달러",
+   "cuts": [
+    {
+     "img": "sources/photos/carnival-legend-02.jpg",
+     "see": "a large cruise ship sailing at sea",
+     "fit": true,
+     "fitW": 1700,
+     "fy": 0.5
+    }
+   ]
+  },
+  {
+   "id": "l2",
+   "role": "tease",
+   "say": "어느 날이 싼지 끝에 알려요.",
+   "caps": [
+    "어느 날이 싼지",
+    "끝에 알려요"
+   ],
+   "hl": "끝에",
+   "cuts": [
+    {
+     "img": "sources/photos/carnival-legend-03.jpg",
+     "see": "the bow of a cruise ship with its name",
+     "pos": "62% 50%"
+    }
+   ]
+  },
+  {
+   "id": "l3",
+   "say": "카니발 레전드, 시애틀 왕복 7박이에요.",
+   "caps": [
+    "카니발 레전드",
+    "시애틀 왕복 7박이에요"
+   ],
+   "hl": "7박",
+   "cuts": [
+    {
+     "img": "sources/photos/q3/seattle-1.jpg",
+     "see": "Seattle city at dusk"
+    },
+    {
+     "img": "sources/photos/carnival-legend-06.jpg",
+     "see": "a cruise ship lit up at dusk",
+     "fit": true,
+     "fitW": 1600,
+     "fy": 0.5
+    }
+   ]
+  },
+  {
+   "id": "l4",
+   "say": "스캐그웨이, 주노, 케치칸, 빅토리아, 4곳을 들러요.",
+   "caps": [
+    "스캐그웨이, 주노",
+    "케치칸, 빅토리아",
+    "4곳을 들러요"
+   ],
+   "hl": "4곳",
+   "cuts": [
+    {
+     "img": "sources/photos/q3/skagway-1.jpg",
+     "see": "a historic wooden hotel building in Skagway"
+    },
+    {
+     "img": "sources/photos/q3/juneau5-1.jpg",
+     "see": "Juneau city by the water with mountains"
+    },
+    {
+     "img": "sources/photos/q3/ketchikan-1.jpg",
+     "see": "downtown Ketchikan waterfront"
+    },
+    {
+     "img": "sources/photos/q3/victoria-1.jpg",
+     "see": "a street in Victoria, Canada"
+    }
+   ]
+  },
+  {
+   "id": "l5",
+   "role": "flip",
+   "say": "그런데 값은 출발일마다 달라요.",
+   "caps": [
+    "그런데 값은",
+    "출발일마다 달라요"
+   ],
+   "hl": "출발일마다",
+   "cuts": [
+    {
+     "kind": "color",
+     "text": "그런데",
+     "until": 0.35,
+     "see": "a yellow card with the word"
+    },
+    {
+     "img": "sources/photos/carnival-legend-05.jpg",
+     "see": "a cruise ship docked at a pier",
+     "fit": true,
+     "fitW": 1600,
+     "fy": 0.5
+    }
+   ]
+  },
+  {
+   "id": "l6",
+   "say": "9월 7일 출발은 815달러예요.",
+   "caps": [
+    "9월 7일 출발은",
+    "815달러예요"
+   ],
+   "hl": "815달러",
+   "compare": {
+    "rows": [
+     [
+      "9월 7일 출발",
+      "815달러"
+     ],
+     [
+      "4월 20일 출발",
+      "593달러"
+     ],
+     [
+      "4월 27일 출발",
+      "?"
+     ]
+    ],
+    "boxAt": 99
+   },
+   "cuts": [
+    {
+     "img": "sources/photos/q3/skagway2-1.jpg",
+     "see": "a historic main street in Skagway"
+    },
+    {
+     "img": "sources/photos/q3/seattle2-1.jpg",
+     "see": "Seattle port and city from above"
+    }
+   ]
+  },
+  {
+   "id": "l7",
+   "role": "answer",
+   "say": "가장 싼 날은 4월 27일, 564달러예요.",
+   "caps": [
+    "가장 싼 날은 4월 27일",
+    "564달러예요"
+   ],
+   "hl": "564달러",
+   "num": {
+    "value": "564",
+    "pre": "4월 27일 출발",
+    "unit": "달러",
+    "sub": "1인 · 창 없는 방",
+    "card": "price",
+    "top": 640
+   },
+   "cuts": [
+    {
+     "img": "sources/photos/carnival-legend-04.jpg",
+     "see": "a cruise ship next to a turquoise bay",
+     "pos": "40% 50%",
+     "until": 0.5
+    },
+    {
+     "img": "sources/photos/q3/skagway3-1.jpg",
+     "see": "a fjord at sunset in Alaska"
+    }
+   ]
+  },
+  {
+   "id": "l8",
+   "say": "창 없는 방 기준, 하루 약 10만 8천 원이에요.",
+   "caps": [
+    "창 없는 방 기준",
+    "하루 약 10만 8천 원"
+   ],
+   "hl": "10만 8천 원",
+   "cuts": [
+    {
+     "img": "out/scene-test/gen-railing.mp4",
+     "see": "a ship deck railing over the sea",
+     "moving": true
+    }
+   ]
+  },
+  {
+   "id": "l9",
+   "role": "ask",
+   "say": "4월, 9월, 어느 쪽이 좋으세요?",
+   "caps": [
+    "4월, 9월",
+    "어느 쪽이 좋으세요?"
+   ],
+   "hl": "어느 쪽",
+   "choice": [
+    "4월 564달러",
+    "9월 815달러"
+   ],
+   "cuts": [
+    {
+     "img": "sources/photos/carnival-legend-01.jpg",
+     "see": "a cruise ship docked at a pier",
+     "pos": "72% 50%"
+    }
+   ]
+  },
+  {
+   "id": "l10",
+   "say": "일정 전부는 댓글에 '크루즈'!",
+   "caps": [
+    "일정 전부는",
+    "댓글에 '크루즈'!"
+   ],
+   "hl": "'크루즈'",
+   "cta": "댓글에 '크루즈'",
+   "cuts": [
+    {
+     "img": "sources/photos/port-seattle-01.jpg",
+     "see": "Seattle waterfront and city skyline"
+    }
+   ]
+  }
+ ],
+ "caption": "카니발 레전드 알래스카 7박, 출발일 따라 251달러 차이\n\n🛳 시애틀 출발·도착 7박 (스캐그웨이 · 주노 · 케치칸 · 빅토리아)\n💵 창 없는 방 1인(2인 1실, 세금 별도)\n· 2027년 4월 20일 출발 593달러\n· 2027년 4월 27일 출발 564달러 ← 가장 싸요\n· 2027년 9월 7일 출발 815달러\n🌙 4월 27일 출발은 하룻밤 약 80.6달러 ≈ 10만 8천 원 (1달러 1,341.55원, 12월 15일 기준)\n\n일정 전부는 댓글에 '크루즈'!\n가격은 2026년 12월 19일에 확인한 값이에요. 바뀔 수 있어요.\n\n#크루즈 #크루즈여행 #카니발크루즈 #알래스카크루즈 #크루즈알리미",
+ "cover": {
+  "ship": "카니발 레전드",
+  "depart": "2027-04-27",
+  "num": "$564",
+  "say": "같은 일정인데 251달러 차이?",
+  "title": "알래스카 7박, 날짜 따라 251달러 차이"
+ }
+}

@@ -1,0 +1,311 @@
+{
+ "id": "q3b-miracle-1105",
+ "format": "B",
+ "note": "B 지도 뱃길형 — 카니발 미러클 2027-11-05 로마(치비타베키아)→볼티모어 15박. 자료 data/catalog/sailings.json(카니발 공식, 2026-12-19 확인), 환율 1,341.55원(2026-12-15)",
+ "alert": {
+  "badge": "새 일정",
+  "text": "카니발 미러클 대서양 횡단",
+  "num": "15",
+  "numUnit": "박",
+  "dur": 1.7
+ },
+ "glossary": [
+  "카니발 미러클",
+  "치비타베키아",
+  "카르타헤나",
+  "말라가",
+  "지브롤터",
+  "버뮤다",
+  "볼티모어"
+ ],
+ "map": {
+  "ports": [
+   {
+    "ko": "치비타베키아",
+    "lon": 11.8,
+    "lat": 42.09
+   },
+   {
+    "ko": "카르타헤나",
+    "lon": -0.98,
+    "lat": 37.6
+   },
+   {
+    "ko": "말라가",
+    "lon": -4.42,
+    "lat": 36.72
+   },
+   {
+    "ko": "지브롤터",
+    "lon": -5.35,
+    "lat": 36.14,
+    "lab": "down"
+   },
+   {
+    "ko": "버뮤다",
+    "lon": -64.78,
+    "lat": 32.3
+   },
+   {
+    "ko": "",
+    "lon": -75.95,
+    "lat": 36.95,
+    "via": true
+   },
+   {
+    "ko": "",
+    "lon": -76.3,
+    "lat": 38.05,
+    "via": true
+   },
+   {
+    "ko": "볼티모어",
+    "lon": -76.58,
+    "lat": 39.22
+   }
+  ],
+  "bend": [
+   -0.15,
+   -0.35,
+   -0.1,
+   0.08,
+   0.05,
+   0,
+   0
+  ],
+  "margin": [
+   34,
+   62
+  ],
+  "cy": 860
+ },
+ "lines": [
+  {
+   "id": "l1",
+   "role": "hook",
+   "say": "로마에서 미국까지, 배로 15박?",
+   "caps": [
+    "로마에서 미국까지",
+    "배로 15박?"
+   ],
+   "hl": "15박",
+   "cuts": [
+    {
+     "img": "sources/photos/q3/ship-miracle-1.jpg",
+     "see": "a large cruise ship at sea near an island",
+     "fit": true,
+     "fitW": 1700,
+     "fy": 0.5
+    }
+   ]
+  },
+  {
+   "id": "l2",
+   "role": "tease",
+   "say": "가장 싼 방 값은 끝에 알려요.",
+   "caps": [
+    "가장 싼 방 값은",
+    "끝에 알려요"
+   ],
+   "hl": "끝에",
+   "cuts": [
+    {
+     "img": "sources/photos/q3/civitavecchia-1.jpg",
+     "see": "a harbor town on the Italian coast"
+    }
+   ]
+  },
+  {
+   "id": "l3",
+   "say": "11월 5일, 로마 치비타베키아에서 떠나요.",
+   "caps": [
+    "11월 5일 로마",
+    "치비타베키아에서 떠나요"
+   ],
+   "hl": "11월 5일",
+   "cuts": [
+    {
+     "kind": "map",
+     "segs": [
+      0,
+      0
+     ],
+     "see": "a map of the Mediterranean with a red route line"
+    }
+   ]
+  },
+  {
+   "id": "l4",
+   "say": "스페인 항구 2곳을 들르고요.",
+   "caps": [
+    "스페인 항구 2곳을",
+    "들르고요"
+   ],
+   "hl": "2곳",
+   "cuts": [
+    {
+     "img": "sources/photos/q3/cartagenaes-1.jpg",
+     "see": "panorama of the Spanish port city Cartagena",
+     "until": 0.5
+    },
+    {
+     "img": "sources/photos/q3/mlaga-2.jpg",
+     "see": "view over Malaga city and its harbor"
+    }
+   ]
+  },
+  {
+   "id": "l5",
+   "say": "지브롤터 지나 대서양 건너 버뮤다예요.",
+   "caps": [
+    "지브롤터 지나",
+    "대서양 건너 버뮤다예요"
+   ],
+   "hl": "버뮤다",
+   "cuts": [
+    {
+     "kind": "map",
+     "segs": [
+      1,
+      3
+     ],
+     "see": "a map of the Atlantic Ocean with a long red route line"
+    }
+   ]
+  },
+  {
+   "id": "l6",
+   "role": "flip",
+   "say": "그런데 11월 20일, 내리는 곳은 볼티모어예요.",
+   "caps": [
+    "그런데 11월 20일",
+    "내리는 곳은 볼티모어"
+   ],
+   "hl": "볼티모어",
+   "cuts": [
+    {
+     "kind": "color",
+     "text": "그런데",
+     "until": 0.2,
+     "see": "a yellow card with the word"
+    },
+    {
+     "kind": "map",
+     "segs": [
+      4,
+      6
+     ],
+     "until": 0.68,
+     "see": "a map of the US east coast with a red route line"
+    },
+    {
+     "img": "sources/photos/q3/baltimore-1.jpg",
+     "see": "Baltimore city skyline by the water"
+    }
+   ]
+  },
+  {
+   "id": "l7",
+   "say": "바다 보이는 방은 1,143달러부터예요.",
+   "caps": [
+    "바다 보이는 방은",
+    "1,143달러부터예요"
+   ],
+   "hl": "1,143달러",
+   "num": {
+    "value": "1,143",
+    "pre": "바다 보이는 방",
+    "unit": "달러",
+    "card": "price",
+    "top": 700
+   },
+   "cuts": [
+    {
+     "img": "sources/photos/q3/ship-miracle-2.jpg",
+     "see": "a cruise ship near a beach and the sea",
+     "fit": true,
+     "fitW": 1500,
+     "fy": 0.5
+    }
+   ]
+  },
+  {
+   "id": "l8",
+   "role": "answer",
+   "say": "창 없는 방은 843달러, 하루 약 7만 5천 원이에요.",
+   "caps": [
+    "창 없는 방 843달러",
+    "하루 약 7만 5천 원"
+   ],
+   "hl": "843달러",
+   "stack": [
+    "15박 · 창 없는 방",
+    "1인 843달러",
+    "하루 약 7만 5천 원"
+   ],
+   "cuts": [
+    {
+     "kind": "map",
+     "overview": true,
+     "see": "a map with a red route line across the Atlantic"
+    }
+   ]
+  },
+  {
+   "id": "l9",
+   "role": "ask",
+   "say": "스페인 2곳, 버뮤다 1곳, 어디가 끌리세요?",
+   "caps": [
+    "스페인 2곳, 버뮤다 1곳",
+    "어디가 끌리세요?"
+   ],
+   "hl": "어디가",
+   "choice": [
+    "스페인 항구",
+    "버뮤다"
+   ],
+   "cuts": [
+    {
+     "img": "sources/photos/q3/bermuda-1.jpg",
+     "see": "aerial view of Bermuda islands in blue ocean",
+     "until": 0.5
+    },
+    {
+     "img": "sources/photos/q3/ship-miracle-4.jpg",
+     "see": "a cruise ship sailing near a coast",
+     "fit": true,
+     "fitW": 1500,
+     "fy": 0.5
+    }
+   ]
+  },
+  {
+   "id": "l10",
+   "say": "일정 전부는 댓글에 '크루즈'!",
+   "caps": [
+    "일정 전부는",
+    "댓글에 '크루즈'!"
+   ],
+   "hl": "'크루즈'",
+   "cta": "댓글에 '크루즈'",
+   "cuts": [
+    {
+     "img": "sources/photos/q3/ship-miracle-3.jpg",
+     "see": "a cruise ship lit up at night at sea",
+     "fit": true,
+     "fitW": 1500,
+     "fy": 0.5
+    }
+   ]
+  }
+ ],
+ "caption": "카니발 미러클 15박, 로마에서 미국 볼티모어까지\n\n🛳 2027년 11월 5일 치비타베키아(로마) 출발 → 11월 20일 볼티모어 도착\n📍 카르타헤나(스페인) · 말라가 · 지브롤터 · 버뮤다\n💵 창 없는 방 843달러 / 바다 보이는 방 1,143달러 / 발코니 1,348달러 (1인, 2인 1실, 세금 별도)\n🌙 하룻밤 약 56.2달러 ≈ 7만 5천 원 (1달러 1,341.55원, 12월 15일 기준)\n✈️ 타는 곳과 내리는 곳이 달라요(편도 항해)\n\n일정 전부는 댓글에 '크루즈'!\n가격은 2026년 12월 19일에 확인한 값이에요. 바뀔 수 있어요.\n\n#크루즈 #크루즈여행 #카니발크루즈 #대서양횡단 #크루즈알리미",
+ "cover": {
+  "ship": "카니발 미러클",
+  "depart": "2027-11-05",
+  "num": "15박",
+  "say": "로마에서 미국까지, 배로 15박?",
+  "title": "로마→볼티모어 대서양 횡단",
+  "photo": "q3/ship-miracle-1.jpg"
+ }
+}
