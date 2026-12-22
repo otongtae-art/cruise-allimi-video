@@ -7,17 +7,7 @@
   "removed": [],
   "new_deals": [],
   "deal_price_changes": [],
-  "news": [
-    {
-      "text": "Navigator of the Seas targets families in year-long Singapore season",
-      "topics": [
-        "새 항로·배치"
-      ],
-      "url": "https://www.seatrade-cruise.com/food-and-beverage/navigator-of-the-seas-targets-families-in-year-round-singapore-season",
-      "published": "2026-12-21",
-      "feed": "Seatrade Cruise News"
-    }
-  ],
+  "news": [],
   "info_files": [
     {
       "file": "info/sch-korea-departures-2026-2027.json",
@@ -63,9 +53,9 @@
   ],
   "names_missing": {
     "port": [
-      "Honningsvag (For North Cape)",
-      "Manzanillo",
-      "Tortola"
+      "Stavanger",
+      "Olden",
+      "Riga"
     ],
     "ship": []
   }
