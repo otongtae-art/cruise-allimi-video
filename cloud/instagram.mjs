@@ -27,6 +27,7 @@ export function alertKind(data = {}) {
   if (!hasFare && !data.ship && !(data.sailings || []).length) return "처음 타요";
   return "가격";
 }
+export const isStory = (data = {}) => data.brief?.story === true;
 export const alertHead = (data) => `띵! 크루즈 ${alertKind(data)} 알림`;
 const seoulDate = () => new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Seoul", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
 export const isV2 = (date) => String(date || seoulDate()) >= V2_FROM;
@@ -125,7 +126,12 @@ export function buildCaption(data, { date, any = false } = {}) {
   // 2026-12-16 대장(레퍼런스 릴스): 첫 줄 사실 → 둘째 줄 댓글 '크루즈' 안내 → 이모지 요약 카드 → 본문 → 해시태그
   const card = captionCard(data, { v2 });
   const cta = v2 ? (any ? COMMENT_CTA_ANY : COMMENT_CTA_V2) : COMMENT_CTA;
-  lines.push(first, ...(data.card?.dm === false ? [] : [cta]), "", ...(card.length ? [...card, ""] : []), body, "", hashtags.join(" "));
+  // 이야기 편(brief.story, 대장 12-23): 일정 칸은 이야기 배와 다른 배일 수 있어 첫 줄 바로 아래에 두면 같은 배처럼 읽힌다 →
+  // 본문 뒤로 옮기고 머리에 '🔔 출발 알림'. 본문의 "출발 알림 하나: …" 줄은 칸과 겹치므로 뺀다(칸이 없으면 그대로 둠)
+  if (isStory(data) && card.length) {
+    const storyBody = body.split("\n").filter((l) => !/^\s*출발\s*알림\s*하나\s*[:：]/.test(l)).join("\n").replace(/\n{3,}/g, "\n\n").trim();
+    lines.push(first, ...(data.card?.dm === false ? [] : [cta]), "", storyBody, "", "🔔 출발 알림", ...card, "", hashtags.join(" "));
+  } else lines.push(first, ...(data.card?.dm === false ? [] : [cta]), "", ...(card.length ? [...card, ""] : []), body, "", hashtags.join(" "));
   const caption = plainCabin(lines.join("\n"));
 
   problems.push(...checkCaption(caption, data));

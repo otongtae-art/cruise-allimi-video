@@ -15,7 +15,8 @@ const slugOk = (s) => /^[a-z0-9-]{1,120}$/.test(String(s || ""));
 export const pageUrl = (slug) => (slugOk(slug) ? `${SITE}/v/${slug}` : `${SITE}/v`);
 
 const card = (title, subtitle, buttons) => ({ attachment: { type: "template", payload: { template_type: "generic", elements: [{ title: title.slice(0, 80), subtitle: subtitle.slice(0, 80), buttons: buttons.slice(0, 3) }] } } });
-export const linkCard = (slug) => card("크루즈 일정 정리 페이지", "버튼을 누르면 이 일정의 배·날짜·요금을 볼 수 있어요.", [{ type: "web_url", url: pageUrl(slug), title: "크루즈 일정 보기" }]);
+// 이야기 편은 이야기 속 배와 페이지 아래 출발 알림 배가 다를 수 있어, 어느 편에나 맞는 말로 쓴다(대장 12-23)
+export const linkCard = (slug) => card("크루즈알리미 정리 페이지", "버튼을 누르면 이 편 정리와 출발 일정을 볼 수 있어요.", [{ type: "web_url", url: pageUrl(slug), title: "정리 페이지 보기" }]);
 export const retryCard = (slug) => card("아직 팔로우가 확인되지 않았어요", "@cruise_allimi 팔로우한 뒤 아래 버튼을 다시 눌러 주세요.", [
   { type: "web_url", url: PROFILE, title: "팔로우하러 가기" },
   { type: "postback", title: "팔로우했어요", payload: `CRUISE:${slugOk(slug) ? slug : ""}` },

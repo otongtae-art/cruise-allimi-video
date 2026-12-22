@@ -11,7 +11,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { apiBase, checkDm, alertKind } from "./instagram.mjs";
+import { apiBase, checkDm, alertKind, isStory } from "./instagram.mjs";
 import { SITE } from "./dm-pack.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -25,14 +25,16 @@ function saveState(st) { const cur = dmState(); if (cur.ok === st.ok && (cur.why
 // 반환 { slug, kind } — kind 는 DM 알림 카드 딱지(가격/출발/처음), 정보 파일이 없으면 ""
 async function slugFor(mediaId, { pageCheck = pageExists } = {}) {
   const led = readJson(path.join(QUEUE, "ledger", "posts.json"), []).find((l) => !l.practice && l.ig_media_id === mediaId);
-  if (!led) return { slug: "", kind: "" };
+  if (!led) return { slug: "", kind: "", story: false };
   const data = readJson(path.join(QUEUE, led.data_file), null) ?? readJson(path.join(HERE, "..", led.data_file), null);
-  if (!data) return { slug: "", kind: "" };
+  if (!data) return { slug: "", kind: "", story: false };
   const url = summaryUrl(led.data_file, data);
-  return { slug: (await pageCheck(url)) ? slugOf(data, led.data_file) : "", kind: alertKind(data) };
+  return { slug: (await pageCheck(url)) ? slugOf(data, led.data_file) : "", kind: alertKind(data), story: isStory(data) };
 }
 // 첫 DM(비공개 답장): 그 릴스 사실 한 줄 + 팔로우 안내 + 버튼 하나. 정보 본문은 페이지에서 본다
 export const GATE_SUB = "@cruise_allimi 팔로우하고 아래 버튼을 누르면 일정 페이지가 열려요.";
+// 이야기 편: 첫 줄은 이야기 속 배, 페이지 아래 출발 일정은 다른 배일 수 있어 '일정 페이지'라고 하지 않는다(대장 12-23)
+export const GATE_SUB_STORY = "@cruise_allimi 팔로우하고 아래 버튼을 누르면 정리 페이지가 열려요.";
 export const GATE_BUTTON = "팔로우했어요";
 // 캡션 첫 사실 줄. 컨셉 B 캡션의 "띵! 크루즈 ○○ 알림, " 머리는 떼고(DM 카드는 딱지를 따로 붙임)
 export const factOf = (caption) => (String(caption || "").split("\n").map((x) => x.trim()).find((x) => x && !x.startsWith("[광고]") && !x.startsWith("#")) || "크루즈알리미 일정 정리").replace(/^띵!\s*크루즈\s*\S*\s*알림,\s*/, "").slice(0, 80);
@@ -42,8 +44,8 @@ const fit = (t, n) => (t.length <= n ? t : t.slice(0, Math.max(0, n - 1)).trimEn
 // 첫 DM 은 알림 카드 모양(컨셉 B): 제목 "[가격 알림] <사실>" — 딱지는 가격/출발/처음, 모르면 "크루즈 알림"
 const tagOf = (kind) => `[${kind ? `${kind} 알림` : "크루즈 알림"}] `;
 const gateTitle = (caption, kind) => fit(tagOf(kind) + factOf(caption), DM_FIRST_MAX - GATE_SUB.length - 1);
-export function gateMessage(caption, slug, kind = "") {
-  return { attachment: { type: "template", payload: { template_type: "generic", elements: [{ title: gateTitle(caption, kind), subtitle: GATE_SUB, buttons: [{ type: "postback", title: GATE_BUTTON, payload: `CRUISE:${slug || ""}` }] }] } } };
+export function gateMessage(caption, slug, kind = "", story = false) {
+  return { attachment: { type: "template", payload: { template_type: "generic", elements: [{ title: gateTitle(caption, kind), subtitle: story ? GATE_SUB_STORY : GATE_SUB, buttons: [{ type: "postback", title: GATE_BUTTON, payload: `CRUISE:${slug || ""}` }] }] } } };
 }
 // 카드가 안 될 때 글로만: 답장으로 '크루즈'를 보내면 웹훅이 같은 흐름으로 이어 받는다
 const GATE_TEXT_TAIL = "@cruise_allimi 팔로우하고 이 메시지에 '크루즈'라고 답장하면 일정 페이지 버튼을 보내 드려요.";
@@ -84,7 +86,14 @@ export const PUBLIC_REPLIES = [
   "방금 DM 드렸어요. 버튼 누르면 이 일정 정리가 열려요.",
 ];
 const hashN = (t) => [...String(t)].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7);
-export const replyFor = (mid, nth) => PUBLIC_REPLIES[(hashN(mid) + nth) % PUBLIC_REPLIES.length];
+// 이야기 편: 이야기 속 배와 출발 알림 배가 다를 수 있어 "이 일정"·"배·날짜·요금"을 말하지 않는다(대장 12-23)
+export const PUBLIC_REPLIES_STORY = [
+  "DM 보냈어요. 팔로우하면 정리 페이지 버튼이 열려요.",
+  "메시지함 확인해 주세요. 팔로우한 분께 정리 페이지가 바로 열려요.",
+  "방금 DM 드렸어요. 버튼 누르면 이 편 정리와 출발 알림이 열려요.",
+  "DM 확인해 주세요. 팔로우하고 버튼을 누르면 열려요.",
+];
+export const replyFor = (mid, nth, story = false) => { const L = story ? PUBLIC_REPLIES_STORY : PUBLIC_REPLIES; return L[(hashN(mid) + nth) % L.length]; };
 // '아무 댓글' 시험(기획안 v2 9장 1번, 기본 끔): 게시 때 cloud/comment-any.on 이 있었던 편(장부 comment_mode:"any")은 키워드 없이 모든 새 댓글에 같은 흐름
 export const CTA_COMMENT_ANY = "알림 전문은 아무 댓글이나 남겨 주세요. 팔로우하면 DM으로 바로 보내 드려요.";
 export const modeFor = (mediaId, ledger) => (ledger.find((l) => !l.practice && l.ig_media_id === mediaId)?.comment_mode === "any" ? "any" : "keyword");
@@ -168,15 +177,15 @@ export async function run({ token = process.env.INSTAGRAM_ACCESS_TOKEN, igUserId
   for (const { id, mid, caption } of todo.slice(0, MAX_PER_RUN)) {
     if (!slugs.has(mid)) slugs.set(mid, await slugFor(mid));
     try {
-      const { slug, kind } = slugs.get(mid);
+      const { slug, kind, story } = slugs.get(mid);
       const bad = checkDm([factOf(caption), GATE_SUB, GATE_BUTTON, gateText(caption, kind)].join("\n"));
       if (bad.length) throw new Error(`DM 문구 검사: ${bad.join(", ")}`);
       try {
-        try { await send(gateMessage(caption, slug, kind), id); }
+        try { await send(gateMessage(caption, slug, kind, story), id); }
         catch (e) { if (NOT_ALLOWED.test(String(e.message)) || /already|once|10903|2534023/i.test(String(e.message))) throw e; await send({ text: gateText(caption, kind) }, id); } // 카드가 안 되면 글로
       } catch (e) { if (!/already|once|10903|2534023/i.test(String(e.message))) throw e; } // 이미 비공개 답장을 보낸 댓글이면 공개 답글만 단다
       const nth = done.get(mid) || 0; done.set(mid, nth + 1);
-      await api("POST", `${base}/${id}/replies`, { message: replyFor(mid, nth) }, token);
+      await api("POST", `${base}/${id}/replies`, { message: replyFor(mid, nth, slugs.get(mid)?.story) }, token);
       sent++;
       if (!dmState().ok) { saveState({ ok: true, since: new Date().toISOString(), why: "" }); console.log("[dm] 첫 DM 성공 — 다음 편부터 끝 안내가 '크루즈 댓글'로 바뀜"); }
     } catch (e) {
@@ -209,7 +218,8 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
       matches("좋아요", "any"), matches("👍", "any"), !matches("  ", "any"), !matches("좋아요", "keyword"),
       modeFor("1", [{ ig_media_id: "1", comment_mode: "any" }]) === "any", modeFor("2", [{ ig_media_id: "1", comment_mode: "any" }]) === "keyword",
       new Set(PUBLIC_REPLIES).size === PUBLIC_REPLIES.length, PUBLIC_REPLIES.every((t) => checkDm(t).length === 0), checkDm(CTA_COMMENT_ANY).length === 0,
-      replyFor("m1", 0) !== replyFor("m1", 1), replyFor("m1", 0) !== replyFor("m2", 0) || replyFor("m1", 1) !== replyFor("m2", 1)].every(Boolean);
+      replyFor("m1", 0) !== replyFor("m1", 1), PUBLIC_REPLIES_STORY.includes(replyFor("m1", 0, true)), PUBLIC_REPLIES_STORY.every((t) => !/이 일정|배·날짜·요금/.test(t) && checkDm(t).length === 0), gateMessage(cap, "s", "처음 타요", true).attachment.payload.elements[0].subtitle === GATE_SUB_STORY, checkDm(GATE_SUB_STORY).length === 0,
+      (gateMessage(cap, "s", "처음 타요", true).attachment.payload.elements[0].title.length + 1 + GATE_SUB_STORY.length) <= DM_FIRST_MAX, replyFor("m1", 0) !== replyFor("m2", 0) || replyFor("m1", 1) !== replyFor("m2", 1)].every(Boolean);
     console.log(ok ? "self-test ok" : "self-test FAIL"); process.exit(ok ? 0 : 1);
   }
   await run();

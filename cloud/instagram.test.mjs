@@ -213,3 +213,20 @@ test("정보 파일 alert_kind 가 있으면 그 값(가격/출발/처음), 잘�
     assert.ok(title.startsWith(`[${alertKind(x)} 알림] `), title);
   }
 });
+
+test("이야기 편(brief.story): 일정 칸은 본문 뒤 '🔔 출발 알림' 아래로, 본문의 '출발 알림 하나:' 줄은 한 번만(대장 12-23) · 일반 편은 그대로", () => {
+  const base = { ship: "MSC 벨리시마", fares: [], sailings: [{ ship: "마리너 오브 더 시즈", depart_date: "2027-05-11", nights: 7, embark_port: "바르셀로나", route: ["바르셀로나", "말라가", "바르셀로나"] }],
+    posts: { instagram_first_line: "MSC 벨리시마는 폭 43m, 물에 잠긴 건 9m쯤", instagram_caption: "폭은 43m예요.\n출발 알림 하나: 5월 11일 바르셀로나에서 마리너 오브 더 시즈 7박이 떠나요.\n\n궁금하면 댓글에", instagram_hashtags: ["크루즈", "크루즈여행"] } };
+  const story = { ...base, brief: { story: true } };
+  const { caption, problems } = buildCaptionAt(story, { date: V2_FROM });
+  assert.deepEqual(problems, [], caption);
+  const ls = caption.split("\n");
+  assert.ok(ls.indexOf("🔔 출발 알림") > ls.indexOf("폭은 43m예요."), caption);
+  assert.equal(ls[ls.indexOf("🔔 출발 알림") + 1], "📅 2027.5.11 바르셀로나 출발 7박");
+  assert.ok(!caption.includes("출발 알림 하나"), caption);
+  assert.equal((caption.match(/마리너 오브 더 시즈/g) || []).length, 1);
+  const plain = buildCaptionAt(base, { date: V2_FROM }).caption; // 이야기 편이 아니면 예전 순서(칸이 본문 위, 본문 그대로)
+  assert.ok(!plain.includes("🔔 출발 알림") && plain.includes("출발 알림 하나") && plain.indexOf("📅") < plain.indexOf("폭은 43m"));
+  const noCard = buildCaptionAt({ ...story, sailings: [] }, { date: V2_FROM }).caption; // 칸이 없으면 본문 줄을 지우지 않음
+  assert.ok(noCard.includes("출발 알림 하나") && !noCard.includes("🔔"));
+});
