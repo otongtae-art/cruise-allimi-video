@@ -76,7 +76,7 @@ def reclined(U,sq=0,bx=0,a=.9,tw=0):
 def lounge(second=False):
     bg=deckbg(isl=(-7,34,2.2,0) if not second else (5,32,2.0,0),shp=None,cl=((-6,40,11,2.0),(8,44,14,2.6),(0,46,17,1.7)),x=(-8,8)); g=empty(); bed(g,0)
     if second: bed(g,-1.42)
-    u=empty(); U=Unni(u,phone=False,L="open",R="open")
+    u=empty(); U=Unni(u,phone=False,L="open",R="open"); U.hem.hide_render=True
     blanket(); S.camera.data.dof.use_dof=True; S.camera.data.dof.aperture_fstop=3.4; return bg,U
 def s3(s,D):
     bg,U=lounge(); box(-1.22,-.1,.70,.62,.62,.08,WOOD(),.03); cone(-1.22,-.1,.35,.05,.05,.68,W()); cone(-1.22,-.1,.03,.24,.24,.05,W())

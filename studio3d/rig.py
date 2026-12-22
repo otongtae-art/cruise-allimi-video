@@ -98,7 +98,7 @@ def hand(kind,sd):
 class Unni:
     def __init__(s,par,phone=True,L="open",R="hold"):
         s.u=par; b=s.b=empty(); b.parent=par
-        cone(0,0,.62,.5,.24,1.15,NAVY(),par=b,bev=.08); torus(0,0,.1,.5,.045,YEL(),par=b)
+        cone(0,0,.62,.5,.24,1.15,NAVY(),par=b,bev=.08); s.hem=torus(0,0,.1,.5,.045,YEL(),par=b)
         for z in (.45,.68,.9): ball(0,-.44+(z-.45)*.24,z,.042,YEL(),par=b,seg=20)
         torus(0,0,1.17,.23,.085,RED(),par=b); s.sc=[]
         for d in (-1,1):
@@ -183,7 +183,7 @@ def blanket(y0=-1.24,y1=-.18):
     # 무릎 덮은 담요: 발치는 낮고 허리 쪽은 높은 둥근 언덕, 가로 줄무늬
     N,Mx=66,40; bm=bmesh.new(); R=[]
     for i in range(N+1):
-        y=y0+(y1-y0)*i/N; h=K(y,(y0,.03),(y0+.07,.20,"o"),(-.92,.36),(-.66,.80),(-.44,1.13),(y1,1.19)); a=K(y,(y0,.50),(y0+.10,.60,"o"),(-.5,.68),(y1,.60)); w=.012*sin(y*21)
+        y=y0+(y1-y0)*i/N; h=K(y,(y0,.03),(y0+.07,.24,"o"),(-1.0,.52),(-.80,1.0),(-.5,1.11),(y1,1.2)); a=K(y,(y0,.50),(y0+.10,.60,"o"),(-.5,.68),(y1,.60)); w=.012*sin(y*21)
         R.append([bm.verts.new((a*(1 if u>0 else -1)*abs(u)**.62,y,.50+(h+w)*max(0,1-abs(u)**3)**.55)) for u in [cos(pi-pi*j/Mx) for j in range(Mx+1)]])
     for i,(p,q) in enumerate(zip(R,R[1:])):
         for j in range(Mx): f=bm.faces.new((p[j],p[j+1],q[j+1],q[j])); f.smooth=True; f.material_index=1 if (i//6)%2 else 0
