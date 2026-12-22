@@ -94,9 +94,8 @@ export function reusable({ root, queue, today, used = usedFiles({ queue, today }
 
 // 알림 기록(queue/alerts/<날짜>.json) — cloud/alert.mjs 가 이슈로 알린다. 같은 파일·같은 이유는 한 번만
 export function noteSkipped({ queue, today, skipped }) {
-  if (!skipped.length) return;
   const f = path.join(queue, "alerts", `${today}.json`), all = readJson(f, []);
-  for (const s of skipped) if (!all.some((a) => a.file === s.file && a.why === s.why)) all.push({ kind: "reserve_skipped", ...s, at: new Date().toISOString() });
+  for (const s of skipped.filter((x) => !/^오늘 보관함에 이미 있음/.test(x.why))) if (!all.some((a) => a.file === s.file && a.why === s.why)) all.push({ kind: "reserve_skipped", ...s, at: new Date().toISOString() });
   fs.mkdirSync(path.dirname(f), { recursive: true });
   fs.writeFileSync(f, JSON.stringify(all, null, 1) + "\n");
 }
@@ -106,7 +105,8 @@ export const alertedFiles = ({ queue, today }) => new Set(readJson(path.join(que
 export function swapIn({ root, queue, today, time, day }) {
   if (time >= SWAP_BEFORE || !Array.isArray(day)) return { swapped: false };
   if (day.some((e) => e.status === "posted" && !e.practice)) return { swapped: false };
-  const auto = day.find((e) => e.slot === "evening" && ["planned", "made"].includes(e.status) && !e.reserved);
+  const rsvFiles = new Set(candidates({ root, today }).map((c) => c.rv?.data_file).filter(Boolean)); // reserved 칸이 없던 예전 기록(12-22 전)도 예약 편이면 자동 편으로 보지 않음
+  const auto = day.find((e) => e.slot === "evening" && ["planned", "made"].includes(e.status) && !e.reserved && !rsvFiles.has(e.data_file));
   if (!auto) return { swapped: false };
   const r = pick({ root, queue, today, dayFiles: new Set(day.map((e) => e.data_file)), exclude: alertedFiles({ queue, today }) });
   noteSkipped({ queue, today, skipped: r.skipped });
@@ -119,7 +119,8 @@ export function swapIn({ root, queue, today, time, day }) {
 // 가벼운 점검(due.mjs)용: 바꿀 후보가 있을 것 같은가(요금·정보 파일 검사는 run.mjs 에서)
 export function swapLikely({ root, queue, today, time, day }) {
   if (time >= SWAP_BEFORE || !Array.isArray(day) || day.some((e) => e.status === "posted" && !e.practice)) return false;
-  if (!day.some((e) => e.slot === "evening" && ["planned", "made"].includes(e.status) && !e.reserved)) return false;
+  const rsvFiles = new Set(candidates({ root, today }).map((c) => c.rv?.data_file).filter(Boolean));
+  if (!day.some((e) => e.slot === "evening" && ["planned", "made"].includes(e.status) && !e.reserved && !rsvFiles.has(e.data_file))) return false;
   const used = usedFiles({ queue, today }), al = alertedFiles({ queue, today }), here = new Set(day.map((e) => e.data_file));
   return candidates({ root, today }).some((c) => c.rv?.ready === true && !al.has(c.file) && !here.has(c.rv.data_file) && !used.has(c.rv.data_file));
 }
