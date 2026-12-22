@@ -193,7 +193,7 @@ def main():
     AL = RULES.get("asset_ledger")
     if AL:
         import os as _os
-        kit = Path(_os.environ.get("CRUISE_DIR", "C:/Users/PC/video-studio/cruise")) / "kit" / "assetledger.mjs"
+        kit = Path(_os.environ.get("CRUISE_DIR") or str(Path(__file__).resolve().parents[3])) / "kit" / "assetledger.mjs"
         if kit.exists():
             import subprocess as _sp
             r = _sp.run(["node", str(kit), "check", str(proj), "--json", str(out / "asset-ledger.json")], capture_output=True, text=True, encoding="utf-8", cwd=str(kit.parent.parent))
@@ -207,7 +207,7 @@ def main():
     if CQ:
         import os as _os
         import subprocess as _sp
-        cdir = Path(_os.environ.get("CRUISE_DIR", "C:/Users/PC/video-studio/cruise"))
+        cdir = Path(_os.environ.get("CRUISE_DIR") or str(Path(__file__).resolve().parents[3]))
         html_cq = (proj / "index.html").read_text(encoding="utf-8") if (proj / "index.html").exists() else ""
         files = []
         for m in re.finditer(r'class="clip cut"[^>]*data-img="([^"]+)"', html_cq):
@@ -227,7 +227,7 @@ def main():
     if PO and (proj / "plan.json").exists():
         import os as _os
         import subprocess as _sp
-        cdir = Path(_os.environ.get("CRUISE_DIR", "C:/Users/PC/video-studio/cruise"))
+        cdir = Path(_os.environ.get("CRUISE_DIR") or str(Path(__file__).resolve().parents[3]))
         led = _os.environ.get("CRUISE_PLAN_LEDGER") or str(Path(_os.environ.get("CRUISE_QUEUE") or (cdir / "cloud" / "queue")) / "ledger" / "plans.json")
         r = _sp.run(["node", str(cdir / "cloud" / "plan.mjs"), "--check", str(proj / "plan.json"), "--ledger", led], capture_output=True, text=True, encoding="utf-8", cwd=str(cdir))
         try:

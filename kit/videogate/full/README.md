@@ -7,3 +7,4 @@ q4 형식 자동 편(12-27 부터)은 클라우드 러너에서도 PC 와 같은
 - 기준은 PC 판과 같아야 한다. PC 판을 고치면 여기도 같이 복사하고 SOURCE.sha256 을 다시 만든다.
 - 클라우드에서 `CRUISE_DIR`(저장소 위치)·`CRUISE_ASSET_LEDGER`(소재 장부)·`CRUISE_PLAN_LEDGER`(기획 장부)를 넣어 부른다.
 - 눈 검사 서명(sign.py)은 사람이 보는 단계라 여기 없다.
+- 저장소 사본은 CRUISE_DIR 이 없으면 이 저장소(kit/videogate/full 의 세 단계 위)를 쓴다 — PC 경로를 빼려고 이 한 줄만 원본과 다름
