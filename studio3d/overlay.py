@@ -5,7 +5,7 @@ from playwright.sync_api import sync_playwright
 P=Path(sys.argv[1]).resolve(); h=(P/"index.html").read_text(encoding="utf-8"); END=float(re.search(r'data-composition-id="[^"]+"[^>]*data-duration="([\d.]+)"',h).group(1)); N=round(END*30)
 with sync_playwright() as p:
     b=p.chromium.launch(); g=b.new_page(viewport={"width":1080,"height":1920}); er=[]; g.on("pageerror",lambda e:er.append(str(e))); g.goto((P/"index.html").as_uri()); g.evaluate("document.fonts.ready"); g.wait_for_timeout(500)
-    shot=lambda n:(g.evaluate("t=>window.__show(t)",n/30),g.screenshot(omit_background=True))[1]
+    shot=lambda n:(g.evaluate("t=>window.__show(t)",min((n+.5)/30,END-.001)),g.screenshot(omit_background=True))[1]
     if "--on" in sys.argv:
         from PIL import Image
         i=sys.argv.index("--on"); d,out,c,fr=sys.argv[i+1:i+5]; c=int(c); fr=[int(x) for x in fr.split(",")] if fr!="all" else sorted(int(os.path.basename(f)[1:6]) for f in glob.glob(d+"/f*.jpg")); w=int(os.environ.get("W","400")); H=w*16//9; S=Image.new("RGB",(c*w,-(-len(fr)//c)*H))
