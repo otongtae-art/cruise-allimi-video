@@ -21,13 +21,15 @@ jobs:
       - name: 도구
         run: |
           sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg >/dev/null
-          pip install -q playwright==1.65.2 && python -m playwright install --with-deps chromium >/dev/null
+          pip install -q numpy playwright==1.65.2 && python -m playwright install --with-deps chromium >/dev/null
           mkdir -p kit/fonts && curl -sSfL -o kit/fonts/PretendardVariable.ttf "https://raw.githubusercontent.com/orioncactus/pretendard/v1.3.9/packages/pretendard/dist/public/variable/PretendardVariable.ttf"
       - name: 조각 받기
         run: |
-          J=studio3d/jobs/assemble.json; mkdir -p "$RUNNER_TEMP/fr"
-          gh run download "$(jq -r .voice $J)" -R "$GITHUB_REPOSITORY" -p 'narration*' -D "$RUNNER_TEMP/vd"; mkdir -p "$RUNNER_TEMP/vo"; find "$RUNNER_TEMP/vd" -type d \( -name vo -o -name takes \) -exec cp -r {} "$RUNNER_TEMP/vo/" \;
-          for r in $(jq -r '.renders[]' $J); do rm -rf "$RUNNER_TEMP/d"; gh run download "$r" -R "$GITHUB_REPOSITORY" -p 'fr-*' -D "$RUNNER_TEMP/d"; find "$RUNNER_TEMP/d" -name '*.jpg' -exec mv -f {} "$RUNNER_TEMP/fr/" \; ; done
+          J=studio3d/jobs/assemble.json; mkdir -p "$RUNNER_TEMP/fr" "$RUNNER_TEMP/vo"
+          for v in $(jq -r '.voices[]' $J); do rm -rf "$RUNNER_TEMP/vd"; gh run download "$v" -R "$GITHUB_REPOSITORY" -p 'narration*' -D "$RUNNER_TEMP/vd"; for k in vo takes; do find "$RUNNER_TEMP/vd" -type d -name $k -exec cp -r {} "$RUNNER_TEMP/vo/" \; ; done; done
+          jq -c '.trims[]' $J | while read -r t; do python studio3d/trim.py "$RUNNER_TEMP/vo/$(jq -r .[0] <<<"$t")" "$RUNNER_TEMP/vo/$(jq -r .[1] <<<"$t")" "$(jq -r .[2] <<<"$t")"; done
+          # renders: [실행 번호, 이 번호부터, 몇 장 뒤로] — 말 길이가 바뀌면 그림은 그대로 두고 번호만 옮긴다
+          jq -c '.renders[]' $J | while read -r t; do rm -rf "$RUNNER_TEMP/d"; gh run download "$(jq -r .[0] <<<"$t")" -R "$GITHUB_REPOSITORY" -p 'fr-*' -D "$RUNNER_TEMP/d"; A=$(jq -r .[1] <<<"$t"); B=$(jq -r .[2] <<<"$t"); find "$RUNNER_TEMP/d" -name '*.jpg' | while read -r f; do n=$((10#$(basename "$f" .jpg | tr -d f))); [ $n -ge $A ] && n=$((n+B)); mv -f "$f" "$RUNNER_TEMP/fr/$(printf 'f%05d.jpg' $n)"; done; done
           ls "$RUNNER_TEMP/fr" | wc -l
       - name: 글자 층
         run: |
