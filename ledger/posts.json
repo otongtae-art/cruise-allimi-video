@@ -79,5 +79,16 @@
   "prerendered": true,
   "comment_mode": "keyword",
   "posted_at": "2026-12-21T10:45:05.798Z"
+ },
+ {
+  "date": "2026-12-22",
+  "slot": "evening",
+  "data_file": "data/compare-firenze-bellissima.json",
+  "release": "cruise-2026-12-22-evening-r50912512911-1",
+  "practice": false,
+  "ig_media_id": "18138236347703333",
+  "prerendered": true,
+  "comment_mode": "keyword",
+  "posted_at": "2026-12-22T10:48:53.077Z"
  }
 ]
