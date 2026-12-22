@@ -25,7 +25,7 @@ import { buildCovers } from "./cover.mjs";
 import { lintKo, textsOf } from "./lint-ko.mjs";
 import { screenTexts } from "./screen-texts.mjs";
 import { makeBgm } from "./bgm.mjs";
-import { checkBrief } from "./brief.mjs";
+import { checkBrief, sourceKindProblems } from "./brief.mjs";
 import { measureAudio, masterAudio, contactSheet, EARSHOT, TARGET } from "./finish.mjs";
 
 const KIT = dirname(fileURLToPath(import.meta.url));
@@ -54,7 +54,7 @@ export const BANNED = [
   /(제가|저희가|직접)\s*(타|탔|타 ?봤|타봤|탑승)/, /타\s*봤(는데|어요|습니다)/, /다녀왔/, /탑승\s*후기/, /승선\s*후기/,
 ];
 // cruise_line_kr_agent = 선사가 공식 파트너로 지정한 한국 판매사(DATA_FORMAT.md 1장). partner_basis 근거가 있어야 한다
-const OFFICIAL_KINDS = ["cruise_line", "cruise_line_kr_agent", "port", "government"];
+// 출처 종류 목록·검사는 kit/brief.mjs(OFFICIAL_KINDS · sourceKindProblems)
 const DM_WORD = "'크루즈'"; // 2026-12-14 대표: 댓글 키워드 '정리본' → '크루즈'
 
 const args = process.argv.slice(2);
@@ -91,10 +91,10 @@ function precheck(d) {
   if (d.schema_version !== 1) out.push("schema_version 이 1 이 아님");
   for (const k of ["id", "kind", "slug", "title", "summary", "status", "checked_at", "scope_note"]) if (!d[k]) out.push(`필수 칸 비어 있음: ${k}`);
   if (!d.sources?.length) out.push("출처가 없음");
+  out.push(...sourceKindProblems(d)); // 공식 4종 + 이야기 편 논문(kit/brief.mjs)
   for (const s of d.sources || []) {
     if (!s.id || !s.name || !s.url || !s.checked_at) out.push(`출처 칸 부족: ${s.id || s.name}`);
     if (!/^https:\/\//.test(s.url || "")) out.push(`출처 주소가 https 가 아님: ${s.id}`);
-    if (!OFFICIAL_KINDS.includes(s.official_kind)) out.push(`공식 출처 종류가 아님(${s.official_kind}): ${s.id}`);
     if (s.official_kind === "cruise_line_kr_agent") {
       const pb = s.partner_basis || {};
       const miss = ["url", "partner", "operator_evidence", "checked_at"].filter((k) => !pb[k]);

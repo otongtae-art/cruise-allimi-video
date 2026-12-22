@@ -48,6 +48,25 @@ export function storyOk(data, { file = null, root = ROOT_DIR, reserves = null } 
   return { ok: true };
 }
 
+// 출처 종류(12-22 대장): 공식 4종 + 심사를 거친 학술지 논문(peer_reviewed). 논문은 이야기 편(brief.story)의 일반 사실에만 —
+//   요금·일정 근거(fares[].source · sailings[].src · hook_evidence[].src)로는 못 쓴다. 반환: 문제 문장 배열
+export const OFFICIAL_KINDS = ["cruise_line", "cruise_line_kr_agent", "port", "government"];
+export const PAPER_KIND = "peer_reviewed";
+export function sourceKindProblems(d = {}) {
+  const out = [];
+  const money = new Set([...(d.fares || []).map((f) => f?.source), ...(d.sailings || []).map((x) => x?.src), ...[].concat(d.video?.hook_evidence || []).flatMap((e) => [].concat(e?.src || []))].filter(Boolean));
+  for (const s of d.sources || []) {
+    if (OFFICIAL_KINDS.includes(s.official_kind)) continue;
+    if (s.official_kind === PAPER_KIND) {
+      if (d.brief?.story !== true) out.push(`논문 출처는 이야기 편(brief.story)에만: ${s.id}`);
+      if (money.has(s.id)) out.push(`논문 출처는 요금·일정 근거로 못 씀: ${s.id}`);
+      continue;
+    }
+    out.push(`공식 출처 종류가 아님(${s.official_kind}): ${s.id}`);
+  }
+  return out;
+}
+
 export function checkBrief(data, opts = {}) {
   const out = [];
   const b = data.brief;

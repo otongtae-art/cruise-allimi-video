@@ -2,7 +2,7 @@
 //   조건을 하나씩 뺀 이야기 편은 막히고, 다 갖춘 편은 통과하고, 예약된 12-23~26 편 판정은 예외 전후가 같아야 한다.
 import assert from "node:assert/strict";
 import fs from "node:fs";
-import { checkBrief, storyOk } from "./brief.mjs";
+import { checkBrief, storyOk, sourceKindProblems } from "./brief.mjs";
 
 const FILE = "data/zz-test-story.json";
 const GATE = "video-gate PASS 2026-12-22 FAIL 0 WARN 0 (eyes signed)";
@@ -49,4 +49,15 @@ ok("10) 예약된 12-23~26 편 판정은 예외 전후 같음", () => {
     assert.equal(storyOk(d, { file: r.data_file }).ok, false);
   }
 });
-console.log(`${n}/10 통과`);
+const paper = { id: "p1", name: "논문", url: "https://os.copernicus.org/articles/17/1285/2021/", official_kind: "peer_reviewed", checked_at: "2026-12-22" };
+ok("11) 논문 출처: 이야기 편 일반 사실 → 통과", () => assert.deepEqual(sourceKindProblems(story((d) => { d.sources.push(paper); })), []));
+ok("12) 논문 출처: 이야기 편 아님 → 막힘", () => assert.ok(sourceKindProblems(story((d) => { d.sources.push(paper); delete d.brief.story; })).some((x) => /이야기 편/.test(x))));
+ok("13) 논문 출처를 요금·일정 근거로 → 막힘", () => {
+  assert.ok(sourceKindProblems(story((d) => { d.sources.push(paper); d.fares = [{ amount: 1, currency: "USD", source: "p1" }]; })).some((x) => /요금·일정/.test(x)));
+  assert.ok(sourceKindProblems(story((d) => { d.sources.push(paper); d.sailings = [{ ship: "x", src: "p1" }]; })).some((x) => /요금·일정/.test(x)));
+});
+ok("14) 다른 종류(research 등) → 그대로 막힘, 공식 4종은 통과", () => {
+  assert.ok(sourceKindProblems(story((d) => { d.sources.push({ ...paper, official_kind: "research" }); })).some((x) => /공식 출처 종류가 아님/.test(x)));
+  for (const k of ["cruise_line", "cruise_line_kr_agent", "port", "government"]) assert.deepEqual(sourceKindProblems({ sources: [{ id: "a", official_kind: k }] }), []);
+});
+console.log(`${n}/14 통과`);
