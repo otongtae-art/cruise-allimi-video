@@ -109,6 +109,11 @@
       ]
     }
   ],
+  "sail_ref": {
+    "ship": "MSC 벨리시마",
+    "port": "부산",
+    "date": "2027-01-26"
+  },
   "video": {
     "template": "schedule",
     "badge": "출발 알림",
