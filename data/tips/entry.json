@@ -19,7 +19,7 @@
       "url": "https://www.dhs.gov/visa-waiver-program",
       "quote_en": "Korea, Republic of Nov. 17, 2008",
       "verified": true,
-      "checked_at": "2026-12-21",
+      "checked_at": "2026-12-22",
       "sha256": "8fcdba2a3d106b212f968a3400444e23da4f7921f93221b4afd896baf9cab6b8",
       "page_changed_at": "2026-12-16"
     },
@@ -34,7 +34,7 @@
       "url": "https://www.dhs.gov/visa-waiver-program",
       "quote_en": "prior to boarding a plane or ship bound for the United States",
       "verified": true,
-      "checked_at": "2026-12-21",
+      "checked_at": "2026-12-22",
       "sha256": "8fcdba2a3d106b212f968a3400444e23da4f7921f93221b4afd896baf9cab6b8",
       "page_changed_at": "2026-12-16"
     },
@@ -49,7 +49,7 @@
       "url": "https://esta.cbp.dhs.gov/faq",
       "quote_en": "has increased from $40.27 to $40.62",
       "verified": false,
-      "checked_at": "2026-12-21",
+      "checked_at": "2026-12-22",
       "sha256": "a0cbcc1a9b5656f2610634d4f6079247be7b244c92d1259453789dc94cf8f172",
       "note": "근거 문구가 지금 페이지에 없음(값이 바뀌었을 수 있음, 사람이 다시 봄)",
       "why_manual": "질문을 펼쳐야 답이 보이는 페이지 → 사람이 확인",
@@ -66,7 +66,7 @@
       "url": "https://esta.cbp.dhs.gov/faq",
       "quote_en": "valid for two years from the date of authorization",
       "verified": false,
-      "checked_at": "2026-12-21",
+      "checked_at": "2026-12-22",
       "sha256": "a0cbcc1a9b5656f2610634d4f6079247be7b244c92d1259453789dc94cf8f172",
       "note": "근거 문구가 지금 페이지에 없음(값이 바뀌었을 수 있음, 사람이 다시 봄)",
       "why_manual": "질문을 펼쳐야 답이 보이는 페이지 → 사람이 확인",
@@ -83,7 +83,7 @@
       "url": "https://esta.cbp.dhs.gov/faq",
       "quote_en": "stay in the U.S. for 90 days or less",
       "verified": false,
-      "checked_at": "2026-12-21",
+      "checked_at": "2026-12-22",
       "sha256": "a0cbcc1a9b5656f2610634d4f6079247be7b244c92d1259453789dc94cf8f172",
       "note": "근거 문구가 지금 페이지에 없음(값이 바뀌었을 수 있음, 사람이 다시 봄)",
       "why_manual": "질문을 펼쳐야 답이 보이는 페이지 → 사람이 확인",
@@ -100,7 +100,7 @@
       "url": "https://www.mofa.go.jp/j_info/visit/visa/short/novisa.html",
       "quote_en": "\"90 days\" for other countries and regions",
       "verified": false,
-      "checked_at": "2026-12-21",
+      "checked_at": "2026-12-22",
       "sha256": null,
       "note": "페이지 못 받음: robots 금지",
       "why_manual": "robots.txt 가 수집기 접근을 막음 → 사람이 공식 페이지를 보고 확인"
@@ -116,7 +116,7 @@
       "url": "https://www.canada.ca/en/immigration-refugees-citizenship/services/visit-canada/eta/facts.html",
       "quote_en": "An eTA costs CAD $7.",
       "verified": true,
-      "checked_at": "2026-12-21",
+      "checked_at": "2026-12-22",
       "sha256": "9d490d4d115224c0017211a166f789892a0db602104f752159a7a9b0955be0c8",
       "page_changed_at": "2026-12-10"
     },
@@ -131,7 +131,7 @@
       "url": "https://www.canada.ca/en/immigration-refugees-citizenship/services/visit-canada/eta/facts.html",
       "quote_en": "valid for up to five years or until the passport expires",
       "verified": true,
-      "checked_at": "2026-12-21",
+      "checked_at": "2026-12-22",
       "sha256": "9d490d4d115224c0017211a166f789892a0db602104f752159a7a9b0955be0c8",
       "page_changed_at": "2026-12-10"
     },
@@ -146,7 +146,7 @@
       "url": "https://www.canada.ca/en/immigration-refugees-citizenship/services/visit-canada/eta/facts.html",
       "quote_en": "(including a cruise ship)",
       "verified": true,
-      "checked_at": "2026-12-21",
+      "checked_at": "2026-12-22",
       "sha256": "9d490d4d115224c0017211a166f789892a0db602104f752159a7a9b0955be0c8",
       "page_changed_at": "2026-12-10"
     },
@@ -161,7 +161,7 @@
       "url": "https://travel-europe.europa.eu/en/etias/about-etias/what-is-etias",
       "quote_en": "ETIAS is currently not in operation",
       "verified": true,
-      "checked_at": "2026-12-21",
+      "checked_at": "2026-12-22",
       "sha256": "c03f3f36bbca998a6565ef610babae09648ba957692045ff9e277bbaa7c8e24f",
       "page_changed_at": "2026-12-10"
     },
@@ -176,7 +176,7 @@
       "url": "https://travel-europe.europa.eu/etias/about-etias/news-corner",
       "quote_en": "expected to become operational in the last quarter of 2026",
       "verified": true,
-      "checked_at": "2026-12-21",
+      "checked_at": "2026-12-22",
       "sha256": "c03f3f36bbca998a6565ef610babae09648ba957692045ff9e277bbaa7c8e24f",
       "why_manual": "쿠키 동의 창 뒤에 본문이 있어 자동으로 못 봄(동의를 대신 누르지 않음) → 사람이 확인",
       "page_changed_at": "2026-12-10"
@@ -192,7 +192,7 @@
       "url": "https://travel-europe.europa.eu/en/etias/about-etias/what-is-etias",
       "quote_en": "Applying for the ETIAS travel authorisation costs EUR 20",
       "verified": true,
-      "checked_at": "2026-12-21",
+      "checked_at": "2026-12-22",
       "sha256": "c03f3f36bbca998a6565ef610babae09648ba957692045ff9e277bbaa7c8e24f",
       "page_changed_at": "2026-12-10"
     },
@@ -207,7 +207,7 @@
       "url": "https://travel-europe.europa.eu/en/etias/about-etias/what-is-etias",
       "quote_en": "valid for three years",
       "verified": true,
-      "checked_at": "2026-12-21",
+      "checked_at": "2026-12-22",
       "sha256": "c03f3f36bbca998a6565ef610babae09648ba957692045ff9e277bbaa7c8e24f",
       "page_changed_at": "2026-12-10"
     },
@@ -222,7 +222,7 @@
       "url": "https://travel-europe.europa.eu/ees/faq",
       "quote_en": "From 10 April 2026, the EES is fully operational",
       "verified": false,
-      "checked_at": "2026-12-21",
+      "checked_at": "2026-12-22",
       "sha256": "c03f3f36bbca998a6565ef610babae09648ba957692045ff9e277bbaa7c8e24f",
       "note": "근거 문구가 지금 페이지에 없음(값이 바뀌었을 수 있음, 사람이 다시 봄)",
       "why_manual": "쿠키 동의 창 뒤에 본문이 있어 자동으로 못 봄(동의를 대신 누르지 않음) → 사람이 확인",
@@ -239,7 +239,7 @@
       "url": "https://travel-europe.europa.eu/ees/what-is-the-ees",
       "quote_en": "up to 90 days within any 180-day period",
       "verified": true,
-      "checked_at": "2026-12-21",
+      "checked_at": "2026-12-22",
       "sha256": "c03f3f36bbca998a6565ef610babae09648ba957692045ff9e277bbaa7c8e24f",
       "why_manual": "쿠키 동의 창 뒤에 본문이 있어 자동으로 못 봄(동의를 대신 누르지 않음) → 사람이 확인",
       "page_changed_at": "2026-12-10"
@@ -255,7 +255,7 @@
       "url": "https://immi.homeaffairs.gov.au/visas/getting-a-visa/visa-listing/electronic-travel-authority-601",
       "quote_en": "There is a service charge of AUD20 to use the Australian ETA app.",
       "verified": false,
-      "checked_at": "2026-12-21",
+      "checked_at": "2026-12-22",
       "sha256": null,
       "note": "페이지 못 받음: robots 금지",
       "why_manual": "robots.txt 가 수집기 접근을 막음 → 사람이 공식 페이지를 보고 확인"
@@ -271,7 +271,7 @@
       "url": "https://immi.homeaffairs.gov.au/visas/getting-a-visa/visa-listing/electronic-travel-authority-601",
       "quote_en": "valid for travel to Australia for either 12 months",
       "verified": false,
-      "checked_at": "2026-12-21",
+      "checked_at": "2026-12-22",
       "sha256": null,
       "note": "페이지 못 받음: robots 금지",
       "why_manual": "robots.txt 가 수집기 접근을 막음 → 사람이 공식 페이지를 보고 확인"
@@ -287,7 +287,7 @@
       "url": "https://immi.homeaffairs.gov.au/visas/getting-a-visa/visa-listing/electronic-travel-authority-601",
       "quote_en": "Stay up to 3 months each time you enter Australia.",
       "verified": false,
-      "checked_at": "2026-12-21",
+      "checked_at": "2026-12-22",
       "sha256": null,
       "note": "페이지 못 받음: robots 금지",
       "why_manual": "robots.txt 가 수집기 접근을 막음 → 사람이 공식 페이지를 보고 확인"
@@ -345,7 +345,7 @@
       ],
       "url": "https://www.dhs.gov/visa-waiver-program",
       "verified": false,
-      "checked_at": "2026-12-21",
+      "checked_at": "2026-12-22",
       "note_summary": "from 의 근거가 모두 verified(또는 manual)일 때만 verified=true(collect/tips.mjs 가 매번 다시 계산)",
       "waiting_on": [
         "entry-esta-3"
@@ -380,7 +380,7 @@
       ],
       "url": "https://www.canada.ca/en/immigration-refugees-citizenship/services/visit-canada/eta/facts.html",
       "verified": true,
-      "checked_at": "2026-12-21",
+      "checked_at": "2026-12-22",
       "note_summary": "from 의 근거가 모두 verified(또는 manual)일 때만 verified=true(collect/tips.mjs 가 매번 다시 계산)",
       "need_ship": "여권만",
       "fee_ship": 0,
@@ -477,7 +477,7 @@
       ],
       "url": "https://travel-europe.europa.eu/en/etias/about-etias/what-is-etias",
       "verified": true,
-      "checked_at": "2026-12-21",
+      "checked_at": "2026-12-22",
       "note_summary": "from 의 근거가 모두 verified(또는 manual)일 때만 verified=true(collect/tips.mjs 가 매번 다시 계산)",
       "need_ship": "아직 신청 없음",
       "fee_ship": 0
@@ -534,7 +534,7 @@
       ],
       "url": "https://www.mofa.go.jp/j_info/visit/visa/short/novisa.html",
       "verified": false,
-      "checked_at": "2026-12-21",
+      "checked_at": "2026-12-22",
       "note_summary": "from 의 근거가 모두 verified(또는 manual)일 때만 verified=true(collect/tips.mjs 가 매번 다시 계산)",
       "waiting_on": [
         "entry-japan-6"
@@ -579,7 +579,7 @@
       ],
       "url": "https://immi.homeaffairs.gov.au/visas/getting-a-visa/visa-listing/electronic-travel-authority-601",
       "verified": false,
-      "checked_at": "2026-12-21",
+      "checked_at": "2026-12-22",
       "note_summary": "from 의 근거가 모두 verified(또는 manual)일 때만 verified=true(collect/tips.mjs 가 매번 다시 계산)",
       "waiting_on": [
         "entry-eta_au-16",
@@ -589,7 +589,7 @@
       "fee_ship": 20
     }
   ],
-  "checked_at": "2026-12-21",
+  "checked_at": "2026-12-22",
   "fill": {
     "verified": 12,
     "total": 23
