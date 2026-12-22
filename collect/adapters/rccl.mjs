@@ -19,10 +19,21 @@ export const BRANDS = {
 const unesc = (s) => String(s).replace(/\\"/g, '"').replace(/\\u0026/g, '&');
 const attr = (s) => String(s).replace(/&amp;/g, '&').replace(/&#x27;|&#39;/g, "'").replace(/&quot;/g, '"').trim();
 
+/** 막힘(12-23 대장): 401·403·429·사람 확인 화면. 우회하지 않고 그 선사만 멈춘다 */
+export class Blocked extends Error { constructor(why, url) { super(`막힘(${why})`); this.blocked = true; this.why = why; this.url = url; } }
+const BOT = /captcha|verify you are (a )?human|access denied|unusual traffic|are you a robot|request blocked|pardon our interruption/i;
+// 평소 페이지(수백 KB)에도 captcha 스크립트 이름이 들어 있을 수 있어, 일정을 못 읽은 짧은 화면만 본다
+export function blockedWhy(status, text, parsed) {
+  if (status === 401 || status === 403 || status === 429) return 'HTTP ' + status;
+  if (status === 200 && !parsed && String(text).length < 60000 && BOT.test(text)) return '사람 확인 화면';
+  return null;
+}
+
 /** 사이트맵 → 일정 상세 주소(미국판만, 언어판 제외) */
 export async function listUrls(brand) {
   const b = BRANDS[brand];
-  const r = await get(b.sitemap, { minGapMs: 3000 });
+  const r = await get(b.sitemap, { minGapMs: 3000, noRetry429: true });
+  const why = blockedWhy(r.status, r.text, /<loc>/.test(r.text)); if (why) throw new Blocked(why, b.sitemap);
   return [...String(r.text).matchAll(/<loc>\s*([^<\s]+)\s*<\/loc>/g)].map((m) => attr(m[1]))
     .filter((u) => u.startsWith(b.host + '/itinerary/'));
 }
@@ -75,16 +86,17 @@ export function parsePage(html, url, brand) {
 /** urls 를 차례로(3초 간격) 읽는다. budget 쪽까지만. */
 export async function fetchMany(urls, brand, { budget = 600, onItem } = {}) {
   const out = [], errors = [];
-  let n = 0;
+  let n = 0, blocked = null;
   for (const u of urls) {
     if (n >= budget) break; n++;
     try {
-      const r = await get(u, { minGapMs: 3000, timeoutMs: 45000 });
+      const r = await get(u, { minGapMs: 3000, timeoutMs: 45000, noRetry429: true });
+      const s = r.status === 200 ? parsePage(r.text, u, brand) : null;
+      const why = blockedWhy(r.status, r.text, s); if (why) { blocked = { why, url: u }; break; } // 첫 막힘에서 바로 멈춤
       if (r.status !== 200) { errors.push(`${u}: HTTP ${r.status}`); onItem?.(u, null, r.status); continue; }
-      const s = parsePage(r.text, u, brand);
       if (s) { s.fetched_at = r.fetched_at; s.sha256 = r.sha256; out.push(s); }
       onItem?.(u, s, r.status);
     } catch (e) { errors.push(`${u}: ${e.message}`); onItem?.(u, null, 0); }
   }
-  return { sailings: out, errors, opened: n };
+  return { sailings: out, errors, opened: n, blocked };
 }

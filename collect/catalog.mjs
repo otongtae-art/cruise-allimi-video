@@ -127,6 +127,11 @@ for (const s of prev.values()) if ((s.source === 'rci' || s.source === 'cel') &&
   // 12-19 이전 모양(주소 없는 선사 줄)은 공식 페이지 주소로 다시 만든다
   .map((x) => (x.url ? x : { id: s.source === 'rci' ? 'royalcaribbean' : 'celebrity', name: x.name || s.line, seller_type: 'cruise_line', kind: 'cruise_only', amount: x.amount, currency: x.currency || 'USD', per: s.lowest?.per ?? null, tax_included: s.lowest?.tax_included ?? null, price_kind: 'from', cabin: null, url: s.src_url, checked_at: s.checked_at })) });
 const sitemapOk = {};
+// 막힌 선사(12-23 대장): 한 번 막히면 사람이 이 파일에서 지울 때까지 그 선사는 부르지 않는다. 마지막으로 모은 일정과 checked_at 은 그대로 남긴다
+const BLOCK_F = path.join(OUT_DIR, '_blocked.json');
+const blocked = readJson(BLOCK_F, {});
+const BRAND_KO = { rci: '로열캐리비안', cel: '셀러브리티' };
+const markBlocked = (brand, why, url) => { blocked[brand] = { since: today, why, url }; };
 
 // 4) 로열캐리비안·셀러브리티 돌아가며 갱신(두 회사는 서로 다른 주소라 동시에, 각자 3초 간격)
 if (!OFFLINE) {
@@ -134,8 +139,9 @@ if (!OFFLINE) {
   const agencyJob = collectAgencies({ stateFile: path.join(OUT_DIR, '_agency.json'), today, budget: Number(process.env.AGENCY_BUDGET || 250) })
     .catch((e) => ({ offers: null, fails: ['여행사 수집: ' + e.message], notes: [] }));
   await Promise.all(['rci', 'cel'].map(async (brand) => {
+    if (blocked[brand]) return; // 멈춘 선사는 접속하지 않음
     let urls = [];
-    try { urls = await listUrls(brand); } catch (e) { fails.push(`${brand} 사이트맵: ${e.message} — 지난 목록 유지`); return; }
+    try { urls = await listUrls(brand); } catch (e) { if (e.blocked) { markBlocked(brand, e.why, e.url); return; } fails.push(`${brand} 사이트맵: ${e.message} — 지난 목록 유지`); return; }
     if (urls.length < 100) { fails.push(`${brand} 사이트맵이 ${urls.length}개뿐 — 지난 목록 유지`); return; }
     const live = new Set(urls);
     for (const [id, x] of all) if (x.source === brand && x.src_url && !live.has(x.src_url)) all.delete(id); // 판매 끝나 사이트맵에서 빠짐
@@ -154,6 +160,7 @@ if (!OFFLINE) {
       seen[u] = { checked: today, status: st, depart: s?.depart_date || seen[u]?.depart || null };
       if (st === 404 || st === 410) for (const [id, x] of all) if (x.src_url === u) all.delete(id); // 페이지 없어짐
     } });
+    if (r.blocked) markBlocked(brand, r.blocked.why, r.blocked.url);
     if (r.opened >= 20 && r.sailings.length < r.opened * 0.3) fails.push(`${brand}: 연 ${r.opened}쪽 중 ${r.sailings.length}쪽만 읽힘(페이지 모양 바뀜?)`);
     for (const s of r.sailings) put(norm(s, brand));
     notes.push(`${brand}: 사이트맵 ${urls.length}, 이번에 연 것 ${r.opened}, 읽은 일정 ${r.sailings.length}, 오류 ${r.errors.length}`);
@@ -165,7 +172,9 @@ if (!OFFLINE) {
 notes.push(...agency.notes); fails.push(...agency.fails);
 
 // ── 쓰기 ──
-for (const [id, x] of all) if (x.depart_date < today || days(x.checked_at, today) > 21) all.delete(id); // 지난 출발·3주 넘게 확인 못 한 일정
+for (const [b, v] of Object.entries(blocked)) fails.push(`${BRAND_KO[b] || b}: 사이트가 막아 수집을 멈춤(${v.since}, ${v.why}) — 우회 안 함, 마지막 일정·확인일 유지. 다시 켜려면 data/catalog/_blocked.json 에서 ${b} 를 지움`);
+fs.writeFileSync(BLOCK_F, JSON.stringify(blocked) + '\n');
+for (const [id, x] of all) if (x.depart_date < today || (!blocked[x.source] && days(x.checked_at, today) > 21)) all.delete(id); // 지난 출발·3주 넘게 확인 못 한 일정
 // 국내 여행사 판매가 붙이기(같은 배·출발일 ±·박수). 짝 없는 한국 출발 상품은 여행사 단독 일정으로
 if (agency.tripItems?.length) {
  const T = attachTrip([...all.values()], agency.tripItems); let add = 0; for (const x of T.extra) if (!all.has(x.id) && x.depart_date >= today) { all.set(x.id, x); add++; } notes.push(`트립닷컴 판매가: 출발일 가격 ${agency.tripItems.length}, 선사 일정에 붙은 것 ${T.matched}, 새 한국·아시아 일정 ${add}`); 
@@ -297,6 +306,15 @@ if (!OFFLINE) {
 // 일정 사진(배 → 없으면 출발 항구). 라이선스와 저작자를 함께 적는다
 try { const P = await fillPhotos([...all.values()], { stateFile: path.join(OUT_DIR, '_photos.json'), today, offline: OFFLINE }); notes.push(...P.notes); fails.push(...P.fails); } catch (e) { fails.push('사진: ' + e.message); }
 const sailings = [...all.values()].sort((a, b) => a.depart_date.localeCompare(b.depart_date) || a.id.localeCompare(b.id));
+// 막힐 때 대비(12-23 대장): 로열캐리비안·셀러브리티 일정 중 트립닷컴에도 같은 배·출발일·박수가 있는 수
+const backup = {};
+for (const b of ['rci', 'cel']) {
+  const L = sailings.filter((x) => x.source === b); const T = L.filter((x) => x.sellers.some((r) => r.id === 'tripcom'));
+  const only = sailings.filter((x) => x.source === 'tripcom' && x.line === (b === 'rci' ? '로열캐리비안' : '셀러브리티 크루즈'));
+  const ships = new Set([...T, ...only].map((x) => x.ship));
+  backup[b] = { sailings: L.length, also_on_tripcom: T.length, tripcom_only: only.length, ships: new Set(L.map((x) => x.ship)).size, ships_on_tripcom: ships.size, last_checked: L.map((x) => x.checked_at).sort().pop() || null };
+  notes.push(`${BRAND_KO[b]} 대비: 공식 ${L.length}편(${backup[b].ships}척) 중 트립닷컴에도 있는 것 ${T.length}편, 트립닷컴에만 ${only.length}편(${ships.size}척)`);
+}
 const drops = sailings.filter((s) => s.price_drop && s.price_drop.to_date === s.checked_at && s.checked_at === today);
 const count = (k) => sailings.reduce((m, s) => ((m[s[k]] = (m[s[k]] || 0) + 1), m), {});
 const doc = {
@@ -304,6 +322,7 @@ const doc = {
   count: sailings.length, by_line: count('line'), by_region: count('region'),
   korea_departures: sailings.filter((s) => s.korea_departure).length,
   first_seen_since: firstSeenSince, // 이날 처음 본 일정은 '목록 시작 때부터 있던 것'(새로 들어온 것 아님)
+  paused: blocked, // 사이트가 막아 멈춘 선사 {rci|cel: {since, why, url}}. 비어 있으면 정상
   notes, fails,
   sailings,
 };
@@ -320,7 +339,7 @@ const find = sailings.map((x) => ({
   price_history: x.price_history, first_seen: x.first_seen, stop_count: x.stop_count, round_trip: x.round_trip, sea_days: x.sea_days, incl: x.incl, has_package: x.has_package, has_cruise_only: x.has_cruise_only, seller_count: x.seller_count,
 }));
 fs.writeFileSync(path.join(OUT_DIR, 'find-sailings.json'), JSON.stringify({ generated_at: doc.generated_at, count: find.length, sailings: find }) + '\n');
-fs.writeFileSync(path.join(OUT_DIR, 'health.json'), JSON.stringify({ generated_at: doc.generated_at, today, count: doc.count, by_line: doc.by_line, fails }, null, 1) + '\n');
+fs.writeFileSync(path.join(OUT_DIR, 'health.json'), JSON.stringify({ generated_at: doc.generated_at, today, count: doc.count, by_line: doc.by_line, paused: blocked, backup, fails }, null, 1) + '\n');
 fs.writeFileSync(path.join(OUT_DIR, '_seen.json'), JSON.stringify(seen) + '\n');
 if (drops.length) fs.appendFileSync(path.join(OUT_DIR, 'price-drops.jsonl'), drops.map((s) => JSON.stringify({ date: today, id: s.id, line: s.line, ship: s.ship, depart_date: s.depart_date, nights: s.nights, embark_port: s.embark_port, ...s.price_drop })).join('\n') + '\n');
 console.log(`[일정 목록] ${doc.count}편 (한국 출발 ${doc.korea_departures}) · 선사 ${JSON.stringify(doc.by_line)} · 오늘 내린 값 ${drops.length}`);

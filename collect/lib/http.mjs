@@ -97,6 +97,7 @@ export async function get(url, opts = {}) {
       const sha256 = crypto.createHash('sha256').update(text).digest('hex');
       const fetched_at = new Date().toISOString();
       log.push({ url: redact(url), status: r.status, sha256, bytes: text.length, fetched_at });
+      if (r.status === 429 && opts.noRetry429) return { status: 429, text, sha256, fetched_at, url: r.url || url }; // 막힘 신호면 다시 부르지 않는다
       if (r.status >= 500 || r.status === 429) { lastErr = new Error('HTTP ' + r.status); await sleep(3000 * (i + 1)); continue; }
       if (opts.rawDir && r.ok) {
         fs.mkdirSync(opts.rawDir, { recursive: true });
