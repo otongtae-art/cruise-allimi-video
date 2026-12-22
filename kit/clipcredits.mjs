@@ -15,14 +15,14 @@ export const needsCredit = (c) => !!c && !FREE.test(String(c.license || ""));
 const key = (u) => String(u || "").trim().replace(/[?&](si|feature)=[^&]*/g, "");
 
 export function load(file = LIST) {
-  try { return JSON.parse(fs.readFileSync(file, "utf8")); } catch { return { items: [] }; }
+  try { return JSON.parse(fs.readFileSync(file, "utf8")); } catch { return { clips: [] }; }
 }
 
 // 그 편이 쓴 표시 필요 출처 중 목록에 없는 것(없거나 used_in 에 이 편 slug 가 없음). 반환: 경고 문장 배열
 export function missingFor(data, list = load()) {
   const out = [];
   for (const c of (data?.video?.credits || []).filter(needsCredit)) {
-    const it = (list.items || []).find((x) => key(x.url) === key(c.url));
+    const it = (list.clips || list.items || []).find((x) => key(x.url) === key(c.url));
     if (!it) out.push(`영상 출처가 목록(data/credits/video-clips.json)에 없음: ${c.author || "?"} ${c.url || ""}`);
     else if (data.slug && !(it.used_in || []).includes(data.slug)) out.push(`영상 출처 목록의 used_in 에 이 편(${data.slug})이 없음: ${c.author || "?"} ${c.url || ""}`);
   }
@@ -32,7 +32,7 @@ export function missingFor(data, list = load()) {
 // data/*.json 의 video.credits 를 모아 목록을 만든다(같은 원본은 한 줄, 쓴 편 slug 를 모음). 손으로 넣은 줄(manual: true)은 남긴다.
 export function build({ root = ROOT, file = LIST } = {}) {
   const prev = load(file), byUrl = new Map();
-  for (const it of prev.items || []) if (it.manual) byUrl.set(key(it.url), { ...it, used_in: [...(it.used_in || [])] });
+  for (const it of prev.clips || prev.items || []) if (it.manual) byUrl.set(key(it.url), { ...it, used_in: [...(it.used_in || [])] });
   const dir = path.join(root, "data");
   for (const f of fs.readdirSync(dir).filter((x) => x.endsWith(".json") && !x.startsWith("zz-")).sort()) {
     let d; try { d = JSON.parse(fs.readFileSync(path.join(dir, f), "utf8")); } catch { continue; }
@@ -44,7 +44,7 @@ export function build({ root = ROOT, file = LIST } = {}) {
     }
   }
   const items = [...byUrl.values()].sort((a, b) => String(a.author).localeCompare(String(b.author)) || String(a.title).localeCompare(String(b.title)));
-  const out = { schema: 1, note: "저작자 표시가 조건인 영상 컷의 원본(원본 영상마다 한 줄). 홈페이지 /credits 가 읽는다. 원본은 각 편 정보 파일의 video.credits — kit/clipcredits.mjs build 로 다시 만든다.", items };
+  const out = { schema: 1, note: "저작자 표시가 조건인 영상 컷의 원본(원본 영상마다 한 줄). 홈페이지 /credits 가 읽는다. 원본은 각 편 정보 파일의 video.credits — kit/clipcredits.mjs build 로 다시 만든다.", clips: items };
   fs.mkdirSync(path.dirname(file), { recursive: true });
   fs.writeFileSync(file, JSON.stringify(out, null, 1) + "\n");
   return out;
@@ -52,7 +52,7 @@ export function build({ root = ROOT, file = LIST } = {}) {
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const [cmd, f] = process.argv.slice(2);
-  if (cmd === "build") { const o = build(); console.log(`영상 출처 목록: ${o.items.length}줄 → ${path.relative(ROOT, LIST)}`); }
+  if (cmd === "build") { const o = build(); console.log(`영상 출처 목록: ${o.clips.length}줄 → ${path.relative(ROOT, LIST)}`); }
   else if (cmd === "check" && f) {
     const d = JSON.parse(fs.readFileSync(f, "utf8")), w = missingFor(d);
     console.log(w.length ? w.map((x) => `경고: ${x}`).join("\n") : `영상 출처: ${(d.video?.credits || []).filter(needsCredit).length}개, 목록에 다 있음`);
