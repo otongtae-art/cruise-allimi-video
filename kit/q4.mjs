@@ -26,7 +26,7 @@ const log = (...a) => console.log(`[q4 ${new Date().toTimeString().slice(0, 8)}]
 const run = (cmd, args, opt = {}) => execFileSync(cmd, args, { stdio: ["ignore", "pipe", "pipe"], maxBuffer: 1 << 26, ...opt });
 for (const d of ["assets/fonts", "assets/img", "assets/vo", "out"]) mkdirSync(join(EP, d), { recursive: true });
 for (const f of ["BlackHanSans-Regular.ttf", "PretendardVariable.ttf"]) copyFileSync(join(KIT, "fonts", f), join(EP, "assets/fonts", f));
-copyFileSync(join(ROOT, "episodes/ref-sample-bellissima-v3/assets/gsap.min.js"), join(EP, "assets/gsap.min.js"));
+copyFileSync(join(KIT, "vendor", "gsap.min.js"), join(EP, "assets/gsap.min.js"));
 
 // ── 1. 목소리 ──
 const lines = S.lines, TAG_SAY = S.tag?.say || "다음 알림도, 크루즈알리미!";

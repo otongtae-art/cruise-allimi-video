@@ -31,7 +31,7 @@ const GAP = 0.15, TARGET_RATE = 6.8; // 기획: 말 사이 0.3초 이하, 초당
 
 // ── 글꼴(9종 후보 중 세 편 같은 조합: 제목·숫자 Black Han Sans, 자막 Pretendard) ──
 for (const f of ["BlackHanSans-Regular.ttf", "PretendardVariable.ttf"]) copyFileSync(join(KIT, "fonts", f), join(EP, "assets/fonts", f));
-copyFileSync(join(ROOT, "episodes/ref-sample-bellissima-v3/assets/gsap.min.js"), join(EP, "assets/gsap.min.js"));
+copyFileSync(join(KIT, "vendor", "gsap.min.js"), join(EP, "assets/gsap.min.js"));
 
 // ── 1. 목소리(대표 목소리 복제, kit/voice.py) + 받아 적기 대조 ──
 const lines = S.lines;
