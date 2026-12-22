@@ -151,7 +151,7 @@ class Unni:
     def face(s,open_,wide,blink=0,happy=False,brow=0):
         co=np.array(s.mv(open_,wide),np.float32); s.m.data.vertices.foreach_set("co",co.ravel()); s.m.data.update()
         s.tg.hide_render=open_<.42; zt=-.275-.115*open_+.036; s.tg.location=(0,-math.sqrt(max(0,1-(zt/.57)**2))*.558+.004,zt); s.tg.scale=(1.25*min(1,wide),.3,.62*open_)
-        for e,h in zip(s.eye,s.happy): show(e,not happy); h.hide_render=not happy; e.scale=(1+.08*blink,1,max(.09,1-blink))
+        for e,h in zip(s.eye,s.happy): show(e,not happy); h.hide_render=not happy; e.scale=(1+.08*blink,1,max(.12,1-blink)); [setattr(c,"hide_render",blink>.55 or happy) for c in e.children[1:3]]
         for b in s.brow: b.location=(0,-.004*brow,.035*brow-.02*blink)
     def head(s,x=0,y=.07,z=0,dz=0): s.h.rotation_euler=(x,y,z); s.h.location=(0,0,1.78+dz)
     def hair(s,t,yaw,bob):
@@ -171,6 +171,23 @@ def rails(x0=-8,x1=8,ring=True):
     if ring:
         torus(1.55,2.18,.62,.36,.11,W(),(pi/2,0,0))
         for a in range(4): ball(1.55+.36*cos(a*pi/2+.78),2.17,.62+.36*sin(a*pi/2+.78),.135,RED(),(1,.95,1),seg=24)
+def aim(loc,xy,lens,P,px,lo=-2,hi=9):
+    # 점 P(모자 꼭대기 등)가 화면 세로 px 자리에 오도록 카메라가 볼 높이를 찾는다
+    P,L=Vector(P),Vector(loc)
+    for _ in range(40):
+        z=(lo+hi)/2; q=(Vector((*xy,z))-L).to_track_quat("-Z","Y").to_matrix().transposed()@(P-L); y=960-(q.y/-q.z)*lens/36*1920
+        if y<px: lo=z
+        else: hi=z
+    return z
+def blanket(y0=-1.24,y1=-.12):
+    # 무릎 덮은 담요: 발치는 낮고 허리 쪽은 높은 둥근 언덕, 가로 줄무늬
+    N,Mx=66,40; bm=bmesh.new(); R=[]
+    for i in range(N+1):
+        y=y0+(y1-y0)*i/N; h=K(y,(y0,.03),(y0+.07,.20,"o"),(-.92,.36),(-.62,.74),(-.40,.94),(y1,.99)); a=K(y,(y0,.50),(y0+.10,.60,"o"),(-.5,.68),(y1,.60)); w=.012*sin(y*21)
+        R.append([bm.verts.new((a*(1 if u>0 else -1)*abs(u)**.62,y,.50+(h+w)*max(0,1-abs(u)**3)**.55)) for u in [cos(pi-pi*j/Mx) for j in range(Mx+1)]])
+    for i,(p,q) in enumerate(zip(R,R[1:])):
+        for j in range(Mx): f=bm.faces.new((p[j],p[j+1],q[j+1],q[j])); f.smooth=True; f.material_index=1 if (i//6)%2 else 0
+    bm.faces.new(R[0]); bmesh.ops.recalc_face_normals(bm,faces=bm.faces); me=bpy.data.meshes.new("bl"); bm.to_mesh(me); o=bpy.data.objects.new("bl",me); S.collection.objects.link(o); me.materials.append(mat("blank","#ffd15c",.75)); me.materials.append(mat("blank2","#fff6e4",.75)); return o
 def key(loc,tgt,en=170,size=3,col=(1,.9,.8)):
     l=bpy.data.lights.new("k","AREA"); l.energy=en; l.size=size; l.color=col; o=bpy.data.objects.new("k",l); o.location=loc; o.rotation_euler=(Vector(tgt)-o.location).to_track_quat("-Z","Y").to_euler(); S.collection.objects.link(o); return o
 def setcam(loc,tgt,lens,foc=None,roll=0):

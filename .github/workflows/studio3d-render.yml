@@ -9,7 +9,7 @@ permissions:
 jobs:
   prep:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 10
     outputs: { m: "${{ steps.m.outputs.m }}", max: "${{ steps.m.outputs.max }}", spp: "${{ steps.m.outputs.spp }}", pct: "${{ steps.m.outputs.pct }}" }
     steps:
       - uses: actions/checkout@v5
@@ -19,6 +19,13 @@ jobs:
           import json
           j=json.load(open("studio3d/jobs/render.json")); print("m="+json.dumps([{"i":i,"scene":a,"frames":b} for i,(a,b) in enumerate(j["tasks"])])); print("max=%d"%min(12,j.get("max",10))); print("spp=%d"%j["spp"]); print("pct=%d"%j["pct"])
           P
+      - name: Blender 받기(한 번만, 조각들은 이것을 나눠 씀)
+        run: |
+          F=blender-5.3.0-linux-x64.tar.xz; B=https://download.blender.org/release/Blender5.3
+          for i in 1 2 3 4 5; do curl -sSfLO "$B/$F" && curl -sSfLO "$B/blender-5.3.0.sha256" && break; sleep $((i*15)); done
+          grep "$F" blender-5.3.0.sha256 | sha256sum -c -
+      - uses: actions/upload-artifact@v4
+        with: { name: blender, path: blender-5.3.0-linux-x64.tar.xz, retention-days: 1, compression-level: 0 }
   draw:
     needs: prep
     runs-on: ubuntu-latest
@@ -29,18 +36,16 @@ jobs:
       matrix: { t: "${{ fromJSON(needs.prep.outputs.m) }}" }
     steps:
       - uses: actions/checkout@v5
-      - name: Blender
+      - uses: actions/download-artifact@v4
+        with: { name: blender, path: "${{ runner.temp }}/bl" }
+      - name: Blender 풀기
         run: |
-          cd "$RUNNER_TEMP"
-          F=blender-5.3.0-linux-x64.tar.xz; B=https://download.blender.org/release/Blender5.3
-          curl -sSfL --retry 5 -O "$B/$F"; curl -sSfL --retry 5 -O "$B/blender-5.3.0.sha256"
-          grep "$F" blender-5.3.0.sha256 | sha256sum -c -
-          tar xf "$F"
+          tar xf "$RUNNER_TEMP/bl/blender-5.3.0-linux-x64.tar.xz" -C "$RUNNER_TEMP"; rm -rf "$RUNNER_TEMP/bl"
           sudo apt-get update -qq && sudo apt-get install -y -qq libxi6 libxxf86vm1 libxfixes3 libxrender1 libgl1 libegl1 libxkbcommon0 libsm6 libice6 >/dev/null
       - name: 그리기
         env: { SPP: "${{ needs.prep.outputs.spp }}", PCT: "${{ needs.prep.outputs.pct }}" }
         run: |
-          export OUT="$RUNNER_TEMP/fr"
+          export OUT="$RUNNER_TEMP/fr"; if [ "${{ matrix.t.scene }}" = l3 ] && [ "$PCT" -lt 60 ]; then export PROBE=0.757,0.543; fi
           "$RUNNER_TEMP/blender-5.3.0-linux-x64/blender" -b --python-exit-code 1 -P studio3d/render.py -- "${{ matrix.t.scene }}" "${{ matrix.t.frames }}" 2>&1 | grep -E "^장|Error|Traceback|line [0-9]|error" || true
           ls "$OUT" | wc -l; test "$(ls "$OUT" | wc -l)" -gt 0
       - uses: actions/upload-artifact@v4

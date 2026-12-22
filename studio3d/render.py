@@ -14,4 +14,7 @@ im=S.render.image_settings; im.file_format="JPEG"; im.quality=96
 out=os.environ.get("OUT","/tmp/fr"); os.makedirs(out,exist_ok=True)
 sh=dict(SHOTS)[name]; st=LN[name]["s"]; D=LN[name]["e"]-st; up=sh(st,D); print("장면 만들기 %.1f초"%(time.time()-T0),flush=True)
 for n in fr:
-    t=time.time(); up(n/FPS-st); S.render.filepath=os.path.join(out,"f%05d.jpg"%n); bpy.ops.render.render(write_still=True); print("장 %d %.1f초"%(n,time.time()-t),flush=True)
+    t=time.time(); up(n/FPS-st)
+    if os.environ.get("PROBE"):
+        dg=bpy.context.evaluated_depsgraph_get(); C=S.camera; x,y=(float(v) for v in os.environ["PROBE"].split(",")); h=18/C.data.lens; d=C.matrix_world.to_quaternion()@Vector(((2*x-1)*h*9/16,(1-2*y)*h,-1)); q=S.ray_cast(dg,C.matrix_world.translation,d); o=q[4]; print("장 맞은 것",o and (o.name,[m.name for m in o.data.materials],tuple(o.matrix_world.translation),o.parent and o.parent.name),flush=True)
+    S.render.filepath=os.path.join(out,"f%05d.jpg"%n); bpy.ops.render.render(write_still=True); print("장 %d %.1f초"%(n,time.time()-t),flush=True)

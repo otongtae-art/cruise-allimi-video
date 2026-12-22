@@ -29,11 +29,11 @@ def s1(s,D):
         o=talk(U,t,s,(.42,1.62),brow=K(t,(0,.6),(.4,1),(1,.3),(1.5,1)),base=K(t,(0,.55),(.12,0)))
         U.head(.02-.07*o,.07+.07*sin(2*pi*.75*t+.4),K(t,(0,-.35),(.36,.12),(.7,0)),.012*o); U.hair(t,lambda q:yaw(q)+K(q,(0,-.35),(.36,.12),(.7,0)),bob)
         a=K(t,(0,.5),(.2,1)); H=K(t,(-.1,(-.66,-.25,1.05)),(.22,(-.80,-.16,1.42),"b")); wave_arm(U,t,a,H=H); U.reach(1,(HOLD[0],HOLD[1],HOLD[2]+.03*sin(4*t)),fing=(0,0,1),bend=(.6,.2,-.7))
-        c=ss(t/D); setcam((-1.7+2.1*c,-6.7-.55*c,2.45-.45*c),(-.02,0,2.0+.02*c),47,7.0,.015*sin(1.2*t))
+        c=ss(t/D); l=(-1.7+2.1*c,-7.15-.2*c,2.45-.45*c); setcam(l,(-.02,0,aim(l,(-.02,0),47,(0,-.2,2.92),672-6*c)),47,7.1,.015*sin(1.2*t))
     return up
 
 def cityrow(n,x0,x1,y,hmin,hmax,seed,cols,w=(.9,1.5)):
-    R=random.Random(seed)
+    R=random.Random(seed); wn=[]
     for i in range(n):
         x=x0+(x1-x0)*(i+.5)/n+R.uniform(-.2,.2); h=R.uniform(hmin,hmax); a=R.uniform(*w); yy=y+R.uniform(-.7,.7); c=R.choice(cols); box(x,yy,h/2,a,a,h,mat("c"+c,c,.55),.06)
         k=R.random()
@@ -41,7 +41,10 @@ def cityrow(n,x0,x1,y,hmin,hmax,seed,cols,w=(.9,1.5)):
         elif k<.6: box(x,yy,h+.1,a*.5,a*.5,.22,W(),.04)
         for j in range(int((h-.3)/.42)):
             for q in ((-.24,0,.24) if a>1.1 else (-.17,.17)):
-                if R.random()<.8: box(x+q*a,yy-a/2-.005,.35+j*.42,.15*a,.03,.2,GL(),0)
+                if R.random()<.8: wn.append((x+q*a,yy-a/2-.005,.35+j*.42,.15*a,.03,.2))
+    bm=bmesh.new()
+    for x,y,z,a,b,c in wn: bmesh.ops.create_cube(bm,size=1,matrix=Matrix.Translation((x,y,z))@Matrix.Diagonal((a,b,c,1)))
+    me=bpy.data.meshes.new("wn"); bm.to_mesh(me); o=bpy.data.objects.new("wn",me); S.collection.objects.link(o); me.materials.append(GL())
 
 def s2(s,D):
     sw=Sea(.13); r=empty(0,0,0); b=empty(); b.parent=r; ship(b); fo=Foam(r); pf=Puff(b,(-3.75,0,5.3),18); H=-.62; dx,dy=cos(H),sin(H); S.camera.data.dof.use_dof=False
@@ -50,12 +53,12 @@ def s2(s,D):
         box(-3,5.6,.25,34,6.4,1.0,mat("quay","#d9d2c4",.8),.06); box(-3,2.42,.79,34,.18,.12,YEL(),.03)
         for i in range(12): cone(-18+i*2.7,2.75,.95,.13,.17,.4,NAVY(),bev=.03)
         cityrow(15,-20,13,7.2,2.2,5.6,8,["#fff3df","#ffb38a","#8fd0dc","#ffd76e","#f29b8f"])
-        for x,c in ((-14.5,RED()),(9.6,mat("mint","#5cc9b0",.4))):
+        for x,c in ((-13.5,RED()),(-8.0,mat("mint","#5cc9b0",.4))):
             for a in (-.8,.8): box(x+a,4.0,2.6,.18,.18,3.8,c,.03)
             box(x,3.0,4.5,.32,5.4,.3,c,.04); box(x,4.0,3.2,1.8,.18,.18,c,.03); box(x,1.2,3.7,.04,.04,1.4,W(),0); box(x,1.2,2.9,.7,.5,.5,YEL(),.04)
         for i in range(9): box(-11+i*1.0-(3.9 if i>4 else 0),3.7,1.0+(.5 if i>4 else 0),.9,.55,.5,[RED(),YEL(),mat("mint","#5cc9b0"),W()][i%4],.03)
-        box(-6.2,3.35,2.05,4.7,.16,2.3,NAVY(),.1); text("부산",-6.2,3.25,2.05,2.0,W(),(pi/2,0,0),None,.05)
-        for a in (-1.8,1.8): box(-6.2+a,3.45,.9,.16,.16,.9,W(),.02)
+        box(10.4,3.35,3.0,5.0,.18,2.5,NAVY(),.12); text("부산",10.4,3.24,3.0,2.2,W(),(pi/2,0,0),None,.05)
+        for a in (-1.9,1.9): box(10.4+a,3.45,1.3,.2,.2,1.6,W(),.02)
     G=grp(quay); G.parent=q; hill=grp(island,6,34,3.2,0); C=[grp(cloud,*c) for c in ((-6,34,12.5,1.8),(9,38,14.5,2.2))]
     th=TL["w"].get("horn",.35)
     def up(t):
@@ -74,10 +77,7 @@ def lounge(second=False):
     bg=deckbg(isl=(-7,34,2.2,0) if not second else (5,32,2.0,0),shp=None,cl=((-6,40,11,2.0),(8,44,14,2.6),(0,46,17,1.7)),x=(-8,8)); g=empty(); bed(g,0)
     if second: bed(g,-1.42)
     u=empty(); U=Unni(u,phone=False,L="open",R="open")
-    def blanket():
-        ball(0,-.78,.92,1,mat("blank","#ffd15c",.75),(.70,.86,.58))
-        for z in (-.42,-.05,.32): torus(0,-.78+z,.92,1,.035,W(),(pi/2,0,0),None,(.708*math.sqrt(1-(z/.86)**2),.585*math.sqrt(1-(z/.86)**2),1))
-    grp(blanket); S.camera.data.dof.use_dof=True; S.camera.data.dof.aperture_fstop=3.4; return bg,U
+    blanket(); S.camera.data.dof.use_dof=True; S.camera.data.dof.aperture_fstop=3.4; return bg,U
 def s3(s,D):
     bg,U=lounge(); box(-1.22,-.1,.70,.62,.62,.08,WOOD(),.03); cone(-1.22,-.1,.35,.05,.05,.68,W()); cone(-1.22,-.1,.03,.24,.24,.05,W())
     gl=grp(lambda:(cone(1.0,.1,.30,.13,.17,.4,mat("juice","#ff9b3d",.15,e=.15,coat=.8)),cone(1.03,.1,.6,.015,.015,.45,RED(),(0,.25,0)),torus(1.14,.1,.5,.09,.03,YEL(),(pi/2,0,0)))); gl.location=(.02,-.55,.4)
@@ -96,7 +96,7 @@ def s3(s,D):
         for b,j in zip(sp,J):
             q=t-hit-tf; b.scale=(1e-4,)*3
             if 0<q<.75: k=q/.75; b.location=(-4.5+j[0]*1.5*k,14.9+j[1]*k,-1.5+j[2]*(6.2*k-6.4*k*k)); b.scale=(max(1e-3,.34*(1-k)**.6),)*3
-        c=ss(t/D); c2=K(t,(hit-.1,0),(hit+.55,1)); setcam((-2.3+.9*c,-6.3+.1*c,3.7+.25*c2),(-.28-.22*c2+.2*c,.55,1.88+.28*c2),43.5,7.2,.02*sin(t))
+        c=ss(t/D); c2=K(t,(hit-.1,0),(hit+.55,1)); l=(-2.3+.9*c,-6.6+.1*c,3.5+.2*c2); q=(-.28-.22*c2+.2*c,.55); setcam(l,(*q,aim(l,q,43.5,(0,1.9,2.88),640+8*c2)),43.5,7.5,.02*sin(t))
     return up
 
 def lantern(x,y,z,k=1):
@@ -104,8 +104,8 @@ def lantern(x,y,z,k=1):
     for d in (-1,1): cone(x,y,z+d*.34*k,.2*k,.2*k,.09*k,YEL())
     cone(x,y,z-.62*k,.05*k,.03*k,.45*k,YEL())
 def curvy_roof(x,y,z,w,m):
-    cone(x,y,z,w,w*.35,w*.42,m); torus(x,y,z-w*.2,w*.98,.07*w,YEL())
-    for i in range(8): a=i*pi/4; ball(x+w*1.03*cos(a),y+w*1.03*sin(a),z-w*.12,.1*w,YEL(),seg=16)
+    cone(x,y,z,w,w*.30,w*.55,m,bev=.03); torus(x,y,z-w*.26,w*.97,.035*w,YEL()); cone(x,y,z+w*.38,w*.09,w*.05,w*.3,YEL())
+    for i in range(4): a=i*pi/2+pi/4; ball(x+w*.98*cos(a),y+w*.98*sin(a),z-w*.21,.075*w,YEL(),(1,1,1.3),seg=16)
 def tangerine(x,y,z,k):
     cone(x,y,z+.35*k,.12*k,.09*k,.7*k,WOOD()); R=random.Random(int(x*91+y*7))
     for i in range(6): ball(x+R.uniform(-.38,.38)*k,y+R.uniform(-.3,.3)*k,z+(.95+R.uniform(-.15,.35))*k,.42*k,mat("leaf","#3f9a4f",.7),seg=24)
@@ -120,7 +120,7 @@ def s4a(s,D):
     def city():
         cityrow(17,-17,17,30,5.5,13.5,21,["#7fb6d9","#a8d3e6","#f6e7cf","#5d92c4","#ffd9a0"],(1.4,2.1)); cityrow(14,-16,16,25.5,2.5,6.0,4,["#ffb38a","#fff3df","#f29b8f"],(1.3,1.9)); box(0,27,-.1,44,9,.7,mat("quay","#d9d2c4",.8),.1)
         for x in (-8.2,6.4): box(x,21.5,.9,2.2,2.2,1.6,mat("rw","#d9483b",.5),.08); curvy_roof(x,21.5,2.2,2.0,NAVY()); box(x,21.5,2.9,1.4,1.4,.9,mat("rw","#d9483b",.5),.06); curvy_roof(x,21.5,3.8,1.45,NAVY())
-        for i in range(9): x=-9+i*2.25; lantern(x,19.6,3.0-.55*sin(i*pi/2+1)*.5,1.0); cone(x,19.6,1.4,.06,.06,2.8,WOOD())
+        for i in range(9): x=-9+i*2.25; lantern(x,19.6,3.3-.28*sin(i*pi/2+1),1.45); cone(x,19.75,1.8,.06,.06,3.9,WOOD())
     G=grp(city); C=[grp(cloud,*c) for c in ((-8,38,17,2.2),(9,40,19,2.6))]
     def up(t):
         up0(t,3.4,x=1.4*t,y=-1.6*t); G.location.x=-1.5-1.3*t; 
@@ -154,12 +154,12 @@ def s5(s,D):
     for i in range(9): torus(-1.6+i*.4,-.03,.98,.075,.02,NAVY(),(0,pi/2,0),B)
     text("삼일절 연휴",0,-.075,.725,.29,W(),RT,B,.01); circ=[]
     for i,(d,n,m) in enumerate((("토","27","2월"),("일","28","2월"),("월","1","3월"))):
-        x=-1.16+i*1.16; box(x,-.04,-.18,1.06,.03,1.30,mat("tile","#ffeecb",.6),.03,B); text(f"{m} {d}요일",x,-.066,.31,.185,NAVY(),RT,B,.004); text(n,x,-.07,-.12,.66,NAVY(),RT,B,.015)
-        c=torus(x,-.10,-.12,.40,.045,mat("redc","#e5322d",.35,e=.25,coat=.4),(pi/2,0,0),B); circ.append(c)
+        x=-1.16+i*1.16; box(x,-.04,-.18,1.06,.03,1.30,mat("tile","#ffeecb",.6),.03,B); text(f"{m} {d}요일",x,-.066,.345,.19,NAVY(),RT,B,.004); text(n,x,-.07,-.155,.56,NAVY(),RT,B,.015)
+        c=torus(x,-.10,-.155,.345,.04,mat("redc","#e5322d",.35,e=.25,coat=.4),(pi/2,0,0),B); circ.append(c)
         if i==2: text("삼일절",x,-.07,-.69,.2,mat("redc","#e5322d"),RT,B,.006)
         else: text("쉬는 날",x,-.07,-.69,.2,NAVY(),RT,B,.004)
     P=empty(0,-.12,.93); P.parent=B; box(0,0,-.94,hw*2,.025,1.84,W(),.01,P); box(0,-.018,-.2,hw*2,.02,.36,NAVY(),.01,P); text("2월 26일 금요일",0,-.035,-.2,.27,W(),RT,P,.006); text("부산 도착",0,-.02,-1.02,.72,mat("redc","#e5322d"),RT,P,.015)
-    yaw=lambda t:K(t,(0,-.35),(.3,.14,"b"),(f0,.05),(f0+.3,.3),(h0+.2,.05),(D,.16)); hop=lambda t:sum(.30*max(0,4*x*(1-x)) for x in [(t-(h0+.10))/.36,(t-(h0+.52))/.34] if 0<x<1)
+    yaw=lambda t:K(t,(0,-.35),(.3,.14,"b"),(f0,.05),(f0+.3,.3),(h0+.2,.05),(D,.16)); hop=lambda t:sum(.12*max(0,4*x*(1-x)) for x in [(t-(h0+.10))/.36,(t-(h0+.52))/.34] if 0<x<1)
     def up(t):
         bg(t); th=K(t,(f0-.12,.10),(f0-.02,.16),(f0+.42,-5.7,"i")); P.rotation_euler=(min(.0,th) if th>0 else th,0,0) if t>f0-.02 else (-.03*(1+sin(5*t)),0,0)
         B.location=(0,.75,3.93+.02*sin(2*t)); B.rotation_euler=(-.05+.05*math.exp(-4*max(0,t-f0-.35))*sin(14*(t-f0-.35)) if t>f0+.35 else -.05,.012*sin(1.7*t),0); show(P,t<f0+.40)
@@ -168,12 +168,12 @@ def s5(s,D):
         o=talk(U,t,s,(.62,),happy=t>h0+.55,brow=K(t,(f0,.2),(f0+.2,1))); U.lean(.02*sin(2*t),-.05+.04*sin(2.6*t)); pit=K(t,(f0-.1,0),(f0+.15,-.16),(h0,-.1),(h0+.25,0)); U.head(pit-.06*o,.05+.07*sin(2.3*t),K(t,(f0-.1,0),(f0+.2,.12),(h0+.3,-.05)),.01*o); U.hair(t,yaw,hop)
         up1=K(t,(f0-.45,0),(f0-.12,1,"b")); U.reach(1,K(up1,(0,(.62,-.25,.70)),(1,(.80,-.12,1.50+.03*sin(9*t)))),fing=(.22,.0,1) if up1>.5 else (.3,-.3,.6),bend=(.6,.1,-.8))
         up2=K(t,(h0-.05,0),(h0+.2,1,"b")); U.reach(-1,K(up2,(0,REST),(1,(-.82,-.12,1.46+.05*sin(16*t)))),palm=(.2,-1,0) if up2>.5 else (.9,-.3,0),fing=(-.35,0,1) if up2>.5 else (-.25,-.25,-.8),bend=(-.6,.1,-.8))
-        c=ss(t/D); setcam((1.9-2.3*c,-10.9+.35*c,2.0+.5*c),(0,0,2.36+.03*c),47)
+        c=ss(t/D); l=(1.9-2.3*c,-10.6+.35*c,2.0+.5*c); setcam(l,(0,0,aim(l,(0,0),47,(0,-.35,2.92),838)),47)
     return up
 
 def bigphone():
-    p=empty(); box(0,0,0,3.72,.26,7.0,BLK(),.12,p); box(0,-.125,0,3.46,.03,6.72,mat("scr2","#9adcf0",.35,e=.55),.01,p); box(0,-.15,3.18,.9,.03,.15,BLK(),.012,p)
-    for x,z,r in ((-1.1,1.2,.5),(.9,-.2,.7),(-.6,-1.6,.6),(1.2,2.0,.35)): cone(x,-.139,z,r,r,.012,mat("scr3","#b9e9f7",.35,e=.6),(pi/2,0,0),p)
+    p=empty(); box(0,0,0,4.16,.26,7.0,BLK(),.12,p); box(0,-.125,0,3.90,.03,6.72,mat("scr2","#4fb3dd",.4,e=.28),.01,p); box(0,-.15,3.18,.9,.03,.15,BLK(),.012,p)
+    for x,z,r in ((-1.1,1.2,.5),(.9,-.2,.7),(-.6,-1.6,.6),(1.2,2.0,.35)): cone(x,-.139,z,r,r,.012,mat("scr3","#7fcdea",.4,e=.3),(pi/2,0,0),p)
     return p
 def s6(s,D):
     bg=deckbg(isl=(-9,31,2.2,0),shp=None,cl=((-8,40,12,2.2),(9,42,15,2.4))); u=empty(); U=Unni(u,phone=True,L="open",R="hold"); key((3.0,-6.6,4.6),(0,0,2.4),330,4); S.camera.data.dof.use_dof=False; P=bigphone(); g0=.10; g1=.52; tip=TL["w"]["terms"]
@@ -183,18 +183,18 @@ def s6(s,D):
         U.place((0,-.45,0),(0,0,yaw(t)),1.12,K(t,(0,.0),(g0,.07),(g0+.18,-.06),(g1+.1,0))+.015*sin(6*t)); o=talk(U,t,s,(1.05,2.55),brow=K(t,(0,.3),(g1,1),(1.4,.2),(tip,.9))); U.lean(.0,.05*sin(2.1*t)); U.head(K(t,(0,.05),(g1,-.08),(1,.0))-.07*o,.06+.08*sin(2.2*t+1),K(t,(0,.1),(g1,-.1),(1.2,.08),(tip+.2,-.12)),.012*o); U.hair(t,yaw,bob)
         U.reach(1,K(t,(0,HOLD),(g0,(.52,-.46,.90)),(g0+.16,(.66,-.40,1.30),"o"),(g1+.35,(.60,-.42,1.0))),fing=(0,0,1),bend=(.6,.2,-.7))
         up2=K(t,(g1-.2,0),(g1+.12,1,"b"),(tip-.15,1),(tip+.1,.55),(tip+.35,1,"b")); U.reach(-1,K(up2,(0,REST),(1,(-.84,-.14,1.40+.03*sin(8*t)))),palm=(.1,-1,.35) if up2>.4 else (.9,-.3,0),fing=(-.45,-.05,1) if up2>.4 else (-.25,-.25,-.8),bend=(-.6,.1,-.8))
-        c=ss(t/D); setcam((-1.7+3.0*c,-11.2+.55*c,2.25+.25*c),(0,0,2.40+.02*c),47)
+        c=ss(t/D); l=(-1.7+3.0*c,-10.8+.5*c,2.25+.25*c); setcam(l,(0,0,aim(l,(0,0),47,(0,-.45,2.92),835)),47)
     return up
 
 def s7(s,D):
     bg,U=lounge(True); key((2.6,-4.8,4.4),(-.4,.6,1.7),190); R=TL["w"]; p0=.12
     pill=grp(lambda:(box(0,0,0,.72,.5,.26,mat("cush","#ff7f6e",.7),.12),)); pill.rotation_euler=(-.9,0,0)
-    yaw=lambda t:K(t,(0,.1),(.25,-.55),(.75,-.5),(1.05,.12),(D,.02)); bump=lambda t:max(0,1-abs(((t-p0)*3.4)%1-.0)*5) if p0<t<p0+1.35 else 0
+    yaw=lambda t:K(t,(0,.1),(.25,-.36),(.75,-.32),(1.05,.12),(D,.02)); bump=lambda t:max(0,1-abs(((t-p0)*3.4)%1-.0)*5) if p0<t<p0+1.35 else 0
     def up(t):
         bg(t,-.4); reclined(U,.014*sin(2.4*t)); o=talk(U,t,s,(.95,),happy=t>1.18,brow=K(t,(0,.2),(.9,1),(1.3,.6))); U.lean(0,K(t,(0,0),(.25,-.10),(1,-.04))); U.head(.48-.07*o,K(t,(0,.05),(.3,-.10),(1.0,.16)),yaw(t),.012*o); U.hair(t,yaw,lambda q:.025*sin(5*q))
         x=(t-p0)*3.4; a=.5-.5*cos(2*pi*x) if 0<x<5 else K(t,(0,1),(p0,0)) if x<=0 else 1; hz=.93+.36*a; H=U.loc((-1.02,-.02,hz)); U.reach(-1,tuple(H),palm=tuple((U.M.inverted().to_3x3()@Vector((0,-.25,-1)))),fing=tuple((U.M.inverted().to_3x3()@Vector((-1,-.15,.15+.35*a)))),bend=(-.5,-.6,.35)); U.reach(1,(.36,-.44,.66),palm=(0,.2,-1),fing=(-.8,-.3,.12),bend=(.8,.2,-.3))
         q=max(0,1-a*3) if 0<x<5 else 0; pill.location=(-1.42,.06,.80); pill.scale=(1+.06*q,1+.06*q,1-.22*q)
-        c=ss(t/D); setcam((1.9-1.3*c,-7.2+.45*c,3.1+.1*c),(-.56,.45,1.82),41.5,7.6,-.015*sin(1.3*t))
+        c=ss(t/D); l=(1.7-1.2*c,-7.3+.45*c,3.1+.1*c); setcam(l,(-.56,.45,aim(l,(-.56,.45),41.5,(0,1.9,2.88),655)),41.5,7.8,-.015*sin(1.3*t))
     return up
 
 def s8(s,D):
@@ -205,7 +205,7 @@ def s8(s,D):
         U.lean(.02*sin(2*t),.03*sin(2.4*t)); U.head(-.03-.07*o,.06+.07*sin(2.1*t),K(t,(0,.1),(.4,-.05),(c0+.2,.1),(sd+.2,-.05)),.012*o); U.hair(t,yaw,hop)
         tap=max(0,1-abs(t-f)/.10)+max(0,1-abs(t-sd+.12)/.10); a=K(t,(0,.7),(.16,1,"b"),(c0+.75,1),(c0+1.0,.86),(sd+.1,1)); U.reach(-1,(-.80*a-.02,-.22,1.40*a+.09*tap+.02*sin(7*t)),fing=(.12+.1*sin(4*t),-.05,1),bend=(-.6,.05,-.8))
         k=K(t,(c0-.1,0),(c0+.15,1),(sd+.9,1)); U.reach(1,(.57,-.52,1.02+.05*k+.02*sin(5*t)),fing=(-.04,0,1),bend=(.6,.2,-.7))
-        c=ss(t/D); setcam((1.75-1.2*c,-7.3+.35*c,1.75+.2*c),(.02,0,2.02),46,7.1,.012*sin(1.2*t))
+        c=ss(t/D); l=(1.75-1.2*c,-7.35+.3*c,1.85+.15*c); setcam(l,(.02,0,aim(l,(.02,0),45,(0,-.2,2.92),706)),45,7.1,.012*sin(1.2*t))
     return up
 
 def s9(s,D):
@@ -213,8 +213,8 @@ def s9(s,D):
     u=empty(); U=Unni(u,phone=True); key((-3.2,-6.6,4.6),(0,0,2.0),330,4); S.camera.data.dof.use_dof=False
     yaw=lambda t:K(t,(0,.5),(.25,-.08,"b"),(.9,.1),(1.6,-.06),(D,.06)); hop=lambda t:.24*sum(max(0,4*x*(1-x)) for x in [(t-.10)/.36,(t-.52)/.32] if 0<x<1)
     def up(t):
-        bg(t); r.location=(-3.2+1.0*t,17-.36*t,-1.3); b.location=(0,0,.1*sin(1.9*t)); b.rotation_euler=(.02*sin(1.5*t),-.015+.03*sin(1.9*t+.9),0); fo.up(t,2.8)
+        bg(t); r.location=(-.9+1.0*t,17-.36*t,-1.3); b.location=(0,0,.1*sin(1.9*t)); b.rotation_euler=(.02*sin(1.5*t),-.015+.03*sin(1.9*t+.9),0); fo.up(t,2.8)
         h=hop(t); U.place((.55,-.6,h),(0,.03*sin(4*t),yaw(t)),1.12,K(t,(0,.07),(.12,-.05),(.4,.02),(.46,.07),(.56,-.04),(.84,.05),(1.0,0))); o=talk(U,t,s,(1.75,),happy=.95<t<1.45,brow=1,base=K(t,(.8,0),(1.0,.5))); U.lean(0,.05*sin(2*pi*1.2*t)); U.head(-.04-.05*o,.06+.08*sin(2*pi*.8*t),0,.01*o); U.hair(t,yaw,hop)
-        wave_arm(U,t,K(t,(0,.4),(.3,1)),2.5,.42); U.reach(1,(HOLD[0],HOLD[1],HOLD[2]+.03*sin(4*t)),fing=(0,0,1),bend=(.6,.2,-.7)); c=ss(t/D); setcam((-.9+.9*c,-10.6+.8*c,2.5),(.2,0,2.92),47)
+        wave_arm(U,t,K(t,(0,.4),(.3,1)),2.5,.42); U.reach(1,(HOLD[0],HOLD[1],HOLD[2]+.03*sin(4*t)),fing=(0,0,1),bend=(.6,.2,-.7)); c=ss(t/D); l=(-.9+.9*c,-9.9+.7*c,2.5); setcam(l,(.2,0,aim(l,(.2,0),47,(.55,-.6,2.92),812)),47)
     return up
 SHOTS=[("l1",s1),("l2",s2),("l3",s3),("l4a",s4a),("l4b",s4b),("l5",s5),("l6",s6),("l7",s7),("l8",s8),("tag",s9)]
