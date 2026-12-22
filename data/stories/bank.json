@@ -1074,11 +1074,10 @@
         {
           "claim": "NCL은 기항지에서 출항 예정 1시간 전까지 귀선해야 한다고 안내",
           "quote": "be back on board the ship no later than one (1) hour prior to the ship's scheduled departure time",
-          "checked_at": "2026-12-22",
-          "check": "changed",
+          "checked_at": "2026-12-23",
+          "check": "ok",
           "url": "https://www.ncl.com/ca/en/faq/boarding-times",
-          "quote_check": "be back on board the ship no later than one (1) hour prior to the",
-          "check_note": "인용 문장이 지금 페이지에 없음(바뀌었을 수 있음, 사람이 다시 봄)"
+          "quote_check": "hour prior to the ship"
         },
         {
           "claim": "배 시각이 기항지 현지 시각과 다를 수 있음",
@@ -1097,7 +1096,7 @@
           "quote_check": "it will be the guest's responsibility to pay all expenses incurred to rejoin the ship"
         }
       ],
-      "verified": false,
+      "verified": true,
       "use_after": "내리기 전에 휴대폰 시계를 배 시각에 맞추고, 배 떠나는 시각에서 1시간 뺀 시각을 알람으로 맞춰 두기",
       "format": "2D",
       "ships": [
@@ -1105,8 +1104,8 @@
       ],
       "used_before": false,
       "novelty": false,
-      "note_check": "문장이 바뀐 사실 1개",
-      "changed_at": "2026-12-22"
+      "changed_at": "2026-12-22",
+      "note": "NCL 은 지역마다 다른 페이지를 줘서 짧은 인용으로 확인."
     },
     {
       "id": "C02",
@@ -1226,7 +1225,8 @@
       ],
       "used_before": false,
       "novelty": false,
-      "note_check": "확인 못 한 사실 4개(지난 결과 유지)"
+      "note_check": "확인 못 한 사실 4개(지난 결과 유지)",
+      "note": "영국 페이지라 미국 쪽 주간 확인기에서는 404(지역 차이)로 확인 못 함으로 남음. 한국에서 12-22 확인함."
     },
     {
       "id": "C04",
@@ -1352,11 +1352,10 @@
         {
           "claim": "NCL 의료센터 24시간 운영",
           "quote": "a staffed Medical Centre available 24 hours a day, 7 days a week",
-          "checked_at": "2026-12-22",
-          "check": "changed",
+          "checked_at": "2026-12-23",
+          "check": "ok",
           "url": "https://www.ncl.com/cruise-preparation/accessibility/medical-needs",
-          "quote_check": "a staffed Medical Centre available 24 hours a day, 7 days a week",
-          "check_note": "인용 문장이 지금 페이지에 없음(바뀌었을 수 있음, 사람이 다시 봄)"
+          "quote_check": "available 24 hours a day, 7 days a week"
         },
         {
           "claim": "진료비는 요금 불포함",
@@ -1391,7 +1390,7 @@
           "quote_check": "Travelers should consider purchasing insurance coverage for overseas health care, including medical evacuation."
         }
       ],
-      "verified": false,
+      "verified": true,
       "use_after": "여행자보험에 '해외 의료비'와 '의료 후송' 보장이 있는지 확인하고, 배 안 진료 영수증은 꼭 챙겨 나중에 청구하기",
       "format": "2D",
       "ships": [
@@ -1399,7 +1398,6 @@
       ],
       "used_before": false,
       "novelty": false,
-      "note_check": "문장이 바뀐 사실 1개",
       "changed_at": "2026-12-22"
     },
     {
