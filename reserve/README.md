@@ -7,6 +7,8 @@
 
 `reserve/<YYYY-MM-DD>.json` 하나 = 그날 저녁 칸(19:50 게시) 한 편.
 
+날짜 없는 완성 편 보관함(2026-12-22 대표 "완성 편 먼저"): `reserve/ready/<번호>-<slug>.json`(예 `010-busan-bellissima.json`)에 위와 같은 모양({ready, data_file, video, cover…})으로 넣고 커밋하면, 그날 날짜 예약이 없을 때 번호 순으로 아직 안 올린 편부터 쓴다. 출발일이 지났거나 요금이 현재 자료와 다르면 건너뛰고 알림(`cloud/reserve.mjs`). 19:40 전에 넣으면 그날 아직 안 올린 자동 편과 바꾼다.
+
 ```json
 {
   "ready": true,
