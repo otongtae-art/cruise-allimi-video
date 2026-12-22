@@ -1,0 +1,25 @@
+{
+ "ready": true,
+ "data_file": "data/3d-monday-sea-bellissima-2027-02-22.json",
+ "by": "제작 세션",
+ "note": "3D 1편 \"월요일에 바다로 출근\" v2(끝 대사·카드 '일정 정리') — 대표 예약 승인, 대장 프레임·표지 확인 2026-12-22",
+ "checked": {
+  "run_id": "local-3d",
+  "frames": "video-gate PASS + thumbs PASS + 눈 검사 서명 2026-12-22 23:44:48 (gate-pass size 18224126 · sha1_head bba30154 일치, 표지 sha1 일치)"
+ },
+ "video": {
+  "url": "https://github.com/otongtae-art/cruise-allimi-video/releases/download/prerendered/monday-sea-bellissima-2027-02-22-v2.mp4",
+  "sha256": "cc823b70d0cb0d0ae8a3a2b78dc1266fa7612ac1d3af2cdf827748d8fdf77cfa",
+  "gate": "video-gate PASS 2026-12-22 23:44 FAIL 0 WARN 0 (eyes signed 23:44) — 3D 1편 v2, 24.83초, -14.1 LUFS"
+ },
+ "cover": {
+  "reels": {
+   "url": "https://github.com/otongtae-art/cruise-allimi-video/releases/download/prerendered/monday-sea-bellissima-2027-02-22-v2-reels-cover.jpg",
+   "sha256": "f394411cf4826c369d12f9f2ef9f2fb0e1f8d9d81a2660a0661b74f19d4d93b0"
+  },
+  "thumb": {
+   "url": "https://github.com/otongtae-art/cruise-allimi-video/releases/download/prerendered/monday-sea-bellissima-2027-02-22-v2-thumb.jpg",
+   "sha256": "f96b1543a4a931ab11efcdf268173b6103c92ed4ce3f04a70db48aa8fd7edb66"
+  }
+ }
+}
