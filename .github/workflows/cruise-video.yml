@@ -196,6 +196,17 @@ jobs:
         with:
           path: ~/.cache/huggingface
           key: hf-clip-clap-ast-v2   # CLIP 두 개(말=장면) + earshot CLAP·AST(목소리 실제 소리 점수)
+      # q4 장면 사진(커먼즈 배·항구·도시 분류에서 받은 것 + 목록 캐시). 위키미디어가 한꺼번에 받으면 느려져서(12-22 연습) 실행마다 이어서 쌓는다
+      - name: q4 장면 사진(커먼즈) — 캐시
+        uses: actions/cache@v4
+        with:
+          path: |
+            sources/photos/ships
+            sources/photos/ports
+            sources/photos/_shipcat.json
+            sources/photos/_ports.json
+          key: q4-photos-v1-${{ github.run_id }}
+          restore-keys: q4-photos-v1-
       - name: 목소리 도구(CosyVoice CPU) — 캐시
         uses: actions/cache@v4
         with:
