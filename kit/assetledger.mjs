@@ -15,6 +15,8 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const LEDGER = process.env.CRUISE_ASSET_LEDGER || join(ROOT, "data", "asset-ledger.json");
 const DAYS = 30, MOOD_MAX = 1;
 export const MOOD_RE = /wake|deck-|horizon|sunset-sea|ship-night-calm|sky|railing|seaday/i; // 배·장소가 안 보이는 공용 분위기 컷
+// 분위기 컷이 그 편의 주제일 때만 여는 예외(대장이 편마다 직접 적음). 여기 맞는 컷만 개수에서 빼고, 같은 컷 두 번·30일 검사는 그대로.
+const MOOD_TOPIC = [{ ep: "cruise-live/epF", re: /wake/i, why: "2027-01-03 배 뒤 하얀 물길 편 — 물길이 주제(대장 2026-12-23)" }];
 export const isMood = (name) => MOOD_RE.test(String(name)) || CLIPS[String(name).split("/").pop()]?.kind === "sea";
 // 최근 30일 안에 쓴 소재 이름(템플릿이 새 소재를 먼저 고르게, 12-19 대장)
 export function recentNames(date = today()) { try { return new Set(load().entries.filter((e) => daysBetween(e.date, date) < DAYS && daysBetween(e.date, date) >= 0).map((e) => e.name)); } catch { return new Set(); } }
@@ -51,7 +53,8 @@ export function check(ep, date = today(), ledger = load()) {
     const hit = recent.find((e) => e.sha256 === a.sha256 || (!e.sha256 && e.name === a.name));
     if (hit) fails.push(`최근 ${DAYS}일 안에 쓴 컷: ${a.name} — ${hit.date} ${hit.release || hit.ep || ""}`);
   }
-  const mood = A.filter((a) => a.mood);
+  const topic = MOOD_TOPIC.find((t) => resolve(ep).replace(/\\/g, "/").endsWith("/" + t.ep));
+  const mood = A.filter((a) => a.mood && !topic?.re.test(a.name));
   if (mood.length > MOOD_MAX) fails.push(`분위기 컷(물살·난간·하늘) ${mood.length}개 > ${MOOD_MAX}: ${mood.map((a) => a.name).join(", ")}`);
   return { pass: !fails.length, fails, warns, assets: A.map(({ file, ...x }) => x), checked_against: recent.length };
 }
