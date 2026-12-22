@@ -267,11 +267,14 @@ for (const x of all.values()) {
 {
   const F = path.join(OUT_DIR, '_first_seen.json'); const st = readJson(F, { since: '2026-12-19', by_id: {}, by_key: {} });
   const key = (x) => { const k = trip.shipEnKey(x.ship_en || x.ship); return k ? `${k}|${x.depart_date}|${x.nights}` : null; };
+  const FILLING = { princess: '2027-01-06' }; // 출처: 처음 채우기가 끝나는 날
   let fresh = 0;
   for (const x of all.values()) {
     const k = key(x); const ids = [x.id, ...(x.merged_from || [])];
     const cand = [...ids.map((i) => st.by_id[i]?.d), k && st.by_key[k]].filter(Boolean).sort();
     x.first_seen = cand[0] || today; if (!cand.length) fresh++;
+    // 새로 나온 일정인가: 목록 시작 때부터 있던 것과, 수집기가 되살아나 며칠에 나눠 처음 읽는 기간의 것(프린세스 12-23~)은 '새 일정'이 아니다
+    x.is_new = x.first_seen > st.since && !(FILLING[x.source] && x.first_seen <= FILLING[x.source]);
     for (const i of ids) st.by_id[i] = { d: x.first_seen, dep: x.depart_date };
     if (k && (!st.by_key[k] || st.by_key[k] > x.first_seen)) st.by_key[k] = x.first_seen;
   }
@@ -336,7 +339,7 @@ const find = sailings.map((x) => ({
   fares: x.fares.map((f) => ({ cabin: f.cabin || '', amount: f.amount, currency: f.currency, per: f.per, occupancy: f.occupancy, tax_included: f.tax_included, price_kind: f.kind || 'from', seller: SELLER[x.source] || x.source })),
   ...(x.price_drop ? { price_drop: x.price_drop } : {}),
   id: x.id, source_url: x.src_url || '',
-  price_history: x.price_history, first_seen: x.first_seen, stop_count: x.stop_count, round_trip: x.round_trip, sea_days: x.sea_days, incl: x.incl, has_package: x.has_package, has_cruise_only: x.has_cruise_only, seller_count: x.seller_count,
+  price_history: x.price_history, first_seen: x.first_seen, is_new: x.is_new, stop_count: x.stop_count, round_trip: x.round_trip, sea_days: x.sea_days, incl: x.incl, has_package: x.has_package, has_cruise_only: x.has_cruise_only, seller_count: x.seller_count,
 }));
 fs.writeFileSync(path.join(OUT_DIR, 'find-sailings.json'), JSON.stringify({ generated_at: doc.generated_at, count: find.length, sailings: find }) + '\n');
 fs.writeFileSync(path.join(OUT_DIR, 'health.json'), JSON.stringify({ generated_at: doc.generated_at, today, count: doc.count, by_line: doc.by_line, paused: blocked, backup, fails }, null, 1) + '\n');
