@@ -181,6 +181,7 @@ export async function run({ today, horizonEnd, windowFrom, windowTo, catalog = {
   for (const [c, x] of Object.entries(catalog)) if (x.region) { const lr = (letterRegion[c[0]] ||= {}); lr[x.region] = (lr[x.region] || 0) + 1; }
   const scoreOf = (c) => { const lr = letterRegion[c[0]]; if (!lr) return -1; const top = Object.entries(lr).sort((a, b) => b[1] - a[1])[0][0]; return regionCount[top] || 0; };
   const stale = (x) => !x
+    || (x.status === 'unavailable' && !x.v) // 12-23 이전 표시는 화면을 잘못 읽은 것이라 믿지 않고 다시 본다
     || (x.status === 'unavailable' && (Date.parse(today) - Date.parse(x.checked || '2000-01-01')) / 864e5 >= 14)
     || (x.status === 'out' && x.depart_date > today && inWin(x.depart_date));
   const seed = Number(today.replace(/-/g, '')) % 997;
@@ -219,7 +220,7 @@ export async function run({ today, horizonEnd, windowFrom, windowTo, catalog = {
           const why = !txt.includes('Back to search results') ? '목록 머리 없음' : !p ? (/DAY 1 /.test(txt) ? '일정표 끊김·날짜 못 읽음' : '일정표 없음') : !p.fares.length ? '요금 칸 없음' : !p.cond_ok ? '요금 조건 문장 없음' : p.guests !== 2 ? `손님 수 ${p.guests}` : '기타';
           whyCount[why] = (whyCount[why] || 0) + 1;
           if (whyCount[why] <= 2) { const i = Math.max(0, txt.indexOf('FIND A CRUISE')); errors.push(`${code} 판매 안 뜸(${why}) 화면: ${txt.slice(i, i + 260)}`); }
-          unavailable.push(code); catalog[code] = { ...(catalog[code] || {}), status: 'unavailable', checked: today, ...(p?.depart_date ? { depart_date: p.depart_date } : {}) }; continue; }
+          unavailable.push(code); catalog[code] = { ...(catalog[code] || {}), status: 'unavailable', v: 2, checked: today, ...(p?.depart_date ? { depart_date: p.depart_date } : {}) }; continue; }
         catalog[code] = { status: inWin(s.depart_date) ? 'ok' : 'out', depart_date: s.depart_date, region: s.region, ship_en: s.ship_en, checked: today };
         if (s.depart_date < today || s.depart_date > horizonEnd) continue;
         sailings.push(s);
