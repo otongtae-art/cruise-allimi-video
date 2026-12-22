@@ -1,0 +1,209 @@
+{
+  "schema_version": 1,
+  "id": "story-seawater-shower",
+  "kind": "guide",
+  "format": "story",
+  "alert_kind": "처음",
+  "slug": "seawater-shower",
+  "auto": {
+    "written_at": "2026-12-22T14:23:33.181Z",
+    "by": "hand",
+    "note": "릴스 10편 H(2D) \"바닷물로 샤워하는 배\" — 릴스_10편_대본_2026-12-22.md. 영상 전 초안: 장면 say 는 대본, 화면 글자는 대본 화면 칸 기준(영상 나오면 다시 대조) — 영상 cutaway-04-seawater-shower.mp4(화면 글자 spec.mjs 기준)"
+  },
+  "title": "바닷물로 샤워하는 배",
+  "summary": "MSC 크루즈 배들은 쓰는 물의 80% 넘게 바닷물로 만듦(막으로 거르기·끓이기)",
+  "status": "확인됨",
+  "checked_at": "2026-12-22",
+  "recheck_due": "2026-12-29",
+  "scope_note": "MSC 공식 안내 기준",
+  "sources": [
+    {
+      "id": "msc-planet",
+      "name": "MSC Cruises 공식 — 지속가능성(Planet)",
+      "short": "MSC 공식",
+      "url": "https://www.msccruises.com/int/sustainability/planet",
+      "official_kind": "cruise_line",
+      "checked_at": "2026-12-22",
+      "quote": "more than 80% of freshwater used on board is produced from seawater (reverse osmosis, evaporation)"
+    },
+    {
+      "id": "ick-sail",
+      "name": "MSC 공식 파트너 ICK — MSC 벨리시마 2027-02-26",
+      "short": "MSC 공식 파트너(ICK)",
+      "url": "https://cruisebooking.co.kr/bbs/board.php?bo_table=p1&wr_id=79",
+      "official_kind": "cruise_line_kr_agent",
+      "checked_at": "2026-12-22",
+      "partner_basis": {
+        "url": "https://www.msccruises.com/int/korea/contact-us",
+        "partner": "ICK — International Cruise Korea",
+        "operator_evidence": "사이트 하단 \"COPYRIGHT ⓒICK, ALL RIGHTS RESERVED.\"",
+        "checked_at": "2026-12-02"
+      },
+      "quote": "MSC 벨리시마 2027-02-26 부산 출발 5박"
+    }
+  ],
+  "facts": [
+    {
+      "label": "비율",
+      "text": "배에서 쓰는 민물의 80% 넘게 바닷물로 만듦",
+      "src": "msc-planet"
+    },
+    {
+      "label": "방법 1",
+      "text": "촘촘한 막으로 소금을 거름(역삼투)",
+      "src": "msc-planet"
+    },
+    {
+      "label": "방법 2",
+      "text": "끓여서 올라온 김을 모음(증발)",
+      "src": "msc-planet"
+    },
+    {
+      "label": "출발",
+      "text": "MSC 벨리시마 2027-02-26 부산 출발 5박",
+      "src": "ick-sail"
+    }
+  ],
+  "sail_ref": {
+    "ship": "MSC 벨리시마",
+    "port": "부산",
+    "date": "2027-02-26"
+  },
+  "korea_departure": true,
+  "sailings": [
+    {
+      "line": "MSC",
+      "ship": "MSC 벨리시마",
+      "depart_date": "2027-02-26",
+      "nights": 5,
+      "arrive_date": "2027-03-03",
+      "embark_port": "부산",
+      "disembark_port": "부산",
+      "route": [
+        "부산",
+        "사세보",
+        "상하이",
+        "제주",
+        "부산"
+      ],
+      "src": "ick-sail"
+    }
+  ],
+  "card": {
+    "dm": true,
+    "cover_kicker": "배 속 단면도 · 물",
+    "cover_title": "바닷물로 [샤워]",
+    "cover_sub": "MSC 크루즈 배의 물 공장",
+    "last_line": "팔로우하고 댓글에 '크루즈'",
+    "last_say": "팔로우하고 댓글에 '크루즈'!"
+  },
+  "posts": {
+    "youtube_title": "크루즈 샤워 물은 원래 바닷물 #크루즈",
+    "youtube_description": "크루즈 샤워 물은 원래 바닷물이에요. MSC 크루즈 배들은 쓰는 물의 80% 넘게 바다에서 만들어요.\n촘촘한 막으로 소금만 거르거나, 끓여서 올라온 김만 모아서 짠맛을 빼요. 배 밑에 물 공장이 있는 셈이에요.",
+    "instagram_first_line": "MSC 크루즈 배는 쓰는 물의 80% 넘게 바닷물로 만들어요",
+    "instagram_caption": "크루즈 샤워 물은 원래 바닷물이에요. MSC 크루즈 배들은 쓰는 물의 80% 넘게 바다에서 만들어요.\n촘촘한 막으로 소금만 거르거나, 끓여서 올라온 김만 모아서 짠맛을 빼요. 배 밑에 물 공장이 있는 셈이에요.\n\n샤워 5분파예요, 20분파예요? 팔로우하고 댓글에 '크루즈'",
+    "instagram_hashtags": [
+      "크루즈",
+      "크루즈여행",
+      "MSC크루즈",
+      "부산크루즈"
+    ]
+  },
+  "brief": {
+    "type": 6,
+    "type_name": "처음 타는 사람 질문",
+    "promise": "배에서 바닷물을 민물로 만드는 방법",
+    "promise_keys": [
+      "80"
+    ],
+    "facts": [
+      {
+        "text": "배에서 쓰는 민물의 80% 넘게 바닷물로 만듦",
+        "src": "msc-planet"
+      },
+      {
+        "text": "촘촘한 막으로 소금을 거름(역삼투)",
+        "src": "msc-planet"
+      },
+      {
+        "text": "끓여서 올라온 김을 모음(증발)",
+        "src": "msc-planet"
+      }
+    ],
+    "example": "MSC 벨리시마 2월 26일 부산 출발",
+    "empty": [],
+    "end": "정리 페이지 — 댓글 '크루즈' → DM",
+    "story": true,
+    "useful": {
+      "question": "(신기한 편)",
+      "take_away": "2편까지 허용한 것 중 하나"
+    }
+  },
+  "video": {
+    "template": "schedule",
+    "badge": "처음 타요 알림",
+    "scenes": [
+      {
+        "use": "hook",
+        "src": "msc-planet",
+        "say": "지금 샤워하는 이 물, 원래 바닷물이에요.",
+        "chunks": [
+          {
+            "label": "이 샤워 물,",
+            "big": "어디서 왔게?"
+          }
+        ]
+      },
+      {
+        "use": "v3",
+        "src": "msc-planet",
+        "say": "이 회사 배들은 쓰는 물의 80퍼센트 넘게 바다에서 만들어요.",
+        "chunks": [
+          {
+            "big": "MSC 크루즈"
+          },
+          {
+            "big": "80 퍼센트"
+          }
+        ]
+      },
+      {
+        "use": "v3",
+        "src": "msc-planet",
+        "say": "하나, 아주 촘촘한 막으로 소금만 걸러요."
+      },
+      {
+        "use": "v3",
+        "src": "msc-planet",
+        "say": "둘, 팔팔 끓여서 올라온 김만 모아요."
+      },
+      {
+        "use": "v3",
+        "src": "msc-planet",
+        "say": "그러면 짠맛이 싹 빠지죠."
+      },
+      {
+        "use": "v3",
+        "src": "msc-planet",
+        "say": "배 밑에 물 공장이 있는 셈이에요."
+      },
+      {
+        "use": "v3",
+        "src": "msc-planet",
+        "say": "여러분은 샤워 5분파? 20분파?"
+      },
+      {
+        "use": "v3",
+        "src": "ick-sail",
+        "say": "2월 26일 부산 출발. 팔로우하고 댓글에 '크루즈'!",
+        "chunks": [
+          {
+            "label": "출발",
+            "big": "2월 26일 부산",
+            "sub": "5박 · 사세보 · 상하이 · 제주"
+          }
+        ]
+      }
+    ]
+  }
+}
