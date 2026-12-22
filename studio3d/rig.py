@@ -128,7 +128,7 @@ class Unni:
         cone(-.06,.02,.72,.36,.45,.2,W(),(.1,-.14,0),h,.07); cone(-.06,0,.61,.37,.37,.1,NAVY(),(.1,-.14,0),h); ball(-.06,-.33,.565,.27,NAVY(),(1.1,.62,.13),h); ball(-.05,-.375,.66,.06,YEL(),par=h,seg=20)
         s.arm={}; s.hd={}
         for d,k in ((-1,L),(1,R)):
-            c=tube([(.27*d,0,.98),(.55*d,-.1,.8),(.6*d,-.3,.9)],.1,NAVY(),b); q=empty(); q.parent=b; q.rotation_mode="QUATERNION"; hand(k,-d).parent=q; s.arm[d]=c.data.splines[0].bezier_points; s.hd[d]=q
+            c=tube([(.27*d,0,.98),(.55*d,-.1,.8),(.6*d,-.3,.9)],.1,NAVY(),b); q=empty(); q.parent=b; q.rotation_mode="QUATERNION"; hand(k,-d).parent=q; s.arm[d]=c.data.splines[0].bezier_points; s.arm[d][2].radius=.74; s.hd[d]=q
         s.ph=None
         if phone:
             p=s.ph=empty(-.02,-.122,.19); p.parent=s.hd[1]; p.rotation_euler=(0,.05,0)
@@ -146,7 +146,7 @@ class Unni:
     def reach(s,d,H,palm=(0,-1,0),fing=None,bend=None,L=.82):
         A=Vector((.27*d,0,.98)); H=Vector(H); D=H-A; n=D.length; B=Vector(bend or (.5*d,.15,-.8)).normalized(); B=(B-D*(B.dot(D)/max(1e-6,n*n))); B=B.normalized() if B.length>1e-4 else Vector((0,0,-1))
         E=(A+H)/2+B*math.sqrt(max(.0009,(L/2)**2-(n/2)**2))*.8; F=(H-E).normalized() if fing is None else Vector(fing).normalized()
-        a=s.arm[d]; a[0].co=A; a[1].co=E; a[2].co=H-F*.05
+        a=s.arm[d]; a[0].co=A; a[1].co=E; a[2].co=H-F*.02
         y=-Vector(palm); y=(y-F*y.dot(F)).normalized(); x=y.cross(F); q=s.hd[d]; q.location=H+F*.03; q.rotation_quaternion=Matrix((x,y,F)).transposed().to_quaternion()
     def face(s,open_,wide,blink=0,happy=False,brow=0):
         co=np.array(s.mv(open_,wide),np.float32); s.m.data.vertices.foreach_set("co",co.ravel()); s.m.data.update()
@@ -179,15 +179,15 @@ def aim(loc,xy,lens,P,px,lo=-2,hi=9):
         if y<px: lo=z
         else: hi=z
     return z
-def blanket(y0=-1.24,y1=-.12):
+def blanket(y0=-1.24,y1=-.18):
     # 무릎 덮은 담요: 발치는 낮고 허리 쪽은 높은 둥근 언덕, 가로 줄무늬
     N,Mx=66,40; bm=bmesh.new(); R=[]
     for i in range(N+1):
-        y=y0+(y1-y0)*i/N; h=K(y,(y0,.03),(y0+.07,.20,"o"),(-.92,.36),(-.62,.74),(-.40,.94),(y1,.99)); a=K(y,(y0,.50),(y0+.10,.60,"o"),(-.5,.68),(y1,.60)); w=.012*sin(y*21)
+        y=y0+(y1-y0)*i/N; h=K(y,(y0,.03),(y0+.07,.20,"o"),(-.92,.36),(-.66,.80),(-.44,1.13),(y1,1.19)); a=K(y,(y0,.50),(y0+.10,.60,"o"),(-.5,.68),(y1,.60)); w=.012*sin(y*21)
         R.append([bm.verts.new((a*(1 if u>0 else -1)*abs(u)**.62,y,.50+(h+w)*max(0,1-abs(u)**3)**.55)) for u in [cos(pi-pi*j/Mx) for j in range(Mx+1)]])
     for i,(p,q) in enumerate(zip(R,R[1:])):
         for j in range(Mx): f=bm.faces.new((p[j],p[j+1],q[j+1],q[j])); f.smooth=True; f.material_index=1 if (i//6)%2 else 0
-    bm.faces.new(R[0]); bmesh.ops.recalc_face_normals(bm,faces=bm.faces); me=bpy.data.meshes.new("bl"); bm.to_mesh(me); o=bpy.data.objects.new("bl",me); S.collection.objects.link(o); me.materials.append(mat("blank","#ffd15c",.75)); me.materials.append(mat("blank2","#fff6e4",.75)); return o
+    bm.faces.new(R[0]); bm.faces.new(R[-1]); bmesh.ops.recalc_face_normals(bm,faces=bm.faces); me=bpy.data.meshes.new("bl"); bm.to_mesh(me); o=bpy.data.objects.new("bl",me); S.collection.objects.link(o); me.materials.append(mat("blank","#ffd15c",.75)); me.materials.append(mat("blank2","#fff6e4",.75)); return o
 def key(loc,tgt,en=170,size=3,col=(1,.9,.8)):
     l=bpy.data.lights.new("k","AREA"); l.energy=en; l.size=size; l.color=col; o=bpy.data.objects.new("k",l); o.location=loc; o.rotation_euler=(Vector(tgt)-o.location).to_track_quat("-Z","Y").to_euler(); S.collection.objects.link(o); return o
 def setcam(loc,tgt,lens,foc=None,roll=0):
