@@ -329,5 +329,19 @@
   "reserved": true,
   "ships": [],
   "data_file": "data/compare-firenze-bellissima.json"
+ },
+ {
+  "date": "2026-12-23",
+  "format": "compare",
+  "reserved": true,
+  "reserve_src": "reserve/2026-12-23.json",
+  "line": "프린세스 크루즈",
+  "ship": "다이아몬드 프린세스",
+  "depart_date": "2027-07-02",
+  "ships": [
+   "다이아몬드 프린세스|2027-07-02",
+   "사파이어 프린세스|2027-06-27"
+  ],
+  "data_file": "data/compare-princess-twins.json"
  }
 ]
