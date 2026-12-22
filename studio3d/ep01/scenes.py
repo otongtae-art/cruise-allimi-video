@@ -149,16 +149,16 @@ def s4b(s,D):
 
 def s5(s,D):
     bg=deckbg(isl=(8,31,2.2,0),shp=(-7,26,-1.4,.6,-.5),cl=((-7,40,13,2.0),(6,42,16,2.4))); u=empty(); U=Unni(u,phone=False,R="point",L="open"); key((-3.2,-6.6,4.8),(0,0,2.4),330,4); S.camera.data.dof.use_dof=False
-    B=empty(0,.75,3.93); RT=(pi/2,0,0); hw=1.82; w=TL["w"]; f0,h0=w["flip"],w["holiday"]
+    ink=mat("ink","#15304f",.95); B=empty(0,.75,3.93); RT=(pi/2,0,0); hw=1.82; w=TL["w"]; f0,h0=w["flip"],w["holiday"]
     box(0,.06,0,hw*2+.16,.12,2.02,RED(),.09,B); box(0,-.01,-.02,hw*2-.02,.05,1.80,W(),.05,B); box(0,-.03,.72,hw*2-.02,.06,.36,RED(),.03,B)
     for x in (-1.45,1.45): cone(x,.1,-2.4,.055,.055,3.1,W(),par=B)
     for i in range(9): torus(-1.6+i*.4,-.03,.98,.075,.02,NAVY(),(0,pi/2,0),B)
     text("삼일절 연휴",0,-.075,.725,.29,W(),RT,B,.01); circ=[]
     for i,(d,n,m) in enumerate((("토","27","2월"),("일","28","2월"),("월","1","3월"))):
-        x=-1.16+i*1.16; box(x,-.04,-.18,1.06,.03,1.30,mat("tile","#ffeecb",.6),.03,B); text(f"{m} {d}요일",x,-.066,.345,.19,NAVY(),RT,B,.004); text(n,x,-.07,-.155,.56,NAVY(),RT,B,.015)
+        x=-1.16+i*1.16; box(x,-.04,-.18,1.06,.03,1.30,mat("tile","#ffeecb",.6),.03,B); text(f"{m} {d}요일",x,-.066,.345,.19,ink,RT,B,.004); text(n,x,-.07,-.155,.45,ink,RT,B,.015)
         c=torus(x,-.10,-.155,.345,.04,mat("redc","#e5322d",.35,e=.25,coat=.4),(pi/2,0,0),B); circ.append(c)
         if i==2: text("삼일절",x,-.07,-.69,.2,mat("redc","#e5322d"),RT,B,.006)
-        else: text("쉬는 날",x,-.07,-.69,.2,NAVY(),RT,B,.004)
+        else: text("쉬는 날",x,-.07,-.69,.2,ink,RT,B,.004)
     P=empty(0,-.12,.93); P.parent=B; box(0,0,-.94,hw*2,.025,1.84,W(),.01,P); box(0,-.018,-.2,hw*2,.02,.36,NAVY(),.01,P); text("2월 26일 금요일",0,-.035,-.2,.27,W(),RT,P,.006); text("부산 도착",0,-.02,-1.02,.72,mat("redc","#e5322d"),RT,P,.015)
     yaw=lambda t:K(t,(0,-.35),(.3,.14,"b"),(f0,.05),(f0+.3,.3),(h0+.2,.05),(D,.16)); hop=lambda t:sum(.05*max(0,4*x*(1-x)) for x in [(t-(h0+.10))/.36,(t-(h0+.52))/.34] if 0<x<1)
     def up(t):
