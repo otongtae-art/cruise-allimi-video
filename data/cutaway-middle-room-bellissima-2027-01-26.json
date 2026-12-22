@@ -315,7 +315,11 @@
     "example": "MSC 벨리시마 2027년 1월 26일 부산 출발 4박, 1인 US$369부터",
     "empty": [],
     "end": "정리본(알리미 카드와 같은 모양) — 댓글 '정리본' → DM",
-    "story": true
+    "story": true,
+    "useful": {
+      "question": "뱃멀미가 걱정되면 어느 방이 좋은가",
+      "take_away": "배 한가운데 방을 고른다"
+    }
   },
   "arrive_date": "2027-01-30"
 }
