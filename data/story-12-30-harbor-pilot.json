@@ -1,0 +1,290 @@
+{
+  "schema_version": 1,
+  "id": "story-harbor-pilot",
+  "kind": "guide",
+  "format": "story",
+  "alert_kind": "처음",
+  "slug": "harbor-pilot",
+  "auto": {
+    "written_at": "2026-12-22T14:23:33.175Z",
+    "by": "hand",
+    "note": "릴스 10편 B(실사) \"큰 배 옆에 바짝 붙은 작은 배\" — 릴스_10편_대본_2026-12-22.md. 영상 전 초안: 장면 say 는 대본, 화면 글자는 대본 화면 칸 기준(영상 나오면 다시 대조) — 영상 live-B-pilot-boat-reels-v3.mp4(화면 글자 spec.mjs 기준, 출처 credits.json)"
+  },
+  "title": "큰 배 옆에 바짝 붙은 작은 배",
+  "summary": "큰 배 옆에 붙는 작은 배는 도선사를 태운 배. 6천 톤 넘는 배 선장 경력 3년 이상이어야 시험",
+  "status": "확인됨",
+  "checked_at": "2026-12-22",
+  "recheck_due": "2026-12-29",
+  "scope_note": "도선법 기준",
+  "sources": [
+    {
+      "id": "pilot-law",
+      "name": "국가법령정보센터 — 도선법",
+      "short": "도선법",
+      "url": "https://www.law.go.kr/법령/도선법",
+      "official_kind": "government",
+      "checked_at": "2026-12-22",
+      "quote": "도선법 제2조·제5조(6천 톤 이상 선박 선장 3년 이상 경력) · 제20조(도선구에서 총톤수 500톤 이상 외국 국적 선박 등은 도선사를 태워야 함, 강제도선)"
+    },
+    {
+      "id": "ick-sail",
+      "name": "MSC 공식 파트너 ICK — MSC 벨리시마 2027-02-13",
+      "short": "MSC 공식 파트너(ICK)",
+      "url": "https://cruisebooking.co.kr/bbs/board.php?bo_table=p1&wr_id=79",
+      "official_kind": "cruise_line_kr_agent",
+      "checked_at": "2026-12-22",
+      "partner_basis": {
+        "url": "https://www.msccruises.com/int/korea/contact-us",
+        "partner": "ICK — International Cruise Korea",
+        "operator_evidence": "사이트 하단 \"COPYRIGHT ⓒICK, ALL RIGHTS RESERVED.\"",
+        "checked_at": "2026-12-02"
+      },
+      "quote": "MSC 벨리시마 2027-02-13 부산 출발 4박"
+    }
+  ],
+  "facts": [
+    {
+      "label": "도선사",
+      "text": "항구 물길을 잘 아는 사람이 큰 배가 드나들 때 길을 알려 줌",
+      "src": "pilot-law"
+    },
+    {
+      "label": "자격",
+      "text": "6천 톤 이상 배 선장 3년 이상 해야 시험",
+      "src": "pilot-law"
+    },
+    {
+      "label": "꼭 태우는 배",
+      "text": "정해진 항구(도선구)에서 500톤 이상 외국 배 등은 도선사를 꼭 태움(제20조)",
+      "src": "pilot-law"
+    },
+    {
+      "label": "오르내리기",
+      "text": "줄사다리로 배와 배 사이를 오르내림",
+      "src": "pilot-law"
+    },
+    {
+      "label": "출발",
+      "text": "MSC 벨리시마 2027-02-13 부산 출발 4박",
+      "src": "ick-sail"
+    }
+  ],
+  "sail_ref": {
+    "ship": "MSC 벨리시마",
+    "port": "부산",
+    "date": "2027-02-13"
+  },
+  "korea_departure": true,
+  "sailings": [
+    {
+      "line": "MSC",
+      "ship": "MSC 벨리시마",
+      "depart_date": "2027-02-13",
+      "nights": 4,
+      "arrive_date": "2027-02-17",
+      "embark_port": "부산",
+      "disembark_port": "부산",
+      "route": [
+        "부산",
+        "상하이",
+        "제주",
+        "부산"
+      ],
+      "src": "ick-sail"
+    }
+  ],
+  "card": {
+    "dm": true,
+    "cover_kicker": "항구 이야기",
+    "cover_title": "큰 배 옆 [작은 배]",
+    "cover_sub": "항구 물길 안내하는 도선사",
+    "last_line": "팔로우하고 댓글에 '크루즈'",
+    "last_say": "팔로우하고 댓글에 '크루즈'!"
+  },
+  "posts": {
+    "youtube_title": "큰 배 옆에 바짝 붙은 작은 배의 정체 #크루즈",
+    "youtube_description": "큰 배 옆에 바짝 붙는 작은 배는 도선사를 태우고 와요. 항구 물길을 제일 잘 아는 사람이라 큰 배가 드나들 때 길을 알려 주고, 줄사다리로 배와 배 사이를 오르내려요.\n6천 톤 넘는 배 선장을 3년 이상 해야 시험을 볼 수 있어요.\n\n영상 출처(CC BY 3.0, 잘라서 색 보정·글자 얹음):\n- Utopia of the Seas Departs Port Canaveral Incredible Stern Views #cruise #utopiaoftheseas (Sunil Govind) https://www.youtube.com/watch?v=8oxuzOyE20E\n- 2019 Cruise Day 3 #1 Arriving at San Juan Port (MSC Seaside) (가은이의 기록들) https://www.youtube.com/watch?v=ZL9voetC5yo\n- Silver Dawn’s Breathtaking Trondheim Arrival - Cruise Elegance in 4K / 8K | CaptainsVoyage (CaptainsVoyage by Captain Bank) https://www.youtube.com/watch?v=Y8SdkzDq-hc\n- Celebrity Summit Sailaway Basseterre, St. Kitts (Mogens Hallas) https://www.youtube.com/watch?v=a0QOyEu8AZQ\n- Icon of the Seas: The Grove Suite Sun Deck Full Walkthrough | Day & Night Tour 4K (QuietTravelers) https://www.youtube.com/watch?v=aABhMeqX0PE\n- Independence of the Seas - Deck Walk (Raging Wire) https://www.youtube.com/watch?v=5RpngN-DyOo\n라이선스: https://creativecommons.org/licenses/by/3.0/",
+    "instagram_first_line": "큰 배 옆 작은 배, 선장 3년 이상 한 도선사가 타요",
+    "instagram_caption": "큰 배 옆에 바짝 붙는 작은 배는 도선사를 태우고 와요. 항구 물길을 제일 잘 아는 사람이라 큰 배가 드나들 때 길을 알려 주고, 줄사다리로 배와 배 사이를 오르내려요.\n6천 톤 넘는 배 선장을 3년 이상 해야 시험을 볼 수 있어요.\n\n배 떠날 때 갑판이에요, 밥 먼저예요? 팔로우하고 댓글에 '크루즈'",
+    "instagram_hashtags": [
+      "크루즈",
+      "크루즈여행",
+      "도선사",
+      "부산크루즈"
+    ]
+  },
+  "brief": {
+    "type": 6,
+    "type_name": "처음 타는 사람 질문",
+    "promise": "큰 배 옆 작은 배가 하는 일",
+    "promise_keys": [
+      "3년"
+    ],
+    "facts": [
+      {
+        "text": "항구 물길을 잘 아는 사람이 큰 배가 드나들 때 길을 알려 줌",
+        "src": "pilot-law"
+      },
+      {
+        "text": "6천 톤 이상 배 선장 3년 이상 해야 시험",
+        "src": "pilot-law"
+      },
+      {
+        "text": "정해진 항구(도선구)에서 500톤 이상 외국 배 등은 도선사를 꼭 태움(제20조)",
+        "src": "pilot-law"
+      },
+      {
+        "text": "줄사다리로 배와 배 사이를 오르내림",
+        "src": "pilot-law"
+      },
+      {
+        "text": "MSC 벨리시마 2027-02-13 부산 출발 4박",
+        "src": "ick-sail"
+      }
+    ],
+    "example": "MSC 벨리시마 2월 13일 부산 출발",
+    "empty": [],
+    "end": "정리 페이지 — 댓글 '크루즈' → DM",
+    "story": true,
+    "useful": {
+      "question": "배 떠날 때 뭘 보면 좋나",
+      "take_away": "떠날 때 갑판에 나가 작은 배를 찾아본다"
+    }
+  },
+  "video": {
+    "template": "schedule",
+    "badge": "처음 타요 알림",
+    "scenes": [
+      {
+        "use": "hook",
+        "src": "pilot-law",
+        "say": "작은 배 한 척이, 큰 배를 쫓아와요.",
+        "chunks": [
+          {
+            "label": "이 작은 배,",
+            "big": "왜 쫓아올까?"
+          }
+        ]
+      },
+      {
+        "use": "v3",
+        "src": "pilot-law",
+        "say": "쫓아온 게 아니에요. 사람 때문에 온 거예요."
+      },
+      {
+        "use": "v3",
+        "src": "pilot-law",
+        "say": "이 항구 물길을 제일 잘 아는 사람, 도선사예요.",
+        "chunks": [
+          {
+            "label": "물길을 제일 잘 아는 사람",
+            "big": "도선사"
+          }
+        ]
+      },
+      {
+        "use": "v3",
+        "src": "pilot-law",
+        "say": "큰 배가 드나들 때 길을 알려 줘요.",
+        "chunks": [
+          {
+            "big": "500톤 이상 외국 배는",
+            "sub": "정해진 항구에서 꼭"
+          }
+        ]
+      },
+      {
+        "use": "v3",
+        "src": "pilot-law",
+        "say": "그러고는 줄사다리로 배와 배 사이를 오르내려요."
+      },
+      {
+        "use": "v3",
+        "src": "pilot-law",
+        "say": "큰 배 선장을 3년 이상 해야 시험을 볼 수 있대요.",
+        "chunks": [
+          {
+            "label": "6천 톤 이상 배 선장",
+            "big": "3년 이상"
+          }
+        ]
+      },
+      {
+        "use": "v3",
+        "src": "pilot-law",
+        "say": "배 떠날 때 갑판이에요? 아니면 밥 먼저?",
+        "chunks": [
+          {
+            "label": "배 떠날 때",
+            "big": "갑판?"
+          },
+          {
+            "label": "아니면",
+            "big": "밥 먼저?"
+          }
+        ]
+      },
+      {
+        "use": "v3",
+        "src": "ick-sail",
+        "say": "팔로우하고 댓글에 '크루즈'! 2월 13일 부산 출발부터 정리해 놨어요.",
+        "chunks": [
+          {
+            "big": "2월 13일 출발",
+            "sub": "부산에서 · 일정 정리해 놨어요"
+          }
+        ]
+      }
+    ],
+    "credits": [
+      {
+        "title": "Utopia of the Seas Departs Port Canaveral Incredible Stern Views #cruise #utopiaoftheseas",
+        "author": "Sunil Govind",
+        "url": "https://www.youtube.com/watch?v=8oxuzOyE20E",
+        "license": "CC BY 3.0",
+        "license_url": "https://creativecommons.org/licenses/by/3.0/legalcode",
+        "changes": "구간 자르기, 세로로 자르기, 색 보정, 글자와 손그림 얹기"
+      },
+      {
+        "title": "2019 Cruise Day 3 #1 Arriving at San Juan Port (MSC Seaside)",
+        "author": "가은이의 기록들",
+        "url": "https://www.youtube.com/watch?v=ZL9voetC5yo",
+        "license": "CC BY 3.0",
+        "license_url": "https://creativecommons.org/licenses/by/3.0/legalcode",
+        "changes": "구간 자르기, 세로로 자르기, 색 보정, 글자와 손그림 얹기"
+      },
+      {
+        "title": "Silver Dawn’s Breathtaking Trondheim Arrival — Cruise Elegance in 4K / 8K | CaptainsVoyage",
+        "author": "CaptainsVoyage by Captain Bank",
+        "url": "https://www.youtube.com/watch?v=Y8SdkzDq-hc",
+        "license": "CC BY 3.0",
+        "license_url": "https://creativecommons.org/licenses/by/3.0/legalcode",
+        "changes": "구간 자르기, 세로로 자르기, 색 보정, 글자와 손그림 얹기"
+      },
+      {
+        "title": "Celebrity Summit Sailaway Basseterre, St. Kitts",
+        "author": "Mogens Hallas",
+        "url": "https://www.youtube.com/watch?v=a0QOyEu8AZQ",
+        "license": "CC BY 3.0",
+        "license_url": "https://creativecommons.org/licenses/by/3.0/legalcode",
+        "changes": "구간 자르기, 세로로 자르기, 색 보정, 글자와 손그림 얹기"
+      },
+      {
+        "title": "Icon of the Seas: The Grove Suite Sun Deck Full Walkthrough | Day & Night Tour 4K",
+        "author": "QuietTravelers",
+        "url": "https://www.youtube.com/watch?v=aABhMeqX0PE",
+        "license": "CC BY 3.0",
+        "license_url": "https://creativecommons.org/licenses/by/3.0/legalcode",
+        "changes": "구간 자르기, 세로로 자르기, 색 보정, 글자와 손그림 얹기"
+      },
+      {
+        "title": "Independence of the Seas - Deck Walk",
+        "author": "Raging Wire",
+        "url": "https://www.youtube.com/watch?v=5RpngN-DyOo",
+        "license": "CC BY 3.0",
+        "license_url": "https://creativecommons.org/licenses/by/3.0/legalcode",
+        "changes": "구간 자르기, 세로로 자르기, 색 보정, 글자와 손그림 얹기"
+      }
+    ]
+  }
+}

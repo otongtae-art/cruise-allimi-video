@@ -1,0 +1,25 @@
+{
+ "ready": true,
+ "data_file": "data/story-12-30-harbor-pilot.json",
+ "by": "제작 세션",
+ "note": "릴스 10편 B 실사 \"큰 배 옆에 바짝 붙은 작은 배(도선사)\" v3(7번 '밥 먼저?') — 대표 10편 제작·예약 승인, 대장 프레임·표지 확인 2026-12-23. 컷·표지 CC BY 3.0(출처 video.credits)",
+ "checked": {
+  "run_id": "local-hyperframes",
+  "frames": "video-gate PASS + thumbs PASS + 눈 검사 서명 2026-12-23 00:44:37 (gate-pass size 22688075 · sha1_head d9b70ae5 일치, 표지 sha1 일치)"
+ },
+ "video": {
+  "url": "https://github.com/otongtae-art/cruise-allimi-video/releases/download/prerendered/harbor-pilot-v3.mp4",
+  "sha256": "adec6b49c8bb2a227dcde33efd62a6bc4fcf88303bfee66668d052ae79efe08a",
+  "gate": "video-gate PASS 2026-12-23 00:43 FAIL 0 WARN 0 (eyes signed 00:44) — 실사 B편 v3, 24.93초, -14.2 LUFS"
+ },
+ "cover": {
+  "reels": {
+   "url": "https://github.com/otongtae-art/cruise-allimi-video/releases/download/prerendered/harbor-pilot-v3-reels-cover.jpg",
+   "sha256": "17e32c494787f458ba350bd4fb45829d39ff47441a1f0bada6a9ebe1b38e6fe8"
+  },
+  "thumb": {
+   "url": "https://github.com/otongtae-art/cruise-allimi-video/releases/download/prerendered/harbor-pilot-v3-thumb.jpg",
+   "sha256": "ccb678ee138e32ce74317e9ce2d274e1e479fb9bcbe26d82c0e91a6b14a2f82d"
+  }
+ }
+}
