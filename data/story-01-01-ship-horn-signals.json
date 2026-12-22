@@ -1,0 +1,249 @@
+{
+  "schema_version": 1,
+  "id": "story-ship-horn-signals",
+  "kind": "guide",
+  "format": "story",
+  "alert_kind": "처음",
+  "slug": "ship-horn-signals",
+  "auto": {
+    "written_at": "2026-12-22T14:23:33.177Z",
+    "by": "hand",
+    "note": "릴스 10편 D(3D) \"뱃고동 세 번의 뜻\" — 릴스_10편_대본_2026-12-22.md. 대사·화면 글자는 완성 영상(lines.json·index.html·프레임)과 대조함 — 12-23 출발 안내 변경(대표 \"왜 부산 출발만\"): 네비게이터 오브 더 시즈 2027-08-31 싱가포르"
+  },
+  "title": "뱃고동 세 번의 뜻",
+  "summary": "뱃고동 짧게 한 번 오른쪽, 두 번 왼쪽, 세 번 엔진을 뒤로, 다섯 번은 의문",
+  "status": "확인됨",
+  "checked_at": "2026-12-22",
+  "recheck_due": "2026-12-29",
+  "scope_note": "국제해상충돌예방규칙 기준",
+  "sources": [
+    {
+      "id": "colreg",
+      "name": "IMO — 국제해상충돌예방규칙(COLREG)",
+      "short": "IMO",
+      "url": "https://www.imo.org/en/About/Conventions/Pages/COLREG.aspx",
+      "official_kind": "government",
+      "checked_at": "2026-12-22",
+      "quote": "제34조 조종·경고 신호(짧은 1번 우현, 2번 좌현, 3번 후진 기관, 5번 이상 의문)"
+    },
+    {
+      "id": "rci-sail",
+      "name": "Royal Caribbean 공식 — 네비게이터 오브 더 시즈 2027-08-31 싱가포르 출발 4박",
+      "short": "로열캐리비안 공식",
+      "url": "https://www.royalcaribbean.com/itinerary/4-night-penang-phuket-cruise-from-singapore-on-navigator-NV04I913",
+      "official_kind": "cruise_line",
+      "checked_at": "2026-12-21",
+      "quote": "4 Night Penang & Phuket Cruise from Singapore on Navigator (NV04I913), 2027-08-31 출발",
+      "note": "수집기(data/catalog/sailings.json, 로열캐리비안 공식 일정 페이지에서 2026-12-21 수집)로 확인"
+    }
+  ],
+  "facts": [
+    {
+      "label": "한 번",
+      "text": "오른쪽으로 돈다",
+      "src": "colreg"
+    },
+    {
+      "label": "두 번",
+      "text": "왼쪽으로 돈다",
+      "src": "colreg"
+    },
+    {
+      "label": "세 번",
+      "text": "엔진을 뒤로 돌리는 중",
+      "src": "colreg"
+    },
+    {
+      "label": "다섯 번",
+      "text": "상대 배 뜻을 모르겠다는 경고",
+      "src": "colreg"
+    },
+    {
+      "label": "출발",
+      "text": "네비게이터 오브 더 시즈 2027-08-31 싱가포르 출발 4박(페낭·푸껫)",
+      "src": "rci-sail"
+    }
+  ],
+  "sail_ref": {
+    "ship": "네비게이터 오브 더 시즈",
+    "port": "싱가포르",
+    "date": "2027-08-31",
+    "nights": 4
+  },
+  "korea_departure": false,
+  "sailings": [
+    {
+      "line": "로열캐리비안",
+      "ship": "네비게이터 오브 더 시즈",
+      "depart_date": "2027-08-31",
+      "nights": 4,
+      "arrive_date": "2027-09-04",
+      "embark_port": "싱가포르",
+      "disembark_port": "싱가포르",
+      "route": [
+        "싱가포르",
+        "페낭",
+        "푸껫",
+        "싱가포르"
+      ],
+      "src": "rci-sail"
+    }
+  ],
+  "card": {
+    "dm": true,
+    "cover_kicker": "배 소리 알아듣기",
+    "cover_title": "뱃고동 [세 번]",
+    "cover_sub": "배들끼리 하는 말",
+    "last_line": "팔로우하고 댓글에 '크루즈'",
+    "last_say": "팔로우하고 댓글에 '크루즈'!"
+  },
+  "posts": {
+    "youtube_title": "뱃고동 세 번은 무슨 뜻? #크루즈",
+    "youtube_description": "뱃고동은 배들끼리 주고받는 말이에요.\n짧게 한 번은 오른쪽으로, 두 번은 왼쪽으로 돈다는 뜻이에요. 세 번은 엔진을 뒤로 돌리는 중, 다섯 번은 \"너 지금 뭐 하는 거야\"예요.\n출발 알림 하나: 8월 31일 싱가포르에서 네비게이터 오브 더 시즈 4박이 떠나요.",
+    "instagram_first_line": "뱃고동 짧게 3번은 엔진을 뒤로 돌리는 중이에요",
+    "instagram_caption": "뱃고동은 배들끼리 주고받는 말이에요.\n짧게 한 번은 오른쪽으로, 두 번은 왼쪽으로 돈다는 뜻이에요. 세 번은 엔진을 뒤로 돌리는 중, 다섯 번은 \"너 지금 뭐 하는 거야\"예요.\n출발 알림 하나: 8월 31일 싱가포르에서 네비게이터 오브 더 시즈 4박이 떠나요.\n\n지금 기분은 몇 번이에요? 팔로우하고 댓글에 '크루즈'",
+    "instagram_hashtags": [
+      "크루즈",
+      "크루즈여행",
+      "뱃고동",
+      "싱가포르크루즈"
+    ]
+  },
+  "brief": {
+    "type": 6,
+    "type_name": "처음 타는 사람 질문",
+    "promise": "뱃고동 횟수마다 뜻",
+    "promise_keys": [
+      "세 번"
+    ],
+    "facts": [
+      {
+        "text": "오른쪽으로 돈다",
+        "src": "colreg"
+      },
+      {
+        "text": "왼쪽으로 돈다",
+        "src": "colreg"
+      },
+      {
+        "text": "엔진을 뒤로 돌리는 중",
+        "src": "colreg"
+      },
+      {
+        "text": "상대 배 뜻을 모르겠다는 경고",
+        "src": "colreg"
+      },
+      {
+        "text": "네비게이터 오브 더 시즈 2027-08-31 싱가포르 출발 4박(페낭·푸껫)",
+        "src": "rci-sail"
+      }
+    ],
+    "example": "네비게이터 오브 더 시즈 8월 31일 싱가포르 출발",
+    "empty": [],
+    "end": "정리 페이지 — 댓글 '크루즈' → DM",
+    "story": true,
+    "useful": {
+      "question": "저 소리는 무슨 뜻인가",
+      "take_away": "뱃고동 네 가지를 알아듣는다"
+    }
+  },
+  "video": {
+    "template": "schedule",
+    "badge": "처음 타요 알림",
+    "scenes": [
+      {
+        "use": "hook",
+        "src": "colreg",
+        "say": "방금 세 번! 무슨 뜻일까요?",
+        "chunks": [
+          {
+            "label": "뱃고동이",
+            "big": "뿌! 뿌! 뿌!"
+          },
+          {
+            "label": "뱃고동 세 번",
+            "big": "무슨 뜻?"
+          }
+        ]
+      },
+      {
+        "use": "v3",
+        "src": "colreg",
+        "say": "인사인 줄 알았죠? 배들끼리 하는 말이에요.",
+        "chunks": [
+          {
+            "label": "인사가 아니라",
+            "big": "배들의 말"
+          }
+        ]
+      },
+      {
+        "use": "v3",
+        "src": "colreg",
+        "say": "한 번. 저 오른쪽으로 돌아요.",
+        "chunks": [
+          {
+            "label": "뱃고동 1번",
+            "big": "오른쪽으로"
+          }
+        ]
+      },
+      {
+        "use": "v3",
+        "src": "colreg",
+        "say": "두 번. 저 왼쪽으로 돌아요.",
+        "chunks": [
+          {
+            "label": "뱃고동 2번",
+            "big": "왼쪽으로"
+          }
+        ]
+      },
+      {
+        "use": "v3",
+        "src": "colreg",
+        "say": "세 번은, 엔진을 뒤로 돌리는 중!",
+        "chunks": [
+          {
+            "label": "뱃고동 3번",
+            "big": "엔진을 뒤로"
+          }
+        ]
+      },
+      {
+        "use": "v3",
+        "src": "colreg",
+        "say": "다섯 번은요? 너 지금 뭐 하는 거야, 예요.",
+        "chunks": [
+          {
+            "label": "뱃고동 5번",
+            "big": "뭐 하는 거야?!"
+          }
+        ]
+      },
+      {
+        "use": "v3",
+        "src": "colreg",
+        "say": "지금 내 기분은 몇 번이에요?",
+        "chunks": [
+          {
+            "label": "내 기분은",
+            "big": "몇 번?"
+          }
+        ]
+      },
+      {
+        "use": "v3",
+        "src": "rci-sail",
+        "say": "8월 31일 싱가포르 출발. 팔로우하고 댓글에 '크루즈'!",
+        "chunks": [
+          {
+            "label": "출발 알림",
+            "big": "8월 31일 싱가포르",
+            "sub": "4박 · 페낭 · 푸껫"
+          }
+        ]
+      }
+    ]
+  }
+}

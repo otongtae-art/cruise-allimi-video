@@ -1,0 +1,137 @@
+{
+  "note": "릴스 10편 끝 출발 안내(12-23 대장: 부산만 나오지 않게, 선사 공식 확인되는 일정만). 출처는 data/catalog/sailings.json 의 로열캐리비안 공식 일정 페이지(2026-12-19~21 수집). 출발 안내의 배는 편 이야기의 배와 다를 수 있음 — 게시글에서는 \"출발 알림\"으로 따로 적고 편 사실의 주인공처럼 쓰지 않는다.",
+  "episodes": [
+    {
+      "episode": "D",
+      "slot": "2027-01-01",
+      "data_file": "data/story-01-01-ship-horn-signals.json",
+      "say": "8월 31일 싱가포르 출발. 팔로우하고 댓글에 '크루즈'!",
+      "card": {
+        "big": "8월 31일 싱가포르",
+        "sub": "4박 · 페낭 · 푸껫"
+      },
+      "ship": "네비게이터 오브 더 시즈",
+      "line": "로열캐리비안",
+      "port": "싱가포르",
+      "date": "2027-08-31",
+      "nights": 4,
+      "arrive_date": "2027-09-04",
+      "end_port": "싱가포르",
+      "route": [
+        "싱가포르",
+        "페낭",
+        "푸껫",
+        "싱가포르"
+      ],
+      "official_url": "https://www.royalcaribbean.com/itinerary/4-night-penang-phuket-cruise-from-singapore-on-navigator-NV04I913",
+      "voyage_code": "NV04I913"
+    },
+    {
+      "episode": "E",
+      "slot": "2027-01-02",
+      "data_file": "data/story-01-02-one-card-no-wallet.json",
+      "say": "11월 15일 홍콩 출발. 팔로우하고 댓글에 '크루즈'!",
+      "card": {
+        "big": "11월 15일 홍콩",
+        "sub": "5박 · 나하 · 이시가키"
+      },
+      "ship": "스펙트럼 오브 더 시즈",
+      "line": "로열캐리비안",
+      "port": "홍콩",
+      "date": "2027-11-15",
+      "nights": 5,
+      "arrive_date": "2027-11-20",
+      "end_port": "홍콩",
+      "route": [
+        "홍콩",
+        "나하",
+        "이시가키",
+        "홍콩"
+      ],
+      "official_url": "https://www.royalcaribbean.com/itinerary/5-night-okinawa-ishigaki-cruise-from-hong-kong-on-spectrum-SC05J047",
+      "voyage_code": "SC05J047"
+    },
+    {
+      "episode": "F",
+      "slot": "2027-01-03",
+      "data_file": "data/story-01-03-ship-wake.json",
+      "say": "5월 14일, 알래스카로 떠나요. 팔로우하고 댓글에 '크루즈'!",
+      "card": {
+        "big": "5월 14일 밴쿠버",
+        "sub": "7박 · 알래스카 · 수어드 도착"
+      },
+      "ship": "앤섬 오브 더 시즈",
+      "line": "로열캐리비안",
+      "port": "밴쿠버",
+      "date": "2027-05-14",
+      "nights": 7,
+      "arrive_date": "2027-05-21",
+      "end_port": "수어드",
+      "route": [
+        "밴쿠버",
+        "케치칸",
+        "아이시스트레이트포인트",
+        "싯카",
+        "스캐그웨이",
+        "허버드 빙하",
+        "수어드"
+      ],
+      "official_url": "https://www.royalcaribbean.com/itinerary/7-night-northbound-alaska-hubbard-glacier-from-vancouver-on-anthem-AN07A461",
+      "voyage_code": "AN07A461"
+    },
+    {
+      "episode": "G",
+      "slot": "2027-01-04",
+      "data_file": "data/story-01-04-why-ship-stays-upright.json",
+      "say": "5월 11일 바르셀로나 출발. 팔로우하고 댓글에 '크루즈'!",
+      "card": {
+        "big": "5월 11일 바르셀로나",
+        "sub": "7박 · 카사블랑카 · 말라가"
+      },
+      "ship": "마리너 오브 더 시즈",
+      "line": "로열캐리비안",
+      "port": "바르셀로나",
+      "date": "2027-05-11",
+      "nights": 7,
+      "arrive_date": "2027-05-18",
+      "end_port": "바르셀로나",
+      "route": [
+        "바르셀로나",
+        "카디스(세비야)",
+        "카사블랑카",
+        "탕헤르",
+        "말라가",
+        "바르셀로나"
+      ],
+      "official_url": "https://www.royalcaribbean.com/itinerary/7-night-spain-morocco-cruise-from-barcelona-on-mariner-MA07M895",
+      "voyage_code": "MA07M895"
+    },
+    {
+      "episode": "J",
+      "slot": "2027-01-07",
+      "data_file": "data/story-01-07-luggage-goes-first.json",
+      "say": "3월 20일 마이애미 출발. 팔로우하고 댓글에 '크루즈'!",
+      "card": {
+        "big": "3월 20일 마이애미",
+        "sub": "7박 · 코스타마야 · 코수멜"
+      },
+      "ship": "아이콘 오브 더 시즈",
+      "line": "로열캐리비안",
+      "port": "마이애미",
+      "date": "2027-03-20",
+      "nights": 7,
+      "arrive_date": "2027-03-27",
+      "end_port": "마이애미",
+      "route": [
+        "마이애미",
+        "코스타마야",
+        "로아탄",
+        "코수멜",
+        "퍼펙트 데이 코코케이",
+        "마이애미"
+      ],
+      "official_url": "https://www.royalcaribbean.com/itinerary/7-night-perfect-day-cococay-caribbean-cruise-from-miami-on-icon-IC07W698",
+      "voyage_code": "IC07W698"
+    }
+  ]
+}

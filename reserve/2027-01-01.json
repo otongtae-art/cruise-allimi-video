@@ -1,0 +1,25 @@
+{
+ "ready": true,
+ "data_file": "data/story-01-01-ship-horn-signals.json",
+ "by": "제작 세션",
+ "note": "릴스 10편 D 3D \"뱃고동 세 번, 무슨 뜻?\" — 대장 프레임·표지 확인 2026-12-23. 전부 직접 그림·직접 만든 소리(출처 없음)",
+ "checked": {
+  "run_id": "local-3d",
+  "frames": "video-gate PASS + thumbs PASS(02:00 표지) + 눈 검사 서명 2026-12-23 01:58:52 (gate-pass size 21241677 · sha1_head cb59c372 일치, 표지 sha1 일치)"
+ },
+ "video": {
+  "url": "https://github.com/otongtae-art/cruise-allimi-video/releases/download/prerendered/ship-horn-signals.mp4",
+  "sha256": "9731ac620dd11e7543427607ea52766c64f1bce8ee69622fa3fbeb0cbcc9bc3a",
+  "gate": "video-gate PASS 2026-12-23 01:58 FAIL 0 WARN 0 (eyes signed 01:58) — 3D D편, 26.3초"
+ },
+ "cover": {
+  "reels": {
+   "url": "https://github.com/otongtae-art/cruise-allimi-video/releases/download/prerendered/ship-horn-signals-reels-cover.jpg",
+   "sha256": "6e827611bfcefb1a96126c866989c69745549990aa250cd9302fd5fc6c77c45c"
+  },
+  "thumb": {
+   "url": "https://github.com/otongtae-art/cruise-allimi-video/releases/download/prerendered/ship-horn-signals-thumb.jpg",
+   "sha256": "7e87b1e94481c95570c3b536979fa2b99e4f90adfcc3e9013ab85fc443807aeb"
+  }
+ }
+}
