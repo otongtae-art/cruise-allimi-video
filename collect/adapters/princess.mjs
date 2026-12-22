@@ -49,6 +49,9 @@ const portName = (en) => {
   return portKo(en);
 };
 
+// 요금 조건 문장 두 가지(12-23): 접속 지역·방문자에 따라 다른 화면이 온다. 둘 다 1인 평균·2명 기준·세금 포함·USD
+export const COND = /Prices are an average per person, inclusive of taxes and fees, listed in USD|Price in USD, avg\/person, 2 guests, includes taxes and fees/;
+
 /** 상세 페이지 글자(innerText, 공백 하나로) → 일정 하나 */
 export function parseDetail(txt, code, url) {
   const i = txt.indexOf('Back to search results'); if (i < 0) return null;
@@ -60,8 +63,8 @@ export function parseDetail(txt, code, url) {
   const nights = Math.round((Date.parse(arrive) - Date.parse(depart)) / 864e5);
   const shipEn = (t.slice(dr.index + dr[0].length).match(/^ (?:Change date )?(.*?) Rooms & guests/) || [])[1]?.replace(/®/g, '').trim() || null;
   const guests = Number((t.match(/1 room \/ (\d) guests/) || [])[1]) || null;
-  const priceBlock = (t.match(/Select Stateroom Type (.*?) Prices are an average/) || [])[1] || '';
-  const condOk = /Prices are an average per person, inclusive of taxes and fees, listed in USD/.test(t);
+  const priceBlock = (t.match(/Select Stateroom Type (.*?) (?:Prices are an average|Price in USD, avg)/) || [])[1] || '';
+  const cond = (t.match(COND) || [])[0] || null; const condOk = !!cond;
   const fares = [];
   for (const m of priceBlock.matchAll(/(Mini-Suite|Suite|Balcony|Oceanview|Interior) \$([\d,]+)/g)) {
     if (fares.some((f) => f.cabin_en === m[1])) continue; // "Interior from $…" 같은 겹친 표시는 첫 값만
@@ -85,7 +88,7 @@ export function parseDetail(txt, code, url) {
   const soldOut = [...priceBlock.matchAll(/(Mini-Suite|Suite|Balcony|Oceanview|Interior) Sold Out/g)].map((m) => CABIN_KO[m[1]]);
   const pe = t.match(/(?:offer ends|ends|book by|book now through|valid through|expires)\s+(?:\w+day,\s*)?(\w{3,9}) (\d{1,2}),? (\d{4})/i);
   const promoEnds = pe && MON[pe[1].slice(0, 3)] ? `${pe[3]}-${pad(MON[pe[1].slice(0, 3)])}-${pad(pe[2])}` : null;
-  return { code, url, title, promo, sold_out: soldOut, promo_ends: promoEnds, depart_date: depart, arrive_date: arrive, nights, ship_en: shipEn, guests, cond_ok: condOk, fares, itinerary: itin, route };
+  return { code, url, title, promo, sold_out: soldOut, promo_ends: promoEnds, depart_date: depart, arrive_date: arrive, nights, ship_en: shipEn, guests, cond_ok: condOk, cond, fares, itinerary: itin, route };
 }
 
 // 항구 영문 이름 끝의 나라·주 → 지역. 가장 많이 들르는 지역을 고른다(출발 항구도 셈)
@@ -113,7 +116,7 @@ export function toSailing(p, fetchedAt, sha256 = null) {
   const checked = fetchedAt.slice(0, 10);
   const complete = p.cond_ok && p.guests === 2;
   const fares = complete ? p.fares.map((f) => ({ amount: f.amount, currency: 'USD', per: '1인', occupancy: '2인 1실', cabin: f.cabin, tax_included: true, tip_included: false,
-    checked_at: checked, source: 'princess', price_kind: 'from', per_basis: '2인 1실 두 사람 요금의 1인 평균', valid_for: p.depart_date, basis: `${f.cabin_en} from ${f.amount.toLocaleString('en-US')} · ` + SOURCE.quote + ' / 1 room / 2 guests', quote: `${f.cabin_en} $${f.amount.toLocaleString('en-US')}` })) : [];
+    checked_at: checked, source: 'princess', price_kind: 'from', per_basis: '2인 1실 두 사람 요금의 1인 평균', valid_for: p.depart_date, basis: `${f.cabin_en} from ${f.amount.toLocaleString('en-US')} · ` + (p.cond || SOURCE.quote) + ' / 1 room / 2 guests', quote: `${f.cabin_en} $${f.amount.toLocaleString('en-US')}` })) : [];
   const cheapest = fares.slice().sort((a, b) => a.amount - b.amount)[0] || null;
   const ship = shipKo(p.ship_en);
   return {
@@ -206,7 +209,7 @@ export async function run({ today, horizonEnd, windowFrom, windowTo, catalog = {
       if (Date.now() > deadline) { errors.push(`시간 몫(${process.env.PRINCESS_MINUTES || 40}분) 다 씀 — 나머지는 다음 날`); break; }
       const url = `${BASE}/itinerary-details?voyageCode=${code}`;
       try {
-        const txt = await open(url, async () => { await page.waitForSelector('text=Prices are an average', { timeout: 10000 }).catch(() => {}); await page.waitForFunction(() => /DAY 1\s/.test(document.body.innerText), null, { timeout: 7000 }).catch(() => {}); /* 2026-12-16 새 화면은 일정표가 늦게 그려짐 */ await page.click('text=View Full Itinerary', { timeout: 3000 }).then(() => page.waitForTimeout(1500)).catch(() => {}); /* 12-17 실행이 75분을 넘겨 취소됨 → 기다림을 줄임 */ });
+        const txt = await open(url, async () => { await page.waitForFunction(() => /Prices are an average|Price in USD, avg/.test(document.body.innerText), null, { timeout: 10000 }).catch(() => {}); await page.waitForFunction(() => /DAY 1\s/.test(document.body.innerText), null, { timeout: 7000 }).catch(() => {}); /* 2026-12-16 새 화면은 일정표가 늦게 그려짐 */ await page.click('text=View Full Itinerary', { timeout: 3000 }).then(() => page.waitForTimeout(1500)).catch(() => {}); /* 12-17 실행이 75분을 넘겨 취소됨 → 기다림을 줄임 */ });
         const p = parseDetail(txt, code, url);
         const s = toSailing(p, new Date().toISOString(), crypto.createHash('sha256').update(txt).digest('hex'));
         if (!s || !s.fares.length) {

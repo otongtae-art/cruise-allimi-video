@@ -16,8 +16,11 @@ for (const c of ['M710', 'H702', 'Y703']) {
   bad = []; api = []; const t0 = Date.now(); const el = () => ((Date.now() - t0) / 1000).toFixed(1) + '초';
   const r = await p.goto(url, { waitUntil: 'domcontentloaded', timeout: 60000 });
   console.log(`== ${c} HTTP ${r?.status()}`); if ([401, 403, 429].includes(r?.status())) break;
-  console.log('요금 문장', await p.waitForSelector('text=Prices are an average', { timeout: 30000 }).then(el, () => '30초 안에 없음'));
+  console.log('요금 문장', await p.waitForFunction(() => /Prices are an average|Price in USD, avg/.test(document.body.innerText), null, { timeout: 15000 }).then(el, () => '15초 안에 없음'));
   console.log('일정표', await p.waitForFunction(() => /DAY 1\s/.test(document.body.innerText), null, { timeout: 7000 }).then(el, () => '없음'));
+  const dlg = () => p.evaluate(() => [...document.querySelectorAll('dialog[open],[role=dialog],[aria-modal=true]')].filter((e) => e.getBoundingClientRect().height > 0).map((e) => ({ tag: e.tagName, id: e.id, cls: String(e.className).slice(0, 80), text: e.innerText.replace(/\s+/g, ' ').slice(0, 400), buttons: [...e.querySelectorAll('button,a')].map((x) => (x.getAttribute('aria-label') || x.innerText || '').trim().slice(0, 40)).slice(0, 12) })));
+  await p.waitForTimeout(3000); console.log('떠 있는 창:', JSON.stringify(await dlg(), null, 1));
+  await p.keyboard.press('Escape'); await p.waitForTimeout(800); console.log('Esc 뒤 남은 창:', (await dlg()).length);
   console.log('펼치기', await p.click('text=View Full Itinerary', { timeout: 3000 }).then(() => '눌림', (e) => e.message.replace(/\s+/g, ' ').slice(-500)));
   await p.waitForTimeout(1500); const t = (await p.innerText('body')).replace(/\s+/g, ' ');
   const i = t.indexOf('Select Stateroom Type'); console.log('요금 칸:', t.slice(i, i + 350)); console.log('날:', [...t.matchAll(/DAY (\d+) /g)].map((m) => m[1]).join(','));
