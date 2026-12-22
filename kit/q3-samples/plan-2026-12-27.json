@@ -167,15 +167,15 @@
    "hl": "90달러",
    "cuts": [
     {
-     "img": "sources/photos/msc-bellissima-04.jpg",
+     "img": "sources/photos/ships/msc-bellissima-c02.jpg",
+     "see": "MSC Bellissima cruise ship: MSC Bellissima 20190226 190137",
      "fit": true,
      "fitW": 1700,
-     "see": "a cruise ship at sea",
      "until": 0.5
     },
     {
-     "img": "sources/real/clips/r022_sailaway.mp4",
-     "see": "view from stern, wake and pilot boat leaving port"
+     "img": "sources/photos/ships/msc-bellissima-c01.jpg",
+     "see": "MSC Bellissima cruise ship: MSC Bellissima 20190226 185438"
     }
    ]
   },
@@ -190,8 +190,8 @@
    "hl": "",
    "cuts": [
     {
-     "img": "sources/real/clips/r049_dining.mp4",
-     "see": "a ship restaurant"
+     "img": "sources/photos/msc-bellissima-01.jpg",
+     "see": "MSC Bellissima onboard"
     }
    ]
   },
@@ -210,14 +210,14 @@
    },
    "cuts": [
     {
-     "img": "sources/photos/msc-bellissima-02.jpg",
+     "img": "sources/photos/msc-bellissima-06.jpg",
+     "see": "a cruise ship docked at a pier",
      "fit": true,
      "fitW": 1600,
-     "see": "a cruise ship docked at a pier",
      "until": "cap"
     },
     {
-     "img": "sources/photos/ports/port-busan-01.jpg",
+     "img": "sources/photos/ports/busan-c02.jpg",
      "see": "Busan port city view"
     }
    ]
@@ -238,8 +238,13 @@
    },
    "cuts": [
     {
-     "img": "sources/real/clips/r045_cabin.mp4",
-     "see": "balcony cabin pan, bed and balcony door"
+     "img": "sources/photos/ports/port-fukuoka-01.jpg",
+     "see": "Fukuoka port city view",
+     "until": 0.5
+    },
+    {
+     "img": "sources/photos/ships/msc-bellissima-c09.jpg",
+     "see": "MSC Bellissima cruise ship deck: Poolatdawn"
     }
    ]
   },
@@ -266,8 +271,8 @@
      "see": "a yellow card with the word"
     },
     {
-     "img": "sources/real/clips/r043_sunset.mp4",
-     "see": "sunset over harbor from balcony"
+     "img": "sources/photos/ports/port-fukuoka-02.jpg",
+     "see": "Fukuoka port city view"
     }
    ]
   },
@@ -287,8 +292,13 @@
    },
    "cuts": [
     {
-     "img": "sources/real/clips/r050_buffet.mp4",
-     "see": "bread and pastries at buffet"
+     "img": "sources/photos/ports/port-shanghai-01.jpg",
+     "see": "Shanghai port city view",
+     "until": 0.5
+    },
+    {
+     "img": "sources/photos/ships/msc-bellissima-c08.jpg",
+     "see": "MSC Bellissima cruise ship: MSC Bellissima docked"
     }
    ]
   },
@@ -307,8 +317,13 @@
    },
    "cuts": [
     {
-     "img": "sources/real/clips/r041_cabin.mp4",
-     "see": "a cruise cabin with a bed"
+     "img": "sources/photos/ships/msc-bellissima-c04.jpg",
+     "see": "MSC Bellissima cruise ship: MSC Bellissima 20190226 190521 cropped ",
+     "until": 0.5
+    },
+    {
+     "img": "sources/photos/ports/port-shanghai-02.jpg",
+     "see": "Shanghai port city view"
     }
    ]
   },
@@ -331,8 +346,8 @@
    },
    "cuts": [
     {
-     "img": "sources/real/clips/r031_portview.mp4",
-     "see": "port town street with mountains, Ketchikan"
+     "img": "sources/photos/ports/port-shanghai-03.jpg",
+     "see": "Shanghai port city view"
     }
    ]
   },
@@ -352,8 +367,13 @@
    },
    "cuts": [
     {
-     "img": "sources/real/clips/r046_balcony.mp4",
-     "see": "balcony window view of turquoise port water"
+     "img": "sources/photos/ports/port-jeju-city-01.jpg",
+     "see": "Jeju City port city view",
+     "until": 0.5
+    },
+    {
+     "img": "sources/photos/ships/msc-bellissima-c05.jpg",
+     "see": "MSC Bellissima cruise ship: MSC Bellissima 20190226 190550"
     }
    ]
   }
@@ -366,7 +386,7 @@
   "num": "$539",
   "say": "요금 말고 90달러가 더 들어요.",
   "title": "MSC 벨리시마 5박, 선상팁 1인 90달러 따로",
-  "photo": "msc-bellissima-06.jpg"
+  "photo": "msc-bellissima-02.jpg"
  },
  "instruct": "You are a helpful assistant. Speak in native Korean with a cheerful, energetic, upbeat tone like a friendly travel guide.",
  "ref": "prompt.wav",

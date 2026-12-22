@@ -1,0 +1,143 @@
+{
+ "schema": "cruise-plan/1",
+ "id": "plan-2026-12-25-358331",
+ "date": "2026-12-25",
+ "angle": {
+  "id": "direct-flight",
+  "label": "직항으로 닿는 출발 항구",
+  "claim": "인천에서 도쿄 직항, 요코하마 출발"
+ },
+ "claim": "인천에서 도쿄 직항, 요코하마 출발",
+ "hook": "contrast",
+ "structure": "qa-pair",
+ "device": "receipt",
+ "ask": "who",
+ "subject": {
+  "key": "다이아몬드 프린세스|2027-07-02",
+  "ship": "다이아몬드 프린세스",
+  "line": "프린세스 크루즈",
+  "region": "일본",
+  "depart_date": "2027-07-02",
+  "nights": 9,
+  "embark": "요코하마",
+  "route": [
+   "요코하마",
+   "하코다테",
+   "니가타",
+   "부산",
+   "나가사키",
+   "가고시마",
+   "요코하마"
+  ],
+  "route_key": "요코하마>하코다테>니가타>부산>나가사키>가고시마>요코하마",
+  "calls": [
+   "하코다테",
+   "니가타",
+   "부산",
+   "나가사키",
+   "가고시마"
+  ],
+  "usd": 1249,
+  "src": "princess",
+  "url": "https://www.princess.com/itinerary-details?voyageCode=M718",
+  "checked_at": "2026-12-09",
+  "rate": 1318.96,
+  "fx_date": "2026-12-08"
+ },
+ "others": [],
+ "flip_at": 0.45,
+ "chars": 146,
+ "lines": [
+  {
+   "role": "hook",
+   "say": "갈아타기 없이 도쿄까지 가서 9박이에요.",
+   "noti": null,
+   "id": "l1"
+  },
+  {
+   "role": "tease",
+   "say": "값은 끝에 알려요.",
+   "noti": null,
+   "id": "l2"
+  },
+  {
+   "role": "fact",
+   "say": "다이아몬드 프린세스, 요코하마 왕복 9박이에요.",
+   "noti": {
+    "kind": "ship",
+    "title": "다이아몬드 프린세스",
+    "text": "요코하마 출발 · 요코하마 도착 · 9박"
+   },
+   "id": "l3"
+  },
+  {
+   "role": "fact",
+   "say": "창 없는 방 1인 기준, 세금은 포함이에요.",
+   "noti": {
+    "kind": "terms",
+    "title": "요금 기준",
+    "text": "창 없는 방 · 1인(2인 1실) · 세금 포함"
+   },
+   "id": "l4"
+  },
+  {
+   "role": "flip",
+   "say": "그런데 시차도 없어요.",
+   "noti": {
+    "kind": "terms",
+    "title": "시차",
+    "text": "시차 없음"
+   },
+   "id": "l5"
+  },
+  {
+   "role": "answer",
+   "say": "7월 2일 출발, 1인 1,249달러예요.",
+   "noti": {
+    "kind": "price",
+    "title": "7월 2일 출발 · 1인",
+    "value": "1249",
+    "unit": "달러"
+   },
+   "id": "l6"
+  },
+  {
+   "role": "fact",
+   "say": "하코다테, 니가타, 부산, 나가사키 등 5곳을 들러요.",
+   "noti": {
+    "kind": "route",
+    "title": "들르는 항구 5곳",
+    "chips": [
+     "하코다테",
+     "니가타",
+     "부산",
+     "나가사키"
+    ]
+   },
+   "id": "l7"
+  },
+  {
+   "role": "ask",
+   "say": "9박, 누구랑 가고 싶으세요?",
+   "noti": {
+    "kind": "choice",
+    "title": "누구랑 갈까요?",
+    "options": [
+     "가족",
+     "친구"
+    ]
+   },
+   "id": "l8"
+  },
+  {
+   "role": "cta",
+   "say": "일정 전부는 댓글에 '크루즈'!",
+   "noti": {
+    "kind": "cta",
+    "title": "일정 전부 받기",
+    "button": "댓글에 '크루즈'"
+   },
+   "id": "l9"
+  }
+ ]
+}

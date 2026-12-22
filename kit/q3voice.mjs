@@ -80,9 +80,9 @@ export function makeVoice({ EP, lines, tag, glossary = [], speed = 1.0, synthSpe
     const heard = JSON.parse(readFileSync(join(EP, "out/stt.json"), "utf8"));
     let real = {};
     try {
-      const j = JSON.parse(String(run(join(ROOT, "..", "ai/earshot-venv/Scripts/earshot.exe"), ["realness", "--json", ...files])));
+      const j = JSON.parse(String(run(process.env.EARSHOT_BIN || join(ROOT, "..", "ai/earshot-venv/Scripts/earshot.exe"), ["realness", "--json", ...files])));
       for (const r of j.files || []) real[resolve(r.path)] = r.p_real;
-    } catch (e) { log("earshot realness 못 씀 — 실제 소리 점수 없이 고름"); }
+    } catch (e) { if (process.env.CRUISE_REQUIRE_EARSHOT === "1") throw new Error("earshot realness 실패(클라우드는 기준을 낮추지 않음 — 실제 소리 점수 없이 고르지 않음): " + e.message); log("earshot realness 못 씀 — 실제 소리 점수 없이 고름"); }
     for (const [i, x] of ids.entries()) {
       const id = x.split("~")[0], say = all.find((l) => l.id === id).say, h = heard[files[i]] || "";
       const s = sim(say, h), sayK = normalizeKo(say), want = numsOf(say), wrong = [...numsOf(h)].filter((v) => !want.has(v) && !sayK.includes(normalizeKo(v)));

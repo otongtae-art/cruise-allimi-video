@@ -185,8 +185,8 @@ if (DEV === "stack" || DEV === "footage") {
   const singles = notis.filter((n) => !isRow(n)), rowsN = notis.filter(isRow);
   // 표 묶음: 6줄까지 한 장, 넘으면 새 장
   const groups = []; let g = null;
-  for (const n of rowsN) { const rs = rowsOf(n); if (!g || g.count + rs.length > 6) { g = { at: n.at, items: [], count: 0 }; groups.push(g); } g.items.push({ n, rs }); g.count += rs.length; }
-  const RH = 108, PH = 150;
+  for (const n of rowsN) { const rs = rowsOf(n); if (!g || g.count + rs.length > 5) { g = { at: n.at, items: [], count: 0 }; groups.push(g); } g.items.push({ n, rs }); g.count += rs.length; }
+  const RH = 128, PH = 150; // 12-21 대장 "영수증 글자가 작아 휴대폰에서 안 읽힘" — 줄 높이·글자 키움, 금액은 큰 숫자
   // 한 장 알림·표 묶음을 시간순으로 이어 붙임(앞의 것은 다음 것이 오면 사라짐)
   const seq = [...singles.map((n) => ({ at: n.at, n })), ...groups.map((x) => ({ at: x.at, g: x }))].sort((a, b) => a.at - b.at);
   seq.forEach((x, k) => { x.end = seq[k + 1] ? +(seq[k + 1].at + 0.12).toFixed(3) : BODY; if (x.n) life[x.n.id] = x.end; });
@@ -198,7 +198,7 @@ if (DEV === "stack" || DEV === "footage") {
     for (const { n, rs } of x.g.items) {
       rs.forEach((row, j) => {
         const rid = `${n.id}t${j}`, total = DEV === "receipt" && n.line?.role === "answer";
-        rows += `<div id="${rid}" class="tbr${DEV === "receipt" ? " rc" : ""}${total ? " tot" : ""}" style="top:${PH + r * RH}px"><span>${esc(row[0])}</span><b>${esc(row[1])}</b></div>`;
+        rows += `<div id="${rid}" class="tbr${DEV === "receipt" ? " rc" : ""}${total ? " tot" : ""}" style="top:${PH + r * RH}px"><span>${esc(row[0])}</span><b${/^[\d,]+(달러|원)$|^\$?[\d,]+$/.test(row[1]) ? ' class="money"' : ""}>${esc(row[1])}</b></div>`;
         tw += `tl.fromTo("#${rid}",{x:-40,opacity:0},{x:0,opacity:1,duration:0.2,ease:"power2.out"},${(n.at + j * 0.2).toFixed(3)});\n`;
         r++;
       });
@@ -304,8 +304,8 @@ html,body{margin:0;background:#000}
 .tbl{position:absolute;left:60px;right:60px;background:${P.card};border-radius:38px;padding:24px 32px 28px;box-shadow:0 18px 44px rgba(0,0,0,.38);color:${P.ink};box-sizing:border-box;pointer-events:auto}
 .tbl .tt{margin-top:10px;font-size:44px;font-weight:900}
 .tbl.receipt{border-radius:14px;background:#FBFAF6}
-.tbr{position:absolute;left:32px;right:32px;height:92px;display:flex;flex-direction:column;justify-content:center;border-bottom:3px solid #E2E4EA;pointer-events:auto}
-.tbr span{font-size:28px;font-weight:700;color:#5a5f6a;white-space:nowrap}.tbr b{font-size:40px;font-weight:900;color:${P.ink};white-space:nowrap}
+.tbr{position:absolute;left:32px;right:32px;height:114px;display:flex;flex-direction:column;justify-content:center;border-bottom:3px solid #E2E4EA;pointer-events:auto}
+.tbr span{font-size:32px;font-weight:700;color:#5a5f6a;white-space:nowrap;line-height:1.1}.tbr b{font-size:46px;font-weight:900;color:${P.ink};white-space:nowrap;line-height:1.15}.tbr b.money{font-family:"BH";font-weight:400;font-size:66px;line-height:1}
 .tbr.rc{border-bottom:3px dashed #C9CCD4}
 .tbr.tot{background:${P.accent};border-radius:14px;padding:0 18px;border-bottom:none}
 .dev-bottom .sub{top:300px}`;
@@ -330,6 +330,12 @@ const credOf = (img) => {
   const pm = existsSync(join(q, "_meta.json")) ? Object.values(JSON.parse(readFileSync(join(q, "_meta.json"), "utf8"))).flat() : [];
   const p = pm.find((x) => basename(x.file || "") === b); if (p) return { file: b, author: p.author, license: p.license, page: p.page, title: p.title };
   const k = photoOf(b); if (k) return { file: b, author: k.author, license: k.license, page: k.page, title: k.title };
+  // 커먼즈 분류에서 받은 배·도시 사진(kit/shipphoto.mjs 캐시 _shipcat.json)·항구 대표 사진(kit/portphoto.mjs 캐시 _ports.json)
+  for (const cf of ["sources/photos/_shipcat.json", "sources/photos/_ports.json"]) {
+    const c = existsSync(join(ROOT, cf)) ? JSON.parse(readFileSync(join(ROOT, cf), "utf8")) : {};
+    const x = Object.values(c).filter(Array.isArray).flat().find((y) => y && basename(y.file || "") === b);
+    if (x) return { file: b, author: x.author, license: x.license, page: x.page, title: x.title };
+  }
   return { file: b, author: "?", license: "?" };
 };
 writeFileSync(join(EP, "q4-manifest.json"), JSON.stringify({ id: S.id, duration_s: END, body_s: BODY, chars, rate: +(chars / (BODY - 0.3)).toFixed(2),

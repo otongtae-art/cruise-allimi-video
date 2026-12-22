@@ -176,15 +176,15 @@
    "hl": "9박",
    "cuts": [
     {
-     "img": "sources/photos/diamond-princess-03.jpg",
+     "img": "sources/photos/diamond-princess-06.jpg",
+     "see": "a cruise ship docked at a pier",
      "fit": true,
      "fitW": 1700,
-     "see": "a cruise ship at sea",
      "until": 0.5
     },
     {
-     "img": "sources/real/clips/r022_sailaway.mp4",
-     "see": "view from stern, wake and pilot boat leaving port"
+     "img": "sources/photos/diamond-princess-03.jpg",
+     "see": "a cruise ship docked at a pier"
     }
    ]
   },
@@ -198,8 +198,8 @@
    "hl": "",
    "cuts": [
     {
-     "img": "sources/real/clips/r050_buffet.mp4",
-     "see": "a ship restaurant"
+     "img": "sources/photos/diamond-princess-01.jpg",
+     "see": "Diamond Princess onboard"
     }
    ]
   },
@@ -219,9 +219,9 @@
    "cuts": [
     {
      "img": "sources/photos/diamond-princess-05.jpg",
+     "see": "a cruise ship docked at a pier",
      "fit": true,
      "fitW": 1600,
-     "see": "a cruise ship docked at a pier",
      "until": "cap"
     },
     {
@@ -245,8 +245,13 @@
    },
    "cuts": [
     {
-     "img": "sources/real/clips/r041_cabin.mp4",
-     "see": "a cruise cabin with a bed"
+     "img": "sources/photos/diamond-princess-08.jpg",
+     "see": "a cruise ship docked at a pier",
+     "until": 0.5
+    },
+    {
+     "img": "sources/photos/ports/port-yokohama-02.jpg",
+     "see": "Yokohama port city view"
     }
    ]
   },
@@ -271,8 +276,8 @@
      "see": "a yellow card with the word"
     },
     {
-     "img": "sources/real/clips/r043_sunset.mp4",
-     "see": "sunset over harbor from balcony"
+     "img": "sources/photos/diamond-princess-04.jpg",
+     "see": "a cruise ship docked at a pier"
     }
    ]
   },
@@ -292,8 +297,13 @@
    },
    "cuts": [
     {
-     "img": "sources/real/clips/r049_dining.mp4",
-     "see": "dining room with guests eating"
+     "img": "sources/photos/diamond-princess-07.jpg",
+     "see": "Diamond Princess onboard",
+     "until": 0.5
+    },
+    {
+     "img": "sources/photos/ships/diamond-princess-c13.jpg",
+     "see": "Diamond Princess cruise ship: Diamond princess , ダイアモンド プリンセス - panoramio"
     }
    ]
   },
@@ -346,8 +356,8 @@
    },
    "cuts": [
     {
-     "img": "sources/real/clips/r032_portview.mp4",
-     "see": "waterfront boardwalk with passengers"
+     "img": "sources/photos/ships/diamond-princess-c08.jpg",
+     "see": "Diamond Princess cruise ship: Diamond Princess ship, 2004 - cropped"
     }
    ]
   },
@@ -367,8 +377,13 @@
    },
    "cuts": [
     {
-     "img": "sources/real/clips/r045_cabin.mp4",
-     "see": "balcony cabin pan, bed and balcony door"
+     "img": "sources/photos/ships/diamond-princess-c11.jpg",
+     "see": "Diamond Princess cruise ship: Diamond Princess ship, 2004 ",
+     "until": 0.5
+    },
+    {
+     "img": "sources/photos/ships/diamond-princess-c26.jpg",
+     "see": "Diamond Princess cruise ship: Diamond Princess docked in Kaohsiung, Taiwan"
     }
    ]
   }
@@ -381,7 +396,7 @@
   "num": "$1249",
   "say": "갈아타기 없이 도쿄까지 가서 9박이에요.",
   "title": "인천에서 도쿄 직항, 요코하마 출발",
-  "photo": "diamond-princess-04.jpg"
+  "photo": "diamond-princess-02.jpg"
  },
  "instruct": "You are a helpful assistant. Speak in native Korean with a cheerful, energetic, upbeat tone like a friendly travel guide.",
  "ref": "prompt.wav",

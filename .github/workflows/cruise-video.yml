@@ -32,6 +32,9 @@ on:
       data_file:
         description: "한 편만 만들 때 정보 파일(예: data/pick-diamond-princess-japan-2027-07.json). 보관함은 건드리지 않음"
         required: false
+      plan_file:
+        description: "(q4 연습) data_file 과 함께: 그 편의 기획서(예: kit/q3-samples/plan-2026-12-27-src.json). 주면 q4 형식으로 만든다. 게시는 안 함"
+        required: false
 permissions:
   contents: write
   issues: write     # 보류 알림(cloud/alert.mjs)
@@ -94,6 +97,11 @@ jobs:
           # 말=장면 검사(kit/gate.mjs → kit/videogate/scenematch.py, CLIP). 대표 2026-12-19 설치 허락. torch 는 CPU 판
           pip install -q --index-url https://download.pytorch.org/whl/cpu torch
           pip install -q sentence-transformers pillow
+          # q4 형식(12-27 자동 편부터): 영상 최종 검사 전체판(kit/videogate/full/gate.py — 배치는 브라우저, 컷 품질은 OpenCV)
+          #   설치가 실패해도 예약 편(미리 렌더) 게시는 막지 않는다 — q4 편은 검사 도구가 없으면 gate 에서 보류된다(기준은 그대로)
+          pip install -q playwright==1.65.2 opencv-python-headless==5.1.0.95 && python -m playwright install --with-deps chromium >/dev/null || echo "::warning::q4 검사 도구(playwright·opencv) 설치 실패 — 오늘 q4 편은 보류됨"
+          # 목소리 고르기의 실제 소리 점수(earshot realness). 대표 12-21 설치 허락 — 공식 저장소 Leonxlnx/earshot, 커밋 고정(이 PC 와 같은 판)
+          if pip install -q "earshot[listen] @ git+https://github.com/Leonxlnx/earshot@7a7f7c5c70d4a763a1eca4b3666af7c77e313f97"; then echo "EARSHOT_BIN=$(command -v earshot)" >> "$GITHUB_ENV"; else echo "::warning::earshot 설치 실패 — 오늘 q4 편은 목소리 고르기에서 보류됨"; fi
           # 버전 고정(0.10.10, 사람 손 0 — 새 판이 막 나온 때 받기 실패 방지). 실패하면 2번까지 다시
           for i in 1 2 3; do npm install --no-save --no-package-lock --prefix "$RUNNER_TEMP/hf" hyperframes@0.10.10 >/dev/null && break; [ $i = 3 ] && exit 1; echo "HyperFrames 설치 실패 — 다시($i)"; sleep $((i*30)); done
           echo "HF_BIN=$RUNNER_TEMP/hf/node_modules/hyperframes/bin/hyperframes.mjs" >> "$GITHUB_ENV"
@@ -118,7 +126,15 @@ jobs:
           GIT_SSH_COMMAND="ssh -i $K -o IdentitiesOnly=yes -o StrictHostKeyChecking=accept-new" git clone -q --depth 1 git@github.com:otongtae-art/cruise-allimi-assets.git "$A"
           rm -f "$K"
           (cd "$A/stock" && sha256sum -c --quiet parts.sha256 && cat sources-graded.tar.part* > sources-graded.tar && sha256sum -c --quiet tar.sha256)
-          mkdir -p sources && tar -xf "$A/stock/sources-graded.tar" -C sources && rm -rf "$A"
+          mkdir -p sources && tar -xf "$A/stock/sources-graded.tar" -C sources
+          # 실제 크루즈 영상 컷(CC BY 유튜브 28개 원본·69구간, 대표 12-21 승인 — 비공개 저장소에만). q4 형식 장면 재료
+          if [ -d "$A/real" ]; then
+            if (cd "$A/real" && sha256sum -c --quiet parts.sha256 && cat real-clips.tar.part* > real-clips.tar && sha256sum -c --quiet tar.sha256); then
+              mkdir -p sources/real && tar -xf "$A/real/real-clips.tar" -C sources/real && cp "$A/real/_real.json" "$A/real/segments.json" sources/real/
+              echo "실제 영상 컷 $(ls sources/real/clips | wc -l)개"
+            else echo "::warning::실제 영상 컷 sha256 이 다름 — 안 씀(q4 편은 사진으로만 고르거나 보류)"; fi
+          fi
+          rm -rf "$A"
           node cloud/fetch-stock.mjs
           node kit/grade.mjs
       # B 쓰기(2026-12-14 연결): 가장 최근 성공한 cruise-collect 실행의 수집 결과(recs-*.json, artifact)와
@@ -153,12 +169,20 @@ jobs:
           W=$(grep '^CRUISE_WRITTEN=' "$GITHUB_ENV" | tail -1 | cut -d= -f2-)
           echo "::group::쓴 정보 파일 $W(공식 일정·가격 정리, 사람 정보 없음)"; cat "$W"; echo; echo "::endgroup::"
           mkdir -p "queue/$(dirname "$W")" && cp "$W" "queue/$W"
+          # q4 형식(12-21 대장: 12-27 자동 편부터 기본) — 같은 편(배·출발일)으로 기획서를 만든다(cloud/plan.mjs: 주장 하나 + 다섯 축, 기획 장부와 겹치면 다른 조합).
+          #   기획이 안 나오면(겹침·요금 다름) 그 편은 보류로 적는다 → 다음 실행이 다른 포맷·다른 편으로 다시 씀(기존 흐름), 계속 비면 예비 편
+          PLAN=""; PLAN_FAIL=""
+          if [[ "$TODAY" > "2026-12-26" ]]; then
+            mkdir -p queue/plans
+            set +e; node cloud/plan.mjs --recs "$RECS" --date "$TODAY" --subject "$W" --ledger queue/ledger/plans.json --out "queue/plans/$TODAY.json"; pc=$?; set -e
+            if [ "$pc" = "0" ]; then PLAN="plans/$TODAY.json"; echo "::group::기획서 $PLAN"; cat "queue/$PLAN"; echo; echo "::endgroup::"; else PLAN_FAIL="기획 실패(코드 $pc)"; echo "::warning::$PLAN_FAIL — 이 편은 보류, 다음 실행이 다른 편으로"; fi
+          fi
           node -e '
-            const fs=require("fs"),[f,w]=process.argv.slice(1);
+            const fs=require("fs"),[f,w,plan,fail]=process.argv.slice(1);
             const d=fs.existsSync(f)?JSON.parse(fs.readFileSync(f,"utf8")):[];
             const format=JSON.parse(fs.readFileSync(w,"utf8")).format;
-            if(!d.some(e=>e.data_file===w&&e.status!=="held")) d.push({slot:"evening",time:"19:50",data_file:w,format,status:"planned"});
-            fs.writeFileSync(f,JSON.stringify(d,null,2)+"\n");' "queue/$TODAY.json" "$W"
+            if(!d.some(e=>e.data_file===w&&e.status!=="held")) d.push({slot:"evening",time:"19:50",data_file:w,format,status:fail?"held":"planned",...(plan?{plan_file:plan,video_format:"q4"}:{}),...(fail?{note:fail}:{})});
+            fs.writeFileSync(f,JSON.stringify(d,null,2)+"\n");' "queue/$TODAY.json" "$W" "$PLAN" "$PLAN_FAIL"
       - name: 재료 — 목소리 견본 풀기(러너 임시 폴더에만, 기록에 안 찍힘)
         if: needs.check.outputs.make == '1' || inputs.step == 'make' || inputs.step == 'all' || env.CRUISE_WRITTEN != ''
         env: { GH_TOKEN: "${{ github.token }}", VOICE_KEY: "${{ secrets.VOICE_KEY }}" }
@@ -171,7 +195,7 @@ jobs:
         uses: actions/cache@v4
         with:
           path: ~/.cache/huggingface
-          key: clip-vitb32-multilingual-v1
+          key: hf-clip-clap-ast-v2   # CLIP 두 개(말=장면) + earshot CLAP·AST(목소리 실제 소리 점수)
       - name: 목소리 도구(CosyVoice CPU) — 캐시
         uses: actions/cache@v4
         with:
@@ -181,7 +205,7 @@ jobs:
         run: bash cloud/setup-cosy.sh "$HOME/cosy"
       - name: 만들기(보관함의 planned 편)
         if: needs.check.outputs.make == '1' || inputs.step == 'make' || inputs.step == 'all' || env.CRUISE_WRITTEN != ''
-        env: { COSY_DIR: "/home/runner/cosy/CosyVoice", COSY_PY: "/home/runner/cosy/venv/bin/python", CRUISE_DATA_FILE: "${{ inputs.data_file }}" }
+        env: { COSY_DIR: "/home/runner/cosy/CosyVoice", COSY_PY: "/home/runner/cosy/venv/bin/python", CRUISE_DATA_FILE: "${{ inputs.data_file }}", CRUISE_PLAN_FILE: "${{ inputs.plan_file }}", CRUISE_DIR: "${{ github.workspace }}", CRUISE_ASSET_LEDGER: "${{ github.workspace }}/queue/ledger/assets.json" }
         run: node cloud/run.mjs make
       - name: 새는 것 검사(올리기 전 — 보관함·만든 결과·올릴 목록·보류 artifact)
         id: leak

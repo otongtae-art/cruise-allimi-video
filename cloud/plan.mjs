@@ -256,11 +256,14 @@ ${JSON.stringify(table)}`;
 }
 
 // ── 기획 만들기 ──
-export async function makePlan({ recs, date, ledger, seed = "", gemini = true }) {
+export async function makePlan({ recs, date, ledger, seed = "", gemini = true, subject = null }) {
   const S = sailings(recs);
   let C = claimsOf(S);
+  // 클라우드(12-21 대장 "12-27 자동 편부터"): 쓰기(write.mjs)가 고른 그날 편과 같은 배·같은 출발일만 — 캡션(정보 파일)과 영상이 같은 편을 말하게
+  const only = (cs) => (subject ? cs.filter((c) => c.subject.key === subject) : cs);
+  C = only(C);
   const recentAngles = ledger.filter((e) => e.date >= addDays(date, -RULES.days)).map((e) => e.angle);
-  if (gemini) { const g = await geminiAngles(shuffle(C, rng(`g${date}${seed}`)), [...new Set(recentAngles)]); C = [...g.add, ...C]; log(`Gemini 각도: ${g.why}`); }
+  if (gemini) { const g = await geminiAngles(shuffle(C, rng(`g${date}${seed}`)), [...new Set(recentAngles)]); C = [...only(g.add), ...C]; log(`Gemini 각도: ${g.why}`); }
   // 최근에 안 쓴 각도·주제 먼저(같은 점수면 섞음)
   const r = rng(`plan-${date}${seed}`), used = (id) => recentAngles.filter((a) => a === id || String(a).includes(id)).length;
   C = C.map((c) => ({ c, k: used(c.angle.base || c.angle.id) * 10 - (c.score || 0) + r() })).sort((a, b) => a.k - b.k).map((x) => x.c);
@@ -291,14 +294,42 @@ export async function makePlan({ recs, date, ledger, seed = "", gemini = true })
 // ── 기획서 → kit/q4.mjs 명세 ──
 // 컷: 배 이름이 보이는 실제 영상은 그 배 편에만, 배 사진(photos.mjs)·항구 사진·이름 없는 실제 영상(바다·선실·식당·출항) 순. 기획서에 없는 장면은 만들지 않는다
 export async function toQ4(plan, { seed = "" } = {}) {
-  const { PHOTOS } = await import("../kit/photos.mjs");
+  const { PHOTOS: ALL_PHOTOS } = await import("../kit/photos.mjs");
+  const PHOTOS = ALL_PHOTOS.filter((p) => fs.existsSync(path.join(ROOT, "sources", "photos", p.file))); // 러너에는 비공개 저장소 tar 에 든 사진만 있음 — 없는 파일은 고르지 않음(나머지는 커먼즈 분류에서 받음)
   const segs = readJson(path.join(ROOT, "sources", "real", "segments.json"), []);
   const { recentNames } = await import("../kit/assetledger.mjs");
   const used = recentNames(plan.date); // 최근 30일에 쓴 소재 이름(장부 kit/assetledger.mjs)
   const r = rng(`q4-${plan.id}${seed}`);
-  const noName = shuffle(segs.filter((s) => s.text_free !== false && (!s.ship || /none|unknown|no ship/i.test(s.ship)) && !/r009|r068|r038|r039/.test(s.seg_id) && !/river/i.test(s.what || "") && !used.has(path.basename(s.file))), r);
-  const pick = (kinds) => { const i = noName.findIndex((s) => kinds.includes(s.kind)); return i < 0 ? null : noName.splice(i, 1)[0]; };
-  const shipPhotos = shuffle(PHOTOS.filter((p) => p.ship === plan.subject.ship && (p.kind === "exterior" || /\d/.test(p.file))), r);
+  // ── 장면 재료 고르기(12-21 대장: 같은 컷 반복·항로와 다른 지역·흐린 컷 금지) ──
+  //  1) 최근 30일(소재 장부)에 쓴 사진·영상은 안 씀  2) 한 편 안에서 같은 것 두 번 안 씀  3) 분위기 컷(물살·바다) 한 편 1개까지
+  //  4) 실제 영상 컷은 지역 태그가 그 편 항로와 같거나 지역이 안 드러나는 컷(실내·먼바다)만  5) 흐림·가림 컷(kit/cutquality.py) 안 씀
+  //  모자라면 그 배 사진(공용 분류, kit/shipphoto.mjs) → 그 항로 항구 사진(kit/portphoto.mjs)
+  const { MOOD_RE } = await import("../kit/assetledger.mjs");
+  const REGION = (s) => (/알래스카/.test(s) ? "alaska" : /카리브|바하마|멕시코|버뮤다/.test(s) ? "caribbean" : /지중해|유럽|북유럽|발트/.test(s) ? "europe" : /호주|뉴질랜드/.test(s) ? "oceania" : /한국|일본|중국|대만|동남아|아시아|싱가포르|홍콩/.test(s) ? "asia" : "other");
+  const epReg = REGION(plan.subject.region || "");
+  const SRC_REGION = { yt_LCkrEToElhk: "caribbean", yt_8oxuzOyE20E: "caribbean", yt_b1PzTM6BLYY: "alaska", yt_i6viTry0QC4: "europe", yt_uYQDeaAl9kM: "any", yt_vWsTflDyIUE: "any", "yt_besMz-TWPu0": "alaska", yt_A2lRb1m7ULw: "alaska", yt_enWAYj8UWlY: "caribbean", yt_hzM5IQ0Lp9M: "caribbean", yt_PEG6iYMN19Q: "caribbean", yt_mes9c5l5X08: "europe", "yt_-QI_HwO9alQ": "caribbean", yt_ZL9voetC5yo: "caribbean", cm_04: "europe" };
+  const segRegion = (s) => (["cabin", "dining", "buffet", "sea"].includes(s.kind) || (s.kind === "wake" && !/port|harbou?r|ships?\b/i.test(s.what || "")) ? "any" : SRC_REGION[s.src_id] || "unknown");
+  const qF = path.join(ROOT, "sources", "real", "_quality.json");
+  let Q = readJson(qF, null);
+  if (!Q) { try { const { execFileSync } = await import("node:child_process"); const PY = process.env.CRUISE_PY || [path.join(process.env.LOCALAPPDATA || "", "Programs/Python/Python312/python.exe")].find((f) => fs.existsSync(f)) || "python3"; execFileSync(PY, ["-I", "-X", "utf8", path.join(ROOT, "kit", "cutquality.py"), ...segs.map((s) => path.join(ROOT, "sources", "real", s.file)), "--json", qF], { stdio: "ignore" }); Q = readJson(qF, []); } catch { Q = []; } }
+  // 원본 점수로 고르되 기준을 gate 보다 빡빡하게(편에 넣을 때 세로로 잘라 다시 만들면 값이 조금 나빠짐 — gate 는 그 잘린 판으로 잼)
+  const qOk = new Set(Q.filter((q) => !(q.bad || q.occl > 0.12 || q.sharp < 60 || q.dip < 0.3)).map((q) => path.basename(q.file))); // 점수가 없는 컷(검사를 못 돌림)은 안 씀
+  const taken = new Set(); let mood = 0;
+  const free = (name) => !used.has(name) && !taken.has(name) && !(MOOD_RE.test(name) && mood >= 1);
+  const take = (name) => { taken.add(name); if (MOOD_RE.test(name)) mood++; };
+  const clips = shuffle(segs.filter((s) => s.text_free !== false && (!s.ship || /none|unknown|no ship/i.test(s.ship)) && !/river/i.test(s.what || "") && qOk.has(path.basename(s.file)) && ["any", epReg].includes(segRegion(s))), r);
+  const clip = (kinds, see) => { const s = clips.find((x) => kinds.includes(x.kind) && free(path.basename(x.file))); if (!s) return null; take(path.basename(s.file)); return { img: `sources/real/${s.file}`, see: see || s.what }; };
+  // 배 사진: 가진 것(kit/photos.mjs) + 공용 분류(그 배 한 척). 다른 지역 이름이 파일 이름에 있으면 뺌
+  const OTHER = { asia: /alaska|caribbean|canada place|vancouver|akaroa|\bnz\b|new zealand|australia|sydney|europe|mediterranean|hawaii/i, alaska: /japan|yokohama|tokyo|osaka|kobe|korea|busan|taiwan|kaohsiung|singapore|caribbean|europe|australia|akaroa/i, caribbean: /alaska|japan|yokohama|korea|taiwan|kaohsiung|europe|australia|akaroa/i, europe: /alaska|japan|yokohama|korea|taiwan|kaohsiung|caribbean|australia|akaroa/i, oceania: /alaska|japan|yokohama|korea|taiwan|kaohsiung|caribbean|europe|canada place/i, other: /$^/ };
+  const shipEn = (() => { try { const f = fs.readdirSync(path.join(ROOT, "data")).find((x) => /^ship-/.test(x) && readJson(path.join(ROOT, "data", x), {}).name_ko === plan.subject.ship); return f ? readJson(path.join(ROOT, "data", f), {}).name_en : null; } catch { return null; } })() || ({ "다이아몬드 프린세스": "Diamond Princess (ship)", "MSC 벨리시마": "MSC Bellissima", "카니발 레전드": "Carnival Legend", "그랜드 프린세스": "Grand Princess", "스카이 프린세스": "Sky Princess", "사파이어 프린세스": "Sapphire Princess", "카니발 스피릿": "Carnival Spirit", "카니발 루미노사": "Carnival Luminosa" })[plan.subject.ship];
+  const shipPool = shuffle(PHOTOS.filter((p) => p.ship === plan.subject.ship).map((p) => ({ img: `sources/photos/${p.file}`, name: p.file, kind: p.kind === "onboard" ? "onboard" : "exterior", see: p.kind === "onboard" ? `${shipEn || "cruise ship"} onboard` : "a cruise ship docked at a pier" })), r);
+  if (shipEn) {
+    const { shipPhotos: catPhotos } = await import("../kit/shipphoto.mjs");
+    const more = (await catPhotos(shipEn, 30).catch(() => [])).filter((p) => !OTHER[epReg].test(p.title));
+    for (const p of shuffle(more, r)) shipPool.push({ img: `sources/photos/ships/${p.file}`, name: p.file, kind: p.kind, see: p.see, fetch: p });
+  }
+  const shipPic = (kinds = ["exterior"], fitW) => { const p = shipPool.find((x) => kinds.includes(x.kind) && free(x.name)); if (!p) return null; if (p.fetch) { const { fetchPhoto } = shipPhotoMod; if (!fetchPhoto(p.fetch)) { taken.add(p.name); return shipPic(kinds, fitW); } } take(p.name); return { img: p.img, see: p.see, ...(fitW && p.kind === "exterior" ? { fit: true, fitW } : {}) }; };
+  const shipPhotoMod = await import("../kit/shipphoto.mjs");
   const portDir = path.join(ROOT, "sources", "photos", "q3"), portFiles = fs.existsSync(portDir) ? fs.readdirSync(portDir) : [];
   const ROM = { 스캐그웨이: "skagway", 주노: "juneau", 케치칸: "ketchikan", 빅토리아: "victoria", 시애틀: "seattle", 부산: "busan", 제주: "jeju", 상하이: "shanghai", 후쿠오카: "fukuoka", 나가사키: "nagasaki", 요코하마: "yokohama", 도쿄: "tokyo", 홍콩: "hong-kong", 싱가포르: "singapore", 시드니: "sydney" };
   // 항구 사진: 가지고 있는 q3 사진 → 없으면 위키미디어 공용(kit/portphoto.mjs, 키 없음)에서 찾아 sources/photos/ports 에 받음. 장면 설명(see)에 그 항구 영어 이름이 들어가 말=장면 낱말 검사를 통과
@@ -308,36 +339,58 @@ export async function toQ4(plan, { seed = "" } = {}) {
   const allPorts = [...new Set([plan.subject.embark, plan.subject.access?.gateway_city, ...(plan.subject.calls || [])].filter(Boolean))];
   for (const ko of allPorts) {
     const en = ROM[ko], f = en && portFiles.find((x) => x.startsWith(en));
-    if (f) { got[ko] = { file: `sources/photos/q3/${f}`, see: `${EN[ko] || en} port city view` }; continue; }
+    got[ko] = portFiles.filter((x) => en && x.startsWith(en) && /\.jpe?g$/i.test(x)).map((x) => ({ file: `sources/photos/q3/${x}`, name: x, see: `${EN[ko] || en} port city view` }));
     if (!EN[ko]) continue;
-    const list = await portPhotos(EN[ko], ko, allPorts.map((k) => EN[k]).filter(Boolean), 1).catch(() => []);
-    const p = list[0]; if (!p) continue;
+    const list = await portPhotos(EN[ko], ko, allPorts.map((k) => EN[k]).filter(Boolean), 3).catch(() => []);
+    for (const p of list) {
     const dst = path.join(ROOT, "sources", "photos", "ports", p.file);
-    if (!fs.existsSync(dst)) { fs.mkdirSync(path.dirname(dst), { recursive: true }); try { const { execFileSync } = await import("node:child_process"); const raw = dst + ".raw"; execFileSync("curl", ["-sfL", "--retry", "3", "-A", "cruise-allimi-video/1.0", "-o", raw, p.url]); execFileSync("ffmpeg", ["-y", "-loglevel", "error", "-i", raw, "-vf", "scale=-2:2200", "-q:v", "3", dst]); fs.unlinkSync(raw); } catch { continue; } }
-    got[ko] = { file: `sources/photos/ports/${p.file}`, see: p.see };
+    if (!fs.existsSync(dst)) { fs.mkdirSync(path.dirname(dst), { recursive: true }); try { const { execFileSync } = await import("node:child_process"); const raw = dst + ".raw"; execFileSync("curl", ["-sfL", "--max-time", "120", "--retry", "3", "-A", "cruise-allimi-video/1.0", "-o", raw, p.url]); execFileSync("ffmpeg", ["-y", "-loglevel", "error", "-i", raw, "-vf", "scale=-2:2200", "-q:v", "3", dst]); fs.unlinkSync(raw); } catch { continue; } }
+    got[ko].push({ file: `sources/photos/ports/${p.file}`, name: p.file, see: p.see });
+    }
+    // 대표 사진 1~3장은 30일 안에 다 쓰기 쉬움 → 그 도시의 공용 분류(위키데이터 P373) 사진을 더(kit/shipphoto.mjs 같은 방법, 파일 이름에 도시 이름이 있는 것만)
+    if (got[ko].filter((x) => !used.has(x.name)).length < 3) {
+      const { shipPhotos: catPhotos, fetchPhoto } = await import("../kit/shipphoto.mjs");
+      // 도시 분류엔 우주정거장·비행기 창·고속도로·공항 사진도 섞여 있음 → 항구·바다·도시 풍경 이름만(12-21 눈 검사)
+      const PORTISH = /port|harbou?r|pier|wharf|terminal|waterfront|seaside|\bsea\b|bay|beach|coast|skyline|night|dusk|sunset|panorama|view|tower|cityscape|marina|ferry|cruise|lighthouse/i;
+      const NOTPORT = /ISS\d|satellite|landsat|aerial|airport|airplane|aircraft|expressway|JCT|junction|highway|station|train|subway|map\b|dome|stadium|interior|museum|logo|flag|seal|diagram/i;
+      for (const p of (await catPhotos(EN[ko], 30).catch(() => [])).filter((p) => !used.has(p.file) && PORTISH.test(p.title || p.see) && !NOTPORT.test(p.title || p.see)).slice(0, 4)) {
+        if (!fetchPhoto(p, path.join(ROOT, "sources", "photos", "ports"))) continue;
+        got[ko].push({ file: `sources/photos/ports/${p.file}`, name: p.file, see: `${EN[ko]} port city view` });
+      }
+    }
   }
-  const portPic = (ko) => got[ko]?.file || null;
-  const portSee = (ko) => got[ko]?.see || `${ko} port`;
-  const clip = (kinds, see) => { const s = pick(kinds); return s ? { img: `sources/real/${s.file}`, see: see || s.what } : null; };
-  const lines = plan.lines.map((l) => {
-    const cuts = []; let say = l.say, caps = null;
-    if (l.role === "hook") { const ph = shipPhotos.shift(); if (ph) cuts.push({ img: `sources/photos/${ph.file}`, fit: true, fitW: 1700, see: "a cruise ship at sea", until: 0.5 }); cuts.push(clip(["sailaway"]) || null); } // 분위기 컷(물살·바다)은 한 편 1개까지라 훅에는 출항 컷
-    else if (l.role === "flip") { cuts.push({ kind: "color", text: "그런데", until: 0.3, see: "a yellow card with the word" }, clip(["sunset", "balcony"])); }
+  // 항구 사진은 한 항구에 여러 장일 수 있음(got[ko] = [{file,see,name}…]). 한 편 안 같은 사진 두 번 안 씀
+  const portPic = (ko) => (got[ko] || []).find((x) => free(x.name))?.file || null;
+  const portSee = (ko) => (got[ko] || []).find((x) => x.file === portPic(ko))?.see || `${ko} port`;
+  const portCut = (ko, extra = {}) => { const x = (got[ko] || []).find((y) => free(y.name)); if (!x) return null; take(x.name); return { img: x.file, see: x.see, ...extra }; };
+  const anyPort = () => { for (const ko of [...(plan.subject.calls || []), plan.subject.embark]) { const c = portCut(ko); if (c) return c; } return null; };
+  // 줄 길이(초, 대략 6.5자/초)가 사진 한 장 한도(2.7초)를 넘으면 장면 두 개
+  const secs = (say) => say.replace(/\s/g, "").length / 6.5;
+  const fill = (cuts, say, ...makers) => { const need = secs(say) > 2.0 ? 2 : 1; /* 숨 간격·끝 여유까지 치면 2초 넘는 줄은 사진 한 장으로 2.7초를 넘기 쉬움 */ for (let pass = 0; pass < 2; pass++) for (const mk of makers) { if (cuts.length >= need) break; const c = mk(); if (c) cuts.push(c); } if (cuts.length > 1 && !cuts[0].until) cuts[0].until = 0.5; return cuts; };
+  // 항구 이름을 말하는 줄(항로·배 소개)이 그 항구 사진을 먼저 가져가고, 나머지 줄은 남은 것에서
+  const prio = (l) => (l.noti?.kind === "route" ? 0 : l.noti?.kind === "ship" ? 1 : l.role === "hook" ? 2 : 3);
+  const built = [];
+  for (const l of [...plan.lines].sort((x, y) => prio(x) - prio(y))) built[plan.lines.indexOf(l)] = ((l) => {
+    let cuts = [], say = l.say, caps = null;
+    if (l.role === "hook") fill(cuts, say, () => shipPic(["exterior"], 1700), () => clip(["sailaway"]), () => shipPic(["exterior", "deck"]), anyPort);
+    else if (l.role === "flip") { cuts.push({ kind: "color", text: "그런데", until: 0.3, see: "a yellow card with the word" }); cuts.push(clip(["sunset", "balcony"]) || anyPort() || shipPic(["exterior", "deck"])); }
     else if (l.noti?.kind === "route" && /들러요/.test(l.say)) {
       // 대사에 나오는 항구마다 그 항구 사진이 있어야 함(말=장면). 사진 없는 항구는 이름 대신 '등 N곳'으로 줄이고, 자막 한 줄 = 그 항구 사진 한 장
       const n = (plan.subject.calls || []).length, wp = (l.noti.chips || []).filter(portPic).slice(0, 2);
-      if (wp.length === 2) { say = `${wp[0]}, ${wp[1]} 등 ${n}곳을 들러요.`; caps = [wp[0], `${wp[1]} 등 ${n}곳을 들러요`]; wp.forEach((p, i) => cuts.push({ img: portPic(p), see: portSee(p), until: i === 0 ? "cap" : undefined })); }
-      else if (wp.length === 1) { say = `${wp[0]} 등 ${n}곳을 들러요.`; caps = [say.replace(/\.$/, "")]; cuts.push({ img: portPic(wp[0]), see: portSee(wp[0]) }); }
-      else { say = `항구 ${n}곳을 들러요.`; caps = [say.replace(/\.$/, "")]; cuts.push(clip(["port-view", "port-arrival", "terminal"])); }
+      if (wp.length === 2) { say = `${wp[0]}, ${wp[1]} 등 ${n}곳을 들러요.`; caps = [wp[0], `${wp[1]} 등 ${n}곳을 들러요`]; cuts.push(portCut(wp[0], { until: "cap" }), portCut(wp[1])); }
+      else if (wp.length === 1) { say = `${wp[0]} 등 ${n}곳을 들러요.`; caps = [say.replace(/\.$/, "")]; cuts.push(portCut(wp[0])); }
+      else { say = `항구 ${n}곳을 들러요.`; caps = [say.replace(/\.$/, "")]; fill(cuts, say, () => clip(["port-view", "port-arrival", "terminal"]), () => shipPic(["exterior"])); }
     }
-    else if (l.noti?.kind === "route") { const pics = (l.noti.chips || []).map(portPic).filter(Boolean).slice(0, 4); pics.forEach((p, i) => cuts.push({ img: p, see: portSee((l.noti.chips || []).filter(portPic)[i]), until: pics.length > 1 && i < pics.length - 1 ? +((i + 1) / pics.length).toFixed(2) : undefined })); if (!pics.length) cuts.push(clip(["port-view", "port-arrival", "terminal"])); }
-    else if (l.noti?.kind === "ship") { const ph = shipPhotos.shift(); if (ph) cuts.push({ img: `sources/photos/${ph.file}`, fit: true, fitW: 1600, see: "a cruise ship docked at a pier", until: "cap" }); const pp = portPic(plan.subject.embark); cuts.push(pp ? { img: pp, see: portSee(plan.subject.embark) } : clip(["port-view", "terminal", "sailaway"])); }
-    else if (/terms|calc/.test(l.noti?.kind || "")) cuts.push(clip(["cabin"], "a cruise cabin with a bed"));
-    else if (l.role === "tease") cuts.push(clip(["dining", "buffet"], "a ship restaurant"));
-    else if (l.role === "cta") cuts.push(clip(["cabin", "balcony"]));
-    else cuts.push(clip(["balcony", "dining", "buffet", "port-view", "sailaway", "cabin"]));
+    else if (l.noti?.kind === "route") { const chips = (l.noti.chips || []).filter(portPic).slice(0, 4); chips.forEach((ko, i) => cuts.push(portCut(ko, { until: chips.length > 1 && i < chips.length - 1 ? +((i + 1) / chips.length).toFixed(2) : undefined }))); if (!cuts.length) fill(cuts, say, () => clip(["port-view", "port-arrival", "terminal"]), () => shipPic(["exterior"])); }
+    else if (l.noti?.kind === "ship") { const sp = shipPic(["exterior"], 1600); if (sp) cuts.push({ ...sp, until: "cap" }); const pc = portCut(plan.subject.embark); cuts.push(pc || clip(["port-view", "terminal", "sailaway"]) || shipPic(["exterior", "deck"])); }
+    else if (/terms|calc/.test(l.noti?.kind || "")) fill(cuts, say, () => clip(["cabin"], "a cruise cabin with a bed"), () => shipPic(["cabin"]), () => shipPic(["exterior"]), anyPort); // 방 얘기에 극장·식당 같은 다른 실내는 안 맞음 → 객실 사진 없으면 배 외관
+    else if (l.role === "tease") fill(cuts, say, () => clip(["dining", "buffet"], "a ship restaurant"), () => shipPic(["dining", "onboard", "deck"]), () => shipPic(["exterior"]), anyPort);
+    else fill(cuts, say, anyPort, () => shipPic(["deck", "onboard", "dining"]), () => clip(["balcony", "dining", "buffet", "port-view", "sailaway", "cabin"]), () => shipPic(["exterior"]));
+    cuts = cuts.filter(Boolean); if (cuts.length === 1) delete cuts[0].until;
+    if (!cuts.length) throw new Error(`${l.id} 장면 재료가 모자람(30일 안 안 쓴 배·항구 사진·영상 없음) — 이 편은 보류`);
     return { id: l.id, role: l.role === "fact" || l.role === "answer" ? undefined : l.role, say, caps: caps || splitCaps(say), hl: hlOf(say), noti: l.noti || undefined, cuts: cuts.filter(Boolean) };
-  });
+  })(l);
+  const lines = built;
   // 글자 카드(ship·terms)가 두 번 이어지면 뒤의 것을 다른 이름으로(모양은 같고 검사 6 "같은 모양 카드 연속" 피함)
   lines.forEach((l, i) => { const p = lines.slice(0, i).reverse().find((x) => x.noti)?.noti; if (l.noti && p && l.noti.kind === p.kind && /^(ship|terms)$/.test(l.noti.kind)) l.noti = { ...l.noti, kind: l.noti.kind === "ship" ? "terms" : "ship" }; });
   const first = plan.lines[0].say;
@@ -345,7 +398,7 @@ export async function toQ4(plan, { seed = "" } = {}) {
     alert: { kind: "alert", badge: plan.angle.label.slice(0, 8), title: `${plan.subject.ship} ${plan.subject.nights}박`, value: heroNum(plan), unit: heroUnit(plan) },
     tag: { say: "크루즈알리미!" }, glossary: [plan.subject.ship, ...plan.subject.calls], lines,
     caption: `${first}\n${plan.subject.ship} ${md(plan.subject.depart_date)} ${plan.subject.embark} 출발 ${plan.subject.nights}박, 1인 ${usd(plan.subject.usd)}부터.`,
-    cover: { ship: plan.subject.ship, depart: plan.subject.depart_date, nights: plan.subject.nights, num: "$" + Math.round(plan.subject.usd), say: first, title: plan.claim, photo: shipPhotos[0]?.file || PHOTOS.find((p) => p.ship === plan.subject.ship)?.file || null, compare: plan.second && plan.second.ship === plan.subject.ship ? [plan.subject.depart_date, plan.second.depart_date] : undefined },
+    cover: { ship: plan.subject.ship, depart: plan.subject.depart_date, nights: plan.subject.nights, num: "$" + Math.round(plan.subject.usd), say: first, title: plan.claim, photo: (PHOTOS.find((p) => p.ship === plan.subject.ship && p.kind === "exterior" && !taken.has(p.file)) || PHOTOS.find((p) => p.ship === plan.subject.ship))?.file || null, compare: plan.second && plan.second.ship === plan.subject.ship ? [plan.subject.depart_date, plan.second.depart_date] : undefined },
     instruct: "You are a helpful assistant. Speak in native Korean with a cheerful, energetic, upbeat tone like a friendly travel guide.", ref: "prompt.wav", tape: 1.15, synthSpeed: 1.0, gap: { scale: 0.8, min: 0.1, max: 0.3 }, rate: [6.35, 6.7] };
 }
 const heroNum = (p) => (String(p.lines[0].say).match(/\d[\d,]*/)?.[0] || String(Math.round(p.subject.usd))).replace(/,/g, "");
@@ -368,7 +421,7 @@ if (isMain) {
     console.log(JSON.stringify(res)); process.exit(res.ok ? 0 : 1);
   }
   if (arg("--to-q4")) {
-    const spec = await toQ4(readJson(arg("--to-q4"), null));
+    const spec = await toQ4(readJson(arg("--to-q4"), null), { seed: arg("--seed", "") }); // --seed: 검사에 걸려 다시 고를 때 다른 장면
     const out = arg("--out"); if (out) fs.writeFileSync(out, JSON.stringify(spec, null, 1)); else console.log(JSON.stringify(spec, null, 1));
     process.exit(0);
   }
@@ -393,8 +446,15 @@ if (isMain) {
     process.exit(P.length === days ? 0 : 1);
   }
   const ledger = readJson(ledF, []);
-  const { plan, tries, last } = await makePlan({ recs, date, ledger, gemini: gem });
+  // --subject <정보 파일>: 그 편(배·출발일)으로만 기획하고, 요금이 정보 파일과 다르면 보류(캡션과 영상 숫자가 어긋나지 않게)
+  const subF = arg("--subject"), sub = subF ? readJson(subF, null) : null;
+  if (subF && !sub) { log(`정보 파일을 못 읽음: ${subF}`); process.exit(3); }
+  const { plan, tries, last } = await makePlan({ recs, date, ledger, gemini: gem, subject: sub ? `${sub.ship}|${sub.depart_date}` : null });
   if (!plan) { log(`기획 실패(${tries}번 다시 기획): ${JSON.stringify(last)}`); process.exit(3); }
+  if (sub) {
+    const from = (sub.fares || []).filter((f) => f && f.currency === "USD" && (f.price_kind ?? "from") === "from").map((f) => +f.amount);
+    if (from.length && !from.some((a) => Math.abs(a - plan.subject.usd) < 1)) { log(`기획 요금 ${plan.subject.usd}달러가 정보 파일 요금(${from.join("·")})과 다름 → 보류`); process.exit(3); }
+  }
   const out = arg("--out", path.join(ROOT, "data", `${plan.id}.json`));
   fs.writeFileSync(out, JSON.stringify(plan, null, 1) + "\n");
   if (!flag("--no-ledger")) { fs.mkdirSync(path.dirname(ledF), { recursive: true }); fs.writeFileSync(ledF, JSON.stringify([...ledger, fingerprint(plan)], null, 1) + "\n"); }

@@ -21,7 +21,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const get = async (url) => {
   for (let k = 0; ; k++) {
     await sleep(500);
-    const r = await fetch(url, { headers: UA }), t = await r.text();
+    let r, t; try { r = await fetch(url, { headers: UA, signal: AbortSignal.timeout(30000) }); t = await r.text(); } catch (e) { if (k >= 3) throw e; await sleep(4000 * (k + 1)); continue; } // 응답이 멈추면 30초 뒤 다시
     let j = null; try { j = JSON.parse(t); } catch {}
     if (r.ok && j && !j.error) return j;
     if (k >= 3) throw new Error(`위키미디어 ${r.status} ${t.slice(0, 80)}`);
@@ -33,7 +33,7 @@ const strip = (s) => String(s || "").replace(/<[^>]*>/g, "").replace(/\s+/g, " "
 const slug = (s) => String(s).toLowerCase().normalize("NFKD").replace(/[^\w]+/g, "-").replace(/^-|-$/g, "").slice(0, 40);
 
 // 위키백과 문서: 대표 사진·위키데이터 번호(동음이의·없는 문서면 null)
-async function page(title) {
+export async function page(title) {
   const j = await wp(`prop=pageimages|pageprops&piprop=name&ppprop=disambiguation|wikibase_item&titles=${encodeURIComponent(title)}`);
   const pg = Object.values(j.query?.pages || {})[0];
   if (!pg || pg.missing !== undefined || pg.pageprops?.disambiguation !== undefined) return null;
@@ -41,7 +41,7 @@ async function page(title) {
 }
 
 // 파일들의 크기·라이선스를 읽어 쓸 수 있는 것만(넣은 순서 그대로)
-async function infos(files) {
+export async function infos(files) {
   if (!files.length) return [];
   const j = await get(`https://commons.wikimedia.org/w/api.php?format=json&action=query&prop=imageinfo&iiprop=url|size|extmetadata&titles=${files.map((f) => encodeURIComponent(`File:${f}`)).join("|")}`);
   const out = [];
@@ -78,7 +78,7 @@ async function resolveAmbiguous(en, near) {
 //   near: 같은 일정의 다른 항구 영어 이름들(동음이의 풀기용)
 export async function portPhotos(en, ko, near = [], max = 3) {
   const cache = existsSync(CACHE) ? JSON.parse(readFileSync(CACHE, "utf8")) : {};
-  if (cache[en]) return cache[en];
+  if (cache[en] && (cache[en].length >= max || (cache[`${en}#max`] || cache[en].length) >= max)) return cache[en].slice(0, max); // #max: 몇 장까지 찾아봤는지(예전엔 1장만 찾던 것도 있음)
   let pg = await page(en).catch(() => null);
   if (!pg) pg = await resolveAmbiguous(en, near.filter((x) => x && x !== en)).catch(() => null);
   if (!pg) return [];
@@ -93,6 +93,8 @@ export async function portPhotos(en, ko, near = [], max = 3) {
     file: `port-${slug(en)}-${String(k + 1).padStart(2, "0")}.jpg`, place: [ko], kind: "port", see: `${pg.title} port city view`,
     w: Math.round(o.w * 2200 / o.h), h: 2200, author: o.author, license: o.license, license_url: o.license_url, page: o.page, title: o.name, url: o.url,
   }));
-  if (res.length) { mkdirSync(dirname(CACHE), { recursive: true }); cache[en] = res; writeFileSync(CACHE, JSON.stringify(cache, null, 1)); } // 못 찾은 것은 남기지 않음(다음에 다시)
+  if (res.length) { mkdirSync(dirname(CACHE), { recursive: true }); cache[en] = res; cache[`${en}#max`] = max; writeFileSync(CACHE, JSON.stringify(cache, null, 1)); } // 못 찾은 것은 남기지 않음(다음에 다시)
   return res;
 }
+
+export { get, slug };

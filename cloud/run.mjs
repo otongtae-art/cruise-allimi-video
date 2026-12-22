@@ -165,11 +165,74 @@ function fetchVideo(v, dest) {
   if (got !== String(v.sha256).toLowerCase()) throw new Error(`미리 렌더한 영상 sha256 다름(${got.slice(0, 12)}… ≠ ${String(v.sha256).slice(0, 12)}…)`);
 }
 
-function makeOne(dataFile) {
+// ── q4 형식(12-21 대장: 12-27 자동 편부터 기본) ──
+// 쓰기 단계가 그날 편의 기획서(cloud/plan.mjs --subject, 보관함 plans/<날짜>.json)를 만들어 두면 여기서
+//   기획서 → q4 명세(장면 고르기: 소재 장부 30일·지역·흐림 검사) → kit/q4.mjs(②번 목소리·렌더) → kit/qcheck.mjs → video-gate 전체판(kit/videogate/full/gate.py:
+//   배치·금지 문구·말=장면·기획 겹침·소재 장부·컷 품질·대충 만든 티 8개) → 표지(kit/q3cover.mjs + thumb.py).
+//   걸리면 장면 고르기 씨앗을 바꿔 다시(최대 CRUISE_FIX_MAX 번, 기준은 그대로) → 그래도 걸리면 held(기존 다음 후보·예비 편 흐름).
+const PY = process.env.PYTHON || "python3";
+function q4Ledger() {
+  const f = process.env.CRUISE_ASSET_LEDGER || path.join(QUEUE, "ledger", "assets.json");
+  if (!fs.existsSync(f)) { fs.mkdirSync(path.dirname(f), { recursive: true }); fs.copyFileSync(path.join(ROOT, "data", "asset-ledger.json"), f); } // 처음엔 저장소의 장부(대장이 이 PC 에서 올린 편들)로 시작
+  return f;
+}
+// 소재 장부에 이 편의 사진·영상을 적는다(30일 안 다시 안 씀). 만든 편만 — 보류된 편은 적지 않는다
+function recordAssets(ep, date, tag, dataFile) {
+  try { sh("node", ["kit/assetledger.mjs", "record", `episodes/${ep}`, "--date", date, "--release", tag, "--data", dataFile], { env: { ...process.env, CRUISE_ASSET_LEDGER: q4Ledger() } }); }
+  catch (e) { log(`소재 장부 기록 실패(다음 편 gate 가 못 막을 수 있음): ${String(e.message).split("\n")[0].slice(0, 160)}`); }
+}
+function makeQ4(dataFile, ep, id, planFile) {
+  const t = Date.now(), startedAt = new Date(t).toISOString();
+  const planAbs = [path.join(QUEUE, planFile), path.join(ROOT, planFile)].find((f) => fs.existsSync(f));
+  if (!planAbs) throw new Error(`기획서 없음: ${planFile}`);
+  const plan = readJson(planAbs, null);
+  const EP = path.join(ROOT, "episodes", ep), out = path.join(EP, "out");
+  const env = { ...process.env, CRUISE_ASSET_LEDGER: q4Ledger(), CRUISE_PLAN_LEDGER: path.join(QUEUE, "ledger", "plans.json"), CRUISE_DIR: ROOT, CRUISE_REQUIRE_EARSHOT: process.env.CI ? "1" : (process.env.CRUISE_REQUIRE_EARSHOT || "") };
+  const FIX_MAX = +(process.env.CRUISE_FIX_MAX ?? 2);
+  log(`q4 만들기 시작: ${dataFile} · 기획 ${plan.id}(${plan.angle?.label} · ${plan.hook}/${plan.structure}/${plan.device}/${plan.ask}) → ${ep}`);
+  let last = "";
+  for (let n = 0; n <= FIX_MAX; n++) {
+    const spec = path.join(EP, `q4-spec${n ? "-" + n : ""}.json`);
+    fs.mkdirSync(EP, { recursive: true });
+    // 지난 시도의 컷·영상·표지·검사 결과가 섞이지 않게(목소리 assets/vo·받아 적기 out/stt.json 은 같은 대본이면 다시 씀)
+    fs.rmSync(path.join(EP, "assets", "img"), { recursive: true, force: true }); fs.rmSync(path.join(EP, "gate"), { recursive: true, force: true });
+    if (fs.existsSync(out)) for (const f of fs.readdirSync(out)) if (/\.mp4$|gate-pass\.json$|^covers$|^cover-src$|^manifest\.json$/.test(f)) fs.rmSync(path.join(out, f), { recursive: true, force: true });
+    try {
+      sh("node", ["cloud/plan.mjs", "--to-q4", planAbs, "--out", spec, ...(n ? ["--seed", `fix${n}`] : [])], { env });
+      sh("node", ["kit/q4.mjs", spec, ep], { env });
+      const reels = fs.readdirSync(out).find((f) => /-reels\.mp4$/.test(f));
+      if (!reels) throw new Error("릴스 영상이 안 나옴");
+      sh("node", ["kit/qcheck.mjs", EP, path.join(out, reels)], { env });
+      sh(PY, [path.join(ROOT, "kit", "videogate", "full", "gate.py"), ".", `out/${reels}`], { env, cwd: EP });
+      sh("node", ["kit/q3cover.mjs", spec, ep], { env });
+      fs.mkdirSync(path.join(out, "covers"), { recursive: true });
+      for (const f of fs.readdirSync(path.join(out, "cover-src"))) if (/\.html$/.test(f)) fs.copyFileSync(path.join(out, "cover-src", f), path.join(out, "covers", f));
+      sh(PY, [path.join(ROOT, "kit", "videogate", "full", "thumb.py"), path.join(out, "covers")], { env });
+      // 올릴 기록(manifest.json): q4 명세 요약·검사 결과·출처(설명란용, 화면에는 안 씀)
+      const q4m = readJson(path.join(EP, "q4-manifest.json"), {}), gp = readJson(path.join(out, `${reels}.gate-pass.json`), null);
+      const dataHash = createHash("sha256").update(fs.readFileSync(path.join(ROOT, dataFile))).digest("hex");
+      fs.writeFileSync(path.join(out, "manifest.json"), JSON.stringify({ format: "q4", data_file: dataFile, plan: { id: plan.id, file: planFile, angle: plan.angle?.id, hook: plan.hook, structure: plan.structure, device: plan.device, ask: plan.ask, claim: plan.claim },
+        q4: q4m, gate: gp ? { result: "PASS", at: gp.at || gp.checked_at || null } : null, fix_tries: n,
+        provenance: { commit: RUN_SHA, data_file: dataFile, data_sha256: dataHash, started_at: startedAt, run_id: process.env.GITHUB_RUN_ID || null } }, null, 1));
+      log(`q4 만들기 끝: ${ep} ${Math.round((Date.now() - t) / 1000)}초${n ? ` (장면 다시 고르기 ${n}번)` : ""}`);
+      return { ep, id, verdict: "gate", files: outputsOf(ep), q4: true };
+    } catch (e) {
+      last = String(e.message).split("\n")[0].slice(0, 300);
+      const rep = readJson(path.join(EP, "gate", "report.json"), null);
+      log(`q4 검사 보류(${n + 1}번째): ${rep ? (rep.fails || []).slice(0, 4).map((f) => `${f.check} ${f.why || ""} ${f.text || ""}`).join(" / ") : last}`);
+      if (/기획서|장면 재료가 모자람|목소리|earshot|CosyVoice/.test(last)) break; // 장면을 다시 골라도 안 바뀌는 실패
+    }
+  }
+  if (fs.existsSync(out)) holdOutputs(ep);
+  throw new Error(`q4 보류(${last})`);
+}
+
+function makeOne(dataFile, planFile = null) {
   const { ep, id } = episodeOf(dataFile);
   fs.mkdirSync(path.join(ROOT, "episodes", ep, "out"), { recursive: true });
   const pre = prerenderedOf(dataFile);
   if (pre) return makePrerendered(dataFile, ep, id, pre);
+  if (planFile) return makeQ4(dataFile, ep, id, planFile);
   log(`만들기 시작: ${dataFile} → ${ep}`);
   const t = Date.now(), startedAt = new Date(t).toISOString();
   const dataHash = createHash("sha256").update(fs.readFileSync(path.join(ROOT, dataFile))).digest("hex"); // 시작 시점의 해시
@@ -244,7 +307,7 @@ function make() {
   let failed = 0;
   if (process.env.CRUISE_DATA_FILE) {
     // 수동 한 편: 보관함은 건드리지 않는다
-    try { made.push({ ...makeOne(process.env.CRUISE_DATA_FILE), date: now.date, slot: "manual" }); }
+    try { made.push({ ...makeOne(process.env.CRUISE_DATA_FILE, process.env.CRUISE_PLAN_FILE || null), date: now.date, slot: "manual" }); }
     catch (e) { failed++; console.error(`[run] 실패: ${process.env.CRUISE_DATA_FILE} — ${String(e.message).split("\n")[0]}`); }
   } else {
     for (const date of [now.date, addDays(now.date, 1)]) {
@@ -261,8 +324,9 @@ function make() {
       for (const e of day.filter((x) => x.status === "planned")) {
         try {
           if (!fs.existsSync(path.join(ROOT, e.data_file)) && fs.existsSync(path.join(QUEUE, e.data_file))) { fs.mkdirSync(path.dirname(path.join(ROOT, e.data_file)), { recursive: true }); fs.copyFileSync(path.join(QUEUE, e.data_file), path.join(ROOT, e.data_file)); }
-          const r = makeOne(e.data_file);
+          const r = makeOne(e.data_file, e.plan_file || null);
           Object.assign(e, { status: "made", made_at: new Date().toISOString(), release: tagOf(date, e.slot, r.ep), episode: r.ep, verifier: r.verdict, ...(prerenderedOf(e.data_file) ? { pre_sha: prerenderedOf(e.data_file).sha256 } : {}) });
+          if (r.q4) recordAssets(r.ep, date, e.release, e.data_file);
           made.push({ ...r, date, slot: e.slot });
         } catch (err) {
           failed++;
