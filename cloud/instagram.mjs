@@ -16,7 +16,11 @@ export const COMMENT_CTA_V2 = "👉 알림 전문은 댓글에 '크루즈' 남�
 export const COMMENT_CTA_ANY = "👉 알림 전문은 아무 댓글이나 남겨 주세요. 팔로우하면 DM으로 바로 와요"; // '아무 댓글' 시험 주(cloud/comment-any.on)
 // 알림 종류 딱지(가격/출발/처음): 한국 항구에서 바로 타면 출발, 배·요금이 없는 꿀팁·안내 편은 처음, 나머지(가격·특가·추천)는 가격
 const KOREA_PORTS = ["부산", "인천", "속초", "제주", "여수", "포항"];
+// 정보 파일 alert_kind("가격"|"출발"|"처음")가 있으면 그 값을 쓴다(대장 12-22: 게시글·DM·홈페이지 딱지를 한 값으로). 다른 값·없으면 아래 규칙.
+// "처음"은 영상 딱지(kit/allimi.mjs '처음 타요 알림')와 같은 글자로 "처음 타요"를 낸다
+export const ALERT_KIND_FIXED = { 가격: "가격", 출발: "출발", 처음: "처음 타요" };
 export function alertKind(data = {}) {
+  if (Object.hasOwn(ALERT_KIND_FIXED, String(data.alert_kind ?? ""))) return ALERT_KIND_FIXED[data.alert_kind];
   const port = String(data.embark_port || data.sailings?.[0]?.embark_port || "");
   if (KOREA_PORTS.some((k) => port.startsWith(k))) return "출발";
   const hasFare = (data.fares || []).some((f) => f && f.amount != null);

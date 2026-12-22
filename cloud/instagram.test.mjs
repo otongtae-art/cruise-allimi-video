@@ -196,3 +196,20 @@ test("컨셉 B 알림 종류 딱지: 한국 항구 출발=출발, 배·요금 �
   assert.equal(alertKind({ ship: "다이아몬드 프린세스", embark_port: "요코하마", fares: [{ amount: 1149 }] }), "가격");
   assert.equal(alertKind({ posts: {} }), "처음 타요");
 });
+
+test("정보 파일 alert_kind 가 있으면 그 값(가격/출발/처음), 잘못된 값·칸 없음은 규칙대로 — 게시글 첫 줄·DM 카드 같은 값(대장 12-22)", async () => {
+  const { gateMessage } = await import("./comment-dm.mjs");
+  const busan = { ship: "MSC 벨리시마", embark_port: "부산", fares: [{ amount: 369 }] }; // 규칙대로면 출발
+  const cases = [[{ ...busan, alert_kind: "가격" }, "가격"], [{ ...busan, alert_kind: "출발" }, "출발"], [{ ...busan, alert_kind: "처음" }, "처음 타요"],
+    [{ ...busan, alert_kind: "price" }, "출발"], [{ ...busan, alert_kind: "" }, "출발"], [{ ...busan, alert_kind: null }, "출발"], [busan, "출발"],
+    [{ ship: "다이아몬드 프린세스", embark_port: "요코하마", fares: [{ amount: 1149 }], alert_kind: "출발" }, "출발"]];
+  for (const [d, want] of cases) assert.equal(alertKind(d), want, JSON.stringify(d.alert_kind));
+  const d = JSON.parse(readFileSync(new URL("../data/hand-busan-msc-bellissima-2027-01-26.json", import.meta.url), "utf8"));
+  for (const k of ["가격", "출발", "처음"]) {
+    const x = { ...d, alert_kind: k };
+    const first = buildCaptionAt(x, { date: V2_FROM }).caption.split("\n")[0];
+    const title = gateMessage(buildCaptionAt(x, { date: V2_FROM }).caption, "s", alertKind(x)).attachment.payload.elements[0].title;
+    assert.ok(first.startsWith(`띵! 크루즈 ${alertKind(x)} 알림, `), first);
+    assert.ok(title.startsWith(`[${alertKind(x)} 알림] `), title);
+  }
+});
