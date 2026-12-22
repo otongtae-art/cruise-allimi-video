@@ -1,0 +1,25 @@
+{
+ "ready": true,
+ "data_file": "data/story-12-31-ship-standing-up.json",
+ "by": "제작 세션",
+ "note": "릴스 10편 C 3D \"배를 땅에 세우면\" — 대표 10편 제작·예약 승인, 대장 프레임·표지·2월 4일 일정 확인 2026-12-23",
+ "checked": {
+  "run_id": "local-3d",
+  "frames": "video-gate PASS + thumbs PASS + 눈 검사 서명 2026-12-23 00:23:12 (gate-pass size 21331452 · sha1_head 2006a866 일치, 표지 sha1 일치)"
+ },
+ "video": {
+  "url": "https://github.com/otongtae-art/cruise-allimi-video/releases/download/prerendered/ship-standing-up.mp4",
+  "sha256": "abc410205a2e2c137b3cd0eac893601bcff357c72d46746f539423e30a4e2c2c",
+  "gate": "video-gate PASS 2026-12-23 00:22 FAIL 0 (eyes signed 00:23) — 3D C편, 28.13초, -14.2 LUFS"
+ },
+ "cover": {
+  "reels": {
+   "url": "https://github.com/otongtae-art/cruise-allimi-video/releases/download/prerendered/ship-standing-up-reels-cover.jpg",
+   "sha256": "0ace3e6501e731b7cc231bbcf02a4164bf038b5969a52689b88c8eaf2a27c83b"
+  },
+  "thumb": {
+   "url": "https://github.com/otongtae-art/cruise-allimi-video/releases/download/prerendered/ship-standing-up-thumb.jpg",
+   "sha256": "e0f6568c59d56e44a1bafa09f502a752c91432953611eb1909bedaeab0e1fd6d"
+  }
+ }
+}
