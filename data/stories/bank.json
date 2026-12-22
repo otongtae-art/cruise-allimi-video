@@ -1,0 +1,1575 @@
+{
+ "schema_version": 1,
+ "kind": "story_bank",
+ "updated_at": "2026-12-22",
+ "about": "크루즈를 고민하거나 곧 탈 사람이 실제로 묻는 질문과 공식 근거 답. 콘텐츠_기준.md 3-1. 정보수집 세션이 모음(12-22), 제작 세션이 씀.",
+ "rules": [
+  "answer 는 facts 의 공식 문장으로만. verified=false 면 쓰지 않는다",
+  "quote 는 원문 그대로 25단어 이하, quote_check 는 주간 재확인용 15단어 이하",
+  "demand_evidence 는 공개 글 주소만(개인정보 없음)",
+  "used_before=true 면 다시 쓰지 않는다"
+ ],
+ "items": [
+  {
+   "id": "A01",
+   "topic": "뱃멀미",
+   "question": "멀미약은 배 타고 속 안 좋을 때 먹으면 되는 거 아니에요?",
+   "demand_evidence": [
+    {
+     "url": "https://foxcg.com/busan-japan-cruise-guide/",
+     "note": "부산 출발 일본 크루즈 준비물 글에서 멀미약·상비약을 따로 챙기라고 안내 (멀미 대비가 첫 크루즈 준비 질문임을 보여 줌)"
+    },
+    {
+     "url": "https://www.cruisecritic.com/articles/how-to-prevent-seasickness-on-a-cruise",
+     "note": "크루즈 뱃멀미 예방법을 묻는 수요에 답하는 공개 기사, 약을 언제 먹어야 하는지 다룸"
+    }
+   ],
+   "answer": "아니에요. 로얄캐리비안 공식 안내는 멀미 손목밴드·일반 멀미약을 '속이 안 좋아지기 전에' 쓰라고 해요. 붙이는 키미테 패취는 식약처 허가 용법상 출발 최소 4시간 전에 귀 뒤에 붙이고, 한 장이 3일 가요.",
+   "facts": [
+    {
+     "claim": "멀미 손목밴드·일반 멀미약은 증상이 오기 전에 써야 한다",
+     "quote": "FDA-approved acupressure wristbands and various over-the-counter medications and natural treatments can help prevent seasickness, and should be used before you start to feel ill.",
+     "checked_at": "2026-12-22",
+     "check": "ok",
+     "url": "https://www.royalcaribbean.com/aus/en/faq/topics/medical-health-safety",
+     "quote_check": "FDA-approved acupressure wristbands and various over-the-counter medications and natural treatments can help prevent seasickness, and"
+    },
+    {
+     "claim": "키미테 패취는 최소 4시간 전에 귀 뒤에 붙인다",
+     "quote": "이 패취는 최소한 4시간 전에 귀뒤의 털이 없는 건조한 피부의 표면에 붙여야 한다.",
+     "checked_at": "2026-12-22",
+     "check": "ok",
+     "url": "https://health.kr/drug/A11A3180A0092",
+     "quote_check": "이 패취는 최소한 4시간 전에 귀뒤의 털이 없는 건조한 피부의 표면에 붙여야 한다."
+    },
+    {
+     "claim": "패취 한 장 효과는 3일",
+     "quote": "패취 한 개는 효과가 3일간 지속된다.",
+     "checked_at": "2026-12-22",
+     "check": "ok",
+     "url": "https://health.kr/drug/A11A3180A0092",
+     "quote_check": "패취 한 개는 효과가 3일간 지속된다."
+    }
+   ],
+   "verified": true,
+   "use_after": "출항 시각에서 4시간을 거꾸로 세서, 그 시각에 휴대폰 알람을 '패취 붙이기'로 맞춰 두기",
+   "format": "2D",
+   "ships": [
+    "MSC 벨리시마",
+    "팬스타 미라클",
+    "네비게이터 오브 더 시즈",
+    "스펙트럼 오브 더 시즈",
+    "다이아몬드 프린세스",
+    "노르웨이지안 제이드",
+    "실버 뮤즈"
+   ],
+   "used_before": false,
+   "novelty": false,
+   "note": "키미테 용법 출처는 약학정보원(health.kr) 페이지이며, 페이지에 '자료출처: 식품의약품안전처'로 표기됨. 식약처 의약품안전나라는 robots.txt로 자동 읽기를 막아 확인하지 않음."
+  },
+  {
+   "id": "A02",
+   "topic": "뱃멀미",
+   "question": "아이랑 크루즈 가는데 키미테 붙여도 돼요?",
+   "demand_evidence": [
+    {
+     "url": "https://kormedi.com/1203852/",
+     "note": "어린이 멀미 패치 부작용·연령 제한을 다룬 국내 기사 (아이 멀미약 사용을 걱정하는 수요)"
+    },
+    {
+     "url": "https://www.yugacrew.com/crewletter/kimite-patch-how-to-use",
+     "note": "육아 정보 글에서 아이에게 키미테 붙이는 법·나이 제한을 묻고 답함"
+    }
+   ],
+   "answer": "일반 키미테 패취는 허가사항상 7세 이하 아이, 임신부·수유부는 쓰면 안 돼요. 붙였다 떼면 손과 붙인 자리를 비누로 씻어야 눈에 약이 들어가지 않아요.",
+   "facts": [
+    {
+     "claim": "7세 이하 영유아, 임부·수유부 사용 금지",
+     "quote": "6) 임부, 수유부 7) 7세 이하의 영",
+     "checked_at": "2026-12-22",
+     "check": "ok",
+     "url": "https://health.kr/drug/A11A3180A0092",
+     "quote_check": "6) 임부, 수유부 7) 7세 이하의 영"
+    },
+    {
+     "claim": "뗀 뒤 손과 부착 부위를 비누로 씻는다",
+     "quote": "패취를 떼어낸 뒤에는 부착했던 부위와 손을 비누로 깨끗이 씻어 이 약의 잔여물이 눈에 들어가는 것을 막아야 한다.",
+     "checked_at": "2026-12-22",
+     "check": "ok",
+     "url": "https://health.kr/drug/A11A3180A0092",
+     "quote_check": "패취를 떼어낸 뒤에는 부착했던 부위와 손을 비누로 깨끗이 씻어 이 약의 잔여물이 눈에 들어가는 것을"
+    }
+   ],
+   "verified": true,
+   "use_after": "아이 나이를 확인하고, 8세 이상이면 약국에서 '어린이용 제품인지' 꼭 물어보고 사기",
+   "format": "2D",
+   "ships": [
+    "MSC 벨리시마",
+    "팬스타 미라클",
+    "네비게이터 오브 더 시즈",
+    "스펙트럼 오브 더 시즈",
+    "다이아몬드 프린세스",
+    "노르웨이지안 제이드"
+   ],
+   "used_before": false,
+   "novelty": false,
+   "note": "health.kr는 식약처 허가정보를 옮긴 약학정보원 페이지. 어린이용 별도 제품의 정확한 연령·체중 기준은 공식 원문으로 확인 못 해서 답에 넣지 않음."
+  },
+  {
+   "id": "A03",
+   "topic": "뱃멀미",
+   "question": "배에서 멀미가 너무 심하면 의사한테 갈 수 있어요? 한국 건강보험 돼요?",
+   "demand_evidence": [
+    {
+     "url": "https://boards.cruisecritic.com/topic/1254877-motion-sickness-meds-free/",
+     "note": "공개 포럼 글: 배 안에서 멀미약을 무료로 받을 수 있는지 묻는 글"
+    },
+    {
+     "url": "https://thepointsguy.com/cruise/sick-on-a-cruise",
+     "note": "크루즈에서 아프면 어떻게 되는지, 비용은 어떻게 되는지 다룬 공개 기사"
+    }
+   ],
+   "answer": "로얄캐리비안은 모든 배에 면허 있는 의사와 간호사가 있는 의료 시설이 있다고 안내해요. 다만 육지 건강보험은 배에서 바로 받지 않고, 나중에 본인 보험사에 청구할 수 있을 수도 있다는 방식이에요. 멀미약이 무료인지는 공식 FAQ에서 확인되지 않았어요.",
+   "facts": [
+    {
+     "claim": "모든 로얄캐리비안 배에 면허 있는 의사·간호사의 의료 서비스가 있다(제한적)",
+     "quote": "Every Royal Caribbean ship offers limited professional medical services through licensed (international or domestic) physicians and nurses.",
+     "checked_at": "2026-12-22",
+     "check": "ok",
+     "url": "https://www.royalcaribbean.com/aus/en/faq/topics/medical-health-safety",
+     "quote_check": "Every Royal Caribbean ship offers limited professional medical services through licensed (international or domestic) physicians"
+    },
+    {
+     "claim": "육지 건강보험은 선상에서 받지 않으며 귀국 후 본인 보험사 청구 가능성이 있다",
+     "quote": "While we do not accept land-based health insurance plans onboard; you may be eligible to submit a claim with your health insura[nce]",
+     "checked_at": "2026-12-22",
+     "check": "ok",
+     "url": "https://www.royalcaribbean.com/aus/en/faq/topics/medical-health-safety",
+     "quote_check": "While we do not accept land-based health insurance plans onboard; you may be eligible to"
+    },
+    {
+     "claim": "아프면 객실 방문 또는 영상 진료로 바로 진찰받을 수 있다",
+     "quote": "they can be immediately evaluated by medical staff, with an in-stateroom visit or by video tele-consultation.",
+     "checked_at": "2026-12-22",
+     "check": "ok",
+     "url": "https://www.royalcaribbean.com/aus/en/faq/topics/medical-health-safety",
+     "quote_check": "they can be immediately evaluated by medical staff, with an in-stateroom visit or by video"
+    }
+   ],
+   "verified": true,
+   "use_after": "출발 전에 여행자보험 약관에서 '선박 내 진료비'가 보장되는지 확인하고, 배에서 진료받으면 영수증을 꼭 챙기기",
+   "format": "3D",
+   "ships": [
+    "네비게이터 오브 더 시즈",
+    "스펙트럼 오브 더 시즈"
+   ],
+   "used_before": false,
+   "novelty": false,
+   "note": "로얄캐리비안 공식 블로그에 '의료센터 멀미약 무료' 문장이 있었다는 검색 요약이 있었으나 현재 페이지에서 원문 확인 불가 → 답에 넣지 않음. 진료비 금액도 공식 출처 없음."
+  },
+  {
+   "id": "A04",
+   "topic": "방 고르기",
+   "question": "창문 없는 내측 방 너무 답답하지 않아요? 싼 방인데 바다 볼 방법 없어요?",
+   "demand_evidence": [
+    {
+     "url": "https://www.royalcaribbeanblog.com/2025/06/30/virtual-balcony-cabin-cruise-review",
+     "note": "가상 발코니 내측 객실이 돈값을 하는지 묻고 직접 묵어 본 공개 후기"
+    },
+    {
+     "url": "https://thepointsguy.com/cruise/virtual-balcony-cabin-cruise",
+     "note": "가상 발코니 객실이 추가 요금 낼 만한지 다룬 공개 체험 기사"
+    }
+   ],
+   "answer": "로얄캐리비안 일부 내측 방에는 '가상 발코니'가 있어요. 거의 바닥부터 천장까지 닿는 80인치 화면에 바깥 바다와 항구가 실시간으로 나와요. 한국에서 타는 스펙트럼 오브 더 시즈와 네비게이터 오브 더 시즈도 대상인데, 모든 내측 방에 있는 건 아니에요.",
+   "facts": [
+    {
+     "claim": "가상 발코니는 내측 객실의 거의 바닥~천장 80인치 HD 화면",
+     "quote": "A Virtual Balcony is an 80-inch high-definition screen inside interior staterooms that spans nearly floor to ceiling.",
+     "checked_at": "2026-12-22",
+     "check": "ok",
+     "url": "https://royalcaribbean.com/faq/questions/what-is-a-virtual-balcony",
+     "quote_check": "A Virtual Balcony is an 80-inch high-definition screen inside interior staterooms that spans nearly floor"
+    },
+    {
+     "claim": "실시간 바다·기항지 영상",
+     "quote": "you can enjoy real-time views of the ocean and destinations from the comfort of your interior stateroom.",
+     "checked_at": "2026-12-22",
+     "check": "ok",
+     "url": "https://royalcaribbean.com/faq/questions/what-is-a-virtual-balcony",
+     "quote_check": "you can enjoy real-time views of the ocean and destinations from the comfort of your"
+    },
+    {
+     "claim": "스펙트럼·네비게이터 등 일부 내측 객실에만 있음",
+     "quote": "Virtual Balconies are only available in select* interior staterooms",
+     "checked_at": "2026-12-22",
+     "check": "ok",
+     "url": "https://royalcaribbean.com/faq/questions/what-is-a-virtual-balcony",
+     "quote_check": "Virtual Balconies are only available in select* interior staterooms"
+    },
+    {
+     "claim": "모든 내측 객실에 있는 건 아님",
+     "quote": "*Please note, not every interior stateroom has a Virtual Balcony.",
+     "checked_at": "2026-12-22",
+     "check": "ok",
+     "url": "https://royalcaribbean.com/faq/questions/what-is-a-virtual-balcony",
+     "quote_check": "*Please note, not every interior stateroom has a Virtual Balcony."
+    }
+   ],
+   "verified": true,
+   "use_after": "예약 화면에서 객실 종류 이름에 'Virtual Balcony'가 붙어 있는지 확인하고 고르기",
+   "format": "3D",
+   "ships": [
+    "스펙트럼 오브 더 시즈",
+    "네비게이터 오브 더 시즈"
+   ],
+   "used_before": false,
+   "novelty": false,
+   "note": "같은 FAQ의 일부 국가판은 대상 배 목록이 다르게 나온다는 검색 요약이 있었음. 미국판(royalcaribbean.com/faq) 원문에는 두 배 모두 포함 확인."
+  },
+  {
+   "id": "A05",
+   "topic": "방 고르기",
+   "question": "다섯 식구인데 한 방에 다 같이 잘 수 있어요? 홈페이지에서 예약이 안 돼요",
+   "demand_evidence": [
+    {
+     "url": "https://boards.cruisecritic.com/topic/2088352-booking-with-a-party-of-5",
+     "note": "공개 포럼 글: 5인 가족이 한 객실을 예약하는 방법을 묻는 글"
+    },
+    {
+     "url": "https://boards.cruisecritic.com.au/topic/2991702-booking-5/",
+     "note": "공개 포럼 글: 5명 예약이 온라인에서 안 된다는 질문"
+    }
+   ],
+   "answer": "로얄캐리비안에는 5명 이상 들어가는 큰 객실이 있지만, 이 방들은 지금 홈페이지에서 바로 예약이 안 돼요. 그래서 전화나 여행사로 예약해야 해요.",
+   "facts": [
+    {
+     "claim": "5인 이상 객실이 여러 종류 있다",
+     "quote": "Royal Caribbean offers several staterooms with an occupancy of 5 or more guests.",
+     "checked_at": "2026-12-22",
+     "check": "ok",
+     "url": "https://royalcaribbean.com/faq/questions/how-can-i-book-stateroom-for-five-or-more",
+     "quote_check": "Royal Caribbean offers several staterooms with an occupancy of 5 or more guests."
+    },
+    {
+     "claim": "5인 이상 객실은 웹 예약 불가",
+     "quote": "Staterooms with an occupancy of 5 or more are currently not available to book on the web.",
+     "checked_at": "2026-12-22",
+     "check": "ok",
+     "url": "https://royalcaribbean.com/faq/questions/how-can-i-book-stateroom-for-five-or-more",
+     "quote_check": "Staterooms with an occupancy of 5 or more are currently not available to book on"
+    },
+    {
+     "claim": "더 넓고 추가 침대·소파베드가 있을 수 있다",
+     "quote": "These staterooms are typically larger and may have additional beds or sofa beds to accommodate more guests.",
+     "checked_at": "2026-12-22",
+     "check": "ok",
+     "url": "https://royalcaribbean.com/faq/questions/how-can-i-book-stateroom-for-five-or-more",
+     "quote_check": "These staterooms are typically larger and may have additional beds or sofa beds to accommodate"
+    }
+   ],
+   "verified": true,
+   "use_after": "홈페이지에서 '5명'이 안 눌리면 포기하지 말고 선사 예약센터나 여행사에 '5인 이상 가족 객실' 남은 게 있는지 바로 물어보기",
+   "format": "2D",
+   "ships": [
+    "스펙트럼 오브 더 시즈",
+    "네비게이터 오브 더 시즈"
+   ],
+   "used_before": false,
+   "novelty": false
+  },
+  {
+   "id": "A06",
+   "topic": "방 고르기",
+   "question": "일행이랑 옆방 발코니 잡으면 칸막이 열어서 같이 쓸 수 있어요?",
+   "demand_evidence": [
+    {
+     "url": "https://boards.cruisecritic.com/topic/2178949-would-royal-caribbean-open-the-ocean-view-balcony-partitions-for-adjacent-staterooms/",
+     "note": "공개 포럼 글: 로얄캐리비안이 옆 객실 발코니 칸막이를 열어 주는지 묻는 글"
+    },
+    {
+     "url": "https://boards.cruisecritic.com/topic/2684773-ovation-balcony-divider/",
+     "note": "공개 포럼 글: 퀀텀급 배 발코니 칸막이를 열 수 있는지 묻는 글"
+    }
+   ],
+   "answer": "로얄캐리비안 공식 답은 '배마다 다르다'예요. 발코니 칸막이를 열거나 뗄 수 있는지는 배에 따라 달라서, 내 항차 기준은 콜센터에 물어보라고 안내해요.",
+   "facts": [
+    {
+     "claim": "발코니 칸막이 개방·제거 가능 여부는 배마다 다르다",
+     "quote": "The option of having the balcony partitions opened or removed varies from ship to ship.",
+     "checked_at": "2026-12-22",
+     "check": "ok",
+     "url": "https://www.royalcaribbean.com/aus/en/faq/questions/i-did-not-get-interconnecting-balcony-staterooms",
+     "quote_check": "The option of having the balcony partitions opened or removed varies from ship to ship."
+    }
+   ],
+   "verified": true,
+   "use_after": "일행과 옆방을 잡았다면 출발 전에 예약센터에 '이 두 방 발코니 칸막이 열 수 있나요?'를 객실 번호와 함께 물어보기",
+   "format": "3D",
+   "ships": [
+    "스펙트럼 오브 더 시즈",
+    "네비게이터 오브 더 시즈"
+   ],
+   "used_before": false,
+   "novelty": false,
+   "note": "콜센터 문의 안내 문장은 검색 요약으로만 봤고 원문 추출 문장은 위 한 줄. 객실 승무원에게 요청하면 열어 준다는 말은 팬 블로그·포럼 경험담이라 답에 넣지 않음."
+  },
+  {
+   "id": "A07",
+   "topic": "짐·준비물",
+   "question": "콘센트 모자랄까 봐 멀티탭이랑 다리미 챙기려는데 가져가도 돼요?",
+   "demand_evidence": [
+    {
+     "url": "https://lady.khan.co.kr/travel/article/202507171625011",
+     "note": "국내 기사: 크루즈에 가져가면 압수되는 물건(멀티탭·다리미 등)을 다룸"
+    },
+    {
+     "url": "https://www.royalcaribbeanblog.com/2025/03/29/confiscated-cruise-items-too-many-people-still-packing",
+     "note": "승선 검색에서 멀티탭이 무더기로 압수된 사진을 다룬 공개 글"
+    }
+   ],
+   "answer": "로얄캐리비안은 멀티탭, 연장선, 멀티 플러그, 다리미, 스팀다리미를 모두 금지해요. 고데기·매직기 같은 머리 손질 기기는 써도 되고, 인증 표시가 있는 휴대폰·USB 충전기는 예외로 허용돼요.",
+   "facts": [
+    {
+     "claim": "다리미·스팀다리미·연장선·멀티탭·멀티 플러그 금지",
+     "quote": "clothing irons, garment steamers, extension cords, power strips",
+     "checked_at": "2026-12-22",
+     "check": "ok",
+     "url": "https://www.royalcaribbean.com/aus/en/faq/questions/prohibited-items-onboard-policy",
+     "quote_check": "clothing irons, garment steamers, extension cords, power strips"
+    },
+    {
+     "claim": "고데기·매직기 등 개인용 머리 기기는 허용",
+     "quote": "Personal hair appliances like curling and flat irons are permitted for personal use.",
+     "checked_at": "2026-12-22",
+     "check": "ok",
+     "url": "https://www.royalcaribbean.com/aus/en/faq/questions/prohibited-items-onboard-policy",
+     "quote_check": "Personal hair appliances like curling and flat irons are permitted for personal use."
+    },
+    {
+     "claim": "공인 인증 표시가 있는 기기·USB 충전기는 예외",
+     "quote": "Exceptions: Device and USB chargers marked with a recognized U.[S. or European conformity certification]",
+     "checked_at": "2026-12-22",
+     "check": "ok",
+     "url": "https://www.royalcaribbean.com/aus/en/faq/questions/prohibited-items-onboard-policy",
+     "quote_check": "Exceptions: Device and USB chargers marked with a recognized U.[S. or European conformity certification]"
+    }
+   ],
+   "verified": true,
+   "use_after": "짐 쌀 때 멀티탭 빼고, 포트 여러 개 달린 USB 충전기 하나로 바꿔 넣기",
+   "format": "2D",
+   "ships": [
+    "스펙트럼 오브 더 시즈",
+    "네비게이터 오브 더 시즈"
+   ],
+   "used_before": false,
+   "novelty": false,
+   "note": "USB 충전기 예외 문장은 추출 중 'U.'에서 잘림. 검색 요약상 'recognized U.S. or European conformity certification'. MSC·프린세스 금지 목록은 확인 안 함(MSC 사이트는 자동 읽기 401 차단)."
+  },
+  {
+   "id": "A08",
+   "topic": "짐·준비물",
+   "question": "면세점에서 산 술이나 와인 들고 타도 돼요?",
+   "demand_evidence": [
+    {
+     "url": "https://www.royalcaribbeanblog.com/2026/01/02/royal-caribbean-can-you-bring-alcohol",
+     "note": "로얄캐리비안에 술을 가지고 탈 수 있는지 묻는 수요에 답한 공개 글"
+    },
+    {
+     "url": "https://www.royalcaribbeanblog.com/2023/03/01/royal-caribbean-changes-wine-bring-cruise-ship",
+     "note": "와인 반입 허용 병 수가 바뀐 것을 다룬 공개 글"
+    }
+   ],
+   "answer": "로얄캐리비안은 승선일에 술 마실 수 있는 나이의 승객 1명당 밀봉된 750ml 와인·샴페인 1병만 들고 탈 수 있어요. 박스 와인은 안 되고, 기항지나 배에서 산 술병, 1병을 넘긴 술은 배가 보관했다가 마지막 날 돌려줘요.",
+   "facts": [
+    {
+     "claim": "승선일 1인당 밀봉 750ml 와인·샴페인 1병",
+     "quote": "On embarkation day, each guest of drinking age may bring one (1) sealed 750 ml bottle of wine or champagne.",
+     "checked_at": "2026-12-22",
+     "check": "ok",
+     "url": "https://www.royalcaribbean.com/aus/en/faq/questions/onboard-alcohol-guest-policy",
+     "quote_check": "On embarkation day, each guest of drinking age may bring one (1) sealed 750 ml"
+    },
+    {
+     "claim": "박스 와인 등 다른 용기는 금지",
+     "quote": "Boxed wine and other containers are prohibited.",
+     "checked_at": "2026-12-22",
+     "check": "ok",
+     "url": "https://www.royalcaribbean.com/aus/en/faq/questions/onboard-alcohol-guest-policy",
+     "quote_check": "Boxed wine and other containers are prohibited."
+    },
+    {
+     "claim": "배·기항지에서 산 술, 초과분은 배가 보관",
+     "quote": "Guests who purchase alcohol bottles onboard, in a port-of-call, or bring more than the one permitted bottle on boarding day, will have their items safely stored by the ship.",
+     "checked_at": "2026-12-22",
+     "check": "ok",
+     "url": "https://www.royalcaribbean.com/aus/en/faq/questions/onboard-alcohol-guest-policy",
+     "quote_check": "Guests who purchase alcohol bottles onboard, in a port-of-call, or bring more than the one"
+    },
+    {
+     "claim": "보관한 병은 마지막 날 돌려줌",
+     "quote": "These bottles will be returned on the last day onboard for enjoyment once home.",
+     "checked_at": "2026-12-22",
+     "check": "ok",
+     "url": "https://www.royalcaribbean.com/aus/en/faq/questions/onboard-alcohol-guest-policy",
+     "quote_check": "These bottles will be returned on the last day onboard for enjoyment once home."
+    }
+   ],
+   "verified": true,
+   "use_after": "와인은 어른 1명당 750ml 1병만 밀봉된 채로 챙기고, 일본 기항지에서 산 술은 '마지막 날 돌려받는 선물용'으로 생각하고 사기",
+   "format": "2D",
+   "ships": [
+    "스펙트럼 오브 더 시즈",
+    "네비게이터 오브 더 시즈"
+   ],
+   "used_before": false,
+   "novelty": false,
+   "note": "콜키지 요금 금액은 공식 원문에서 확인 못 함(링크만 있음) → 답에 넣지 않음."
+  },
+  {
+   "id": "A09",
+   "topic": "옷차림",
+   "question": "포멀 나이트 있다던데 정장이랑 드레스 꼭 챙겨야 해요? 며칠이나 있어요?",
+   "demand_evidence": [
+    {
+     "url": "https://boards.cruisecritic.com/topic/2950699-msc-dress-code/",
+     "note": "공개 포럼 글: MSC 드레스 코드와 갈라 나이트 복장을 묻는 글"
+    },
+    {
+     "url": "https://royalcaribbeanblog.com/2025/01/20/half-of-cruise-passengers-always-dress-formal-night-cruise-survey-shows",
+     "note": "포멀 나이트에 실제로 차려입는지 승객 설문을 다룬 공개 글"
+    }
+   ],
+   "answer": "로얄캐리비안은 한 항차에 정장의 밤이 1~3번 있고 배가 정해요. 정장·넥타이, 턱시도, 칵테일 드레스, 이브닝 가운 모두 괜찮아요. 프린세스는 5일 이상 크루즈면 정장 저녁이 최소 한 번 있어요.",
+   "facts": [
+    {
+     "claim": "로얄캐리비안 정장의 밤은 1~3회, 배 재량",
+     "quote": "There can be 1-3 formal nights during a sailing and is at the ship’s discretion.",
+     "checked_at": "2026-12-22",
+     "check": "ok",
+     "url": "https://www.royalcaribbean.com/aus/en/faq/questions/formal-dress-code-guideline",
+     "quote_check": "There can be 1-3 formal nights during a sailing and is at the ship’s discretion."
+    },
+    {
+     "claim": "정장·넥타이, 턱시도, 칵테일 드레스, 이브닝 가운 모두 가능",
+     "quote": "suits and ties, tuxedos, cocktail dresses or evening gowns are all acceptable options.",
+     "checked_at": "2026-12-22",
+     "check": "ok",
+     "url": "https://www.royalcaribbean.com/aus/en/faq/questions/formal-dress-code-guideline",
+     "quote_check": "suits and ties, tuxedos, cocktail dresses or evening gowns are all acceptable options."
+    },
+    {
+     "claim": "프린세스 5일 이상 크루즈는 정장 저녁 최소 1회",
+     "quote": "Cruises five days or longer include at least one formal dining night",
+     "checked_at": "2026-12-22",
+     "check": "ok",
+     "url": "https://www.princess.com/why-princess/top-fifteen-faq",
+     "quote_check": "Cruises five days or longer include at least one formal dining night"
+    }
+   ],
+   "verified": true,
+   "use_after": "턱시도 대신 짙은 정장 한 벌·원피스 한 벌만 챙기고, 배에서 매일 나오는 일정표에서 그날 복장을 확인하기",
+   "format": "실사",
+   "ships": [
+    "스펙트럼 오브 더 시즈",
+    "네비게이터 오브 더 시즈",
+    "다이아몬드 프린세스"
+   ],
+   "used_before": false,
+   "novelty": false,
+   "note": "같은 로얄캐리비안 드레스코드 페이지에 'Dress Your Best 1 to 4'라는 다른 문구도 함께 보임 → 지역·시점별로 1~3/1~4가 섞여 있으니 영상에서는 '1~3번(일부 안내 1~4번)'처럼 조심. MSC 갈라 나이트 공식 페이지는 자동 읽기 401 차단으로 미확인."
+  },
+  {
+   "id": "A10",
+   "topic": "옷차림",
+   "question": "수영하다가 수영복 입은 채로 뷔페 가도 돼요? 반바지로 저녁 먹어도 돼요?",
+   "demand_evidence": [
+    {
+     "url": "https://www.cruisecritic.com/articles/hot-or-not-9-cruise-fashion-faux-pas-and-how-to-avoid-them",
+     "note": "크루즈에서 수영복·반바지 차림으로 식당에 가도 되는지 등 복장 실수를 다룬 공개 기사"
+    },
+    {
+     "url": "https://www.cruisecritic.com/articles/what-should-i-wear-on-a-cruise-a-guide-to-cruise-line-dress-codes",
+     "note": "크루즈에서 무엇을 입어야 하는지 묻는 수요에 답한 선사별 복장 가이드"
+    }
+   ],
+   "answer": "로얄캐리비안은 수영복은 수영장 데크에서만 입고, 안으로 들어올 땐 커버업을 걸치라고 해요. 반바지는 아침·점심에는 환영이고, 저녁은 청바지·폴로·원피스 정도가 기본이에요.",
+   "facts": [
+    {
+     "claim": "수영복은 수영장 데크에서만",
+     "quote": "Please keep swimwear to the Pool Deck.",
+     "checked_at": "2026-12-22",
+     "check": "ok",
+     "url": "https://www.royalcaribbean.com/aus/en/faq/questions/generic-onboard-dress-code",
+     "quote_check": "Please keep swimwear to the Pool Deck."
+    },
+    {
+     "claim": "수영복 위에는 커버업 착용",
+     "quote": "Cover-ups should be worn over bathing attire.",
+     "checked_at": "2026-12-22",
+     "check": "ok",
+     "url": "https://www.royalcaribbean.com/aus/en/faq/questions/generic-onboard-dress-code",
+     "quote_check": "Cover-ups should be worn over bathing attire."
+    },
+    {
+     "claim": "반바지는 아침·점심 환영",
+     "quote": "Shorts are welcome for breakfast and lunch.",
+     "checked_at": "2026-12-22",
+     "check": "ok",
+     "url": "https://www.royalcaribbean.com/aus/en/faq/questions/generic-onboard-dress-code",
+     "quote_check": "Shorts are welcome for breakfast and lunch."
+    },
+    {
+     "claim": "캐주얼 저녁: 청바지·폴로·원피스·블라우스",
+     "quote": "Jeans, polos, sundresses and blouses are all the right amount of laid back.",
+     "checked_at": "2026-12-22",
+     "check": "ok",
+     "url": "https://www.royalcaribbean.com/aus/en/faq/questions/generic-onboard-dress-code",
+     "quote_check": "Jeans, polos, sundresses and blouses are all the right amount of laid back."
+    }
+   ],
+   "verified": true,
+   "use_after": "수영장 가방에 얇은 커버업(래시가드·셔츠) 하나 넣어 두고, 저녁용 긴바지 한 벌은 따로 챙기기",
+   "format": "3D",
+   "ships": [
+    "스펙트럼 오브 더 시즈",
+    "네비게이터 오브 더 시즈"
+   ],
+   "used_before": false,
+   "novelty": false
+  },
+  {
+   "id": "B01",
+   "topic": "아이·부모님과 타기",
+   "question": "돌도 안 된 아기도 크루즈 탈 수 있어요? 몇 개월부터예요?",
+   "demand_evidence": [
+    {
+     "url": "https://www.yugacrew.com/crewtalk/23535",
+     "note": "부산 출발 오사카 크루즈 육아 후기 글에 '아기도 탈 수 있냐, 아이 먹을 게 있냐'는 댓글 질문이 달림 (공개 육아 커뮤니티)"
+    },
+    {
+     "url": "https://www.cruisecritic.com/articles/cruising-with-a-baby-what-to-expect-on-a-cruise",
+     "note": "아기와 크루즈 탈 때 최소 나이·준비물을 다룬 공개 안내 글 (수요 확인용)"
+    }
+   ],
+   "answer": "로얄캐리비안은 출발 첫날 기준 생후 6개월 이상이면 탈 수 있어요. 다만 바다에서만 3일 이상 연속으로 가는 일정은 12개월 이상이어야 하고, 기준에 안 맞으면 승선이 거절돼요.",
+   "facts": [
+    {
+     "claim": "로얄캐리비안 유아는 출발 첫날 기준 생후 6개월 이상",
+     "quote": "Infants sailing on a cruise must be at least 6 months old as of the first day of the cruise and/or CruiseTour.",
+     "checked_at": "2026-12-22",
+     "check": "ok",
+     "url": "https://www.royalcaribbean.com/faq/questions/international-age-policy",
+     "quote_check": "Infants sailing on a cruise must be at least 6 months old as of the"
+    },
+    {
+     "claim": "연속 해상일 3일 이상 일정은 12개월 이상",
+     "quote": "any cruise that has 3 or more days consecutive at sea will require infants to be 12 months old",
+     "checked_at": "2026-12-22",
+     "check": "ok",
+     "url": "https://www.royalcaribbean.com/faq/questions/international-age-policy",
+     "quote_check": "any cruise that has 3 or more days consecutive at sea will require infants to"
+    }
+   ],
+   "verified": true,
+   "use_after": "예약 전에 일정표에서 '바다에서만 가는 날(At Sea)'이 3일 연속인지 세어 보고, 아기 출발일 기준 개월 수를 계산해 두기",
+   "format": "2D",
+   "ships": [
+    "네비게이터 오브 더 시즈",
+    "스펙트럼 오브 더 시즈"
+   ],
+   "used_before": false,
+   "novelty": false
+  },
+  {
+   "id": "B02",
+   "topic": "아이·부모님과 타기",
+   "question": "배에 키즈클럽 있다던데 우리 애 몇 살부터 맡길 수 있어요?",
+   "demand_evidence": [
+    {
+     "url": "https://boards.cruisecritic.com/topic/2574005-adventure-ocean-age-groups/",
+     "note": "로얄캐리비안 어드벤처 오션 나이 구분을 묻는 공개 Cruise Critic 스레드 (사이트가 자동 열람을 막아 검색 결과 제목 기준)"
+    },
+    {
+     "url": "https://boards.cruisecritic.com/topic/1027203-adventure-ocean-amp-quotpotty-trainedquot-i-have-questions",
+     "note": "키즈클럽 이용 조건(기저귀 졸업 여부)을 묻는 공개 스레드 (검색 결과 제목 기준)"
+    }
+   ],
+   "answer": "로얄캐리비안의 키즈클럽 '어드벤처 오션'은 3~17세 아이가 대상이고, 나이대별로 프로그램이 따로 나뉘어 있어요.",
+   "facts": [
+    {
+     "claim": "어드벤처 오션은 3~17세 대상, 나이대별 프로그램",
+     "quote": "Adventure Ocean Youth Program offers adventure (and education) for kids ages 3-17 with different activities and programs for different age groups.",
+     "checked_at": "2026-12-22",
+     "check": "ok",
+     "url": "https://www.royalcaribbean.com/gbr/en/faq/questions/children-teen-activities",
+     "quote_check": "Adventure Ocean Youth Program offers adventure (and education) for kids ages 3-17 with different activities"
+    }
+   ],
+   "verified": true,
+   "use_after": "아이 나이가 3세 미만이면 키즈클럽 대신 따로 운영되는 유아 프로그램이 있는지 탈 배 이름으로 선사에 물어보기",
+   "format": "3D",
+   "ships": [
+    "네비게이터 오브 더 시즈",
+    "스펙트럼 오브 더 시즈"
+   ],
+   "used_before": false,
+   "novelty": false
+  },
+  {
+   "id": "B03",
+   "topic": "아이·부모님과 타기",
+   "question": "휠체어 타시는 부모님 모시고 크루즈 가도 객실이 괜찮을까요?",
+   "demand_evidence": [
+    {
+     "url": "https://www.cruisecritic.com/articles/accessible-cruising-what-to-expect",
+     "note": "휠체어 이용자가 크루즈 객실·승하선에서 무엇을 확인해야 하는지 다룬 공개 안내 글"
+    },
+    {
+     "url": "https://cluballiance.aaa.com/the-extra-mile/series/traveler/what-to-expect-on-an-accessible-cruise",
+     "note": "휠체어를 쓰는 고령 부모와 크루즈를 준비한 공개 여행 기사 (한국어 공개 질문은 찾지 못함)"
+    }
+   ],
+   "answer": "로얄캐리비안 장애인 객실은 객실·욕실 문 폭이 32~34인치(배마다 다름)이고, 욕실 턱이 경사로로 되어 있고 손잡이와 샤워 의자가 있어요. 이 객실은 같은 등급 일반 객실이 다 팔릴 때까지 장애가 있는 손님 몫으로 남겨 둬요.",
+   "facts": [
+    {
+     "claim": "객실 문 폭 32~34인치(배마다 다름)",
+     "quote": "Stateroom door width",
+     "checked_at": "2026-12-22",
+     "check": "ok",
+     "url": "https://www.royalcaribbean.com/int/en/experience/accessible-cruising/accessible-staterooms",
+     "quote_check": "Stateroom door width"
+    },
+    {
+     "claim": "욕실 턱 경사로·손잡이·샤워 의자",
+     "quote": "Ramped bathroom thresholds",
+     "checked_at": "2026-12-22",
+     "check": "ok",
+     "url": "https://www.royalcaribbean.com/int/en/experience/accessible-cruising/accessible-staterooms",
+     "quote_check": "Ramped bathroom thresholds"
+    },
+    {
+     "claim": "장애인 객실은 같은 등급 일반 객실이 다 예약될 때까지 보류",
+     "quote": "Accessible staterooms are held for people with disabilities until all other non-accessible staterooms in that category are reserved.",
+     "checked_at": "2026-12-22",
+     "check": "ok",
+     "url": "https://www.royalcaribbean.com/int/en/experience/accessible-cruising/accessible-staterooms",
+     "quote_check": "Accessible staterooms are held for people with disabilities until all other non-accessible staterooms in that"
+    }
+   ],
+   "verified": true,
+   "use_after": "예약할 때 '장애인 객실(Accessible stateroom)'로 고르고, 특수 장비가 필요하면 출발 30일 전까지 선사 Guest Special Needs 양식을 내기",
+   "format": "3D",
+   "ships": [
+    "네비게이터 오브 더 시즈",
+    "스펙트럼 오브 더 시즈"
+   ],
+   "used_before": false,
+   "novelty": false
+  },
+  {
+   "id": "B04",
+   "topic": "혼자 타기",
+   "question": "혼자 크루즈 가면 요금을 2인분 내야 해요?",
+   "demand_evidence": [
+    {
+     "url": "https://royalcaribbeanblog.com/2026/06/15/solo-cruises-what-to-know-before-booking",
+     "note": "처음 혼자 크루즈를 탄 사람이 '혼자 가면 얼마나 비싼지'를 정리한 공개 글"
+    },
+    {
+     "url": "https://www.cruisecritic.com/articles/what-is-a-single-supplement-on-a-cruise",
+     "note": "혼자 예약할 때 붙는 추가 요금(싱글 서플먼트)이 뭔지 묻고 답하는 공개 안내 글"
+    }
+   ],
+   "answer": "로얄캐리비안 홈페이지 요금은 2인 1실 기준이라, 혼자 일반 객실을 쓰면 그 등급 요금의 200%를 내야 해요(요금표에 따로 적힌 경우는 예외).",
+   "facts": [
+    {
+     "claim": "혼자 객실을 쓰면 해당 등급 요금의 200%",
+     "quote": "A single guest who wishes to have a stateroom to themselves will be expected to pay 200% of the category rate",
+     "checked_at": "2026-12-22",
+     "check": "ok",
+     "url": "https://www.royalcaribbean.com/faq/questions/single-occupancy-pricing",
+     "quote_check": "A single guest who wishes to have a stateroom to themselves will be expected to"
+    }
+   ],
+   "verified": true,
+   "use_after": "예약 화면에서 인원을 1명으로 바꿔 '1인 총액'을 2인 총액과 나란히 비교해 보기",
+   "format": "2D",
+   "ships": [
+    "네비게이터 오브 더 시즈",
+    "스펙트럼 오브 더 시즈"
+   ],
+   "used_before": false,
+   "novelty": false
+  },
+  {
+   "id": "B05",
+   "topic": "혼자 타기",
+   "question": "혼자 타면 저녁 정찬 식당에서 혼밥해야 해요? 같이 앉을 수 있어요?",
+   "demand_evidence": [
+    {
+     "url": "https://boards.cruisecritic.com.au/topic/2837180-solo-cruiser-in-the-main-dining-room/",
+     "note": "혼자 탄 사람이 메인 다이닝룸에서 어떻게 앉는지 묻는 공개 스레드 (자동 열람 차단, 검색 결과 기준)"
+    },
+    {
+     "url": "https://boards.cruisecritic.co.uk/topic/2720161-solo-cruiser-dining-room-seating-options/",
+     "note": "혼자 탄 사람의 식당 좌석 선택지를 묻는 공개 스레드 (검색 결과 기준)"
+    }
+   ],
+   "answer": "로얄캐리비안은 미리 직원에게 말해 두면 식당 지배인(메트르디)이 혼자 온 손님끼리 한 테이블에 앉혀 주는 경우가 많다고 안내해요.",
+   "facts": [
+    {
+     "claim": "메트르디가 혼자 온 손님끼리 테이블을 맞춰 줌, 미리 말해야 함",
+     "quote": "the maître d' often has a good eye for matching solo travelers at a dining table together",
+     "checked_at": "2026-12-22",
+     "check": "ok",
+     "url": "https://royalcaribbean.com/guides/six-tips-for-cruising-solo",
+     "quote_check": "the maître d' often has a good eye for matching solo travelers at a dining"
+    }
+   ],
+   "verified": true,
+   "use_after": "승선 첫날 메인 식당 입구에서 '혼자 왔는데 합석 테이블 원해요(I'd like to share a table)'라고 말하기",
+   "format": "3D",
+   "ships": [
+    "네비게이터 오브 더 시즈",
+    "스펙트럼 오브 더 시즈"
+   ],
+   "used_before": false,
+   "novelty": false
+  },
+  {
+   "id": "B06",
+   "topic": "배에서 쓰는 돈",
+   "question": "크루즈 팁이 자동으로 나간다던데 하루에 얼마예요?",
+   "demand_evidence": [
+    {
+     "url": "https://glasswallet.com/blog/cruise-travel-cost-guide/",
+     "note": "크루즈 기본요금 말고 팁·와이파이로 실제 얼마가 더 드는지 묻는 한국어 공개 글"
+    },
+    {
+     "url": "https://www.royalcaribbeanblog.com/category/category/gratuities",
+     "note": "로얄캐리비안에서 팁을 누구에게 얼마 내야 하는지 묻는 공개 글 모음"
+    }
+   ],
+   "answer": "로얄캐리비안은 일반 객실 1인 하루 18.50달러, 스위트 21달러가 자동으로 붙어요. 프린세스는 일반 객실 1인 하루 18달러, 노르웨이지안은 클럽 발코니 스위트 이하 1인 하루 20달러예요(미국 공식 페이지 기준, 금액은 바뀔 수 있음).",
+   "facts": [
+    {
+     "claim": "로얄캐리비안 일반 객실 1인 1일 18.50달러",
+     "quote": "$18.50 USD per guest, per day will be applied to guests sailing on all other stateroom categories.",
+     "checked_at": "2026-12-22",
+     "check": "ok",
+     "url": "https://www.royalcaribbean.com/faq/questions/onboard-service-gratuity-expense",
+     "quote_check": "$18.50 USD per guest, per day will be applied to guests sailing on all other"
+    },
+    {
+     "claim": "로얄캐리비안 스위트 1인 1일 21달러",
+     "quote": "$21.00 USD per guest, per day will be applied to guests sailing on any suite",
+     "checked_at": "2026-12-22",
+     "check": "ok",
+     "url": "https://www.royalcaribbean.com/faq/questions/onboard-service-gratuity-expense",
+     "quote_check": "$21.00 USD per guest, per day will be applied to guests sailing on any suite"
+    },
+    {
+     "claim": "프린세스 일반 객실 1인 1일 18달러",
+     "quote": "All other stateroom types | $18.00 USD per person per day",
+     "checked_at": "2026-12-22",
+     "check": "ok",
+     "url": "https://www.princess.com/html/global/disclaimers/crew-appreciation/index.html",
+     "quote_check": "All other stateroom types | $18.00 USD per person per day"
+    },
+    {
+     "claim": "노르웨이지안 클럽 발코니 스위트 이하 1인 1일 20달러(2023-01-01 이후 예약)",
+     "quote": "$20.00 USD per person per day for Club Balcony Suite and below;",
+     "checked_at": "2026-12-22",
+     "check": "ok",
+     "url": "https://www.ncl.com/faq/what-is-ncl-onboard-service-charge",
+     "quote_check": "$20.00 USD per person per day for Club Balcony Suite and below;"
+    }
+   ],
+   "verified": true,
+   "use_after": "'1인 하루 금액 × 인원 × 박수'로 팁 총액을 미리 계산해 여행 예산에 넣기 (예: 로얄캐리비안 2명 7박 = 18.50×2×7)",
+   "format": "2D",
+   "ships": [
+    "네비게이터 오브 더 시즈",
+    "스펙트럼 오브 더 시즈",
+    "다이아몬드 프린세스",
+    "노르웨이지안 제이드"
+   ],
+   "used_before": false,
+   "novelty": false
+  },
+  {
+   "id": "B07",
+   "topic": "배에서 쓰는 돈",
+   "question": "아이도 팁 내요? 술 시키면 또 팁이 붙어요?",
+   "demand_evidence": [
+    {
+     "url": "https://glasswallet.com/blog/cruise-travel-cost-guide/",
+     "note": "팁·음료 등 기본요금에 안 들어간 추가 비용을 묻는 한국어 공개 글"
+    },
+    {
+     "url": "https://www.cruisecritic.com/articles/what-is-a-crew-appreciation-and-is-it-different-from-tipping-on-a-cruise",
+     "note": "자동 팁(크루 감사비)과 따로 붙는 서비스 요금의 차이를 묻는 공개 안내 글"
+    }
+   ],
+   "answer": "노르웨이지안은 3살 이상이면 아이도 서비스 요금이 붙어요. 프린세스는 음료를 사면 구매액의 20% 서비스 요금이 자동으로 더해지고 환불이 안 돼요.",
+   "facts": [
+    {
+     "claim": "노르웨이지안 서비스 요금은 3세 이상 전원 부과",
+     "quote": "All guests 3 years or older",
+     "checked_at": "2026-12-22",
+     "check": "ok",
+     "url": "https://www.ncl.com/faq/what-is-ncl-onboard-service-charge",
+     "quote_check": "All guests 3 years or older"
+    },
+    {
+     "claim": "프린세스 음료 구매 시 20% 서비스 요금 자동 부과, 환불 불가",
+     "quote": "A nonrefundable Service Charge of 20% of purchase will be automatically added to optional purchases of drinks",
+     "checked_at": "2026-12-22",
+     "check": "ok",
+     "url": "https://www.princess.com/html/global/disclaimers/crew-appreciation/index.html",
+     "quote_check": "A nonrefundable Service Charge of 20% of purchase will be automatically added to optional purchases"
+    }
+   ],
+   "verified": true,
+   "use_after": "메뉴판 가격에 20%를 더한 값으로 음료 값을 계산하고, 가족 팁은 3살 이상 인원수로 곱하기",
+   "format": "2D",
+   "ships": [
+    "노르웨이지안 제이드",
+    "다이아몬드 프린세스"
+   ],
+   "used_before": false,
+   "novelty": false
+  },
+  {
+   "id": "B08",
+   "topic": "배에서 쓰는 돈",
+   "question": "배 안에서는 뭘로 계산해요? 달러 현금 많이 바꿔 가야 해요?",
+   "demand_evidence": [
+    {
+     "url": "https://www.cruisecritic.com/articles/where-pay-cash-cruise-ships",
+     "note": "크루즈 배 안에서 현금을 어디에 쓰는지, 현금이 필요한지 묻는 공개 안내 글"
+    },
+    {
+     "url": "https://www.cruisecritic.com/articles/royal-caribbean-seapass-cards",
+     "note": "로얄캐리비안 씨패스 카드로 어떻게 결제하는지 다룬 공개 글"
+    }
+   ],
+   "answer": "로얄캐리비안은 배 안에서 현금 없이 객실 카드(씨패스) 하나로 결제하고, 가격은 모두 미국 달러예요. 신용카드를 연결하면 처음에 100달러가 가승인되고, 현금 계좌로 하면 내리기 전에 배에서 정산해야 해요.",
+   "facts": [
+    {
+     "claim": "배 안 가격은 모두 미국 달러",
+     "quote": "Please note all onboard prices are in USD.",
+     "checked_at": "2026-12-22",
+     "check": "ok",
+     "url": "https://www.royalcaribbean.com/faq/questions/seapass-onboard-spending-account",
+     "quote_check": "Please note all onboard prices are in USD."
+    },
+    {
+     "claim": "신용카드 연결 시 처음 100달러 가승인",
+     "quote": "guests can expect to see an initial $100 pending charge or authorization on their credit card.",
+     "checked_at": "2026-12-22",
+     "check": "ok",
+     "url": "https://www.royalcaribbean.com/faq/questions/seapass-onboard-spending-account",
+     "quote_check": "guests can expect to see an initial $100 pending charge or authorization on their credit"
+    },
+    {
+     "claim": "현금 계좌는 하선 전 배에서 정산",
+     "quote": "Guests on a cash account will need to settle their statement onboard prior to disembarking.",
+     "checked_at": "2026-12-22",
+     "check": "ok",
+     "url": "https://www.royalcaribbean.com/faq/questions/seapass-onboard-spending-account",
+     "quote_check": "Guests on a cash account will need to settle their statement onboard prior to disembarking."
+    }
+   ],
+   "verified": true,
+   "use_after": "해외 결제 되는 신용카드 한 장을 씨패스에 연결하고, 출발 전 카드 한도가 가승인(하루 단위 홀드)을 버틸 만큼 남았는지 확인하기",
+   "format": "3D",
+   "ships": [
+    "네비게이터 오브 더 시즈",
+    "스펙트럼 오브 더 시즈"
+   ],
+   "used_before": true,
+   "novelty": false,
+   "used_in": "E (12-22 대본 바꿈: 카드 한 장으로 방 열쇠와 결제)"
+  },
+  {
+   "id": "B09",
+   "topic": "휴대폰·인터넷",
+   "question": "크루즈에서 와이파이 공짜예요? 바다 한가운데서 인터넷 돼요?",
+   "demand_evidence": [
+    {
+     "url": "https://royalcaribbeanblog.com/2024/07/09/royal-caribbean-free-wi-fi-its-cruise-ships",
+     "note": "크루즈 와이파이가 왜 비싼지, 공짜 와이파이는 없는지 묻는 공개 글"
+    },
+    {
+     "url": "https://glasswallet.com/blog/cruise-travel-cost-guide/",
+     "note": "와이파이가 기본요금에 포함되는지 묻는 한국어 공개 글"
+    }
+   ],
+   "answer": "로얄캐리비안은 모든 배에서 스페이스X 스타링크로 VOOM 인터넷을 주지만, 인터넷은 보통 요금에 포함되지 않아요. 미리 사 두면 기기당·하루당 가장 좋은 가격으로 살 수 있어요.",
+   "facts": [
+    {
+     "claim": "모든 로얄캐리비안 배가 스타링크 기반 VOOM 인터넷 제공",
+     "quote": "Every Royal Caribbean ship offers VOOM® internet service via SpaceX's Starlink.",
+     "checked_at": "2026-12-22",
+     "check": "ok",
+     "url": "https://www.royalcaribbean.com/guides/wifi-cruise-packages",
+     "quote_check": "Every Royal Caribbean ship offers VOOM® internet service via SpaceX's Starlink."
+    },
+    {
+     "claim": "인터넷은 보통 요금에 포함되지 않음",
+     "quote": "Internet access typically isn't included in your fare",
+     "checked_at": "2026-12-22",
+     "check": "ok",
+     "url": "https://www.royalcaribbean.com/guides/wifi-cruise-packages",
+     "quote_check": "Internet access typically isn't included in your fare"
+    },
+    {
+     "claim": "미리 사면 기기당·하루당 최저가",
+     "quote": "This not only gives you the best price on a per-device and per-day basis",
+     "checked_at": "2026-12-22",
+     "check": "ok",
+     "url": "https://www.royalcaribbean.com/guides/wifi-cruise-packages",
+     "quote_check": "This not only gives you the best price on a per-device and per-day basis"
+    }
+   ],
+   "verified": true,
+   "use_after": "출발 전 크루즈 플래너(예약 관리 페이지)에서 인터넷 요금을 확인하고, 쓸 기기 수만큼만 미리 사기",
+   "format": "3D",
+   "ships": [
+    "네비게이터 오브 더 시즈",
+    "스펙트럼 오브 더 시즈"
+   ],
+   "used_before": false,
+   "novelty": false
+  },
+  {
+   "id": "B10",
+   "topic": "휴대폰·인터넷",
+   "question": "배 위에서 전화 받기만 해도 로밍 요금 나와요?",
+   "demand_evidence": [
+    {
+     "url": "https://boards.cruisecritic.com/topic/2802648-carnival-wifi-not-turning-airplane-mode-on",
+     "note": "배 와이파이만 켜고 비행기 모드를 안 켰는데 요금이 나오는지 묻는 공개 스레드 (자동 열람 차단, 검색 결과 기준)"
+    },
+    {
+     "url": "https://esim.holafly.com/ko/internet/use-phone-cruise-ship/",
+     "note": "크루즈에서 휴대폰을 쓸 수 있는지, 해상망 요금이 어떻게 붙는지 다룬 한국어 공개 글 (판매 업체 글, 수요 확인용)"
+    }
+   ],
+   "answer": "SKT 안내에 따르면 일부 배에서는 신청 안 해도 자동로밍이 되고, 국내 요금제와 상관없이 따로 청구돼요. SKT 'T로밍 크루즈' 요금은 받는 전화도 초당 69.3원+47.6원이고, 데이터 로밍은 쓸 수 없어요(SKT 기준, 제휴 선사 배에 한함).",
+   "facts": [
+    {
+     "claim": "특정 선박에서는 신청 없이 자동로밍",
+     "quote": "특정 비행기와 선박에서는 따로 로밍을 신청하지 않아도 자동로밍 서비스를 이용하실 수 있습니다.",
+     "checked_at": "2026-12-22",
+     "check": "ok",
+     "url": "https://m.tworld.co.kr/product/roaming/info/guide",
+     "quote_check": "특정 비행기와 선박에서는 따로 로밍을 신청하지 않아도 자동로밍 서비스를 이용하실 수 있습니다."
+    },
+    {
+     "claim": "국내 요금제와 별도로 청구",
+     "quote": "이 경우 국내 요금제와 상관없이 로밍 요금이 따로 청구됩니다.",
+     "checked_at": "2026-12-22",
+     "check": "ok",
+     "url": "https://m.tworld.co.kr/product/roaming/info/guide",
+     "quote_check": "이 경우 국내 요금제와 상관없이 로밍 요금이 따로 청구됩니다."
+    },
+    {
+     "claim": "T로밍 크루즈 수신 요금 초당 69.3원+47.6원",
+     "quote": "69.3원/초 (국제전화사업자_SKB) + 47.6원/초",
+     "checked_at": "2026-12-22",
+     "check": "ok",
+     "url": "https://m.tworld.co.kr/product/callplan?prod_id=TW60000003",
+     "quote_check": "69.3원/초 (국제전화사업자_SKB) + 47.6원/초"
+    },
+    {
+     "claim": "T로밍 크루즈 데이터 로밍 불가",
+     "quote": "데이터로밍 사용 불가",
+     "checked_at": "2026-12-22",
+     "check": "ok",
+     "url": "https://m.tworld.co.kr/product/callplan?prod_id=TW60000003",
+     "quote_check": "데이터로밍 사용 불가"
+    }
+   ],
+   "verified": true,
+   "use_after": "출발 전 T로밍 고객센터(02-6343-9000, 무료)에 탈 배가 제휴 선사인지 물어보고, 배에서는 비행기 모드 켠 뒤 와이파이만 다시 켜기",
+   "format": "2D",
+   "ships": [],
+   "used_before": false,
+   "novelty": false
+  },
+  {
+   "id": "C01",
+   "topic": "항구에서 내리기",
+   "question": "기항지에서 구경하다 늦으면 배가 그냥 떠나요? 몇 시까지 돌아와야 해요?",
+   "demand_evidence": [
+    {
+     "url": "https://brunch.co.kr/@strangepink/13",
+     "note": "기항지 관광 방법과 승선 시간을 넘기면 어떻게 되는지 묻고 답하는 한국어 글"
+    },
+    {
+     "url": "https://www.youtube.com/watch?v=L1KC0dG_g2Q",
+     "note": "초보자용 한국어 영상: 몇 시에 타고 내리나를 주제로 다룸"
+    }
+   ],
+   "answer": "노르웨이지안(NCL)은 기항지에서 출항 예정 시각 1시간 전까지 배로 돌아오라고 안내해요. 기준은 현지 시각이 아니라 배 시각이고, 배를 놓치면 다시 따라잡는 비용은 전부 승객이 내야 해요.",
+   "facts": [
+    {
+     "claim": "NCL은 기항지에서 출항 예정 1시간 전까지 귀선해야 한다고 안내",
+     "quote": "be back on board the ship no later than one (1) hour prior to the ship's scheduled departure time",
+     "checked_at": "2026-12-22",
+     "check": "ok",
+     "url": "https://www.ncl.com/ca/en/faq/boarding-times",
+     "quote_check": "be back on board the ship no later than one (1) hour prior to the"
+    },
+    {
+     "claim": "배 시각이 기항지 현지 시각과 다를 수 있음",
+     "quote": "shipboard time may differ from the port of call",
+     "checked_at": "2026-12-22",
+     "check": "ok",
+     "url": "https://www.ncl.com/ca/en/faq/boarding-times",
+     "quote_check": "shipboard time may differ from the port of call"
+    },
+    {
+     "claim": "배를 놓치면 다시 합류하는 비용은 승객 부담",
+     "quote": "it will be the guest's responsibility to pay all expenses incurred to rejoin the ship",
+     "checked_at": "2026-12-22",
+     "check": "ok",
+     "url": "https://www.ncl.com/ca/en/faq/boarding-times",
+     "quote_check": "it will be the guest's responsibility to pay all expenses incurred to rejoin the ship"
+    }
+   ],
+   "verified": true,
+   "use_after": "내리기 전에 휴대폰 시계를 배 시각에 맞추고, 출항 시각에서 1시간 뺀 시각을 알람으로 맞춰 두기",
+   "format": "2D",
+   "ships": [
+    "노르웨이지안 제이드"
+   ],
+   "used_before": false,
+   "novelty": false
+  },
+  {
+   "id": "C02",
+   "topic": "비자·여권",
+   "question": "한국 출발 크루즈로 중국 항구에 들르면 중국 비자 따로 받아야 해요?",
+   "demand_evidence": [
+    {
+     "url": "https://kr.trip.com/guide/info/china-visa-free-period.html",
+     "note": "'중국 무비자 기간은 며칠인가요?'라는 질문형 한국어 안내 글 (수요 확인용, 사실 근거 아님)"
+    },
+    {
+     "url": "https://www.youtube.com/watch?v=oqSlYLFF_ao",
+     "note": "한국에서 타고 한국으로 돌아오는 크루즈 일정을 소개하는 한국어 영상, 해외 기항지 입국 준비 관심"
+    }
+   ],
+   "answer": "중국 외교부가 2026년 12월 1일 한국 일반여권 소지자 무비자를 2028년 12월 31일까지 연장했어요. 관광 목적이면 30일 이내는 비자 없이 들어갈 수 있어요(2026-12-22 기준, 주칭다오 총영사관 공지).",
+   "facts": [
+    {
+     "claim": "중국 외교부가 2026.12.1 한국 포함 49개국 일반여권 무비자를 2028.12.31까지 연장 발표",
+     "quote": "한시적인 사증 면제 방침을 2028.12.31.까지 연장 적용을 발표하였으므로",
+     "checked_at": "2026-12-22",
+     "check": "ok",
+     "url": "https://www.mofa.go.kr/cn-qingdao-ko/brd/m_24477/view.do?seq=1357064",
+     "quote_check": "한시적인 사증 면제 방침을 2028.12.31.까지 연장 적용을 발표하였으므로"
+    },
+    {
+     "claim": "체류기간 30일 이내",
+     "quote": "체류기간 : 30일 이내",
+     "checked_at": "2026-12-22",
+     "check": "ok",
+     "url": "https://www.mofa.go.kr/cn-qingdao-ko/brd/m_24477/view.do?seq=1357064",
+     "quote_check": "체류기간 : 30일 이내"
+    },
+    {
+     "claim": "입국 목적은 관광, 친지 방문, 경유, 교류 방문이며 대상은 일반여권",
+     "quote": "입국목적 : 관광, 친지 방문, 경유 및 교류 방문",
+     "checked_at": "2026-12-22",
+     "check": "ok",
+     "url": "https://www.mofa.go.kr/cn-qingdao-ko/brd/m_24477/view.do?seq=1357064",
+     "quote_check": "입국목적 : 관광, 친지 방문, 경유 및 교류 방문"
+    },
+    {
+     "claim": "(참고) 중국은 2024.5.15부터 크루즈 외국인 단체(2인 이상, 중국 여행사 주관)에 최대 15일 무비자 입국을 허용",
+     "quote": "Visitors may remain in China for a maximum of 15 days.",
+     "checked_at": "2026-12-22",
+     "check": "ok",
+     "url": "https://en.nia.gov.cn/n147413/c160701/content.html",
+     "quote_check": "Visitors may remain in China for a maximum of 15 days."
+    }
+   ],
+   "verified": true,
+   "use_after": "예약 일정표에 중국 항구가 있으면 여권 종류가 일반여권인지 확인하고, 출발 전 주한중국대사관 공지를 한 번 더 보기",
+   "format": "2D",
+   "ships": [],
+   "used_before": false,
+   "novelty": false
+  },
+  {
+   "id": "C03",
+   "topic": "음식",
+   "question": "크루즈 요금에 밥값 다 포함이에요? 돈 더 내는 식당도 있어요?",
+   "demand_evidence": [
+    {
+     "url": "https://brunch.co.kr/@0f30b2cfe62743c/48",
+     "note": "크루즈 등급별로 식사·스페셜티 레스토랑·주류가 포함인지 유료인지 설명하는 한국어 글"
+    },
+    {
+     "url": "https://www.youtube.com/watch?v=DLrTfyT1Wmo",
+     "note": "'크루즈 여행 처음이세요?' 한국어 영상, 선내 시설·서비스 이용법(유료/무료) 다룸"
+    }
+   ],
+   "answer": "노르웨이지안(NCL)은 무료 식당 여러 곳의 식사가 요금에 포함돼요. 스페셜티 레스토랑, 술, 탄산음료 같은 일부 음료, 봉사료는 따로 내요.",
+   "facts": [
+    {
+     "claim": "무료 식당 식사는 요금 포함",
+     "quote": "Meals in one of our many complimentary dining venues",
+     "checked_at": "2026-12-22",
+     "check": "ok",
+     "url": "https://www.ncl.com/uk/en/cruise-faq/cruise-fare-includes",
+     "quote_check": "Meals in one of our many complimentary dining venues"
+    },
+    {
+     "claim": "스페셜티 레스토랑 식사는 불포함",
+     "quote": "Meals in Speciality Restaurants",
+     "checked_at": "2026-12-22",
+     "check": "ok",
+     "url": "https://www.ncl.com/uk/en/cruise-faq/cruise-fare-includes",
+     "quote_check": "Meals in Speciality Restaurants"
+    },
+    {
+     "claim": "탄산음료 등 일부 비알코올 음료는 불포함",
+     "quote": "Soft drinks and some other non-alcoholic beverages",
+     "checked_at": "2026-12-22",
+     "check": "ok",
+     "url": "https://www.ncl.com/uk/en/cruise-faq/cruise-fare-includes",
+     "quote_check": "Soft drinks and some other non-alcoholic beverages"
+    },
+    {
+     "claim": "봉사료(팁)는 불포함",
+     "quote": "Service Charges/Gratuities",
+     "checked_at": "2026-12-22",
+     "check": "ok",
+     "url": "https://www.ncl.com/uk/en/cruise-faq/cruise-fare-includes",
+     "quote_check": "Service Charges/Gratuities"
+    }
+   ],
+   "verified": true,
+   "use_after": "예약 전에 '포함/불포함' 목록에서 술·음료·봉사료 칸을 확인하고 하루 추가 예산을 따로 잡기",
+   "format": "2D",
+   "ships": [
+    "노르웨이지안 제이드"
+   ],
+   "used_before": false,
+   "novelty": false
+  },
+  {
+   "id": "C04",
+   "topic": "음식",
+   "question": "크루즈 탈 때 와인이나 소주 가방에 넣어 가도 돼요?",
+   "demand_evidence": [
+    {
+     "url": "https://brunch.co.kr/@1c22c9ae50d8439/65",
+     "note": "승선할 때 캐리어에 와인을 넣어 가도 되는지와 반입 허용량을 다룬 한국어 후기"
+    },
+    {
+     "url": "https://boards.cruisecritic.com/topic/2358902-bringing-food-aboard/",
+     "note": "공개 크루즈크리틱 게시판: 음식·음료를 가지고 타도 되는지 묻는 글"
+    }
+   ],
+   "answer": "노르웨이지안(NCL)은 술 반입이 금지지만 와인과 샴페인 병은 예외예요. 다만 마실 때 750ml 한 병당 15달러 코르키지 비용이 붙어요. 로얄캐리비안은 승선일에 술 마실 나이인 승객 1명당 밀봉된 750ml 와인·샴페인 1병만 되고, 맥주와 독주는 안 돼요.",
+   "facts": [
+    {
+     "claim": "NCL: 술 반입 금지, 와인·샴페인은 반입 가능",
+     "quote": "Guests may bring bottles of wine and champagne on board.",
+     "checked_at": "2026-12-22",
+     "check": "ok",
+     "url": "https://www.ncl.com/ca/en/faq/can-i-bring-alcohol-on-board",
+     "quote_check": "Guests may bring bottles of wine and champagne on board."
+    },
+    {
+     "claim": "NCL: 750ml 병당 코르키지 15달러",
+     "quote": "750 ml Bottle: $15.00 USD",
+     "checked_at": "2026-12-22",
+     "check": "ok",
+     "url": "https://www.ncl.com/ca/en/faq/can-i-bring-alcohol-on-board",
+     "quote_check": "750 ml Bottle: $15.00 USD"
+    },
+    {
+     "claim": "로얄캐리비안: 승선일 1인당 밀봉된 750ml 와인·샴페인 1병",
+     "quote": "On embarkation day, each guest of drinking age may bring one (1) sealed 750 ml bottle of wine or champagne.",
+     "checked_at": "2026-12-22",
+     "check": "ok",
+     "url": "https://www.royalcaribbean.com/gbr/en/faq/questions/onboard-alcohol-guest-policy",
+     "quote_check": "On embarkation day, each guest of drinking age may bring one (1) sealed 750 ml"
+    },
+    {
+     "claim": "로얄캐리비안: 맥주·독주 반입 불가",
+     "quote": "Guests are not allowed to bring beer or spirits onboard for consumption or any other use.",
+     "checked_at": "2026-12-22",
+     "check": "ok",
+     "url": "https://www.royalcaribbean.com/gbr/en/faq/questions/onboard-alcohol-guest-policy",
+     "quote_check": "Guests are not allowed to bring beer or spirits onboard for consumption or any other"
+    }
+   ],
+   "verified": true,
+   "use_after": "소주·맥주는 빼고, 와인은 탈 배 규정 병 수만큼만 밀봉 상태로 기내용 가방에 넣기",
+   "format": "2D",
+   "ships": [
+    "노르웨이지안 제이드",
+    "스펙트럼 오브 더 시즈",
+    "네비게이터 오브 더 시즈"
+   ],
+   "used_before": false,
+   "novelty": false
+  },
+  {
+   "id": "C05",
+   "topic": "날씨와 취소",
+   "question": "태풍 때문에 기항지를 못 가면 미리 예약한 기항지 투어 돈은 어떻게 돼요?",
+   "demand_evidence": [
+    {
+     "url": "https://brunch.co.kr/@flysmart/57",
+     "note": "'태풍이 온다는데 무상 환불이 가능한가요?' 한국어 글 (항공 기준이지만 같은 걱정)"
+    },
+    {
+     "url": "https://boards.cruisecritic.com/topic/1404625-missed-ports/",
+     "note": "공개 크루즈크리틱 게시판: 기항지를 건너뛰었을 때 보상을 묻는 글"
+    }
+   ],
+   "answer": "로얄캐리비안은 날씨 때문에 일정과 기항지를 바꿀 수 있다고 약관에 적어 두었어요. 그 대신 배가 기항지를 못 들러서 선사 기항지 투어가 취소되면 투어 요금은 환불해 줘요.",
+   "facts": [
+    {
+     "claim": "로얄캐리비안은 날씨 등을 이유로 일정을 바꿀 수 있음",
+     "quote": "In the event of strikes, lockouts, riots, weather conditions or mechanical difficulties",
+     "checked_at": "2026-12-22",
+     "check": "ok",
+     "url": "https://royalcaribbean.com/sgp/en/faq/questions/itinerary-change-updates",
+     "quote_check": "In the event of strikes, lockouts, riots, weather conditions or mechanical difficulties"
+    },
+    {
+     "claim": "기항지를 놓쳐 투어가 취소되면 환불",
+     "quote": "A refund will be given if a shore excursion is cancelled due to a ship missing a port of call.",
+     "checked_at": "2026-12-22",
+     "check": "ok",
+     "url": "https://www.royalcaribbean.com/int/en/faq/questions/do-i-receive-a-refund-for-my-shore-excursion-if-the-ship-misses-a-port",
+     "quote_check": "A refund will be given if a shore excursion is cancelled due to a ship"
+    }
+   ],
+   "verified": true,
+   "use_after": "태풍철(여름~가을) 항차라면 기항지 투어는 개별 업체 말고 선사 투어로 예약해서 취소 때 환불받기",
+   "format": "2D",
+   "ships": [
+    "스펙트럼 오브 더 시즈",
+    "네비게이터 오브 더 시즈"
+   ],
+   "used_before": false,
+   "novelty": false
+  },
+  {
+   "id": "C06",
+   "topic": "아플 때",
+   "question": "크루즈에서 아프면 배 안에서 진료받을 수 있어요? 돈 내요? 보험 돼요?",
+   "demand_evidence": [
+    {
+     "url": "https://www.youtube.com/watch?v=PvoYpR_oDZ4",
+     "note": "한국어 영상: 크루즈에서 해상 의료비가 크게 나온 사례를 다루며 비용 걱정을 보여 줌"
+    },
+    {
+     "url": "https://www.youtube.com/watch?v=iwkkkWWepFA",
+     "note": "크루즈에서 의사가 필요했을 때 어떻게 됐는지 묻는 체험 영상"
+    }
+   ],
+   "answer": "노르웨이지안(NCL) 배에는 하루 24시간, 주 7일 운영하는 의료센터가 있어요. 진료비는 요금에 포함되지 않아 객실 계정으로 청구되고, 보험사에 바로 청구해 주지는 않아요. 미국 CDC도 선내 진료비는 보통 여행 요금에 없다며 해외 의료·후송 보험을 권해요.",
+   "facts": [
+    {
+     "claim": "NCL 의료센터 24시간 운영",
+     "quote": "a staffed Medical Centre available 24 hours a day, 7 days a week",
+     "checked_at": "2026-12-22",
+     "check": "ok",
+     "url": "https://www.ncl.com/cruise-preparation/accessibility/medical-needs",
+     "quote_check": "a staffed Medical Centre available 24 hours a day, 7 days a week"
+    },
+    {
+     "claim": "진료비는 요금 불포함",
+     "quote": "Medical services are not included in your cruise fare unless otherwise specified.",
+     "checked_at": "2026-12-22",
+     "check": "ok",
+     "url": "https://www.ncl.com/cruise-preparation/accessibility/medical-needs",
+     "quote_check": "Medical services are not included in your cruise fare unless otherwise specified."
+    },
+    {
+     "claim": "객실 계정으로 청구",
+     "quote": "Fees will be billed directly to your stateroom account",
+     "checked_at": "2026-12-22",
+     "check": "ok",
+     "url": "https://www.ncl.com/cruise-preparation/accessibility/medical-needs",
+     "quote_check": "Fees will be billed directly to your stateroom account"
+    },
+    {
+     "claim": "보험사 직접 청구 불가",
+     "quote": "Direct insurance billing is not available.",
+     "checked_at": "2026-12-22",
+     "check": "ok",
+     "url": "https://www.ncl.com/cruise-preparation/accessibility/medical-needs",
+     "quote_check": "Direct insurance billing is not available."
+    },
+    {
+     "claim": "CDC: 해외 진료·의료 후송 보험 가입 고려 권고",
+     "quote": "Travelers should consider purchasing insurance coverage for overseas health care, including medical evacuation.",
+     "checked_at": "2026-12-22",
+     "check": "ok",
+     "url": "https://cdc.gov/yellow-book/hcp/travel-air-sea/cruise-ship-travel.html",
+     "quote_check": "Travelers should consider purchasing insurance coverage for overseas health care, including medical evacuation."
+    }
+   ],
+   "verified": true,
+   "use_after": "여행자보험에 '해외 의료비'와 '의료 후송' 보장이 있는지 확인하고, 선내 진료 영수증은 꼭 챙겨 나중에 청구하기",
+   "format": "2D",
+   "ships": [
+    "노르웨이지안 제이드"
+   ],
+   "used_before": false,
+   "novelty": false
+  },
+  {
+   "id": "C07",
+   "topic": "신기한 것",
+   "question": "크루즈 한 척이 하루에 먹는 음식이 얼마나 돼요?",
+   "demand_evidence": [
+    {
+     "url": "https://boards.cruisecritic.com/topic/655768-how-much-food-is-consumed-in-7-days/",
+     "note": "공개 크루즈크리틱 게시판: 7일 동안 음식이 얼마나 소비되는지 묻는 글"
+    },
+    {
+     "url": "https://www.youtube.com/watch?v=odqLWaeXOUY",
+     "note": "크루즈가 수천 명을 어떻게 굶기지 않고 먹이는지 다룬 영상"
+    }
+   ],
+   "answer": "프린세스 크루즈의 아일랜드 프린세스 공식 자료를 보면, 하루에 과일 4,700파운드(약 2.1톤), 갓 구운 빵 1,400파운드, 랍스터 850파운드, 피자 1,000판, 달걀 2,400개를 쓰거나 만들어요.",
+   "facts": [
+    {
+     "claim": "아일랜드 프린세스 목록은 하루 기준",
+     "quote": "Food Supplies used or prepared per day:",
+     "checked_at": "2026-12-22",
+     "check": "ok",
+     "url": "https://www.princess.com/news/backgrounders-and-fact-sheets/island-princess-fun-facts",
+     "quote_check": "Food Supplies used or prepared per day:"
+    },
+    {
+     "claim": "과일 하루 4,700파운드",
+     "quote": "4,700 lbs. Fruit",
+     "checked_at": "2026-12-22",
+     "check": "ok",
+     "url": "https://www.princess.com/news/backgrounders-and-fact-sheets/island-princess-fun-facts",
+     "quote_check": "4,700 lbs. Fruit"
+    },
+    {
+     "claim": "갓 구운 빵 하루 1,400파운드",
+     "quote": "1,400 lbs. Freshly baked bread",
+     "checked_at": "2026-12-22",
+     "check": "ok",
+     "url": "https://www.princess.com/news/backgrounders-and-fact-sheets/island-princess-fun-facts",
+     "quote_check": "1,400 lbs. Freshly baked bread"
+    },
+    {
+     "claim": "랍스터 하루 850파운드",
+     "quote": "850 lbs. Lobster",
+     "checked_at": "2026-12-22",
+     "check": "ok",
+     "url": "https://www.princess.com/news/backgrounders-and-fact-sheets/island-princess-fun-facts",
+     "quote_check": "850 lbs. Lobster"
+    },
+    {
+     "claim": "피자 하루 1,000판",
+     "quote": "1,000 Pizzas",
+     "checked_at": "2026-12-22",
+     "check": "ok",
+     "url": "https://www.princess.com/news/backgrounders-and-fact-sheets/island-princess-fun-facts",
+     "quote_check": "1,000 Pizzas"
+    },
+    {
+     "claim": "달걀 하루 2,400개",
+     "quote": "2,400 Eggs",
+     "checked_at": "2026-12-22",
+     "check": "ok",
+     "url": "https://www.princess.com/news/backgrounders-and-fact-sheets/island-princess-fun-facts",
+     "quote_check": "2,400 Eggs"
+    }
+   ],
+   "verified": true,
+   "use_after": "아침 뷔페가 붐비는 시간을 피하려면 첫날 선내 앱·일일 안내지에서 식당 운영 시간부터 확인하기",
+   "format": "3D",
+   "ships": [
+    "아일랜드 프린세스"
+   ],
+   "used_before": false,
+   "novelty": true
+  },
+  {
+   "id": "C08",
+   "topic": "신기한 것",
+   "question": "크루즈는 바다 한가운데서 마실 물을 어디서 구해요?",
+   "demand_evidence": [
+    {
+     "url": "https://boards.cruisecritic.com/topic/832081-water-supply-on-cruise-shiphow-do-they-do-it/",
+     "note": "공개 크루즈크리틱 게시판: 배의 물 공급을 어떻게 하는지 묻는 글"
+    },
+    {
+     "url": "https://www.youtube.com/watch?v=Slo5xTKl2HU",
+     "note": "'How do cruise ships get fresh water?' 질문형 영상"
+    }
+   ],
+   "answer": "배에서 바닷물로 직접 만들어요. 로얄캐리비안 그룹은 배에서 쓰는 물의 90%를 배 안에서 만든다고 밝혔고, 노르웨이지안은 80% 넘게 만든다고 해요. 프린세스의 아일랜드 프린세스는 하루 1,600톤의 물을 만들어요.",
+   "facts": [
+    {
+     "claim": "로얄캐리비안 그룹 배의 물 90%는 배에서 생산",
+     "quote": "An impressive 90% of all water onboard Royal Caribbean Group's vessels is made directly on its ships",
+     "checked_at": "2026-12-22",
+     "check": "ok",
+     "url": "https://www.royalcaribbeangroup.com/innovative-water-solutions",
+     "quote_check": "An impressive 90% of all water onboard Royal Caribbean Group's vessels is made directly on"
+    },
+    {
+     "claim": "NCL 배는 물의 80% 이상을 배에서 생산",
+     "quote": "Our ships produce more than 80% of their water on board.",
+     "checked_at": "2026-12-22",
+     "check": "ok",
+     "url": "https://www.ncl.com/newsroom/water-conservation-and-onboard-production/",
+     "quote_check": "Our ships produce more than 80% of their water on board."
+    },
+    {
+     "claim": "아일랜드 프린세스는 하루 1,600톤 물 생산",
+     "quote": "1,600 Tons of water produced daily by ship",
+     "checked_at": "2026-12-22",
+     "check": "ok",
+     "url": "https://www.princess.com/news/backgrounders-and-fact-sheets/island-princess-fun-facts",
+     "quote_check": "1,600 Tons of water produced daily by ship"
+    }
+   ],
+   "verified": true,
+   "use_after": "선내 수돗물은 배가 직접 만든 물이니, 생수를 잔뜩 사 들고 타기 전에 객실 물·물병 리필 가능 여부부터 확인하기",
+   "format": "3D",
+   "ships": [
+    "스펙트럼 오브 더 시즈",
+    "네비게이터 오브 더 시즈",
+    "노르웨이지안 제이드"
+   ],
+   "used_before": false,
+   "novelty": true
+  },
+  {
+   "id": "C09",
+   "topic": "신기한 것",
+   "question": "크루즈에서 나온 쓰레기는 다 바다에 버려요?",
+   "demand_evidence": [
+    {
+     "url": "https://boards.cruisecritic.com/topic/519727-what-happens-to-the-solid-waste-on-a-cruise-ship/",
+     "note": "공개 크루즈크리틱 게시판: 배의 고형 쓰레기가 어떻게 되는지 묻는 글"
+    },
+    {
+     "url": "https://boards.cruisecritic.com/topic/1155264-just-curious-what-do-they-do-with-the-garbage/",
+     "note": "공개 크루즈크리틱 게시판: 쓰레기를 어떻게 처리하는지 궁금해하는 글"
+    }
+   ],
+   "answer": "로얄캐리비안 그룹은 모든 배가 매립 쓰레기 0을 할 수 있게 갖춰져 있다고 밝혔어요. 승무원이 유리를 색깔별로 나누는 등 직접 분리하고, 아이콘 오브 더 시즈와 실버 노바에는 음식물 같은 쓰레기를 배의 에너지로 바꾸는 장치를 달았어요.",
+   "facts": [
+    {
+     "claim": "그룹 선박 100%가 매립 쓰레기 0(landfill-free) 설비",
+     "quote": "today 100% of the ships in the fleet are equipped to be landfill-free",
+     "checked_at": "2026-12-22",
+     "check": "ok",
+     "url": "https://royalcaribbeangroup.com/royal-caribbean-groups-landfill-free-journey",
+     "quote_check": "today 100% of the ships in the fleet are equipped to be landfill-free"
+    },
+    {
+     "claim": "Green Hub 프로그램으로 쓰레기 90% 가까이 매립 안 함",
+     "quote": "This program has helped divert close to 90% of their waste from landfills.",
+     "checked_at": "2026-12-22",
+     "check": "ok",
+     "url": "https://royalcaribbeangroup.com/royal-caribbean-groups-landfill-free-journey",
+     "quote_check": "This program has helped divert close to 90% of their waste from landfills."
+    },
+    {
+     "claim": "승무원이 유리를 색깔별로 구분",
+     "quote": "differentiate glass based on its color",
+     "checked_at": "2026-12-22",
+     "check": "ok",
+     "url": "https://royalcaribbeangroup.com/royal-caribbean-groups-landfill-free-journey",
+     "quote_check": "differentiate glass based on its color"
+    },
+    {
+     "claim": "최신 두 척(아이콘 오브 더 시즈, 실버 노바)에 폐기물 에너지화 장치",
+     "quote": "they equipped two of their newest ships",
+     "checked_at": "2026-12-22",
+     "check": "ok",
+     "url": "https://royalcaribbeangroup.com/royal-caribbean-groups-landfill-free-journey",
+     "quote_check": "they equipped two of their newest ships"
+    }
+   ],
+   "verified": true,
+   "use_after": "객실에서 쓰레기를 페트·캔·일반으로 나눠 두면 분리 작업에 도움이 되니, 첫날 객실 쓰레기통 구분부터 확인하기",
+   "format": "3D",
+   "ships": [
+    "스펙트럼 오브 더 시즈",
+    "네비게이터 오브 더 시즈",
+    "실버 뮤즈"
+   ],
+   "used_before": false,
+   "novelty": true
+  },
+  {
+   "id": "C10",
+   "topic": "신기한 것",
+   "question": "크루즈 안에 진짜 병원이 있어요? 엑스레이도 찍어요?",
+   "demand_evidence": [
+    {
+     "url": "https://brunch.co.kr/@naomi-jun/43",
+     "note": "한국어 글: 크루즈에도 병원이 있고 의사·간호사가 탄다는 내용, 크루즈 의료진에 대한 궁금증"
+    },
+    {
+     "url": "https://www.youtube.com/watch?v=iIvepVdEP5Q",
+     "note": "크루즈 선의(船醫)가 바다에서 가장 많이 치료하는 것을 소개하는 영상"
+    }
+   ],
+   "answer": "로얄캐리비안 배 의료실에는 심장 모니터, 자동 제세동기, 인공호흡기, 엑스레이 장비가 있어요. 의사 2~3명, 간호사 3~5명이 승객과 승무원을 24시간 돌봐요. 노르웨이지안도 엑스레이와 배 안 검사실을 갖추고 있어요.",
+   "facts": [
+    {
+     "claim": "로얄캐리비안 의료실 장비: 심장 모니터, 제세동기, 인공호흡기, 엑스레이",
+     "quote": "cardiac monitors, automated external defibrillators, ventilators, x-ray machines and processors",
+     "checked_at": "2026-12-22",
+     "check": "ok",
+     "url": "https://royalcaribbean.com/faq/questions/medical-services-onboard-regulations",
+     "quote_check": "cardiac monitors, automated external defibrillators, ventilators, x-ray machines and processors"
+    },
+    {
+     "claim": "의사 2~3명, 간호사 3~5명 24시간 대기",
+     "quote": "two to three licensed doctors and three to five licensed nurses available to passengers and crew members 24/7",
+     "checked_at": "2026-12-22",
+     "check": "ok",
+     "url": "https://royalcaribbean.com/faq/questions/medical-services-onboard-regulations",
+     "quote_check": "two to three licensed doctors and three to five licensed nurses available to passengers and"
+    },
+    {
+     "claim": "NCL 의료센터 엑스레이 등 보유",
+     "quote": "X-ray capabilities, and thrombolytic therapy are available.",
+     "checked_at": "2026-12-22",
+     "check": "ok",
+     "url": "https://www.ncl.com/cruise-preparation/accessibility/medical-needs",
+     "quote_check": "X-ray capabilities, and thrombolytic therapy are available."
+    }
+   ],
+   "verified": true,
+   "use_after": "승선 첫날 선내 지도에서 의료센터 층수와 위치를 미리 찾아 두기",
+   "format": "3D",
+   "ships": [
+    "스펙트럼 오브 더 시즈",
+    "네비게이터 오브 더 시즈",
+    "노르웨이지안 제이드"
+   ],
+   "used_before": false,
+   "novelty": true
+  }
+ ]
+}
