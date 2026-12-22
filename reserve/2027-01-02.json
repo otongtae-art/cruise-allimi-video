@@ -1,0 +1,25 @@
+{
+ "ready": true,
+ "data_file": "data/story-01-02-one-card-no-wallet.json",
+ "by": "제작 세션",
+ "note": "릴스 10편 E 단면도 \"지갑이 필요 없는 배\" — 대장 프레임·표지 확인 2026-12-23. 전부 직접 그림(영상 출처 없음)",
+ "checked": {
+  "run_id": "local-hyperframes",
+  "frames": "video-gate PASS + thumbs PASS + 눈 검사 서명 2026-12-23 01:40:00 (gate-pass size 14639729 · sha1_head f8262c10 일치, 표지 sha1 일치)"
+ },
+ "video": {
+  "url": "https://github.com/otongtae-art/cruise-allimi-video/releases/download/prerendered/one-card-no-wallet.mp4",
+  "sha256": "d599dd4933f37a18e93e288f54e744102bc64c030182f0b1e60d6d5225049e25",
+  "gate": "video-gate PASS 2026-12-23 01:39 FAIL 0 WARN 0 (eyes signed 01:40) — 단면도 E편, 26.6초"
+ },
+ "cover": {
+  "reels": {
+   "url": "https://github.com/otongtae-art/cruise-allimi-video/releases/download/prerendered/one-card-no-wallet-reels-cover.jpg",
+   "sha256": "c75fcbbb721de419e911199531fec34b4e3004f61050baacc0b7e84b2908a8a9"
+  },
+  "thumb": {
+   "url": "https://github.com/otongtae-art/cruise-allimi-video/releases/download/prerendered/one-card-no-wallet-thumb.jpg",
+   "sha256": "0302b8a8d98140a70ea47552e85a9eaeaabd28eb0c950ee332e3462aa7080ac5"
+  }
+ }
+}

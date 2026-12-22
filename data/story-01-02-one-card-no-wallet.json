@@ -1,0 +1,257 @@
+{
+  "schema_version": 1,
+  "id": "story-one-card-no-wallet",
+  "kind": "guide",
+  "format": "story",
+  "alert_kind": "처음",
+  "slug": "one-card-no-wallet",
+  "auto": {
+    "written_at": "2026-12-22T14:23:33.178Z",
+    "by": "hand",
+    "note": "릴스 10편 E(2D) \"지갑이 필요 없는 배\" — 릴스_10편_대본_2026-12-22.md. 대사·화면 글자는 완성 영상(lines.json·spec.mjs·프레임)과 대조함 — 12-23 출발 안내 변경: 스펙트럼 오브 더 시즈 2027-11-15 홍콩"
+  },
+  "title": "지갑이 필요 없는 배",
+  "summary": "크루즈에선 방 카드 한 장이 방 열쇠이자 지갑 — 신용·체크카드 연결이나 현금 맡기기, 결제는 달러·유로",
+  "status": "확인됨",
+  "checked_at": "2026-12-22",
+  "recheck_due": "2026-12-29",
+  "scope_note": "MSC 공식 안내 기준",
+  "sources": [
+    {
+      "id": "msc-onboard",
+      "name": "MSC Cruises 공식(이스라엘) — 배 안 안내(결제)",
+      "short": "MSC 공식",
+      "url": "https://msccruises.co.il/en/faq/on-board-information-2/",
+      "official_kind": "cruise_line",
+      "checked_at": "2026-12-22",
+      "quote": "배 안 결제는 방 카드로, 신용·체크카드 연결 또는 현금 예치, 달러·유로 청구(대장 조사 메모)"
+    },
+    {
+      "id": "msc-embark",
+      "name": "MSC Cruises 공식(이스라엘) — 승선 안내",
+      "short": "MSC 공식",
+      "url": "https://msccruises.co.il/en/manage-booking/before-departure/embarkation/",
+      "official_kind": "cruise_line",
+      "checked_at": "2026-12-22",
+      "quote": "방 카드가 방 열쇠·결제 수단(대장 조사 메모)"
+    },
+    {
+      "id": "rci-sail",
+      "name": "Royal Caribbean 공식 — 스펙트럼 오브 더 시즈 2027-11-15 홍콩 출발 5박",
+      "short": "로열캐리비안 공식",
+      "url": "https://www.royalcaribbean.com/itinerary/5-night-okinawa-ishigaki-cruise-from-hong-kong-on-spectrum-SC05J047",
+      "official_kind": "cruise_line",
+      "checked_at": "2026-12-21",
+      "quote": "SC05J047, 2027-11-15 홍콩 출발 5박",
+      "note": "수집기(data/catalog/sailings.json, 로열캐리비안 공식 일정 페이지)로 확인"
+    }
+  ],
+  "facts": [
+    {
+      "label": "방 카드",
+      "text": "방 열쇠이자 배 안 결제 수단",
+      "src": "msc-embark"
+    },
+    {
+      "label": "연결",
+      "text": "신용카드·체크카드를 연결하거나 안내 데스크에 현금을 맡김",
+      "src": "msc-onboard"
+    },
+    {
+      "label": "통화",
+      "text": "쓴 돈은 달러나 유로로 청구",
+      "src": "msc-onboard"
+    },
+    {
+      "label": "출발",
+      "text": "출발 알림: 스펙트럼 오브 더 시즈 2027-11-15 홍콩 출발 5박",
+      "src": "rci-sail"
+    }
+  ],
+  "sail_ref": {
+    "ship": "스펙트럼 오브 더 시즈",
+    "port": "홍콩",
+    "date": "2027-11-15"
+  },
+  "korea_departure": false,
+  "sailings": [
+    {
+      "line": "로열캐리비안",
+      "ship": "스펙트럼 오브 더 시즈",
+      "depart_date": "2027-11-15",
+      "nights": 5,
+      "arrive_date": "2027-11-20",
+      "embark_port": "홍콩",
+      "disembark_port": "홍콩",
+      "route": [
+        "홍콩",
+        "나하",
+        "이시가키",
+        "홍콩"
+      ],
+      "src": "rci-sail"
+    }
+  ],
+  "card": {
+    "dm": true,
+    "cover_kicker": "배 속 단면도 · 돈 쓰기",
+    "cover_title": "[지갑]이 필요 없는 배",
+    "cover_sub": "방 카드 한 장이면 끝",
+    "last_line": "팔로우하고 댓글에 '크루즈'",
+    "last_say": "팔로우하고 댓글에 '크루즈'!"
+  },
+  "posts": {
+    "youtube_title": "크루즈에선 지갑이 필요 없어요 #크루즈",
+    "instagram_first_line": "크루즈에선 방 카드 1장이 방 열쇠이자 지갑",
+    "instagram_caption": "MSC 벨리시마에 타면 내 방 문에 카드가 걸려 있어요. 이 카드 한 장이 방 열쇠이자 지갑이라, 커피도 기념품도 카드만 내밀면 돼요.\n신용카드나 체크카드를 연결해 두거나, 싫으면 안내 데스크에 현금을 맡겨도 돼요. 쓴 돈은 달러나 유로로 찍혀요.\n출발 알림 하나: 11월 15일 홍콩에서 스펙트럼 오브 더 시즈 5박이 떠나요.\n\n카드 한 장이면 더 쓸 것 같아요, 덜 쓸 것 같아요? 팔로우하고 댓글에 '크루즈'",
+    "instagram_hashtags": [
+      "크루즈",
+      "크루즈여행",
+      "크루즈준비",
+      "홍콩크루즈"
+    ],
+    "youtube_description": "MSC 벨리시마에 타면 내 방 문에 카드가 걸려 있어요. 이 카드 한 장이 방 열쇠이자 지갑이라, 커피도 기념품도 카드만 내밀면 돼요.\n신용카드나 체크카드를 연결해 두거나, 싫으면 안내 데스크에 현금을 맡겨도 돼요. 쓴 돈은 달러나 유로로 찍혀요.\n출발 알림 하나: 11월 15일 홍콩에서 스펙트럼 오브 더 시즈 5박이 떠나요."
+  },
+  "brief": {
+    "type": 6,
+    "type_name": "처음 타는 사람 질문",
+    "promise": "배에서 지갑 없이 돈 쓰는 법",
+    "promise_keys": [
+      "달러"
+    ],
+    "facts": [
+      {
+        "text": "방 열쇠이자 배 안 결제 수단",
+        "src": "msc-embark"
+      },
+      {
+        "text": "신용카드·체크카드를 연결하거나 안내 데스크에 현금을 맡김",
+        "src": "msc-onboard"
+      },
+      {
+        "text": "쓴 돈은 달러나 유로로 청구",
+        "src": "msc-onboard"
+      },
+      {
+        "text": "출발 알림: 스펙트럼 오브 더 시즈 2027-11-15 홍콩 출발 5박",
+        "src": "rci-sail"
+      }
+    ],
+    "example": "방 열쇠이자 배 안 결제 수단",
+    "empty": [],
+    "end": "정리 페이지 — 댓글 '크루즈' → DM",
+    "story": true,
+    "useful": {
+      "question": "배에서 돈은 어떻게 쓰나",
+      "take_away": "카드 하나 연결하거나 현금을 맡기면 끝, 돈은 달러·유로로 찍힘"
+    }
+  },
+  "video": {
+    "template": "schedule",
+    "badge": "처음 타요 알림",
+    "scenes": [
+      {
+        "use": "hook",
+        "src": "msc-onboard",
+        "say": "이 카드 한 장이면, 배에서 지갑이 필요 없어요.",
+        "chunks": [
+          {
+            "label": "배에선 지갑이",
+            "big": "필요 없다?"
+          }
+        ]
+      },
+      {
+        "use": "v3",
+        "src": "msc-onboard",
+        "say": "배에 타면, 내 방 문에 카드가 걸려 있거든요.",
+        "chunks": [
+          {
+            "label": "MSC 벨리시마",
+            "big": "내 방 문에 카드가 걸려 있거든요"
+          }
+        ]
+      },
+      {
+        "use": "v3",
+        "src": "msc-embark",
+        "say": "먼저, 방 열쇠가 되고요.",
+        "chunks": [
+          {
+            "label": "카드 1장",
+            "big": "= 열쇠"
+          }
+        ]
+      },
+      {
+        "use": "v3",
+        "src": "msc-embark",
+        "say": "그리고 지갑. 커피도 기념품도 카드만 내밀면 끝.",
+        "chunks": [
+          {
+            "label": "카드 1장",
+            "big": "= 열쇠 + 지갑"
+          }
+        ]
+      },
+      {
+        "use": "v3",
+        "src": "msc-onboard",
+        "say": "신용카드나 체크카드를 연결해 두면 돼요.",
+        "chunks": [
+          {
+            "big": "신용카드나 체크카드를"
+          },
+          {
+            "big": "연결해 두면 돼요"
+          }
+        ]
+      },
+      {
+        "use": "v3",
+        "src": "msc-onboard",
+        "say": "그게 싫으면, 안내 데스크에 현금을 맡겨도 되고요.",
+        "chunks": [
+          {
+            "big": "현금을 맡겨도 되고요"
+          }
+        ]
+      },
+      {
+        "use": "v3",
+        "src": "msc-onboard",
+        "say": "쓴 돈은 달러나 유로로 찍혀요.",
+        "chunks": [
+          {
+            "big": "달러나 유로로 찍혀요"
+          }
+        ]
+      },
+      {
+        "use": "v3",
+        "src": "msc-onboard",
+        "say": "카드 한 장이면, 더 쓸까요? 덜 쓸까요?",
+        "chunks": [
+          {
+            "big": "더 쓸까요?"
+          },
+          {
+            "big": "덜 쓸까요?"
+          }
+        ]
+      },
+      {
+        "use": "v3",
+        "src": "rci-sail",
+        "say": "11월 15일 홍콩 출발. 팔로우하고 댓글에 '크루즈'!",
+        "chunks": [
+          {
+            "label": "출발 알림",
+            "big": "11월 15일 홍콩",
+            "sub": "5박 · 나하 · 이시가키 · 스펙트럼 오브 더 시즈"
+          }
+        ]
+      }
+    ]
+  }
+}
