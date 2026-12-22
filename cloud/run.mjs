@@ -230,9 +230,9 @@ function makeQ4(dataFile, ep, id, planFile) {
 function makeOne(dataFile, planFile = null) {
   const { ep, id } = episodeOf(dataFile);
   fs.mkdirSync(path.join(ROOT, "episodes", ep, "out"), { recursive: true });
+  if (planFile) return makeQ4(dataFile, ep, id, planFile); // 기획서가 있으면 q4 로 새로 만든다(같은 정보 파일에 예전 예약 영상이 있어도 — 12-22 연습 실행에서 예약 영상으로 빠짐)
   const pre = prerenderedOf(dataFile);
   if (pre) return makePrerendered(dataFile, ep, id, pre);
-  if (planFile) return makeQ4(dataFile, ep, id, planFile);
   log(`만들기 시작: ${dataFile} → ${ep}`);
   const t = Date.now(), startedAt = new Date(t).toISOString();
   const dataHash = createHash("sha256").update(fs.readFileSync(path.join(ROOT, dataFile))).digest("hex"); // 시작 시점의 해시
