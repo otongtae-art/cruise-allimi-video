@@ -26,7 +26,7 @@ jobs:
       - name: 조각 받기
         run: |
           J=studio3d/jobs/assemble.json; mkdir -p "$RUNNER_TEMP/fr"
-          gh run download "$(jq -r .voice $J)" -R "$GITHUB_REPOSITORY" -n narration -D "$RUNNER_TEMP/vo"
+          gh run download "$(jq -r .voice $J)" -R "$GITHUB_REPOSITORY" -p 'narration*' -D "$RUNNER_TEMP/vd"; mkdir -p "$RUNNER_TEMP/vo"; find "$RUNNER_TEMP/vd" -type d \( -name vo -o -name takes \) -exec cp -r {} "$RUNNER_TEMP/vo/" \;
           for r in $(jq -r '.renders[]' $J); do rm -rf "$RUNNER_TEMP/d"; gh run download "$r" -R "$GITHUB_REPOSITORY" -p 'fr-*' -D "$RUNNER_TEMP/d"; find "$RUNNER_TEMP/d" -name '*.jpg' -exec mv -f {} "$RUNNER_TEMP/fr/" \; ; done
           ls "$RUNNER_TEMP/fr" | wc -l
       - name: 글자 층

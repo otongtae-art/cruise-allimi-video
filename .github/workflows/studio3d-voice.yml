@@ -9,7 +9,10 @@ permissions:
 jobs:
   voice:
     runs-on: ubuntu-latest
-    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix: { g: ["l1,l2,l3", "l4,l5,l6", "l7,l8,tag"] }
+    timeout-minutes: 90
     env: { CRUISE_CPU_THREADS: "4", CRUISE_STT_MODEL: large-v3, CRUISE_REQUIRE_EARSHOT: "1", COSY_DIR: /home/runner/cosy/CosyVoice, COSY_PY: /home/runner/cosy/venv/bin/python }
     steps:
       - uses: actions/checkout@v5
@@ -37,15 +40,17 @@ jobs:
       - name: 목소리 만들기
         run: |
           T=$(date +%s); export CRUISE_VOICE_DIR="$RUNNER_TEMP/voice"
-          node studio3d/voice.mjs studio3d/ep01 "$RUNNER_TEMP/ep"
+          node studio3d/voice.mjs studio3d/ep01 "$RUNNER_TEMP/ep" "${{ matrix.g }}"
           echo "목소리: $(( $(date +%s) - T ))초"
       - name: 견본 지우기
         if: always()
         run: rm -rf "$RUNNER_TEMP/voice" "$RUNNER_TEMP/a"
       - name: 낱말 시각
+        if: always()
         run: |
-          "$COSY_PY" studio3d/words.py "$RUNNER_TEMP/ep/words.json" "$RUNNER_TEMP"/ep/assets/vo/*.wav
-          mkdir -p up/vo up/takes && cp "$RUNNER_TEMP"/ep/assets/vo/*.wav up/vo/ && cp "$RUNNER_TEMP"/ep/assets/vo-takes/*.wav up/takes/ && cp "$RUNNER_TEMP/ep/words.json" "$RUNNER_TEMP/ep/vo-report.json" up/
+          "$COSY_PY" studio3d/words.py "$RUNNER_TEMP/ep/words.json" "$RUNNER_TEMP"/ep/assets/vo/*.wav || true
+          mkdir -p up/vo up/takes; cp "$RUNNER_TEMP"/ep/assets/vo/*.wav up/vo/ && cp "$RUNNER_TEMP"/ep/assets/vo-takes/*.wav up/takes/ && cp "$RUNNER_TEMP/ep/words.json" "$RUNNER_TEMP/ep/vo-report.json" up/
           ls up up/vo
       - uses: actions/upload-artifact@v4
-        with: { name: narration, path: up, retention-days: 3 }
+        if: always()
+        with: { name: "narration-${{ strategy.job-index }}", path: up, retention-days: 3 }
