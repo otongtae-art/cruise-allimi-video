@@ -41,7 +41,19 @@
 | `agency_only` | 선사 일정과 짝 없는 여행사 단독 한국 출발 상품(fares 비고 sellers 만 있음) |
 | `price_drop` | 값이 내려간 일정만: `{from, to, currency, from_date, to_date}` |
 | `checked_at` | 마지막 확인일 |
+| `first_seen` | 처음 본 날(12-23~). 잠깐 빠졌다 돌아와도 처음 날 그대로. 문서 머리 `first_seen_since`(2026-12-19, 목록 시작일)와 같은 날이면 "처음부터 있던 일정"이라 '새로 들어온' 에 넣지 않는다 |
+| `stop_count` | 들르는 곳 수: 출발·도착 항구와 지나가며 보기만 하는 곳(해상 관광·빙하·피오르·해협 등) 빼고, 같은 항구 이어서 묵으면 하나. 일정표가 출발 항구뿐이면 null |
+| `round_trip` | 출발 항구 = 도착 항구면 true, 다르면 false, 모르면 null |
+| `sea_days` | 바다에만 있는 날 수. 날짜별 일정표가 모든 날을 덮는 출처(카니발·프린세스·ICK, 로열캐리비안·셀러브리티는 다시 읽은 일정부터)만, 모르면 null |
+| `sellers[].tax_included`, `tip_included`, `flight_included` | 그 판매처 가격에 세금·팁·항공이 들었는지 true/false/null(모름). 선사·트립닷컴의 배만 가격은 항공 false |
+| `incl` | `{tax, tip, flight}`: true = 이것이 든 가격이 하나라도 있음, false = 모든 판매처가 불포함, null = 모름. **"포함"으로 거를 때는 true 만** |
+| `has_package`, `has_cruise_only` | 패키지(항공·숙박 등 포함) 판매처가 있는지, 배만 판매처가 있는지 |
+| `price_history[]` | 이 일정의 가격 기록 파일(저장소 경로). 한 줄 = 값이 바뀐 날의 값(계단식), 언제부터 며칠 봤는지는 같은 폴더 `_seen.json`. 없으면 [] |
+| `merged_from` | 같은 배·출발일·박수라 이 일정에 판매처로 합친 트립닷컴·여행사 단독 일정 id |
 | `source`, `src_url` | 내부 기록용(화면에 출처로 쓰지 않음) |
+
+## 항구 이름
+- 같은 항구의 다른 표기(인천/인천(서울), 치비타베키아(로마)/로마(치비타베키아) 등)는 `collect/lib/ports_ko.mjs` 의 PORT_SAME 으로 한 가지로 맞춘다. 다른 항구일 수 있는 짝(뉴욕/케이프리버티 등)은 합치지 않는다.
 
 ## 화면에 쓸 때
 - `tax_included:null` 이나 `per:null` 인 요금(로열캐리비안·셀러브리티의 최저가)은 "세금·조건 미표기"처럼 조건을 알 수 없다고 작게 붙인다.

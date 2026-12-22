@@ -6,8 +6,9 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
-export const ALLOW = new Set(['princess', 'ick', 'carnival']);
-const SELLER = { princess: 'Princess Cruises 공식(미국판)', ick: 'MSC 공식 파트너 ICK', carnival: 'Carnival Cruise Line 공식(미국판)' };
+// 12-23: 트립닷컴(kr.trip.com robots 가 /cruises/ 허용, 이용약관에 자동 접근 금지 조항 없음 — 복제·재판매만 금지라 값만 남김). 일정 목록(catalog.mjs)이 data/catalog/price-history 에 따로 쓴다
+export const ALLOW = new Set(['princess', 'ick', 'carnival', 'tripcom']);
+const SELLER = { princess: 'Princess Cruises 공식(미국판)', ick: 'MSC 공식 파트너 ICK', carnival: 'Carnival Cruise Line 공식(미국판)', tripcom: '트립닷컴' };
 // 한글 배 이름만 있는 출처(ICK)용 파일 이름
 const SHIP_EN = { 'MSC 벨리시마': 'msc-bellissima' };
 const slug = (s) => String(s || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');

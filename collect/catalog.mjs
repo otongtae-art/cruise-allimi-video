@@ -16,7 +16,8 @@ import { collectAgencies, attachOffers, attachTrip } from './agency.mjs';
 import { SHIP_KO as SHIP_KO_TABLE } from './lib/names.mjs';
 import * as trip from './adapters/tripcom.mjs';
 import { fillPhotos } from './photos.mjs';
-import { portKo } from './lib/ports_ko.mjs';
+import { portKo, portSame, SCENIC } from './lib/ports_ko.mjs';
+import * as hist from './lib/history.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const OUT_DIR = path.join(ROOT, 'data', 'catalog');
@@ -57,6 +58,16 @@ function regionOf(s) {
   return '기타';
 }
 
+// ── 바다에만 있는 날(12-23 대장 3-3): 날짜별 일정표가 출발~도착 모든 날을 덮을 때만 센다. 경치만 보고 지나가는 날도 바다 날. 모르면 null ──
+function seaDays(s) {
+  if (Number.isInteger(s.sea_days)) return s.sea_days; // 선사 상세 페이지에서 센 값(rccl)
+  const it = s.itinerary; if (!Array.isArray(it) || !it.length || !s.nights) return null;
+  const byDate = new Map();
+  for (const d of it) { if (!d.date) return null; const sea = /바다 위|at sea|cruising/i.test(d.port || '') || /at sea|cruising/i.test(d.port_en || '') || SCENIC.test(d.port || ''); byDate.set(d.date, (byDate.get(d.date) ?? true) && sea); }
+  if (byDate.size !== s.nights + 1) return null; // 빠진 날이 있으면 모른다
+  return [...byDate.values()].filter(Boolean).length;
+}
+
 // ── 공통 모양으로 ──
 function norm(s, src) {
   const fares = (s.fares?.length ? s.fares : s.price ? [{ amount: s.price.amount, currency: s.price.currency, per: s.price.per, occupancy: s.price.occupancy, cabin: s.price.cabin, tax_included: s.price.tax_included, tip_included: s.fare_terms?.tip_included ?? false, price_kind: s.price.price_kind }] : [])
@@ -79,6 +90,7 @@ function norm(s, src) {
       amount: lowest.amount, currency: lowest.currency, per: lowest.per ?? null, tax_included: lowest.tax_included ?? null, price_kind: lowest.kind || 'from', cabin: lowest.cabin ?? null,
       url: s.official_url || s.page_url || s.url || null, checked_at: (s.fetched_at || s.checked_at || today).slice(0, 10) }] : [],
     checked_at: checked, source: src, src_url: s.official_url || s.page_url || s.url || null,
+    sea_days: seaDays(s),
   };
   // 가격 내림(같은 id, 같은 통화의 최저가가 지난번보다 낮을 때)
   const p = prev.get(o.id);
@@ -196,6 +208,91 @@ for (const x of all.values()) {
 }
 // 항구 이름 한글로(표에 없으면 원문)
 for (const x of all.values()) { x.embark_port = portKo(x.embark_port); x.disembark_port = portKo(x.disembark_port); x.ports = (x.ports || []).map(portKo); x.route = (x.route || []).map(portKo); }
+// 같은 항구 다른 표기 하나로(12-23 대장 "인천과 인천(서울)")
+{ let n = 0; const fx = (p, r) => { const q = portSame(p, r); if (q !== p) n++; return q; };
+  for (const x of all.values()) { x.embark_port = fx(x.embark_port, x.region); x.disembark_port = fx(x.disembark_port, x.region); x.ports = (x.ports || []).map((p) => fx(p, x.region)); x.route = (x.route || []).map((p) => fx(p, x.region)); x.korea_ports = (x.korea_ports || []).map((p) => portSame(p, x.region)); }
+  if (n) notes.push(`항구 표기 맞춤 ${n}곳`); }
+// 같은 배·출발일·박수인데 따로 나온 일정 합치기(12-23 대장 2-1). 트립닷컴·여행사 단독 일정만 선사 일정(또는 다른 단독 일정)에 판매처로 붙인다.
+// 같은 선사 일정끼리(크루즈투어처럼 육상 일정만 다른 상품)는 값이 달라 합치지 않는다
+{
+  const SOLO = (x) => x.source === 'tripcom' || x.source === 'agency' || x.agency_only;
+  const key = (x) => { const k = trip.shipEnKey(x.ship_en || x.ship); return k ? `${k}|${x.depart_date}|${x.nights}` : null; };
+  const groups = new Map(); for (const x of all.values()) { const k = key(x); if (k) (groups.get(k) || groups.set(k, []).get(k)).push(x); }
+  let merged = 0, skipped = 0;
+  for (const L of groups.values()) {
+    if (L.length < 2 || !L.some(SOLO)) continue;
+    const off = L.filter((x) => !SOLO(x)); const offMain = off.filter((x) => !/cruisetour/i.test(x.src_url || ''));
+    const target = off.length ? (offMain.length === 1 ? offMain[0] : null) : L.slice().sort((a, b) => (b.sellers?.length || 0) - (a.sellers?.length || 0))[0];
+    if (!target) { skipped++; continue; }
+    for (const x of L) {
+      if (x === target || !SOLO(x)) continue;
+      const have = new Set((target.sellers || []).map((r) => r.url));
+      for (const r of x.sellers || []) if (!have.has(r.url)) target.sellers.push(r);
+      if (!target.ship_en && x.ship_en) target.ship_en = x.ship_en;
+      (target.merged_from ||= []).push(x.id); all.delete(x.id); merged++;
+    }
+    delete target.agency_only;
+  }
+  notes.push(`같은 일정 합침 ${merged}개(판매처로 붙임)${skipped ? `, 선사 일정이 여럿이라 안 합친 묶음 ${skipped}` : ''}`);
+}
+// 거르기용 칸(12-23 대장 3-3·3-6). 자료로 확실한 것만, 모르면 null
+for (const x of all.values()) {
+  const r = x.route || [];
+  x.round_trip = x.embark_port && x.disembark_port ? x.embark_port === x.disembark_port : null;
+  // 들르는 곳 수: 출발·도착 항구 빼고, 지나가며 보기만 하는 곳 빼고, 같은 항구 이어서 묵는 것은 하나로. 일정표가 출발 항구 하나뿐이면 모름
+  if (r.length >= 2) { const mid = r.slice(1, -1).filter((p) => p && !SCENIC.test(p)); x.stop_count = mid.filter((p, i) => p !== mid[i - 1]).length; } else x.stop_count = null;
+  if (x.sea_days === undefined) x.sea_days = null;
+  for (const v of x.sellers || []) {
+    const inc = v.includes || {}; const agent = v.seller_type === 'travel_agency';
+    if (v.tax_included === undefined) v.tax_included = agent ? inc.tax ?? null : null;
+    if (v.tip_included === undefined) v.tip_included = agent ? inc.tips ?? null : v.seller_type === 'cruise_line' || v.seller_type === 'cruise_line_kr_agent' ? (x.fares?.find((f) => f.amount === v.amount)?.tip_included ?? x.fares?.[0]?.tip_included ?? null) : null;
+    if (v.flight_included === undefined) v.flight_included = agent ? inc.flight ?? null : v.kind === 'cruise_only' && !v.package ? false : null;
+  }
+  const any = (f) => { const vals = (x.sellers || []).map(f); return vals.some((z) => z === true) ? true : vals.length && vals.every((z) => z === false) ? false : null; };
+  x.incl = { tax: any((v) => v.tax_included), tip: any((v) => v.tip_included), flight: any((v) => v.flight_included) }; // true = 이것이 포함된 가격이 하나라도 있음, false = 모든 판매처가 불포함, null = 모름
+  x.has_package = (x.sellers || []).some((v) => v.package === true);
+  x.has_cruise_only = (x.sellers || []).some((v) => v.kind === 'cruise_only' && v.package !== true);
+  x.seller_count = (x.sellers || []).length;
+}
+// 처음 본 날(12-23 대장 5-3). 잠깐 빠졌다 돌아와도 처음 날을 지킨다(id 와 배·출발일·박수 열쇠 둘 다 기억). 목록은 2026-12-19 에 시작
+{
+  const F = path.join(OUT_DIR, '_first_seen.json'); const st = readJson(F, { since: '2026-12-19', by_id: {}, by_key: {} });
+  const key = (x) => { const k = trip.shipEnKey(x.ship_en || x.ship); return k ? `${k}|${x.depart_date}|${x.nights}` : null; };
+  let fresh = 0;
+  for (const x of all.values()) {
+    const k = key(x); const ids = [x.id, ...(x.merged_from || [])];
+    const cand = [...ids.map((i) => st.by_id[i]?.d), k && st.by_key[k]].filter(Boolean).sort();
+    x.first_seen = cand[0] || today; if (!cand.length) fresh++;
+    for (const i of ids) st.by_id[i] = { d: x.first_seen, dep: x.depart_date };
+    if (k && (!st.by_key[k] || st.by_key[k] > x.first_seen)) st.by_key[k] = x.first_seen;
+  }
+  for (const [i, v] of Object.entries(st.by_id)) if (v.dep < today) delete st.by_id[i];
+  for (const k of Object.keys(st.by_key)) if (k.split('|')[1] < today) delete st.by_key[k];
+  fs.writeFileSync(F, JSON.stringify(st) + '\n');
+  var firstSeenSince = st.since;
+  notes.push(`처음 본 일정(오늘) ${fresh}개`);
+}
+// 가격 기록(12-23 대장 2-5): 트립닷컴 판매가를 값이 바뀐 날만 덧붙인다(data/catalog/price-history, 매일 수집의 data/price-history 와 따로 — 같은 _seen.json 을 두 작업이 고쳐 부딪치지 않게).
+// 로열캐리비안·셀러브리티는 공식 약관(Digital Terms of Use)이 로봇·자동 수단으로 가격을 지켜보는 것을 금지해 기록하지 않는다
+const PH = path.join(OUT_DIR, 'price-history');
+if (!OFFLINE) {
+  const rows = [];
+  for (const x of all.values()) for (const r of x.sellers || []) if (r.id === 'tripcom' && r.amount > 0)
+    rows.push({ source_id: 'tripcom', ship: x.ship, ship_en: x.ship_en, depart_date: x.depart_date, nights: x.nights, embark_port: x.embark_port, fetched_at: r.checked_at || today, page_url: r.url,
+      fares: [{ amount: r.amount, currency: r.currency, per: r.per || null, cabin: null, tax_included: r.tax_included ?? null, price_kind: r.price_kind || 'from' }] });
+  try { const H = hist.record({ sailings: rows, dir: PH, today }); notes.push(`트립닷컴 가격 기록: 일정 ${H.keys.length}개, 새 줄 ${H.added}`); } catch (e) { fails.push('트립닷컴 가격 기록: ' + e.message); }
+}
+// 일정마다 가격 기록 파일(있을 때만): 홈페이지가 지난 요금 선을 그릴 때 읽는다
+{
+  const ROOTPH = path.join(ROOT, 'data', 'price-history');
+  for (const x of all.values()) {
+    const L = [];
+    if (fs.existsSync(path.join(ROOTPH, x.id + '.jsonl'))) L.push(`data/price-history/${x.id}.jsonl`);
+    if (x.source === 'ick') { const k = hist.keyOf({ source_id: 'ick', ship: x.ship, ship_en: x.ship_en, depart_date: x.depart_date, nights: x.nights }); if (fs.existsSync(path.join(ROOTPH, k + '.jsonl'))) L.push(`data/price-history/${k}.jsonl`); }
+    if ((x.sellers || []).some((r) => r.id === 'tripcom')) { const k = hist.keyOf({ source_id: 'tripcom', ship: x.ship, ship_en: x.ship_en, depart_date: x.depart_date, nights: x.nights }); if (fs.existsSync(path.join(PH, k + '.jsonl'))) L.push(`data/catalog/price-history/${k}.jsonl`); }
+    x.price_history = L;
+  }
+}
 { const left = new Set(); for (const x of all.values()) for (const p of x.route || []) if (/^[A-Za-z]/.test(p)) left.add(p); if (left.size) notes.push(`한글 표에 없는 항구 ${left.size}개(원문 그대로): ${[...left].slice(0, 30).join(', ')}`); }
 // 일정 사진(배 → 없으면 출발 항구). 라이선스와 저작자를 함께 적는다
 try { const P = await fillPhotos([...all.values()], { stateFile: path.join(OUT_DIR, '_photos.json'), today, offline: OFFLINE }); notes.push(...P.notes); fails.push(...P.fails); } catch (e) { fails.push('사진: ' + e.message); }
@@ -206,6 +303,7 @@ const doc = {
   kind: 'catalog', generated_at: new Date().toISOString(), today,
   count: sailings.length, by_line: count('line'), by_region: count('region'),
   korea_departures: sailings.filter((s) => s.korea_departure).length,
+  first_seen_since: firstSeenSince, // 이날 처음 본 일정은 '목록 시작 때부터 있던 것'(새로 들어온 것 아님)
   notes, fails,
   sailings,
 };
@@ -219,6 +317,7 @@ const find = sailings.map((x) => ({
   fares: x.fares.map((f) => ({ cabin: f.cabin || '', amount: f.amount, currency: f.currency, per: f.per, occupancy: f.occupancy, tax_included: f.tax_included, price_kind: f.kind || 'from', seller: SELLER[x.source] || x.source })),
   ...(x.price_drop ? { price_drop: x.price_drop } : {}),
   id: x.id, source_url: x.src_url || '',
+  price_history: x.price_history, first_seen: x.first_seen, stop_count: x.stop_count, round_trip: x.round_trip, sea_days: x.sea_days, incl: x.incl, has_package: x.has_package, has_cruise_only: x.has_cruise_only, seller_count: x.seller_count,
 }));
 fs.writeFileSync(path.join(OUT_DIR, 'find-sailings.json'), JSON.stringify({ generated_at: doc.generated_at, count: find.length, sailings: find }) + '\n');
 fs.writeFileSync(path.join(OUT_DIR, 'health.json'), JSON.stringify({ generated_at: doc.generated_at, today, count: doc.count, by_line: doc.by_line, fails }, null, 1) + '\n');

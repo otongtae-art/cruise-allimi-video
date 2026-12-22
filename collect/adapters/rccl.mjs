@@ -52,6 +52,10 @@ export function parsePage(html, url, brand) {
   const offers = Number((t.match(/itemProp="offerCount" content="(\d+)"/) || [])[1]) || null;
   if (!code || !sailDate || !nights || !days.length) return null;
   const portsEn = days.map(dayPort).filter(Boolean);
+  // 바다에만 있는 날(12-23): "Day N - …" 가 출발~도착 모든 날을 덮을 때만. 그날 항목이 모두 바다·경치(Cruising·Glacier·Fjord·Inside Passage)면 바다 날
+  const dayMap = new Map();
+  for (const d of days) { const n = Number((d.match(/^Day (\d+)/) || [])[1]); if (!n) continue; const p = dayPort(d); const sea = !p || /Cruising|Glacier|Fjord|Inside Passage|Strait|Sound \(/i.test(p); dayMap.set(n, (dayMap.get(n) ?? true) && sea); }
+  const seaDays = nights && dayMap.size === nights + 1 && Math.max(...dayMap.keys()) === nights + 1 ? [...dayMap.values()].filter(Boolean).length : null;
   const route = portsEn.map((p) => portKo(p));
   const b = BRANDS[brand];
   // 2026-12-19: 정규식 결과 글자가 850KB 원문을 붙잡아 1,400쪽에서 메모리가 넘쳤다 → JSON 으로 한 번 복사해 원문과 끊는다
@@ -59,7 +63,7 @@ export function parsePage(html, url, brand) {
     id: `${brand}-${code.toLowerCase()}-${sailDate}`, source_id: brand, line: b.line, line_en: b.line_en,
     ship: shipKo(shipEn) || shipEn, ship_en: shipEn, depart_date: sailDate,
     arrive_date: new Date(Date.parse(sailDate) + nights * 864e5).toISOString().slice(0, 10), nights,
-    embark_port: route[0] || null, disembark_port: route[route.length - 1] || null, route, route_en: portsEn,
+    embark_port: route[0] || null, disembark_port: route[route.length - 1] || null, route, route_en: portsEn, sea_days: seaDays,
     korea_ports: [...new Set(route.filter((p) => KOREA_PORTS.has(p)))], korea_departure: KOREA_PORTS.has(route[0]),
     destination_en: dest,
     fares: low ? [{ amount: low, currency: cur || 'USD', cabin: null, per: null, occupancy: null, tax_included: null, tip_included: false, price_kind: 'from',
