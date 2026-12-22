@@ -72,7 +72,7 @@ export function lintKo(texts) {
     }
   }
   // 말끝이 한 가지로만 끝나는지(대본 전체) — '~입니다'만 계속이면 기계적으로 들린다
-  const ends = texts.filter((t) => t.kind === "say").flatMap((t) => sentences(t.text)).map((s) => (s.match(/(입니다|습니다|어요|아요|예요|에요|는데요|거든요|래요|까요|세요|네요|죠|다)[.?!]?$/) || ["기타"])[1]);
+  const ends = texts.filter((t) => t.kind === "say").flatMap((t) => sentences(t.text)).map((s) => (s.match(/(입니다|습니다|어요|아요|예요|에요|는데요|거든요|래요|까요|세요|네요|죠|다)[.?!]?$/) || [])[1]).filter(Boolean); // 목록에 없는 말끝(줘요·와요·끝! 등)은 세지 않는다 — 12-22 전엔 ["기타"][1] = undefined 하나로 묶여 "말끝 한 가지"로 잘못 걸림
   if (ends.length >= 6) {
     const top = Object.entries(ends.reduce((a, e) => ((a[e] = (a[e] || 0) + 1), a), {})).sort((a, b) => b[1] - a[1])[0];
     if (top[1] / ends.length >= 0.7) hits.push({ level: "S2", rule: "말끝 한 가지", where: "대본 전체", hit: `'${top[0]}' ${top[1]}/${ends.length}문장`, text: "" });
