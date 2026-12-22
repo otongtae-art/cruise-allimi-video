@@ -11,6 +11,7 @@ import { createHash } from "node:crypto";
 import { fileURLToPath } from "node:url";
 import { seoulNow, addDays, readDay, CATCHUP, PUBLISH_LEAD_MIN, plusMin } from "./due.mjs";
 import { fix as autoFix } from "../kit/autofix.mjs";
+import { swapIn } from "./reserve.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const QUEUE = process.env.CRUISE_QUEUE || path.join(ROOT, "cloud", "queue");
@@ -227,12 +228,14 @@ function makeQ4(dataFile, ep, id, planFile) {
   throw new Error(`q4 보류(${last})`);
 }
 
-function makeOne(dataFile, planFile = null) {
+function makeOne(dataFile, planFile = null, manual = false) {
   const { ep, id } = episodeOf(dataFile);
   fs.mkdirSync(path.join(ROOT, "episodes", ep, "out"), { recursive: true });
-  if (planFile) return makeQ4(dataFile, ep, id, planFile); // 기획서가 있으면 q4 로 새로 만든다(같은 정보 파일에 예전 예약 영상이 있어도 — 12-22 연습 실행에서 예약 영상으로 빠짐)
+  // 수동 연습 실행(plan_file 을 준 때)만 기획서 먼저 — 같은 정보 파일에 예약 영상이 있어도 q4 를 시험. 실제 날짜 칸은 완성 영상 먼저(12-22 대장)
+  if (planFile && manual) return makeQ4(dataFile, ep, id, planFile);
   const pre = prerenderedOf(dataFile);
   if (pre) return makePrerendered(dataFile, ep, id, pre);
+  if (planFile) return makeQ4(dataFile, ep, id, planFile);
   log(`만들기 시작: ${dataFile} → ${ep}`);
   const t = Date.now(), startedAt = new Date(t).toISOString();
   const dataHash = createHash("sha256").update(fs.readFileSync(path.join(ROOT, dataFile))).digest("hex"); // 시작 시점의 해시
@@ -307,9 +310,13 @@ function make() {
   let failed = 0;
   if (process.env.CRUISE_DATA_FILE) {
     // 수동 한 편: 보관함은 건드리지 않는다
-    try { made.push({ ...makeOne(process.env.CRUISE_DATA_FILE, process.env.CRUISE_PLAN_FILE || null), date: now.date, slot: "manual" }); }
+    try { made.push({ ...makeOne(process.env.CRUISE_DATA_FILE, process.env.CRUISE_PLAN_FILE || null, true), date: now.date, slot: "manual" }); }
     catch (e) { failed++; console.error(`[run] 실패: ${process.env.CRUISE_DATA_FILE} — ${String(e.message).split("\n")[0]}`); }
   } else {
+    // 늦게 들어온 완성 편(12-22 대표 "완성 편 먼저"): 19:40 전, 오늘 칸이 아직 안 올린 자동 편이면 완성 편으로 바꾼다(자동 편은 swapped 로 남김)
+    { const day = readDay(now.date); const sw = swapIn({ root: ROOT, queue: QUEUE, today: now.date, time: now.time, day });
+      if (sw.skipped?.length) log(`완성 편 건너뜀: ${sw.skipped.map((x) => `${x.file} — ${x.why}`).join(" / ").slice(0, 300)}`);
+      if (sw.swapped) { writeDay(now.date, day); log(`늦게 들어온 완성 편으로 바꿈: ${sw.pick.file} → ${sw.pick.data_file}`); } }
     for (const date of [now.date, addDays(now.date, 1)]) {
       const day = readDay(date);
       if (!day) continue;

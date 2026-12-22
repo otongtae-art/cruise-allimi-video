@@ -1162,34 +1162,44 @@ function checkFile(file) {
 //   그날 쓰기 칸이 오면 예약을 먼저 본다 — 있으면 자동으로 쓰지 않고 그 정보 파일을 그대로 CRUISE_WRITTEN 으로 넘긴다
 //   (그 뒤는 자동 편과 같은 길: 보관함 data/·저녁 칸 planned → 만들기·최소 검사 → 릴리스 → 게시·ledger → 댓글 '크루즈' DM·/v/<slug>).
 //   예약이 검사(brief·lint·캡션)에 걸리거나 이미 올린 편이면 로그를 남기고 평소처럼 자동으로 쓴다. 형식은 reserve/README.md
-{
-  const rf = path.join(ROOT, "reserve", `${TODAY}.json`), rv = readJson(rf, null);
-  if (rv && rv.ready === true && !arg("--format") && !flag("--no-reserve")) {
-    const df = String(rv.data_file || ""), abs = path.join(ROOT, df);
-    const posted = readJson(path.join(QUEUE, "ledger", "posts.json"), []).some((l) => l.data_file === df && !l.practice && !(rv.repost === true && rv.video?.url && !l.prerendered)); // repost: 예전에 자동판으로 올린 편을 새 미리 렌더 영상으로 다시(12-19 대장)
-    const dayQ = readJson(path.join(QUEUE, `${TODAY}.json`), []);
-    const why = !/^data\/[\w.-]+\.json$/.test(df) || !fs.existsSync(abs) ? `정보 파일 없음(${df})`
-      : posted ? "이미 게시한 편" : dayQ.some((e) => e.data_file === df) ? "오늘 보관함에 이미 있음(만들었거나 보류됨)" : null;
-    let problems = why ? [why] : [];
+// 12-22 대표 "클로드가 만든 완성 편 먼저, 하나도 없을 때만 클라우드 자동 편" — 순서는 cloud/reserve.mjs:
+//   ① 오늘 날짜 예약 ② 날짜 없는 완성 편 보관함 reserve/ready/*.json(번호 순) ③ 바뀌어 남은 자동 편(이미 만든 영상) ④ 새 자동 편(아래).
+//   출발일이 지났거나 요금이 현재 자료와 다른 편·검사에 걸린 편은 건너뛰고 알림(queue/alerts/<날짜>.json → cloud/alert.mjs).
+if (!arg("--format") && !flag("--no-reserve")) {
+  const R = await import("./reserve.mjs");
+  const dayQ = readJson(path.join(QUEUE, `${TODAY}.json`), []);
+  const used = R.usedFiles({ queue: QUEUE, today: TODAY }), fares = R.currentFares({ root: ROOT }), skipped = [];
+  for (const c of R.candidates({ root: ROOT, today: TODAY })) {
+    let why = R.whyNot(c, { root: ROOT, today: TODAY, used, fares, dayFiles: new Set(dayQ.map((e) => e.data_file)) });
+    const df = String(c.rv?.data_file || ""), abs = path.join(ROOT, df);
     if (!why) {
       const data = readJson(abs, {});
-      problems = [...checkFile(abs).filter((x) => !x.ok).map((x) => `${x.k} ${x.out}`), ...buildCaption(data).problems];
+      const problems = [...checkFile(abs).filter((x) => !x.ok).map((x) => `${x.k} ${x.out}`), ...buildCaption(data).problems];
       if (!data.slug) problems.push("slug 칸 없음(/v/<slug> 페이지·DM 링크에 필요)");
+      if (problems.length) why = problems.join(" / ").slice(0, 300);
     }
-    if (!problems.length) {
-      const data = readJson(abs, {});
-      if (!flag("--no-ledger")) {
-        const all = readJson(ledF, []);
-        all.push({ date: TODAY, format: data.format, reserved: true, line: data.line, ship: data.ship, depart_date: data.depart_date, ships: (data.sailings || []).map((s) => `${s.ship}|${s.depart_date}`), data_file: df });
-        fs.mkdirSync(path.dirname(ledF), { recursive: true });
-        fs.writeFileSync(ledF, JSON.stringify(all, null, 1) + "\n");
-      }
-      log(`예약함 편을 씀: ${df} (${rv.by || "?"}${rv.note ? " · " + rv.note : ""})`);
-      if (process.env.GITHUB_ENV) fs.appendFileSync(process.env.GITHUB_ENV, `CRUISE_WRITTEN=${df}\n`);
-      console.log(df);
-      process.exit(0);
+    if (why) { if (!(c.src === "box" && /^이미 쓴 편/.test(why))) skipped.push({ file: c.file, why }); log(`예약 편을 못 씀(${c.file} → ${df}): ${why}`); continue; }
+    const data = readJson(abs, {}), rv = c.rv;
+    if (!flag("--no-ledger")) {
+      const all = readJson(ledF, []);
+      all.push({ date: TODAY, format: data.format, reserved: true, reserve_src: c.file, line: data.line, ship: data.ship, depart_date: data.depart_date, ships: (data.sailings || []).map((x) => `${x.ship}|${x.depart_date}`), data_file: df });
+      fs.mkdirSync(path.dirname(ledF), { recursive: true });
+      fs.writeFileSync(ledF, JSON.stringify(all, null, 1) + "\n");
     }
-    log(`예약함 편을 못 씀(${df}): ${problems.join(" / ").slice(0, 300)} — 평소처럼 자동으로 씀`);
+    if (!flag("--no-ledger")) R.noteSkipped({ queue: QUEUE, today: TODAY, skipped });
+    log(`${c.src === "date" ? "오늘 예약" : "완성 편 보관함"} 편을 씀: ${df} (${c.file} · ${rv.by || "?"}${rv.note ? " · " + String(rv.note).slice(0, 80) : ""})`);
+    if (process.env.GITHUB_ENV) fs.appendFileSync(process.env.GITHUB_ENV, `CRUISE_WRITTEN=${df}\nCRUISE_RESERVED=${c.file}\n`);
+    console.log(df);
+    process.exit(0);
+  }
+  if (!flag("--no-ledger")) R.noteSkipped({ queue: QUEUE, today: TODAY, skipped });
+  // ③ 바뀌어 남은 자동 편(영상이 이미 릴리스에 있음) — 새로 쓰지 않고 그대로 다시 씀
+  const ru = R.reusable({ root: ROOT, queue: QUEUE, today: TODAY, used });
+  if (ru && !dayQ.some((e) => e.data_file === ru.entry.data_file)) {
+    log(`바뀌어 남은 자동 편을 다시 씀: ${ru.entry.data_file} (${ru.date} · 릴리스 ${ru.entry.release})`);
+    if (process.env.GITHUB_ENV) fs.appendFileSync(process.env.GITHUB_ENV, `CRUISE_WRITTEN=${ru.entry.data_file}\nCRUISE_REUSED=${ru.date}#${ru.index}\n`);
+    console.log(ru.entry.data_file);
+    process.exit(0);
   }
 }
 const recsFile = latestRecs();

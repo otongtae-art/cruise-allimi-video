@@ -8,6 +8,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { swapLikely } from "./reserve.mjs";
 
 const QUEUE = process.env.CRUISE_QUEUE || path.join(path.dirname(fileURLToPath(import.meta.url)), "queue");
 export const DEADLINE = { morning: "19:30", evening: "23:59" };
@@ -33,7 +34,9 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
   const cu = CATCHUP[now.date], posted = today.filter((e) => e.status === "posted" && !e.practice).length;
   const extra = !!cu && !!day && posted > 0 && posted < cu.max && now.time <= "21:30" && !today.some((e) => ["planned", "made"].includes(e.status)) && today.filter((e) => e.status === "held").length < 5; // 보충하는 날: 아침 편을 올린 뒤 저녁 편을 하나 더 쓰고 만든다
   const find = now.time >= "07:00" && (!day || retry || extra);
-  const make = [...today, ...tomorrow].some((e) => e.status === "planned");
+  // 12-22: 늦게 들어온 완성 편(reserve/<오늘>·reserve/ready/)이 있고 오늘 칸이 아직 안 올린 자동 편이면 만들기 단계에서 바꾼다(cloud/reserve.mjs swapIn)
+  const swap = swapLikely({ root: path.resolve(path.dirname(fileURLToPath(import.meta.url)), ".."), queue: QUEUE, today: now.date, time: now.time, day: today });
+  const make = swap || [...today, ...tomorrow].some((e) => e.status === "planned");
   // 실제 게시는 cloud/autopublish.on 이 있을 때만(대표가 첫 영상을 보고 켬). 없으면 만든 편은 made 로 남는다
   const autopublish = fs.existsSync(path.join(path.dirname(fileURLToPath(import.meta.url)), "autopublish.on"));
   const publish = autopublish && today.some((e) => e.status === "made" && (e.time <= plusMin(now.time, PUBLISH_LEAD_MIN) || (cu && posted < 1 && now.time >= cu.from)) && now.time <= (DEADLINE[e.slot] ?? "23:59")); // 보충하는 날은 첫 편을 from 시각부터

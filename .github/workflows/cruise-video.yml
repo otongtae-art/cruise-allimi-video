@@ -53,7 +53,9 @@ jobs:
     steps:
       - uses: actions/checkout@v5
         with:
-          sparse-checkout: cloud
+          sparse-checkout: |
+            cloud
+            reserve
       - name: 보관함 가져오기
         run: |
           if git ls-remote --exit-code --heads origin cruise-queue >/dev/null; then
@@ -172,17 +174,23 @@ jobs:
           # q4 형식(12-21 대장: 12-27 자동 편부터 기본) — 같은 편(배·출발일)으로 기획서를 만든다(cloud/plan.mjs: 주장 하나 + 다섯 축, 기획 장부와 겹치면 다른 조합).
           #   기획이 안 나오면(겹침·요금 다름) 그 편은 보류로 적는다 → 다음 실행이 다른 포맷·다른 편으로 다시 씀(기존 흐름), 계속 비면 예비 편
           PLAN=""; PLAN_FAIL=""
-          if [[ "$TODAY" > "2026-12-26" ]]; then
+          # 완성 편(예약·보관함)이나 다시 쓰는 자동 편이면 기획서를 만들지 않는다(12-22 대표 "완성 편 먼저")
+          RSV=$(grep '^CRUISE_RESERVED=' "$GITHUB_ENV" | tail -1 | cut -d= -f2- || true); REU=$(grep '^CRUISE_REUSED=' "$GITHUB_ENV" | tail -1 | cut -d= -f2- || true)
+          if [[ -z "$RSV$REU" && "$TODAY" > "2026-12-26" ]]; then
             mkdir -p queue/plans
             set +e; node cloud/plan.mjs --recs "$RECS" --date "$TODAY" --subject "$W" --ledger queue/ledger/plans.json --out "queue/plans/$TODAY.json"; pc=$?; set -e
             if [ "$pc" = "0" ]; then PLAN="plans/$TODAY.json"; echo "::group::기획서 $PLAN"; cat "queue/$PLAN"; echo; echo "::endgroup::"; else PLAN_FAIL="기획 실패(코드 $pc)"; echo "::warning::$PLAN_FAIL — 이 편은 보류, 다음 실행이 다른 편으로"; fi
           fi
           node -e '
-            const fs=require("fs"),[f,w,plan,fail]=process.argv.slice(1);
+            const fs=require("fs"),[f,w,plan,fail,rsv,reu]=process.argv.slice(1);
             const d=fs.existsSync(f)?JSON.parse(fs.readFileSync(f,"utf8")):[];
             const format=JSON.parse(fs.readFileSync(w,"utf8")).format;
-            if(!d.some(e=>e.data_file===w&&e.status!=="held")) d.push({slot:"evening",time:"19:50",data_file:w,format,status:fail?"held":"planned",...(plan?{plan_file:plan,video_format:"q4"}:{}),...(fail?{note:fail}:{})});
-            fs.writeFileSync(f,JSON.stringify(d,null,2)+"\n");' "queue/$TODAY.json" "$W" "$PLAN" "$PLAN_FAIL"
+            if(reu){ // 바뀌어 남은 자동 편: 그 날 기록은 reused 로, 오늘 칸에는 이미 만든 릴리스 그대로 made
+              const [dt,ix]=reu.split("#"), pf="queue/"+dt+".json", p=JSON.parse(fs.readFileSync(pf,"utf8")), o=p[+ix];
+              p[+ix]={...o,status:"reused",note:"다시 씀 → "+f.slice(6,16)}; fs.writeFileSync(pf,JSON.stringify(p,null,2)+"\n");
+              d.push({...o,slot:"evening",time:"19:50",status:"made",reused_from:dt,note:"바뀌어 남은 자동 편을 다시 씀("+dt+")"});
+            } else if(!d.some(e=>e.data_file===w&&e.status!=="held")) d.push({slot:"evening",time:"19:50",data_file:w,format,status:fail?"held":"planned",...(rsv?{reserved:true,reserve_src:rsv}:{}),...(plan?{plan_file:plan,video_format:"q4"}:{}),...(fail?{note:fail}:{})});
+            fs.writeFileSync(f,JSON.stringify(d,null,2)+"\n");' "queue/$TODAY.json" "$W" "$PLAN" "$PLAN_FAIL" "$RSV" "$REU"
       - name: 재료 — 목소리 견본 풀기(러너 임시 폴더에만, 기록에 안 찍힘)
         if: needs.check.outputs.make == '1' || inputs.step == 'make' || inputs.step == 'all' || env.CRUISE_WRITTEN != ''
         env: { GH_TOKEN: "${{ github.token }}", VOICE_KEY: "${{ secrets.VOICE_KEY }}" }
