@@ -1188,6 +1188,8 @@ if (!arg("--format") && !flag("--no-reserve")) {
     }
     if (!flag("--no-ledger")) R.noteSkipped({ queue: QUEUE, today: TODAY, skipped });
     log(`${c.src === "date" ? "오늘 예약" : "완성 편 보관함"} 편을 씀: ${df} (${c.file} · ${rv.by || "?"}${rv.note ? " · " + String(rv.note).slice(0, 80) : ""})`);
+    // 영상 컷 출처(12-23 대장): 저작자 표시가 조건인 컷의 출처가 data/credits/video-clips.json 에 없으면 경고만(게시는 막지 않음)
+    try { const CC = await import("../kit/clipcredits.mjs"); for (const w of CC.missingFor(data)) log(`경고: ${w}`); } catch (e) { log(`경고: 영상 출처 목록 확인 못 함(${e.message})`); }
     if (process.env.GITHUB_ENV) fs.appendFileSync(process.env.GITHUB_ENV, `CRUISE_WRITTEN=${df}\nCRUISE_RESERVED=${c.file}\n`);
     console.log(df);
     process.exit(0);
