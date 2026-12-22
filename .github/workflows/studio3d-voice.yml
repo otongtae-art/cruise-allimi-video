@@ -1,0 +1,51 @@
+# 3D 편 목소리(cruise-3d-test 가지에서만, 게시 없음). 견본은 러너 임시 폴더에만 풀고 끝나면 지운다. 올리는 것은 합성된 내레이션뿐(3일)
+name: studio3d-voice
+on:
+  push:
+    branches: [cruise-3d-test]
+    paths: ["studio3d/jobs/voice.txt"]
+permissions:
+  contents: read
+jobs:
+  voice:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    env: { CRUISE_CPU_THREADS: "4", CRUISE_STT_MODEL: large-v3, CRUISE_REQUIRE_EARSHOT: "1", COSY_DIR: /home/runner/cosy/CosyVoice, COSY_PY: /home/runner/cosy/venv/bin/python }
+    steps:
+      - uses: actions/checkout@v5
+      - run: node cloud/leakcheck.mjs .
+      - uses: actions/setup-node@v5
+        with: { node-version: 22 }
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.10" }
+      - name: 도구
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg >/dev/null
+          pip install -q --index-url https://download.pytorch.org/whl/cpu torch
+          pip install -q "earshot[listen] @ git+https://github.com/Leonxlnx/earshot@7a7f7c5c70d4a763a1eca4b3666af7c77e313f97"
+          echo "EARSHOT_BIN=$(command -v earshot)" >> "$GITHUB_ENV"
+      - name: CosyVoice 캐시(읽기만)
+        uses: actions/cache/restore@v4
+        with: { path: ~/cosy, key: cosy-fun3-0.5b-cpu-v1 }
+      - run: bash cloud/setup-cosy.sh "$HOME/cosy"
+      - name: 견본 풀기(임시 폴더에만)
+        env: { GH_TOKEN: "${{ github.token }}", VOICE_KEY: "${{ secrets.VOICE_KEY }}" }
+        run: |
+          gh release download assets-v1 -p 'voice-prompt.enc' -D "$RUNNER_TEMP/a"
+          mkdir -p "$RUNNER_TEMP/voice"
+          openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -md sha256 -pass env:VOICE_KEY -in "$RUNNER_TEMP/a/voice-prompt.enc" | tar -x -C "$RUNNER_TEMP/voice"
+      - name: 목소리 만들기
+        run: |
+          T=$(date +%s); export CRUISE_VOICE_DIR="$RUNNER_TEMP/voice"
+          node studio3d/voice.mjs studio3d/ep01 "$RUNNER_TEMP/ep"
+          echo "목소리: $(( $(date +%s) - T ))초"
+      - name: 견본 지우기
+        if: always()
+        run: rm -rf "$RUNNER_TEMP/voice" "$RUNNER_TEMP/a"
+      - name: 낱말 시각
+        run: |
+          "$COSY_PY" studio3d/words.py "$RUNNER_TEMP/ep/words.json" "$RUNNER_TEMP"/ep/assets/vo/*.wav
+          mkdir -p up/vo up/takes && cp "$RUNNER_TEMP"/ep/assets/vo/*.wav up/vo/ && cp "$RUNNER_TEMP"/ep/assets/vo-takes/*.wav up/takes/ && cp "$RUNNER_TEMP/ep/words.json" "$RUNNER_TEMP/ep/vo-report.json" up/
+          ls up up/vo
+      - uses: actions/upload-artifact@v4
+        with: { name: narration, path: up, retention-days: 3 }
