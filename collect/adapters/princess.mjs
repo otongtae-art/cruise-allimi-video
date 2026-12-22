@@ -206,7 +206,7 @@ export async function run({ today, horizonEnd, windowFrom, windowTo, catalog = {
       if (Date.now() > deadline) { errors.push(`시간 몫(${process.env.PRINCESS_MINUTES || 40}분) 다 씀 — 나머지는 다음 날`); break; }
       const url = `${BASE}/itinerary-details?voyageCode=${code}`;
       try {
-        const txt = await open(url, async () => { await page.waitForSelector('text=Prices are an average', { timeout: 10000 }).catch(() => {}); await page.waitForFunction(() => /DAY 1 /.test(document.body.innerText), null, { timeout: 7000 }).catch(() => {}); /* 2026-12-16 새 화면은 일정표가 늦게 그려짐 */ await page.click('text=View Full Itinerary', { timeout: 3000 }).then(() => page.waitForTimeout(1500)).catch(() => {}); /* 12-17 실행이 75분을 넘겨 취소됨 → 기다림을 줄임 */ });
+        const txt = await open(url, async () => { await page.waitForSelector('text=Prices are an average', { timeout: 10000 }).catch(() => {}); await page.waitForFunction(() => /DAY 1\s/.test(document.body.innerText), null, { timeout: 7000 }).catch(() => {}); /* 2026-12-16 새 화면은 일정표가 늦게 그려짐 */ await page.click('text=View Full Itinerary', { timeout: 3000 }).then(() => page.waitForTimeout(1500)).catch(() => {}); /* 12-17 실행이 75분을 넘겨 취소됨 → 기다림을 줄임 */ });
         const p = parseDetail(txt, code, url);
         const s = toSailing(p, new Date().toISOString(), crypto.createHash('sha256').update(txt).digest('hex'));
         if (!s || !s.fares.length) {

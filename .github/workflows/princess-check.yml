@@ -1,0 +1,17 @@
+# 프린세스 진단(사람이 누를 때만). 3쪽을 열어 보고 로그만 남김, 저장·게시 없음
+name: princess-check
+on: { workflow_dispatch: {} }
+permissions: { contents: read }
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v5
+        with: { sparse-checkout: collect }
+      - uses: actions/setup-node@v5
+        with: { node-version: 22 }
+      - run: |
+          npm i --no-save --prefix "$RUNNER_TEMP/pw" playwright-core@1
+          "$RUNNER_TEMP/pw/node_modules/.bin/playwright-core" install --with-deps chromium
+          COLLECT_PLAYWRIGHT="$RUNNER_TEMP/pw/node_modules/playwright-core" node collect/princess_check.mjs
