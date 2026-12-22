@@ -1,0 +1,285 @@
+{
+  "schema_version": 1,
+  "id": "story-why-ship-stays-upright",
+  "kind": "guide",
+  "format": "story",
+  "alert_kind": "처음",
+  "slug": "why-ship-stays-upright",
+  "auto": {
+    "written_at": "2026-12-22T14:23:33.180Z",
+    "by": "hand",
+    "note": "릴스 10편 G(3D) \"이 큰 배가 왜 안 넘어질까\" — 릴스_10편_대본_2026-12-22.md. 대사·화면 글자는 완성 영상 v2(lines.json·index.html·프레임)와 대조함 — 12-23 출발 안내 변경: 마리너 오브 더 시즈 2027-05-11 바르셀로나"
+  },
+  "title": "이 큰 배가 왜 안 넘어질까",
+  "summary": "MSC 벨리시마 물에 잠긴 깊이 약 9m, 폭 43m — 무거운 건 아래에",
+  "status": "확인됨",
+  "checked_at": "2026-12-22",
+  "recheck_due": "2026-12-29",
+  "scope_note": "MSC 공식 안내 기준",
+  "sources": [
+    {
+      "id": "msc-ship",
+      "name": "MSC Cruises 공식 — MSC Bellissima",
+      "short": "MSC 공식",
+      "url": "https://www.msccruises.com/int/our-cruises/ships/msc-bellissima",
+      "official_kind": "cruise_line",
+      "checked_at": "2026-12-02",
+      "quote": "Gross tonnage: 171,598 tons",
+      "note": "폭·잠긴 깊이는 2026-12-23 선급 Bureau Veritas 공개 등록부(BV Fleet, IMO 9760524)에서 직접 확인: Breadth 43 m · Draught 8.75 m · Gross Tonnage 171598"
+    },
+    {
+      "id": "rc-float",
+      "name": "Royal Caribbean 공식 — 크루즈 배가 뜨는 원리",
+      "short": "로열캐리비안 공식",
+      "url": "https://www.royalcaribbean.com/guides/how-cruise-ships-float",
+      "official_kind": "cruise_line",
+      "checked_at": "2026-12-23",
+      "quote": "Cruise ships are designed so that their heaviest components, such as engines and fuel tanks, sit low in the vessel, lowering the center of gravity and making the ship more resistant to tipping.",
+      "note": "물은 같은 글의 배 아래쪽 평형수 탱크(Ballast tanks … built into the lower part of a ship's hull)"
+    },
+    {
+      "id": "rc-cabin",
+      "name": "Royal Caribbean 공식 — 뱃멀미 예방 안내",
+      "short": "로얄캐리비안 공식",
+      "url": "https://www.royalcaribbean.com/faq/questions/motion-sickness-prevention-treatment-onboard",
+      "official_kind": "cruise_line",
+      "checked_at": "2026-12-22",
+      "quote": "The lower you are to the water line, and the closer you are to the center of the ship, the less movement you will experience."
+    },
+    {
+      "id": "rci-sail",
+      "name": "Royal Caribbean 공식 — 마리너 오브 더 시즈 2027-05-11 바르셀로나 출발 7박",
+      "short": "로열캐리비안 공식",
+      "url": "https://www.royalcaribbean.com/itinerary/7-night-spain-morocco-cruise-from-barcelona-on-mariner-MA07M895",
+      "official_kind": "cruise_line",
+      "checked_at": "2026-12-21",
+      "quote": "MA07M895, 2027-05-11 바르셀로나 출발 7박",
+      "note": "수집기(data/catalog/sailings.json, 로열캐리비안 공식 일정 페이지)로 확인"
+    }
+  ],
+  "facts": [
+    {
+      "label": "폭",
+      "text": "43m",
+      "src": "msc-ship"
+    },
+    {
+      "label": "잠긴 깊이",
+      "text": "약 9m(8.75m)",
+      "src": "msc-ship"
+    },
+    {
+      "label": "무게",
+      "text": "엔진·연료·물이 배 아래쪽에",
+      "src": "rc-float"
+    },
+    {
+      "label": "뱃멀미",
+      "text": "배 한가운데·낮은 층 방이 덜 흔들림",
+      "src": "rc-cabin"
+    },
+    {
+      "label": "출발",
+      "text": "출발 알림: 마리너 오브 더 시즈 2027-05-11 바르셀로나 출발 7박",
+      "src": "rci-sail"
+    }
+  ],
+  "sail_ref": {
+    "ship": "마리너 오브 더 시즈",
+    "port": "바르셀로나",
+    "date": "2027-05-11",
+    "nights": 7
+  },
+  "korea_departure": false,
+  "sailings": [
+    {
+      "line": "로열캐리비안",
+      "ship": "마리너 오브 더 시즈",
+      "depart_date": "2027-05-11",
+      "nights": 7,
+      "arrive_date": "2027-05-18",
+      "embark_port": "바르셀로나",
+      "disembark_port": "바르셀로나",
+      "route": [
+        "바르셀로나",
+        "카디스(세비야)",
+        "카사블랑카",
+        "탕헤르",
+        "말라가",
+        "바르셀로나"
+      ],
+      "src": "rci-sail"
+    }
+  ],
+  "card": {
+    "dm": true,
+    "cover_kicker": "배 이야기",
+    "cover_title": "왜 안 [넘어질까]",
+    "cover_sub": "MSC 벨리시마 폭 43m",
+    "last_line": "팔로우하고 댓글에 '크루즈'",
+    "last_say": "팔로우하고 댓글에 '크루즈'!"
+  },
+  "posts": {
+    "youtube_title": "큰 크루즈가 안 넘어지는 이유 #크루즈",
+    "youtube_description": "MSC 벨리시마가 물에 잠긴 깊이는 9m쯤이에요. 그래도 잘 버티는 비밀은 오뚝이처럼 엔진, 연료, 물 같은 무거운 것이 아래에 있어서예요.\n폭은 43m, 버스 네 대를 이은 만큼 넓어서 기울어도 다시 돌아와요. 그래도 뱃멀미가 걱정되면 배 한가운데 방을 고르세요.\n출발 알림 하나: 5월 11일 바르셀로나에서 마리너 오브 더 시즈 7박이 떠나요.",
+    "instagram_first_line": "MSC 벨리시마는 폭 43m, 물에 잠긴 건 9m쯤",
+    "instagram_caption": "MSC 벨리시마가 물에 잠긴 깊이는 9m쯤이에요. 그래도 잘 버티는 비밀은 오뚝이처럼 엔진, 연료, 물 같은 무거운 것이 아래에 있어서예요.\n폭은 43m, 버스 네 대를 이은 만큼 넓어서 기울어도 다시 돌아와요. 그래도 뱃멀미가 걱정되면 배 한가운데 방을 고르세요.\n출발 알림 하나: 5월 11일 바르셀로나에서 마리너 오브 더 시즈 7박이 떠나요.\n\n파도 타는 재미파예요, 뱃멀미 걱정파예요? 팔로우하고 댓글에 '크루즈'",
+    "instagram_hashtags": [
+      "크루즈",
+      "크루즈여행",
+      "MSC벨리시마",
+      "바르셀로나크루즈"
+    ]
+  },
+  "brief": {
+    "type": 6,
+    "type_name": "처음 타는 사람 질문",
+    "promise": "큰 배가 안 넘어지는 이유",
+    "promise_keys": [
+      "43"
+    ],
+    "facts": [
+      {
+        "text": "43m",
+        "src": "msc-ship"
+      },
+      {
+        "text": "약 9m(8.75m)",
+        "src": "msc-ship"
+      },
+      {
+        "text": "엔진·연료·물이 배 아래쪽에",
+        "src": "rc-float"
+      },
+      {
+        "text": "배 한가운데·낮은 층 방이 덜 흔들림",
+        "src": "rc-cabin"
+      },
+      {
+        "text": "출발 알림: 마리너 오브 더 시즈 2027-05-11 바르셀로나 출발 7박",
+        "src": "rci-sail"
+      }
+    ],
+    "example": "MSC 벨리시마 폭 43m",
+    "empty": [],
+    "end": "정리 페이지 — 댓글 '크루즈' → DM",
+    "story": true,
+    "useful": {
+      "question": "뱃멀미, 안전이 걱정",
+      "take_away": "배 한가운데 방을 고른다"
+    }
+  },
+  "video": {
+    "template": "schedule",
+    "badge": "처음 타요 알림",
+    "scenes": [
+      {
+        "use": "hook",
+        "src": "msc-ship",
+        "say": "이렇게 큰 배가, 왜 안 넘어질까요?",
+        "chunks": [
+          {
+            "label": "이 큰 배가",
+            "big": "왜 안 넘어져?"
+          }
+        ]
+      },
+      {
+        "use": "v3",
+        "src": "msc-ship",
+        "say": "물에 잠긴 건 겨우 9미터쯤인데요.",
+        "chunks": [
+          {
+            "label": "물에 잠긴 건",
+            "big": "겨우 9미터"
+          }
+        ]
+      },
+      {
+        "use": "v3",
+        "src": "rc-float",
+        "say": "오뚝이랑 똑같거든요.",
+        "chunks": [
+          {
+            "big": "오뚝이랑 똑같아"
+          }
+        ]
+      },
+      {
+        "use": "v3",
+        "src": "rc-float",
+        "say": "엔진, 연료, 물. 무거운 건 거의 다 아래에 있어요.",
+        "chunks": [
+          {
+            "big": "엔진 연료 물"
+          },
+          {
+            "label": "무거운 건 거의 다",
+            "big": "아래에!"
+          }
+        ]
+      },
+      {
+        "use": "v3",
+        "src": "msc-ship",
+        "say": "폭은 43미터. 버스 네 대만큼 넓고요.",
+        "chunks": [
+          {
+            "big": "폭 43미터",
+            "sub": "버스 네 대 길이"
+          }
+        ]
+      },
+      {
+        "use": "v3",
+        "src": "rc-float",
+        "say": "그래서 기울어도 다시 돌아와요.",
+        "chunks": [
+          {
+            "label": "기울어도",
+            "big": "제자리로!"
+          }
+        ]
+      },
+      {
+        "use": "v3",
+        "src": "rc-cabin",
+        "say": "그래도 뱃멀미가 걱정되면, 한가운데 방을 고르세요.",
+        "chunks": [
+          {
+            "big": "뱃멀미 걱정?"
+          },
+          {
+            "label": "덜 흔들리는 곳",
+            "big": "한가운데 방"
+          }
+        ]
+      },
+      {
+        "use": "v3",
+        "src": "msc-ship",
+        "say": "파도 타는 재미파? 뱃멀미 걱정파?",
+        "chunks": [
+          {
+            "big": "재미파?"
+          },
+          {
+            "big": "걱정파?"
+          }
+        ]
+      },
+      {
+        "use": "v3",
+        "src": "rci-sail",
+        "say": "5월 11일 바르셀로나 출발. 팔로우하고 댓글에 '크루즈'!",
+        "chunks": [
+          {
+            "label": "출발 알림",
+            "big": "5월 11일 바르셀로나",
+            "sub": "7박 · 카사블랑카 · 말라가"
+          }
+        ]
+      }
+    ]
+  }
+}
