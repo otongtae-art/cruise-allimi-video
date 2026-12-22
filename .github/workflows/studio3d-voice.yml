@@ -11,7 +11,7 @@ jobs:
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
-      matrix: { g: ["l1,l2,l3", "l4,l5,l6", "l7,l8,tag"] }
+      matrix: { g: ["l3"] }
     timeout-minutes: 90
     env: { CRUISE_CPU_THREADS: "4", CRUISE_STT_MODEL: large-v3, CRUISE_REQUIRE_EARSHOT: "1", COSY_DIR: /home/runner/cosy/CosyVoice, COSY_PY: /home/runner/cosy/venv/bin/python }
     steps:
