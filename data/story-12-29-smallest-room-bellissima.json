@@ -1,0 +1,224 @@
+{
+  "schema_version": 1,
+  "id": "story-smallest-room-bellissima",
+  "kind": "guide",
+  "format": "story",
+  "alert_kind": "처음",
+  "slug": "smallest-room-bellissima",
+  "auto": {
+    "written_at": "2026-12-22T14:23:33.172Z",
+    "by": "hand",
+    "note": "릴스 10편 A(2D) \"이 배에서 제일 작은 방\" — 릴스_10편_대본_2026-12-22.md. 영상 전 초안: 장면 say 는 대본, 화면 글자는 대본 화면 칸 기준(영상 나오면 다시 대조) — v2 판(cutaway-02-smallest-room-v2.mp4, 2층 이름표 뺌, 끝 카드 2월 일정 한 번에 정리)"
+  },
+  "title": "이 배에서 제일 작은 방",
+  "summary": "MSC 벨리시마 제일 작은 방 10㎡(침대·샤워·금고·미니바), 제일 큰 방 97㎡",
+  "status": "확인됨",
+  "checked_at": "2026-12-22",
+  "recheck_due": "2026-12-29",
+  "scope_note": "MSC 공식 안내 기준",
+  "sources": [
+    {
+      "id": "msc-cabins",
+      "name": "MSC Cruises 공식(이스라엘) — MSC 벨리시마 방",
+      "short": "MSC 공식",
+      "url": "https://msccruises.co.il/?p=29757",
+      "official_kind": "cruise_line",
+      "checked_at": "2026-12-22",
+      "quote": "안쪽 1인용 10㎡(침대·샤워·금고·미니바), 로얄 스위트 58㎡+발코니 39㎡, 듀플렉스 2층(대장 조사 메모)"
+    },
+    {
+      "id": "ick-sail",
+      "name": "MSC 공식 파트너 ICK — MSC 벨리시마 2027-02-04",
+      "short": "MSC 공식 파트너(ICK)",
+      "url": "https://cruisebooking.co.kr/bbs/board.php?bo_table=p1&wr_id=79",
+      "official_kind": "cruise_line_kr_agent",
+      "checked_at": "2026-12-22",
+      "partner_basis": {
+        "url": "https://www.msccruises.com/int/korea/contact-us",
+        "partner": "ICK — International Cruise Korea",
+        "operator_evidence": "사이트 하단 \"COPYRIGHT ⓒICK, ALL RIGHTS RESERVED.\"",
+        "checked_at": "2026-12-02"
+      },
+      "quote": "MSC 벨리시마 2027-02-04 부산 출발 4박"
+    }
+  ],
+  "facts": [
+    {
+      "label": "제일 작은 방",
+      "text": "안쪽 1인용 10㎡(약 세 평), 침대·샤워실·금고·미니바",
+      "src": "msc-cabins"
+    },
+    {
+      "label": "제일 큰 방",
+      "text": "로얄 스위트 58㎡ + 발코니 39㎡ = 97㎡",
+      "src": "msc-cabins"
+    },
+    {
+      "label": "2층 방",
+      "text": "계단으로 오르는 듀플렉스 방",
+      "src": "msc-cabins"
+    },
+    {
+      "label": "출발",
+      "text": "MSC 벨리시마 2027-02-04 부산 출발 4박",
+      "src": "ick-sail"
+    }
+  ],
+  "sail_ref": {
+    "ship": "MSC 벨리시마",
+    "port": "부산",
+    "date": "2027-02-04"
+  },
+  "korea_departure": true,
+  "sailings": [
+    {
+      "line": "MSC",
+      "ship": "MSC 벨리시마",
+      "depart_date": "2027-02-04",
+      "nights": 4,
+      "arrive_date": "2027-02-08",
+      "embark_port": "부산",
+      "disembark_port": "부산",
+      "route": [
+        "부산",
+        "상하이",
+        "부산"
+      ],
+      "src": "ick-sail"
+    }
+  ],
+  "card": {
+    "dm": true,
+    "cover_kicker": "배 속 단면도 · 방 고르기",
+    "cover_title": "제일 작은 방 [10㎡]",
+    "cover_sub": "MSC 벨리시마 · 침대·샤워·금고·미니바까지",
+    "last_line": "팔로우하고 댓글에 '크루즈'",
+    "last_say": "팔로우하고 댓글에 '크루즈'!"
+  },
+  "posts": {
+    "youtube_title": "크루즈에서 제일 작은 방, 10제곱미터 #크루즈",
+    "youtube_description": "MSC 벨리시마에서 제일 작은 방은 안쪽 1인용 10㎡, 딱 세 평이에요. 그래도 침대, 샤워실, 금고, 미니바까지 다 있어요.\n제일 큰 로얄 스위트는 58㎡에 발코니 39㎡, 합쳐서 97㎡로 거의 열 배예요. 계단으로 오르는 2층짜리 방도 있어요.\n작은 방 손님도 수영장은 똑같이 써요.",
+    "instagram_first_line": "MSC 벨리시마에서 제일 작은 방은 10㎡",
+    "instagram_caption": "MSC 벨리시마에서 제일 작은 방은 안쪽 1인용 10㎡, 딱 세 평이에요. 그래도 침대, 샤워실, 금고, 미니바까지 다 있어요.\n제일 큰 로얄 스위트는 58㎡에 발코니 39㎡, 합쳐서 97㎡로 거의 열 배예요. 계단으로 오르는 2층짜리 방도 있어요.\n작은 방 손님도 수영장은 똑같이 써요.\n\n혼자 작은 방이에요, 둘이 큰 방이에요? 팔로우하고 댓글에 '크루즈'",
+    "instagram_hashtags": [
+      "크루즈",
+      "크루즈여행",
+      "크루즈객실",
+      "MSC벨리시마"
+    ]
+  },
+  "brief": {
+    "type": 6,
+    "type_name": "처음 타는 사람 질문",
+    "promise": "제일 작은 방 넓이와 그 안에 있는 것",
+    "promise_keys": [
+      "10"
+    ],
+    "facts": [
+      {
+        "text": "안쪽 1인용 10㎡(약 세 평), 침대·샤워실·금고·미니바",
+        "src": "msc-cabins"
+      },
+      {
+        "text": "로얄 스위트 58㎡ + 발코니 39㎡ = 97㎡",
+        "src": "msc-cabins"
+      },
+      {
+        "text": "계단으로 오르는 듀플렉스 방",
+        "src": "msc-cabins"
+      }
+    ],
+    "example": "MSC 벨리시마 안쪽 1인용 10㎡",
+    "empty": [],
+    "end": "정리 페이지 — 댓글 '크루즈' → DM",
+    "story": true,
+    "useful": {
+      "question": "혼자 타도 되나, 작은 방은 답답한가",
+      "take_away": "혼자면 10㎡ 1인용 방이 있고 갖출 것은 다 있다"
+    }
+  },
+  "video": {
+    "template": "schedule",
+    "badge": "처음 타요 알림",
+    "scenes": [
+      {
+        "use": "hook",
+        "src": "msc-cabins",
+        "say": "이 문 뒤가, 이 배에서 제일 작은 방이에요.",
+        "chunks": [
+          {
+            "label": "제일 작은 방,",
+            "big": "몇 평?"
+          }
+        ]
+      },
+      {
+        "use": "v3",
+        "src": "msc-cabins",
+        "say": "10제곱미터. 딱 세 평이에요.",
+        "chunks": [
+          {
+            "big": "10 제곱미터"
+          }
+        ]
+      },
+      {
+        "use": "v3",
+        "src": "msc-cabins",
+        "say": "그런데 침대, 샤워실, 금고, 미니바까지 다 있어요.",
+        "chunks": [
+          {
+            "big": "침대·샤워실·금고·미니바"
+          }
+        ]
+      },
+      {
+        "use": "v3",
+        "src": "msc-cabins",
+        "say": "제일 큰 방은 발코니까지 97제곱미터. 거의 열 배죠.",
+        "chunks": [
+          {
+            "big": "97제곱미터"
+          },
+          {
+            "big": "거의 열 배"
+          }
+        ]
+      },
+      {
+        "use": "v3",
+        "src": "msc-cabins",
+        "say": "계단으로 오르는 2층짜리 방도 있어요."
+      },
+      {
+        "use": "v3",
+        "src": "msc-cabins",
+        "say": "작은 방 손님도 수영장은 똑같이 놀아요."
+      },
+      {
+        "use": "v3",
+        "src": "msc-cabins",
+        "say": "혼자 작은 방, 둘이 큰 방. 어느 쪽이에요?",
+        "chunks": [
+          {
+            "big": "혼자 작은 방"
+          },
+          {
+            "big": "둘이 큰 방"
+          }
+        ]
+      },
+      {
+        "use": "v3",
+        "src": "msc-cabins",
+        "say": "팔로우하고 댓글에 '크루즈'! 2월 부산 출발, 정리해 놨어요.",
+        "chunks": [
+          {
+            "label": "2월 부산 출발",
+            "big": "2월 일정, 한 번에 정리"
+          }
+        ]
+      }
+    ]
+  }
+}
