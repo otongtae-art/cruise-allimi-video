@@ -52,6 +52,9 @@ const portName = (en) => {
 // 요금 조건 문장 두 가지(12-23): 접속 지역·방문자에 따라 다른 화면이 온다. 둘 다 1인 평균·2명 기준·세금 포함·USD
 export const COND = /Prices are an average per person, inclusive of taxes and fees, listed in USD|Price in USD, avg\/person, 2 guests, includes taxes and fees/;
 
+// 12-23: 프린세스 자기 주소만 받는다. 바깥 광고·추적·쿠키 창 스크립트는 받지 않음 → 쿠키에 동의하지 않고, 그 창이 일정표 펼치기 단추를 가리는 일도 없다. 그림·글꼴·영상도 안 받음
+export const skipReq = (type, url) => ['image', 'font', 'media'].includes(type) || !/^(data|blob):/.test(url) && (!/(^|\.)princess\.com$/.test(new URL(url).hostname) || /^smetrics\./.test(new URL(url).hostname));
+
 /** 상세 페이지 글자(innerText, 공백 하나로) → 일정 하나 */
 export function parseDetail(txt, code, url) {
   const i = txt.indexOf('Back to search results'); if (i < 0) return null;
@@ -187,8 +190,7 @@ export async function run({ today, horizonEnd, windowFrom, windowTo, catalog = {
 
   const browser = await chromium.launch(process.env.COLLECT_CHROMIUM ? { executablePath: process.env.COLLECT_CHROMIUM } : {});
   const page = await browser.newPage({ userAgent: UA });
-  // 그림·글꼴·영상은 받지 않는다(사이트 부담 줄이기)
-  await page.route('**/*', (r) => (['image', 'font', 'media'].includes(r.request().resourceType()) ? r.abort() : r.continue()));
+  await page.route('**/*', (r) => (skipReq(r.request().resourceType(), r.request().url()) ? r.abort() : r.continue()));
   let last = 0; let blocked = false; const unavailable = []; let opened = 0; const whyCount = {};
   const open = async (url, wait) => {
     const rb = await robotsAllows(url); if (!rb.ok) throw new Error('robots.txt 금지: ' + url);
