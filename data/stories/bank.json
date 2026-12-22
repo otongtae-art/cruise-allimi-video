@@ -29,7 +29,7 @@
         {
           "claim": "멀미 손목밴드·일반 멀미약은 증상이 오기 전에 써야 한다",
           "quote": "FDA-approved acupressure wristbands and various over-the-counter medications and natural treatments can help prevent seasickness, and should be used before you start to feel ill.",
-          "checked_at": "2026-12-22",
+          "checked_at": "2026-12-23",
           "check": "ok",
           "url": "https://www.royalcaribbean.com/aus/en/faq/topics/medical-health-safety",
           "quote_check": "FDA-approved acupressure wristbands and various over-the-counter medications and natural treatments can help prevent seasickness, and"
@@ -37,7 +37,7 @@
         {
           "claim": "키미테 패취는 최소 4시간 전에 귀 뒤에 붙인다",
           "quote": "이 패취는 최소한 4시간 전에 귀뒤의 털이 없는 건조한 피부의 표면에 붙여야 한다.",
-          "checked_at": "2026-12-22",
+          "checked_at": "2026-12-23",
           "check": "ok",
           "url": "https://health.kr/drug/A11A3180A0092",
           "quote_check": "이 패취는 최소한 4시간 전에 귀뒤의 털이 없는 건조한 피부의 표면에 붙여야 한다."
@@ -45,7 +45,7 @@
         {
           "claim": "패취 한 장 효과는 3일",
           "quote": "패취 한 개는 효과가 3일간 지속된다.",
-          "checked_at": "2026-12-22",
+          "checked_at": "2026-12-23",
           "check": "ok",
           "url": "https://health.kr/drug/A11A3180A0092",
           "quote_check": "패취 한 개는 효과가 3일간 지속된다."
@@ -66,7 +66,7 @@
       "used_before": false,
       "novelty": false,
       "note": "약 이름을 권하지 말고, 복용은 약사와 상의하라는 공식 안내 범위에서만 말한다. 키미테 용법 출처는 약학정보원(health.kr) 페이지이며, 페이지에 '자료출처: 식품의약품안전처'로 표기됨. 식약처 의약품안전나라는 robots.txt로 자동 읽기를 막아 확인하지 않음.",
-      "checked_at": "2026-12-22"
+      "checked_at": "2026-12-23"
     },
     {
       "id": "A02",
@@ -87,7 +87,7 @@
         {
           "claim": "7세 이하 영유아, 임부·수유부 사용 금지",
           "quote": "6) 임부, 수유부 7) 7세 이하의 영",
-          "checked_at": "2026-12-22",
+          "checked_at": "2026-12-23",
           "check": "ok",
           "url": "https://health.kr/drug/A11A3180A0092",
           "quote_check": "6) 임부, 수유부 7) 7세 이하의 영"
@@ -95,7 +95,7 @@
         {
           "claim": "뗀 뒤 손과 부착 부위를 비누로 씻는다",
           "quote": "패취를 떼어낸 뒤에는 부착했던 부위와 손을 비누로 깨끗이 씻어 이 약의 잔여물이 눈에 들어가는 것을 막아야 한다.",
-          "checked_at": "2026-12-22",
+          "checked_at": "2026-12-23",
           "check": "ok",
           "url": "https://health.kr/drug/A11A3180A0092",
           "quote_check": "패취를 떼어낸 뒤에는 부착했던 부위와 손을 비누로 깨끗이 씻어 이 약의 잔여물이 눈에 들어가는 것을"
@@ -115,7 +115,7 @@
       "used_before": false,
       "novelty": false,
       "note": "약 이름을 권하지 말고, 복용은 약사와 상의하라는 공식 안내 범위에서만 말한다. health.kr는 식약처 허가정보를 옮긴 약학정보원 페이지. 어린이용 별도 제품의 정확한 연령·체중 기준은 공식 원문으로 확인 못 해서 답에 넣지 않음.",
-      "checked_at": "2026-12-22"
+      "checked_at": "2026-12-23"
     },
     {
       "id": "A03",
@@ -136,7 +136,7 @@
         {
           "claim": "모든 로얄캐리비안 배에 면허 있는 의사·간호사의 의료 서비스가 있다(제한적)",
           "quote": "Every Royal Caribbean ship offers limited professional medical services through licensed (international or domestic) physicians and nurses.",
-          "checked_at": "2026-12-22",
+          "checked_at": "2026-12-23",
           "check": "ok",
           "url": "https://www.royalcaribbean.com/aus/en/faq/topics/medical-health-safety",
           "quote_check": "Every Royal Caribbean ship offers limited professional medical services through licensed (international or domestic) physicians"
@@ -144,7 +144,7 @@
         {
           "claim": "육지 건강보험은 선상에서 받지 않으며 귀국 후 본인 보험사 청구 가능성이 있다",
           "quote": "While we do not accept land-based health insurance plans onboard; you may be eligible to submit a claim with your health insura[nce]",
-          "checked_at": "2026-12-22",
+          "checked_at": "2026-12-23",
           "check": "ok",
           "url": "https://www.royalcaribbean.com/aus/en/faq/topics/medical-health-safety",
           "quote_check": "While we do not accept land-based health insurance plans onboard; you may be eligible to"
@@ -152,7 +152,7 @@
         {
           "claim": "아프면 객실 방문 또는 영상 진료로 바로 진찰받을 수 있다",
           "quote": "they can be immediately evaluated by medical staff, with an in-stateroom visit or by video tele-consultation.",
-          "checked_at": "2026-12-22",
+          "checked_at": "2026-12-23",
           "check": "ok",
           "url": "https://www.royalcaribbean.com/aus/en/faq/topics/medical-health-safety",
           "quote_check": "they can be immediately evaluated by medical staff, with an in-stateroom visit or by video"
@@ -168,7 +168,7 @@
       "used_before": false,
       "novelty": false,
       "note": "약 이름을 권하지 말고, 복용은 약사와 상의하라는 공식 안내 범위에서만 말한다. 로얄캐리비안 공식 블로그에 '의료센터 멀미약 무료' 문장이 있었다는 검색 요약이 있었으나 현재 페이지에서 원문 확인 불가 → 답에 넣지 않음. 진료비 금액도 공식 출처 없음.",
-      "checked_at": "2026-12-22"
+      "checked_at": "2026-12-23"
     },
     {
       "id": "A04",
@@ -189,7 +189,7 @@
         {
           "claim": "가상 발코니는 내측 객실의 거의 바닥~천장 80인치 HD 화면",
           "quote": "A Virtual Balcony is an 80-inch high-definition screen inside interior staterooms that spans nearly floor to ceiling.",
-          "checked_at": "2026-12-22",
+          "checked_at": "2026-12-23",
           "check": "ok",
           "url": "https://royalcaribbean.com/faq/questions/what-is-a-virtual-balcony",
           "quote_check": "A Virtual Balcony is an 80-inch high-definition screen inside interior staterooms that spans nearly floor"
@@ -197,7 +197,7 @@
         {
           "claim": "실시간 바다·기항지 영상",
           "quote": "you can enjoy real-time views of the ocean and destinations from the comfort of your interior stateroom.",
-          "checked_at": "2026-12-22",
+          "checked_at": "2026-12-23",
           "check": "ok",
           "url": "https://royalcaribbean.com/faq/questions/what-is-a-virtual-balcony",
           "quote_check": "you can enjoy real-time views of the ocean and destinations from the comfort of your"
@@ -205,7 +205,7 @@
         {
           "claim": "스펙트럼·네비게이터 등 일부 내측 객실에만 있음",
           "quote": "Virtual Balconies are only available in select* interior staterooms",
-          "checked_at": "2026-12-22",
+          "checked_at": "2026-12-23",
           "check": "ok",
           "url": "https://royalcaribbean.com/faq/questions/what-is-a-virtual-balcony",
           "quote_check": "Virtual Balconies are only available in select* interior staterooms"
@@ -213,7 +213,7 @@
         {
           "claim": "모든 내측 객실에 있는 건 아님",
           "quote": "*Please note, not every interior stateroom has a Virtual Balcony.",
-          "checked_at": "2026-12-22",
+          "checked_at": "2026-12-23",
           "check": "ok",
           "url": "https://royalcaribbean.com/faq/questions/what-is-a-virtual-balcony",
           "quote_check": "*Please note, not every interior stateroom has a Virtual Balcony."
@@ -229,7 +229,7 @@
       "used_before": false,
       "novelty": false,
       "note": "같은 FAQ의 일부 국가판은 대상 배 목록이 다르게 나온다는 검색 요약이 있었음. 미국판(royalcaribbean.com/faq) 원문에는 두 배 모두 포함 확인.",
-      "checked_at": "2026-12-22"
+      "checked_at": "2026-12-23"
     },
     {
       "id": "A05",
@@ -250,7 +250,7 @@
         {
           "claim": "5인 이상 객실이 여러 종류 있다",
           "quote": "Royal Caribbean offers several staterooms with an occupancy of 5 or more guests.",
-          "checked_at": "2026-12-22",
+          "checked_at": "2026-12-23",
           "check": "ok",
           "url": "https://royalcaribbean.com/faq/questions/how-can-i-book-stateroom-for-five-or-more",
           "quote_check": "Royal Caribbean offers several staterooms with an occupancy of 5 or more guests."
@@ -258,7 +258,7 @@
         {
           "claim": "5인 이상 객실은 웹 예약 불가",
           "quote": "Staterooms with an occupancy of 5 or more are currently not available to book on the web.",
-          "checked_at": "2026-12-22",
+          "checked_at": "2026-12-23",
           "check": "ok",
           "url": "https://royalcaribbean.com/faq/questions/how-can-i-book-stateroom-for-five-or-more",
           "quote_check": "Staterooms with an occupancy of 5 or more are currently not available to book on"
@@ -266,7 +266,7 @@
         {
           "claim": "더 넓고 추가 침대·소파베드가 있을 수 있다",
           "quote": "These staterooms are typically larger and may have additional beds or sofa beds to accommodate more guests.",
-          "checked_at": "2026-12-22",
+          "checked_at": "2026-12-23",
           "check": "ok",
           "url": "https://royalcaribbean.com/faq/questions/how-can-i-book-stateroom-for-five-or-more",
           "quote_check": "These staterooms are typically larger and may have additional beds or sofa beds to accommodate"
@@ -284,7 +284,7 @@
       "pair": [
         "A06"
       ],
-      "checked_at": "2026-12-22"
+      "checked_at": "2026-12-23"
     },
     {
       "id": "A06",
@@ -305,7 +305,7 @@
         {
           "claim": "발코니 칸막이 개방·제거 가능 여부는 배마다 다르다",
           "quote": "The option of having the balcony partitions opened or removed varies from ship to ship.",
-          "checked_at": "2026-12-22",
+          "checked_at": "2026-12-23",
           "check": "ok",
           "url": "https://www.royalcaribbean.com/aus/en/faq/questions/i-did-not-get-interconnecting-balcony-staterooms",
           "quote_check": "The option of having the balcony partitions opened or removed varies from ship to ship."
@@ -324,7 +324,7 @@
       "pair": [
         "A05"
       ],
-      "checked_at": "2026-12-22"
+      "checked_at": "2026-12-23"
     },
     {
       "id": "A07",
@@ -345,7 +345,7 @@
         {
           "claim": "다리미·스팀다리미·연장선·멀티탭·멀티 플러그 금지",
           "quote": "clothing irons, garment steamers, extension cords, power strips",
-          "checked_at": "2026-12-22",
+          "checked_at": "2026-12-23",
           "check": "ok",
           "url": "https://www.royalcaribbean.com/aus/en/faq/questions/prohibited-items-onboard-policy",
           "quote_check": "clothing irons, garment steamers, extension cords, power strips"
@@ -353,7 +353,7 @@
         {
           "claim": "고데기·매직기 등 개인용 머리 기기는 허용",
           "quote": "Personal hair appliances like curling and flat irons are permitted for personal use.",
-          "checked_at": "2026-12-22",
+          "checked_at": "2026-12-23",
           "check": "ok",
           "url": "https://www.royalcaribbean.com/aus/en/faq/questions/prohibited-items-onboard-policy",
           "quote_check": "Personal hair appliances like curling and flat irons are permitted for personal use."
@@ -361,7 +361,7 @@
         {
           "claim": "공인 인증 표시가 있는 기기·USB 충전기는 예외",
           "quote": "Exceptions: Device and USB chargers marked with a recognized U.[S. or European conformity certification]",
-          "checked_at": "2026-12-22",
+          "checked_at": "2026-12-23",
           "check": "ok",
           "url": "https://www.royalcaribbean.com/aus/en/faq/questions/prohibited-items-onboard-policy",
           "quote_check": "Exceptions: Device and USB chargers marked with a recognized U.[S. or European conformity certification]"
@@ -377,7 +377,7 @@
       "used_before": false,
       "novelty": false,
       "note": "USB 충전기 예외 문장은 추출 중 'U.'에서 잘림. 검색 요약상 'recognized U.S. or European conformity certification'. MSC·프린세스 금지 목록은 확인 안 함(MSC 사이트는 자동 읽기 401 차단).",
-      "checked_at": "2026-12-22"
+      "checked_at": "2026-12-23"
     },
     {
       "id": "A08",
@@ -398,7 +398,7 @@
         {
           "claim": "승선일 1인당 밀봉 750ml 와인·샴페인 1병",
           "quote": "On embarkation day, each guest of drinking age may bring one (1) sealed 750 ml bottle of wine or champagne.",
-          "checked_at": "2026-12-22",
+          "checked_at": "2026-12-23",
           "check": "ok",
           "url": "https://www.royalcaribbean.com/aus/en/faq/questions/onboard-alcohol-guest-policy",
           "quote_check": "On embarkation day, each guest of drinking age may bring one (1) sealed 750 ml"
@@ -406,7 +406,7 @@
         {
           "claim": "박스 와인 등 다른 용기는 금지",
           "quote": "Boxed wine and other containers are prohibited.",
-          "checked_at": "2026-12-22",
+          "checked_at": "2026-12-23",
           "check": "ok",
           "url": "https://www.royalcaribbean.com/aus/en/faq/questions/onboard-alcohol-guest-policy",
           "quote_check": "Boxed wine and other containers are prohibited."
@@ -414,7 +414,7 @@
         {
           "claim": "배·기항지에서 산 술, 초과분은 배가 보관",
           "quote": "Guests who purchase alcohol bottles onboard, in a port-of-call, or bring more than the one permitted bottle on boarding day, will have their items safely stored by the ship.",
-          "checked_at": "2026-12-22",
+          "checked_at": "2026-12-23",
           "check": "ok",
           "url": "https://www.royalcaribbean.com/aus/en/faq/questions/onboard-alcohol-guest-policy",
           "quote_check": "Guests who purchase alcohol bottles onboard, in a port-of-call, or bring more than the one"
@@ -422,7 +422,7 @@
         {
           "claim": "보관한 병은 마지막 날 돌려줌",
           "quote": "These bottles will be returned on the last day onboard for enjoyment once home.",
-          "checked_at": "2026-12-22",
+          "checked_at": "2026-12-23",
           "check": "ok",
           "url": "https://www.royalcaribbean.com/aus/en/faq/questions/onboard-alcohol-guest-policy",
           "quote_check": "These bottles will be returned on the last day onboard for enjoyment once home."
@@ -438,7 +438,7 @@
       "used_before": false,
       "novelty": false,
       "note": "콜키지 요금 금액은 공식 원문에서 확인 못 함(링크만 있음) → 답에 넣지 않음.",
-      "checked_at": "2026-12-22"
+      "checked_at": "2026-12-23"
     },
     {
       "id": "A09",
@@ -459,7 +459,7 @@
         {
           "claim": "로얄캐리비안 정장의 밤은 1~3회, 배 재량",
           "quote": "There can be 1-3 formal nights during a sailing and is at the ship’s discretion.",
-          "checked_at": "2026-12-22",
+          "checked_at": "2026-12-23",
           "check": "ok",
           "url": "https://www.royalcaribbean.com/aus/en/faq/questions/formal-dress-code-guideline",
           "quote_check": "There can be 1-3 formal nights during a sailing and is at the ship’s discretion."
@@ -467,7 +467,7 @@
         {
           "claim": "정장·넥타이, 턱시도, 칵테일 드레스, 이브닝 가운 모두 가능",
           "quote": "suits and ties, tuxedos, cocktail dresses or evening gowns are all acceptable options.",
-          "checked_at": "2026-12-22",
+          "checked_at": "2026-12-23",
           "check": "ok",
           "url": "https://www.royalcaribbean.com/aus/en/faq/questions/formal-dress-code-guideline",
           "quote_check": "suits and ties, tuxedos, cocktail dresses or evening gowns are all acceptable options."
@@ -475,7 +475,7 @@
         {
           "claim": "프린세스 5일 이상 크루즈는 정장 저녁 최소 1회",
           "quote": "Cruises five days or longer include at least one formal dining night",
-          "checked_at": "2026-12-22",
+          "checked_at": "2026-12-23",
           "check": "ok",
           "url": "https://www.princess.com/why-princess/top-fifteen-faq",
           "quote_check": "Cruises five days or longer include at least one formal dining night"
@@ -492,7 +492,7 @@
       "used_before": false,
       "novelty": false,
       "note": "같은 로얄캐리비안 드레스코드 페이지에 'Dress Your Best 1 to 4'라는 다른 문구도 함께 보임 → 지역·시점별로 1~3/1~4가 섞여 있으니 영상에서는 '1~3번(일부 안내 1~4번)'처럼 조심. MSC 갈라 나이트 공식 페이지는 자동 읽기 401 차단으로 미확인.",
-      "checked_at": "2026-12-22"
+      "checked_at": "2026-12-23"
     },
     {
       "id": "A10",
@@ -513,7 +513,7 @@
         {
           "claim": "수영복은 수영장 데크에서만",
           "quote": "Please keep swimwear to the Pool Deck.",
-          "checked_at": "2026-12-22",
+          "checked_at": "2026-12-23",
           "check": "ok",
           "url": "https://www.royalcaribbean.com/aus/en/faq/questions/generic-onboard-dress-code",
           "quote_check": "Please keep swimwear to the Pool Deck."
@@ -521,7 +521,7 @@
         {
           "claim": "수영복 위에는 커버업 착용",
           "quote": "Cover-ups should be worn over bathing attire.",
-          "checked_at": "2026-12-22",
+          "checked_at": "2026-12-23",
           "check": "ok",
           "url": "https://www.royalcaribbean.com/aus/en/faq/questions/generic-onboard-dress-code",
           "quote_check": "Cover-ups should be worn over bathing attire."
@@ -529,7 +529,7 @@
         {
           "claim": "반바지는 아침·점심 환영",
           "quote": "Shorts are welcome for breakfast and lunch.",
-          "checked_at": "2026-12-22",
+          "checked_at": "2026-12-23",
           "check": "ok",
           "url": "https://www.royalcaribbean.com/aus/en/faq/questions/generic-onboard-dress-code",
           "quote_check": "Shorts are welcome for breakfast and lunch."
@@ -537,7 +537,7 @@
         {
           "claim": "캐주얼 저녁: 청바지·폴로·원피스·블라우스",
           "quote": "Jeans, polos, sundresses and blouses are all the right amount of laid back.",
-          "checked_at": "2026-12-22",
+          "checked_at": "2026-12-23",
           "check": "ok",
           "url": "https://www.royalcaribbean.com/aus/en/faq/questions/generic-onboard-dress-code",
           "quote_check": "Jeans, polos, sundresses and blouses are all the right amount of laid back."
@@ -552,7 +552,7 @@
       ],
       "used_before": false,
       "novelty": false,
-      "checked_at": "2026-12-22"
+      "checked_at": "2026-12-23"
     },
     {
       "id": "B01",
@@ -573,7 +573,7 @@
         {
           "claim": "로얄캐리비안 유아는 출발 첫날 기준 생후 6개월 이상",
           "quote": "Infants sailing on a cruise must be at least 6 months old as of the first day of the cruise and/or CruiseTour.",
-          "checked_at": "2026-12-22",
+          "checked_at": "2026-12-23",
           "check": "ok",
           "url": "https://www.royalcaribbean.com/faq/questions/international-age-policy",
           "quote_check": "Infants sailing on a cruise must be at least 6 months old as of the"
@@ -581,7 +581,7 @@
         {
           "claim": "연속 해상일 3일 이상 일정은 12개월 이상",
           "quote": "any cruise that has 3 or more days consecutive at sea will require infants to be 12 months old",
-          "checked_at": "2026-12-22",
+          "checked_at": "2026-12-23",
           "check": "ok",
           "url": "https://www.royalcaribbean.com/faq/questions/international-age-policy",
           "quote_check": "any cruise that has 3 or more days consecutive at sea will require infants to"
@@ -599,7 +599,7 @@
       "pair": [
         "B02"
       ],
-      "checked_at": "2026-12-22"
+      "checked_at": "2026-12-23"
     },
     {
       "id": "B02",
@@ -620,7 +620,7 @@
         {
           "claim": "어드벤처 오션은 3~17세 대상, 나이대별 프로그램",
           "quote": "Adventure Ocean Youth Program offers adventure (and education) for kids ages 3-17 with different activities and programs for different age groups.",
-          "checked_at": "2026-12-22",
+          "checked_at": "2026-12-23",
           "check": "ok",
           "url": "https://www.royalcaribbean.com/gbr/en/faq/questions/children-teen-activities",
           "quote_check": "Adventure Ocean Youth Program offers adventure (and education) for kids ages 3-17 with different activities"
@@ -638,7 +638,7 @@
       "pair": [
         "B01"
       ],
-      "checked_at": "2026-12-22"
+      "checked_at": "2026-12-23"
     },
     {
       "id": "B03",
@@ -659,7 +659,7 @@
         {
           "claim": "객실 문 폭 32~34인치(배마다 다름)",
           "quote": "Stateroom door width",
-          "checked_at": "2026-12-22",
+          "checked_at": "2026-12-23",
           "check": "ok",
           "url": "https://www.royalcaribbean.com/int/en/experience/accessible-cruising/accessible-staterooms",
           "quote_check": "Stateroom door width"
@@ -667,7 +667,7 @@
         {
           "claim": "욕실 턱 경사로·손잡이·샤워 의자",
           "quote": "Ramped bathroom thresholds",
-          "checked_at": "2026-12-22",
+          "checked_at": "2026-12-23",
           "check": "ok",
           "url": "https://www.royalcaribbean.com/int/en/experience/accessible-cruising/accessible-staterooms",
           "quote_check": "Ramped bathroom thresholds"
@@ -675,7 +675,7 @@
         {
           "claim": "장애인 객실은 같은 등급 일반 객실이 다 예약될 때까지 보류",
           "quote": "Accessible staterooms are held for people with disabilities until all other non-accessible staterooms in that category are reserved.",
-          "checked_at": "2026-12-22",
+          "checked_at": "2026-12-23",
           "check": "ok",
           "url": "https://www.royalcaribbean.com/int/en/experience/accessible-cruising/accessible-staterooms",
           "quote_check": "Accessible staterooms are held for people with disabilities until all other non-accessible staterooms in that"
@@ -690,7 +690,7 @@
       ],
       "used_before": false,
       "novelty": false,
-      "checked_at": "2026-12-22"
+      "checked_at": "2026-12-23"
     },
     {
       "id": "B04",
@@ -711,7 +711,7 @@
         {
           "claim": "혼자 객실을 쓰면 해당 등급 요금의 200%",
           "quote": "A single guest who wishes to have a stateroom to themselves will be expected to pay 200% of the category rate",
-          "checked_at": "2026-12-22",
+          "checked_at": "2026-12-23",
           "check": "ok",
           "url": "https://www.royalcaribbean.com/faq/questions/single-occupancy-pricing",
           "quote_check": "A single guest who wishes to have a stateroom to themselves will be expected to"
@@ -722,7 +722,7 @@
           "quote": "Solo Staterooms are priced for one.",
           "quote_check": "Solo Staterooms are priced for one.",
           "check": "ok",
-          "checked_at": "2026-12-22"
+          "checked_at": "2026-12-23"
         },
         {
           "claim": "NCL 혼자 방은 2인 기준 요금이 적용되지 않는다",
@@ -730,7 +730,7 @@
           "quote": "traditional double occupancy rates do not apply.",
           "quote_check": "traditional double occupancy rates do not apply.",
           "check": "ok",
-          "checked_at": "2026-12-22"
+          "checked_at": "2026-12-23"
         }
       ],
       "verified": true,
@@ -746,7 +746,7 @@
         "B05"
       ],
       "note": "NCL 혼자 방이 노르웨이지안 제이드에 있는지는 공식 문장으로 확인 못 함(“fleetwide” 문장만 있음) → 배 이름과 함께 말하지 않는다.",
-      "checked_at": "2026-12-22"
+      "checked_at": "2026-12-23"
     },
     {
       "id": "B05",
@@ -767,7 +767,7 @@
         {
           "claim": "메트르디가 혼자 온 손님끼리 테이블을 맞춰 줌, 미리 말해야 함",
           "quote": "the maître d' often has a good eye for matching solo travelers at a dining table together",
-          "checked_at": "2026-12-22",
+          "checked_at": "2026-12-23",
           "check": "ok",
           "url": "https://royalcaribbean.com/guides/six-tips-for-cruising-solo",
           "quote_check": "the maître d' often has a good eye for matching solo travelers at a dining"
@@ -785,7 +785,7 @@
       "pair": [
         "B04"
       ],
-      "checked_at": "2026-12-22"
+      "checked_at": "2026-12-23"
     },
     {
       "id": "B06",
@@ -806,7 +806,7 @@
         {
           "claim": "로얄캐리비안 일반 객실 1인 1일 18.50달러",
           "quote": "$18.50 USD per guest, per day will be applied to guests sailing on all other stateroom categories.",
-          "checked_at": "2026-12-22",
+          "checked_at": "2026-12-23",
           "check": "ok",
           "url": "https://www.royalcaribbean.com/faq/questions/onboard-service-gratuity-expense",
           "quote_check": "$18.50 USD per guest, per day will be applied to guests sailing on all other"
@@ -814,7 +814,7 @@
         {
           "claim": "로얄캐리비안 스위트 1인 1일 21달러",
           "quote": "$21.00 USD per guest, per day will be applied to guests sailing on any suite",
-          "checked_at": "2026-12-22",
+          "checked_at": "2026-12-23",
           "check": "ok",
           "url": "https://www.royalcaribbean.com/faq/questions/onboard-service-gratuity-expense",
           "quote_check": "$21.00 USD per guest, per day will be applied to guests sailing on any suite"
@@ -822,7 +822,7 @@
         {
           "claim": "프린세스 일반 객실 1인 1일 18달러",
           "quote": "All other stateroom types | $18.00 USD per person per day",
-          "checked_at": "2026-12-22",
+          "checked_at": "2026-12-23",
           "check": "ok",
           "url": "https://www.princess.com/html/global/disclaimers/crew-appreciation/index.html",
           "quote_check": "All other stateroom types | $18.00 USD per person per day"
@@ -830,7 +830,7 @@
         {
           "claim": "노르웨이지안 클럽 발코니 스위트 이하 1인 1일 20달러(2023-01-01 이후 예약)",
           "quote": "$20.00 USD per person per day for Club Balcony Suite and below;",
-          "checked_at": "2026-12-22",
+          "checked_at": "2026-12-23",
           "check": "ok",
           "url": "https://www.ncl.com/faq/what-is-ncl-onboard-service-charge",
           "quote_check": "$20.00 USD per person per day for Club Balcony Suite and below;"
@@ -847,7 +847,7 @@
       ],
       "used_before": false,
       "novelty": false,
-      "checked_at": "2026-12-22"
+      "checked_at": "2026-12-23"
     },
     {
       "id": "B07",
@@ -868,7 +868,7 @@
         {
           "claim": "노르웨이지안 서비스 요금은 3세 이상 전원 부과",
           "quote": "All guests 3 years or older",
-          "checked_at": "2026-12-22",
+          "checked_at": "2026-12-23",
           "check": "ok",
           "url": "https://www.ncl.com/faq/what-is-ncl-onboard-service-charge",
           "quote_check": "All guests 3 years or older"
@@ -876,7 +876,7 @@
         {
           "claim": "프린세스 음료 구매 시 20% 서비스 요금 자동 부과, 환불 불가",
           "quote": "A nonrefundable Service Charge of 20% of purchase will be automatically added to optional purchases of drinks",
-          "checked_at": "2026-12-22",
+          "checked_at": "2026-12-23",
           "check": "ok",
           "url": "https://www.princess.com/html/global/disclaimers/crew-appreciation/index.html",
           "quote_check": "A nonrefundable Service Charge of 20% of purchase will be automatically added to optional purchases"
@@ -891,7 +891,7 @@
       ],
       "used_before": false,
       "novelty": false,
-      "checked_at": "2026-12-22"
+      "checked_at": "2026-12-23"
     },
     {
       "id": "B08",
@@ -912,7 +912,7 @@
         {
           "claim": "배 안 가격은 모두 미국 달러",
           "quote": "Please note all onboard prices are in USD.",
-          "checked_at": "2026-12-22",
+          "checked_at": "2026-12-23",
           "check": "ok",
           "url": "https://www.royalcaribbean.com/faq/questions/seapass-onboard-spending-account",
           "quote_check": "Please note all onboard prices are in USD."
@@ -920,7 +920,7 @@
         {
           "claim": "신용카드 연결 시 처음 100달러 가승인",
           "quote": "guests can expect to see an initial $100 pending charge or authorization on their credit card.",
-          "checked_at": "2026-12-22",
+          "checked_at": "2026-12-23",
           "check": "ok",
           "url": "https://www.royalcaribbean.com/faq/questions/seapass-onboard-spending-account",
           "quote_check": "guests can expect to see an initial $100 pending charge or authorization on their credit"
@@ -928,7 +928,7 @@
         {
           "claim": "현금 계좌는 하선 전 배에서 정산",
           "quote": "Guests on a cash account will need to settle their statement onboard prior to disembarking.",
-          "checked_at": "2026-12-22",
+          "checked_at": "2026-12-23",
           "check": "ok",
           "url": "https://www.royalcaribbean.com/faq/questions/seapass-onboard-spending-account",
           "quote_check": "Guests on a cash account will need to settle their statement onboard prior to disembarking."
@@ -944,7 +944,7 @@
       "used_before": true,
       "novelty": false,
       "used_in": "E (12-22 대본 바꿈: 카드 한 장으로 방 열쇠와 결제)",
-      "checked_at": "2026-12-22"
+      "checked_at": "2026-12-23"
     },
     {
       "id": "B09",
@@ -965,7 +965,7 @@
         {
           "claim": "모든 로얄캐리비안 배가 스타링크 기반 VOOM 인터넷 제공",
           "quote": "Every Royal Caribbean ship offers VOOM® internet service via SpaceX's Starlink.",
-          "checked_at": "2026-12-22",
+          "checked_at": "2026-12-23",
           "check": "ok",
           "url": "https://www.royalcaribbean.com/guides/wifi-cruise-packages",
           "quote_check": "Every Royal Caribbean ship offers VOOM® internet service via SpaceX's Starlink."
@@ -973,7 +973,7 @@
         {
           "claim": "인터넷은 보통 요금에 포함되지 않음",
           "quote": "Internet access typically isn't included in your fare",
-          "checked_at": "2026-12-22",
+          "checked_at": "2026-12-23",
           "check": "ok",
           "url": "https://www.royalcaribbean.com/guides/wifi-cruise-packages",
           "quote_check": "Internet access typically isn't included in your fare"
@@ -981,7 +981,7 @@
         {
           "claim": "미리 사면 기기당·하루당 최저가",
           "quote": "This not only gives you the best price on a per-device and per-day basis",
-          "checked_at": "2026-12-22",
+          "checked_at": "2026-12-23",
           "check": "ok",
           "url": "https://www.royalcaribbean.com/guides/wifi-cruise-packages",
           "quote_check": "This not only gives you the best price on a per-device and per-day basis"
@@ -996,7 +996,7 @@
       ],
       "used_before": false,
       "novelty": false,
-      "checked_at": "2026-12-22"
+      "checked_at": "2026-12-23"
     },
     {
       "id": "B10",
@@ -1017,7 +1017,7 @@
         {
           "claim": "특정 선박에서는 신청 없이 자동로밍",
           "quote": "특정 비행기와 선박에서는 따로 로밍을 신청하지 않아도 자동로밍 서비스를 이용하실 수 있습니다.",
-          "checked_at": "2026-12-22",
+          "checked_at": "2026-12-23",
           "check": "ok",
           "url": "https://m.tworld.co.kr/product/roaming/info/guide",
           "quote_check": "특정 비행기와 선박에서는 따로 로밍을 신청하지 않아도 자동로밍 서비스를 이용하실 수 있습니다."
@@ -1025,7 +1025,7 @@
         {
           "claim": "국내 요금제와 별도로 청구",
           "quote": "이 경우 국내 요금제와 상관없이 로밍 요금이 따로 청구됩니다.",
-          "checked_at": "2026-12-22",
+          "checked_at": "2026-12-23",
           "check": "ok",
           "url": "https://m.tworld.co.kr/product/roaming/info/guide",
           "quote_check": "이 경우 국내 요금제와 상관없이 로밍 요금이 따로 청구됩니다."
@@ -1033,7 +1033,7 @@
         {
           "claim": "T로밍 크루즈 수신 요금 초당 69.3원+47.6원",
           "quote": "69.3원/초 (국제전화사업자_SKB) + 47.6원/초",
-          "checked_at": "2026-12-22",
+          "checked_at": "2026-12-23",
           "check": "ok",
           "url": "https://m.tworld.co.kr/product/callplan?prod_id=TW60000003",
           "quote_check": "69.3원/초 (국제전화사업자_SKB) + 47.6원/초"
@@ -1041,7 +1041,7 @@
         {
           "claim": "T로밍 크루즈 데이터 로밍 불가",
           "quote": "데이터로밍 사용 불가",
-          "checked_at": "2026-12-22",
+          "checked_at": "2026-12-23",
           "check": "ok",
           "url": "https://m.tworld.co.kr/product/callplan?prod_id=TW60000003",
           "quote_check": "데이터로밍 사용 불가"
@@ -1053,7 +1053,7 @@
       "ships": [],
       "used_before": false,
       "novelty": false,
-      "checked_at": "2026-12-22"
+      "checked_at": "2026-12-23"
     },
     {
       "id": "C01",
@@ -1082,7 +1082,7 @@
         {
           "claim": "배 시각이 기항지 현지 시각과 다를 수 있음",
           "quote": "shipboard time may differ from the port of call",
-          "checked_at": "2026-12-22",
+          "checked_at": "2026-12-23",
           "check": "ok",
           "url": "https://www.ncl.com/ca/en/faq/boarding-times",
           "quote_check": "shipboard time may differ from the port of call"
@@ -1090,7 +1090,7 @@
         {
           "claim": "배를 놓치면 다시 합류하는 비용은 승객 부담",
           "quote": "it will be the guest's responsibility to pay all expenses incurred to rejoin the ship",
-          "checked_at": "2026-12-22",
+          "checked_at": "2026-12-23",
           "check": "ok",
           "url": "https://www.ncl.com/ca/en/faq/boarding-times",
           "quote_check": "it will be the guest's responsibility to pay all expenses incurred to rejoin the ship"
@@ -1105,7 +1105,8 @@
       "used_before": false,
       "novelty": false,
       "changed_at": "2026-12-22",
-      "note": "NCL 은 지역마다 다른 페이지를 줘서 짧은 인용으로 확인."
+      "note": "NCL 은 지역마다 다른 페이지를 줘서 짧은 인용으로 확인.",
+      "checked_at": "2026-12-23"
     },
     {
       "id": "C02",
@@ -1126,7 +1127,7 @@
         {
           "claim": "중국 외교부가 2026.12.1 한국 포함 49개국 일반여권 무비자를 2028.12.31까지 연장 발표",
           "quote": "한시적인 사증 면제 방침을 2028.12.31.까지 연장 적용을 발표하였으므로",
-          "checked_at": "2026-12-22",
+          "checked_at": "2026-12-23",
           "check": "ok",
           "url": "https://www.mofa.go.kr/cn-qingdao-ko/brd/m_24477/view.do?seq=1357064",
           "quote_check": "한시적인 사증 면제 방침을 2028.12.31.까지 연장 적용을 발표하였으므로"
@@ -1134,7 +1135,7 @@
         {
           "claim": "체류기간 30일 이내",
           "quote": "체류기간 : 30일 이내",
-          "checked_at": "2026-12-22",
+          "checked_at": "2026-12-23",
           "check": "ok",
           "url": "https://www.mofa.go.kr/cn-qingdao-ko/brd/m_24477/view.do?seq=1357064",
           "quote_check": "체류기간 : 30일 이내"
@@ -1142,7 +1143,7 @@
         {
           "claim": "입국 목적은 관광, 친지 방문, 경유, 교류 방문이며 대상은 일반여권",
           "quote": "입국목적 : 관광, 친지 방문, 경유 및 교류 방문",
-          "checked_at": "2026-12-22",
+          "checked_at": "2026-12-23",
           "check": "ok",
           "url": "https://www.mofa.go.kr/cn-qingdao-ko/brd/m_24477/view.do?seq=1357064",
           "quote_check": "입국목적 : 관광, 친지 방문, 경유 및 교류 방문"
@@ -1150,7 +1151,7 @@
         {
           "claim": "(참고) 중국은 2024.5.15부터 크루즈 외국인 단체(2인 이상, 중국 여행사 주관)에 최대 15일 무비자 입국을 허용",
           "quote": "Visitors may remain in China for a maximum of 15 days.",
-          "checked_at": "2026-12-22",
+          "checked_at": "2026-12-23",
           "check": "ok",
           "url": "https://en.nia.gov.cn/n147413/c160701/content.html",
           "quote_check": "Visitors may remain in China for a maximum of 15 days."
@@ -1162,7 +1163,7 @@
       "ships": [],
       "used_before": false,
       "novelty": false,
-      "checked_at": "2026-12-22"
+      "checked_at": "2026-12-23"
     },
     {
       "id": "C03",
@@ -1247,7 +1248,7 @@
         {
           "claim": "NCL: 술 반입 금지, 와인·샴페인은 반입 가능",
           "quote": "Guests may bring bottles of wine and champagne on board.",
-          "checked_at": "2026-12-22",
+          "checked_at": "2026-12-23",
           "check": "ok",
           "url": "https://www.ncl.com/ca/en/faq/can-i-bring-alcohol-on-board",
           "quote_check": "Guests may bring bottles of wine and champagne on board."
@@ -1255,7 +1256,7 @@
         {
           "claim": "NCL: 750ml 병당 코르키지 15달러",
           "quote": "750 ml Bottle: $15.00 USD",
-          "checked_at": "2026-12-22",
+          "checked_at": "2026-12-23",
           "check": "ok",
           "url": "https://www.ncl.com/ca/en/faq/can-i-bring-alcohol-on-board",
           "quote_check": "750 ml Bottle: $15.00 USD"
@@ -1263,7 +1264,7 @@
         {
           "claim": "로얄캐리비안: 승선일 1인당 밀봉된 750ml 와인·샴페인 1병",
           "quote": "On embarkation day, each guest of drinking age may bring one (1) sealed 750 ml bottle of wine or champagne.",
-          "checked_at": "2026-12-22",
+          "checked_at": "2026-12-23",
           "check": "ok",
           "url": "https://www.royalcaribbean.com/gbr/en/faq/questions/onboard-alcohol-guest-policy",
           "quote_check": "On embarkation day, each guest of drinking age may bring one (1) sealed 750 ml"
@@ -1271,7 +1272,7 @@
         {
           "claim": "로얄캐리비안: 맥주·독주 반입 불가",
           "quote": "Guests are not allowed to bring beer or spirits onboard for consumption or any other use.",
-          "checked_at": "2026-12-22",
+          "checked_at": "2026-12-23",
           "check": "ok",
           "url": "https://www.royalcaribbean.com/gbr/en/faq/questions/onboard-alcohol-guest-policy",
           "quote_check": "Guests are not allowed to bring beer or spirits onboard for consumption or any other"
@@ -1287,7 +1288,7 @@
       ],
       "used_before": false,
       "novelty": false,
-      "checked_at": "2026-12-22"
+      "checked_at": "2026-12-23"
     },
     {
       "id": "C05",
@@ -1308,7 +1309,7 @@
         {
           "claim": "로얄캐리비안은 날씨 등을 이유로 일정을 바꿀 수 있음",
           "quote": "In the event of strikes, lockouts, riots, weather conditions or mechanical difficulties",
-          "checked_at": "2026-12-22",
+          "checked_at": "2026-12-23",
           "check": "ok",
           "url": "https://royalcaribbean.com/sgp/en/faq/questions/itinerary-change-updates",
           "quote_check": "In the event of strikes, lockouts, riots, weather conditions or mechanical difficulties"
@@ -1316,7 +1317,7 @@
         {
           "claim": "기항지를 놓쳐 투어가 취소되면 환불",
           "quote": "A refund will be given if a shore excursion is cancelled due to a ship missing a port of call.",
-          "checked_at": "2026-12-22",
+          "checked_at": "2026-12-23",
           "check": "ok",
           "url": "https://www.royalcaribbean.com/int/en/faq/questions/do-i-receive-a-refund-for-my-shore-excursion-if-the-ship-misses-a-port",
           "quote_check": "A refund will be given if a shore excursion is cancelled due to a ship"
@@ -1331,7 +1332,7 @@
       ],
       "used_before": false,
       "novelty": false,
-      "checked_at": "2026-12-22"
+      "checked_at": "2026-12-23"
     },
     {
       "id": "C06",
@@ -1360,7 +1361,7 @@
         {
           "claim": "진료비는 요금 불포함",
           "quote": "Medical services are not included in your cruise fare unless otherwise specified.",
-          "checked_at": "2026-12-22",
+          "checked_at": "2026-12-23",
           "check": "ok",
           "url": "https://www.ncl.com/cruise-preparation/accessibility/medical-needs",
           "quote_check": "Medical services are not included in your cruise fare unless otherwise specified."
@@ -1368,7 +1369,7 @@
         {
           "claim": "객실 계정으로 청구",
           "quote": "Fees will be billed directly to your stateroom account",
-          "checked_at": "2026-12-22",
+          "checked_at": "2026-12-23",
           "check": "ok",
           "url": "https://www.ncl.com/cruise-preparation/accessibility/medical-needs",
           "quote_check": "Fees will be billed directly to your stateroom account"
@@ -1376,7 +1377,7 @@
         {
           "claim": "보험사 직접 청구 불가",
           "quote": "Direct insurance billing is not available.",
-          "checked_at": "2026-12-22",
+          "checked_at": "2026-12-23",
           "check": "ok",
           "url": "https://www.ncl.com/cruise-preparation/accessibility/medical-needs",
           "quote_check": "Direct insurance billing is not available."
@@ -1384,7 +1385,7 @@
         {
           "claim": "CDC: 해외 진료·의료 후송 보험 가입 고려 권고",
           "quote": "Travelers should consider purchasing insurance coverage for overseas health care, including medical evacuation.",
-          "checked_at": "2026-12-22",
+          "checked_at": "2026-12-23",
           "check": "ok",
           "url": "https://cdc.gov/yellow-book/hcp/travel-air-sea/cruise-ship-travel.html",
           "quote_check": "Travelers should consider purchasing insurance coverage for overseas health care, including medical evacuation."
@@ -1398,7 +1399,8 @@
       ],
       "used_before": false,
       "novelty": false,
-      "changed_at": "2026-12-22"
+      "changed_at": "2026-12-22",
+      "checked_at": "2026-12-23"
     },
     {
       "id": "C07",
@@ -1419,7 +1421,7 @@
         {
           "claim": "아일랜드 프린세스 목록은 하루 기준",
           "quote": "Food Supplies used or prepared per day:",
-          "checked_at": "2026-12-22",
+          "checked_at": "2026-12-23",
           "check": "ok",
           "url": "https://www.princess.com/news/backgrounders-and-fact-sheets/island-princess-fun-facts",
           "quote_check": "Food Supplies used or prepared per day:"
@@ -1427,7 +1429,7 @@
         {
           "claim": "과일 하루 4,700파운드",
           "quote": "4,700 lbs. Fruit",
-          "checked_at": "2026-12-22",
+          "checked_at": "2026-12-23",
           "check": "ok",
           "url": "https://www.princess.com/news/backgrounders-and-fact-sheets/island-princess-fun-facts",
           "quote_check": "4,700 lbs. Fruit"
@@ -1435,7 +1437,7 @@
         {
           "claim": "갓 구운 빵 하루 1,400파운드",
           "quote": "1,400 lbs. Freshly baked bread",
-          "checked_at": "2026-12-22",
+          "checked_at": "2026-12-23",
           "check": "ok",
           "url": "https://www.princess.com/news/backgrounders-and-fact-sheets/island-princess-fun-facts",
           "quote_check": "1,400 lbs. Freshly baked bread"
@@ -1443,7 +1445,7 @@
         {
           "claim": "랍스터 하루 850파운드",
           "quote": "850 lbs. Lobster",
-          "checked_at": "2026-12-22",
+          "checked_at": "2026-12-23",
           "check": "ok",
           "url": "https://www.princess.com/news/backgrounders-and-fact-sheets/island-princess-fun-facts",
           "quote_check": "850 lbs. Lobster"
@@ -1451,7 +1453,7 @@
         {
           "claim": "피자 하루 1,000판",
           "quote": "1,000 Pizzas",
-          "checked_at": "2026-12-22",
+          "checked_at": "2026-12-23",
           "check": "ok",
           "url": "https://www.princess.com/news/backgrounders-and-fact-sheets/island-princess-fun-facts",
           "quote_check": "1,000 Pizzas"
@@ -1459,7 +1461,7 @@
         {
           "claim": "달걀 하루 2,400개",
           "quote": "2,400 Eggs",
-          "checked_at": "2026-12-22",
+          "checked_at": "2026-12-23",
           "check": "ok",
           "url": "https://www.princess.com/news/backgrounders-and-fact-sheets/island-princess-fun-facts",
           "quote_check": "2,400 Eggs"
@@ -1473,7 +1475,7 @@
       ],
       "used_before": false,
       "novelty": true,
-      "checked_at": "2026-12-22"
+      "checked_at": "2026-12-23"
     },
     {
       "id": "C08",
@@ -1494,7 +1496,7 @@
         {
           "claim": "로얄캐리비안 그룹 배의 물 90%는 배에서 생산",
           "quote": "An impressive 90% of all water onboard Royal Caribbean Group's vessels is made directly on its ships",
-          "checked_at": "2026-12-22",
+          "checked_at": "2026-12-23",
           "check": "ok",
           "url": "https://www.royalcaribbeangroup.com/innovative-water-solutions",
           "quote_check": "An impressive 90% of all water onboard Royal Caribbean Group's vessels is made directly on"
@@ -1502,7 +1504,7 @@
         {
           "claim": "NCL 배는 물의 80% 이상을 배에서 생산",
           "quote": "Our ships produce more than 80% of their water on board.",
-          "checked_at": "2026-12-22",
+          "checked_at": "2026-12-23",
           "check": "ok",
           "url": "https://www.ncl.com/newsroom/water-conservation-and-onboard-production/",
           "quote_check": "Our ships produce more than 80% of their water on board."
@@ -1510,7 +1512,7 @@
         {
           "claim": "아일랜드 프린세스는 하루 1,600톤 물 생산",
           "quote": "1,600 Tons of water produced daily by ship",
-          "checked_at": "2026-12-22",
+          "checked_at": "2026-12-23",
           "check": "ok",
           "url": "https://www.princess.com/news/backgrounders-and-fact-sheets/island-princess-fun-facts",
           "quote_check": "1,600 Tons of water produced daily by ship"
@@ -1527,7 +1529,7 @@
       "used_before": true,
       "novelty": true,
       "used_in": "H",
-      "checked_at": "2026-12-22"
+      "checked_at": "2026-12-23"
     },
     {
       "id": "C09",
@@ -1548,7 +1550,7 @@
         {
           "claim": "그룹 선박 100%가 매립 쓰레기 0(landfill-free) 설비",
           "quote": "today 100% of the ships in the fleet are equipped to be landfill-free",
-          "checked_at": "2026-12-22",
+          "checked_at": "2026-12-23",
           "check": "ok",
           "url": "https://royalcaribbeangroup.com/royal-caribbean-groups-landfill-free-journey",
           "quote_check": "today 100% of the ships in the fleet are equipped to be landfill-free"
@@ -1556,7 +1558,7 @@
         {
           "claim": "Green Hub 프로그램으로 쓰레기 90% 가까이 매립 안 함",
           "quote": "This program has helped divert close to 90% of their waste from landfills.",
-          "checked_at": "2026-12-22",
+          "checked_at": "2026-12-23",
           "check": "ok",
           "url": "https://royalcaribbeangroup.com/royal-caribbean-groups-landfill-free-journey",
           "quote_check": "This program has helped divert close to 90% of their waste from landfills."
@@ -1564,7 +1566,7 @@
         {
           "claim": "승무원이 유리를 색깔별로 구분",
           "quote": "differentiate glass based on its color",
-          "checked_at": "2026-12-22",
+          "checked_at": "2026-12-23",
           "check": "ok",
           "url": "https://royalcaribbeangroup.com/royal-caribbean-groups-landfill-free-journey",
           "quote_check": "differentiate glass based on its color"
@@ -1572,7 +1574,7 @@
         {
           "claim": "최신 두 척(아이콘 오브 더 시즈, 실버 노바)에 폐기물 에너지화 장치",
           "quote": "they equipped two of their newest ships",
-          "checked_at": "2026-12-22",
+          "checked_at": "2026-12-23",
           "check": "ok",
           "url": "https://royalcaribbeangroup.com/royal-caribbean-groups-landfill-free-journey",
           "quote_check": "they equipped two of their newest ships"
@@ -1588,7 +1590,7 @@
       ],
       "used_before": false,
       "novelty": true,
-      "checked_at": "2026-12-22"
+      "checked_at": "2026-12-23"
     },
     {
       "id": "C10",
@@ -1609,7 +1611,7 @@
         {
           "claim": "로얄캐리비안 의료실 장비: 심장 모니터, 제세동기, 인공호흡기, 엑스레이",
           "quote": "cardiac monitors, automated external defibrillators, ventilators, x-ray machines and processors",
-          "checked_at": "2026-12-22",
+          "checked_at": "2026-12-23",
           "check": "ok",
           "url": "https://royalcaribbean.com/faq/questions/medical-services-onboard-regulations",
           "quote_check": "cardiac monitors, automated external defibrillators, ventilators, x-ray machines and processors"
@@ -1617,7 +1619,7 @@
         {
           "claim": "의사 2~3명, 간호사 3~5명 24시간 대기",
           "quote": "two to three licensed doctors and three to five licensed nurses available to passengers and crew members 24/7",
-          "checked_at": "2026-12-22",
+          "checked_at": "2026-12-23",
           "check": "ok",
           "url": "https://royalcaribbean.com/faq/questions/medical-services-onboard-regulations",
           "quote_check": "two to three licensed doctors and three to five licensed nurses available to passengers and"
@@ -1625,7 +1627,7 @@
         {
           "claim": "NCL 의료센터 엑스레이 등 보유",
           "quote": "X-ray capabilities, and thrombolytic therapy are available.",
-          "checked_at": "2026-12-22",
+          "checked_at": "2026-12-23",
           "check": "ok",
           "url": "https://www.ncl.com/cruise-preparation/accessibility/medical-needs",
           "quote_check": "X-ray capabilities, and thrombolytic therapy are available."
@@ -1641,12 +1643,12 @@
       ],
       "used_before": false,
       "novelty": true,
-      "checked_at": "2026-12-22"
+      "checked_at": "2026-12-23"
     }
   ],
-  "checked_at": "2026-12-22",
+  "checked_at": "2026-12-23",
   "fill": {
-    "verified": 28,
+    "verified": 30,
     "total": 30
   }
 }
