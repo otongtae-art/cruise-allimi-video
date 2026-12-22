@@ -186,7 +186,7 @@ export async function run({ today, horizonEnd, windowFrom, windowTo, catalog = {
   const page = await browser.newPage({ userAgent: UA });
   // 그림·글꼴·영상은 받지 않는다(사이트 부담 줄이기)
   await page.route('**/*', (r) => (['image', 'font', 'media'].includes(r.request().resourceType()) ? r.abort() : r.continue()));
-  let last = 0; let blocked = false; const unavailable = []; let opened = 0;
+  let last = 0; let blocked = false; const unavailable = []; let opened = 0; const whyCount = {};
   const open = async (url, wait) => {
     const rb = await robotsAllows(url); if (!rb.ok) throw new Error('robots.txt 금지: ' + url);
     const gap = Math.max(gapMs, rb.delay * 1000) - (Date.now() - last); if (gap > 0) await sleep(gap);
@@ -209,12 +209,18 @@ export async function run({ today, horizonEnd, windowFrom, windowTo, catalog = {
         const txt = await open(url, async () => { await page.waitForSelector('text=Prices are an average', { timeout: 10000 }).catch(() => {}); await page.waitForFunction(() => /DAY 1 /.test(document.body.innerText), null, { timeout: 7000 }).catch(() => {}); /* 2026-12-16 새 화면은 일정표가 늦게 그려짐 */ await page.click('text=View Full Itinerary', { timeout: 3000 }).then(() => page.waitForTimeout(1500)).catch(() => {}); /* 12-17 실행이 75분을 넘겨 취소됨 → 기다림을 줄임 */ });
         const p = parseDetail(txt, code, url);
         const s = toSailing(p, new Date().toISOString(), crypto.createHash('sha256').update(txt).digest('hex'));
-        if (!s || !s.fares.length) { unavailable.push(code); catalog[code] = { ...(catalog[code] || {}), status: 'unavailable', checked: today, ...(p?.depart_date ? { depart_date: p.depart_date } : {}) }; continue; }
+        if (!s || !s.fares.length) {
+          // 12-23: 클라우드에서 몇 주째 모두 '판매 안 뜸'(이 PC 에서는 같은 페이지가 읽힘) → 왜 못 읽었는지 이유별로 세고, 처음 두 번은 화면 앞부분을 남긴다
+          const why = !txt.includes('Back to search results') ? '목록 머리 없음' : !p ? (/DAY 1 /.test(txt) ? '일정표 끊김·날짜 못 읽음' : '일정표 없음') : !p.fares.length ? '요금 칸 없음' : !p.cond_ok ? '요금 조건 문장 없음' : p.guests !== 2 ? `손님 수 ${p.guests}` : '기타';
+          whyCount[why] = (whyCount[why] || 0) + 1;
+          if (whyCount[why] <= 2) { const i = Math.max(0, txt.indexOf('FIND A CRUISE')); errors.push(`${code} 판매 안 뜸(${why}) 화면: ${txt.slice(i, i + 260)}`); }
+          unavailable.push(code); catalog[code] = { ...(catalog[code] || {}), status: 'unavailable', checked: today, ...(p?.depart_date ? { depart_date: p.depart_date } : {}) }; continue; }
         catalog[code] = { status: inWin(s.depart_date) ? 'ok' : 'out', depart_date: s.depart_date, region: s.region, ship_en: s.ship_en, checked: today };
         if (s.depart_date < today || s.depart_date > horizonEnd) continue;
         sailings.push(s);
       } catch (e) { errors.push(`${code}: ${e.message}`); }
     }
+    if (Object.keys(whyCount).length) errors.push('판매 안 뜸 이유: ' + JSON.stringify(whyCount));
     return { sailings, voyages: codes.length, planned: plan.length, opened, unavailable, errors, blocked, catalog };
   } finally { await browser.close(); }
 }

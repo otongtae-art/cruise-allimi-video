@@ -91,6 +91,7 @@ if (!OFFLINE) {
       princessSailings = [...r.sailings, ...keep];
       if (!r.blocked || r.sailings.length) wr(STATE, 'auto-princess.json', princessSailings);
       if (!r.skipped) console.log(`[princess] 사이트맵 ${r.voyages}, 오늘 연 페이지 ${r.opened}/${r.planned}, 요금 있는 일정 ${r.sailings.length}, 판매 안 뜸 ${r.unavailable?.length || 0}, 보관 중 ${princessSailings.length}`);
+      for (const e of r.errors.slice(0, 8)) console.log('  [princess] ' + e.slice(0, 400)); // 12-23 진단: 왜 못 읽었는지
     } catch (e) { errors.push('princess ' + e.message); }
   }
   if (on('carnival')) {
