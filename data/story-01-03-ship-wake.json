@@ -1,0 +1,285 @@
+{
+  "schema_version": 1,
+  "id": "story-ship-wake",
+  "kind": "guide",
+  "format": "story",
+  "alert_kind": "처음",
+  "slug": "ship-wake",
+  "auto": {
+    "written_at": "2026-12-22T14:23:33.179Z",
+    "by": "hand",
+    "note": "릴스 10편 F(실사) \"배 뒤에 남는 하얀 길\" — 릴스_10편_대본_2026-12-22.md. 대사·화면 글자는 완성 영상(lines.json·spec.mjs·프레임)과 대조함 — 12-23 출발 안내 변경(대표 \"왜 부산 출발만\"): 앤섬 오브 더 시즈 2027-05-14 밴쿠버"
+  },
+  "title": "배 뒤에 남는 하얀 길",
+  "summary": "배 뒤 하얀 길은 공기 방울 — 물속 10m 넘게 내려가고 10분쯤 남음",
+  "status": "확인됨",
+  "checked_at": "2026-12-22",
+  "recheck_due": "2026-12-29",
+  "scope_note": "해양과학 논문 기준",
+  "sources": [
+    {
+      "id": "wake",
+      "name": "Ocean Science 17, 1285–1302 (2021) — 배 뒤 물길 관측",
+      "short": "Ocean Science 논문",
+      "url": "https://os.copernicus.org/articles/17/1285/2021/",
+      "official_kind": "peer_reviewed",
+      "checked_at": "2026-12-22",
+      "quote": "turbulent wakes … median of around 10 min (초록) · 깊이 가운데값 10m 넘음"
+    },
+    {
+      "id": "rci-sail",
+      "name": "Royal Caribbean 공식 — 앤섬 오브 더 시즈 2027-05-14 밴쿠버 출발 7박",
+      "short": "로열캐리비안 공식",
+      "url": "https://www.royalcaribbean.com/itinerary/7-night-northbound-alaska-hubbard-glacier-from-vancouver-on-anthem-AN07A461",
+      "official_kind": "cruise_line",
+      "checked_at": "2026-12-21",
+      "quote": "7 Night Northbound Alaska & Hubbard Glacier from Vancouver on Anthem (AN07A461), 2027-05-14 출발",
+      "note": "수집기(data/catalog/sailings.json, 로열캐리비안 공식 일정 페이지에서 2026-12-21 수집)로 확인"
+    }
+  ],
+  "facts": [
+    {
+      "label": "정체",
+      "text": "프로펠러가 만든 공기 방울",
+      "src": "wake"
+    },
+    {
+      "label": "깊이",
+      "text": "물속 10m 넘게",
+      "src": "wake"
+    },
+    {
+      "label": "시간",
+      "text": "배가 떠나도 10분쯤 흔적이 남음",
+      "src": "wake"
+    },
+    {
+      "label": "출발",
+      "text": "앤섬 오브 더 시즈 2027-05-14 밴쿠버 출발 7박 알래스카(허버드 빙하, 수어드 도착)",
+      "src": "rci-sail"
+    }
+  ],
+  "sail_ref": {
+    "ship": "앤섬 오브 더 시즈",
+    "port": "밴쿠버",
+    "date": "2027-05-14",
+    "nights": 7
+  },
+  "korea_departure": false,
+  "sailings": [
+    {
+      "line": "로열캐리비안",
+      "ship": "앤섬 오브 더 시즈",
+      "depart_date": "2027-05-14",
+      "nights": 7,
+      "arrive_date": "2027-05-21",
+      "embark_port": "밴쿠버",
+      "disembark_port": "수어드",
+      "route": [
+        "밴쿠버",
+        "케치칸",
+        "아이시스트레이트포인트",
+        "싯카",
+        "스캐그웨이",
+        "허버드 빙하",
+        "수어드"
+      ],
+      "src": "rci-sail"
+    }
+  ],
+  "card": {
+    "dm": true,
+    "cover_kicker": "바다 이야기",
+    "cover_title": "배 뒤 [하얀 길]",
+    "cover_sub": "공기 방울이 만든 길",
+    "last_line": "팔로우하고 댓글에 '크루즈'",
+    "last_say": "팔로우하고 댓글에 '크루즈'!"
+  },
+  "posts": {
+    "youtube_title": "배 뒤에 생기는 하얀 길의 정체 #크루즈",
+    "youtube_description": "배가 지나가면 바다에 생기는 하얀 길은 전부 공기 방울이에요. 프로펠러가 바닷물을 휘저어 만든 방울이 물속 10m 넘게도 내려가고, 빛이 방울에 튕겨서 하얗게 보여요.\n배가 떠나도 10분쯤은 흔적이 남아서, 배 맨 뒤 갑판이 보기 좋은 자리예요.\n출발 알림 하나: 5월 14일 밴쿠버에서 앤섬 오브 더 시즈 알래스카 7박이 떠나요.\n\n영상 출처(CC BY 3.0, 잘라서 색 보정·글자 얹음):\n- Utopia of the Seas Sailaway from Nassau | 4K Time Lapse Aft View (Pure Ocean Sounds, No Music) (QuietTravelers) https://www.youtube.com/watch?v=LCkrEToElhk\n- Ocean Waves off Cruise Ship Creative Commons Stock Video (catholiccontriversy) https://www.youtube.com/watch?v=uYQDeaAl9kM\n- Calming ship's wake at night-Alaska 2025 (Sean Anderson) https://www.youtube.com/watch?v=b1PzTM6BLYY",
+    "instagram_first_line": "배 뒤 하얀 길은 공기 방울, 10분쯤 남아요",
+    "instagram_caption": "배가 지나가면 바다에 생기는 하얀 길은 전부 공기 방울이에요. 프로펠러가 바닷물을 휘저어 만든 방울이 물속 10m 넘게도 내려가고, 빛이 방울에 튕겨서 하얗게 보여요.\n배가 떠나도 10분쯤은 흔적이 남아서, 배 맨 뒤 갑판이 보기 좋은 자리예요.\n출발 알림 하나: 5월 14일 밴쿠버에서 앤섬 오브 더 시즈 알래스카 7박이 떠나요.\n\n낮에 볼래요, 밤에 볼래요? 팔로우하고 댓글에 '크루즈'",
+    "instagram_hashtags": [
+      "크루즈",
+      "크루즈여행",
+      "크루즈갑판",
+      "알래스카크루즈"
+    ]
+  },
+  "brief": {
+    "type": 6,
+    "type_name": "처음 타는 사람 질문",
+    "promise": "배 뒤 하얀 길의 정체",
+    "promise_keys": [
+      "10"
+    ],
+    "facts": [
+      {
+        "text": "프로펠러가 만든 공기 방울",
+        "src": "wake"
+      },
+      {
+        "text": "물속 10m 넘게",
+        "src": "wake"
+      },
+      {
+        "text": "배가 떠나도 10분쯤 흔적이 남음",
+        "src": "wake"
+      },
+      {
+        "text": "앤섬 오브 더 시즈 2027-05-14 밴쿠버 출발 7박 알래스카(허버드 빙하, 수어드 도착)",
+        "src": "rci-sail"
+      }
+    ],
+    "example": "앤섬 오브 더 시즈 5월 14일 밴쿠버 출발 알래스카 7박",
+    "empty": [],
+    "end": "정리 페이지 — 댓글 '크루즈' → DM",
+    "story": true,
+    "useful": {
+      "question": "배 뒤 하얀 물길은 어디서 봐야 하나",
+      "take_away": "배 맨 뒤로 간다"
+    }
+  },
+  "video": {
+    "template": "schedule",
+    "badge": "처음 타요 알림",
+    "scenes": [
+      {
+        "use": "hook",
+        "src": "wake",
+        "say": "배가 지나가면, 바다에 하얀 길이 생겨요.",
+        "chunks": [
+          {
+            "label": "배 지나간 자리에",
+            "big": "하얀 길"
+          }
+        ]
+      },
+      {
+        "use": "v3",
+        "src": "wake",
+        "say": "이거, 전부 공기 방울이에요.",
+        "chunks": [
+          {
+            "big": "이거, 전부 공기 방울"
+          }
+        ]
+      },
+      {
+        "use": "v3",
+        "src": "wake",
+        "say": "프로펠러가 바닷물을 마구 휘저은 거죠.",
+        "chunks": [
+          {
+            "big": "프로펠러가"
+          },
+          {
+            "big": "바닷물을 휘저은 거죠"
+          }
+        ]
+      },
+      {
+        "use": "v3",
+        "src": "wake",
+        "say": "방울은 물속 10미터 넘게도 내려가요.",
+        "chunks": [
+          {
+            "label": "물속으로",
+            "big": "10미터 넘게"
+          }
+        ]
+      },
+      {
+        "use": "v3",
+        "src": "wake",
+        "say": "빛이 방울에 튕겨서 하얗게 보이고요.",
+        "chunks": [
+          {
+            "big": "빛이 방울에 튕겨서"
+          },
+          {
+            "big": "하얗게 보이고요"
+          }
+        ]
+      },
+      {
+        "use": "v3",
+        "src": "wake",
+        "say": "배가 떠나도 10분쯤은 흔적이 남아요.",
+        "chunks": [
+          {
+            "label": "배가 떠나도",
+            "big": "10분쯤 흔적이"
+          }
+        ]
+      },
+      {
+        "use": "v3",
+        "src": "wake",
+        "say": "그래서 물길은, 배 맨 뒤에서 봐야 해요.",
+        "chunks": [
+          {
+            "big": "그래서 물길은"
+          },
+          {
+            "label": "봐야 할 곳은",
+            "big": "배 맨 뒤!"
+          }
+        ]
+      },
+      {
+        "use": "v3",
+        "src": "wake",
+        "say": "낮에 볼래요, 밤에 볼래요?",
+        "chunks": [
+          {
+            "label": "이 길을",
+            "big": "낮에?"
+          },
+          {
+            "label": "아니면",
+            "big": "밤에?"
+          }
+        ]
+      },
+      {
+        "use": "v3",
+        "src": "rci-sail",
+        "say": "5월 14일, 알래스카로 떠나요. 팔로우하고 댓글에 '크루즈'!",
+        "chunks": [
+          {
+            "big": "5월 14일 밴쿠버 출발",
+            "sub": "7박 · 알래스카 · 수어드 도착"
+          }
+        ]
+      }
+    ],
+    "credits": [
+      {
+        "title": "Utopia of the Seas Sailaway from Nassau | 4K Time Lapse Aft View (Pure Ocean Sounds, No Music)",
+        "author": "QuietTravelers",
+        "url": "https://www.youtube.com/watch?v=LCkrEToElhk",
+        "license": "CC BY 3.0",
+        "license_url": "https://creativecommons.org/licenses/by/3.0/legalcode",
+        "changes": "구간 자르기, 세로로 자르기, 색 보정, 글자와 손그림 얹기"
+      },
+      {
+        "title": "Ocean Waves off Cruise Ship Creative Commons Stock Video",
+        "author": "catholiccontriversy",
+        "url": "https://www.youtube.com/watch?v=uYQDeaAl9kM",
+        "license": "CC BY 3.0",
+        "license_url": "https://creativecommons.org/licenses/by/3.0/legalcode",
+        "changes": "구간 자르기, 세로로 자르기, 색 보정, 글자와 손그림 얹기"
+      },
+      {
+        "title": "Calming ship's wake at night-Alaska 2025",
+        "author": "Sean Anderson",
+        "url": "https://www.youtube.com/watch?v=b1PzTM6BLYY",
+        "license": "CC BY 3.0",
+        "license_url": "https://creativecommons.org/licenses/by/3.0/legalcode",
+        "changes": "구간 자르기, 세로로 자르기, 색 보정, 글자와 손그림 얹기"
+      }
+    ]
+  }
+}

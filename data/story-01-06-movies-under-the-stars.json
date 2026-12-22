@@ -1,0 +1,296 @@
+{
+  "schema_version": 1,
+  "id": "story-movies-under-the-stars",
+  "kind": "guide",
+  "format": "story",
+  "alert_kind": "처음",
+  "slug": "movies-under-the-stars",
+  "auto": {
+    "written_at": "2026-12-22T14:23:33.182Z",
+    "by": "hand",
+    "note": "릴스 10편 I(실사) \"바다 한가운데 영화관\" — 릴스_10편_대본_2026-12-22.md. 대사·화면 글자는 완성 영상 v2(epI-alt lines.json·spec.mjs·프레임)과 대조함 — 12-23 배 다이아몬드 프린세스(대장), 부산 들름은 princess.com M710 공식 일정"
+  },
+  "title": "바다 한가운데 영화관",
+  "summary": "프린세스 크루즈 갑판 영화관 — 화면 약 28㎡, 팝콘 무료, 담요. 다이아몬드 프린세스는 4월에 부산에도 들름",
+  "status": "확인됨",
+  "checked_at": "2026-12-22",
+  "recheck_due": "2026-12-29",
+  "scope_note": "프린세스 크루즈 공식 안내 기준",
+  "sources": [
+    {
+      "id": "princess-faq",
+      "name": "Princess Cruises 공식 — 배 안 경험 FAQ",
+      "short": "프린세스 공식",
+      "url": "https://www.princess.com/en-int/faq/onboard-experience",
+      "official_kind": "cruise_line",
+      "checked_at": "2026-12-23",
+      "quote": "On all ships … our 300-square-foot outdoor movie screen"
+    },
+    {
+      "id": "diamond-ship",
+      "name": "Princess Cruises 공식 — 다이아몬드 프린세스",
+      "short": "프린세스 공식",
+      "url": "https://www.princess.com/en-us/ships-and-experience/ships/di-diamond-princess",
+      "official_kind": "cruise_line",
+      "checked_at": "2026-12-23",
+      "quote": "야외 영화관(Movies Under the Stars), 담요, 무료 팝콘"
+    },
+    {
+      "id": "princess-m710",
+      "name": "Princess Cruises 공식 — 다이아몬드 프린세스 M710 일정",
+      "short": "프린세스 공식",
+      "url": "https://www.princess.com/cruise-search/details/?voyageCode=M710",
+      "official_kind": "cruise_line",
+      "checked_at": "2026-12-23",
+      "quote": "9-Day Hokkaido Cherry Blossoms · Tuesday, April 20, 2027 - Diamond Princess · Mon, Apr 26 Busan, South Korea",
+      "note": "2026-12-23 공식 일정표를 브라우저로 직접 확인(4/20 요코하마 → 4/22 아오모리 → 4/23 무로란 → 4/24 하코다테 → 4/26 부산 → 4/27 나가사키 → 4/29 요코하마)"
+    }
+  ],
+  "facts": [
+    {
+      "label": "화면",
+      "text": "약 28㎡(300제곱피트), 여덟 평 넘음",
+      "src": "princess-faq"
+    },
+    {
+      "label": "팝콘",
+      "text": "무료",
+      "src": "diamond-ship"
+    },
+    {
+      "label": "저녁",
+      "text": "선베드와 담요",
+      "src": "diamond-ship"
+    },
+    {
+      "label": "배",
+      "text": "다이아몬드 프린세스에 야외 영화관이 있음",
+      "src": "diamond-ship"
+    },
+    {
+      "label": "부산",
+      "text": "2027년 4월 26일 부산에 들름(4월 20일 요코하마 출발 9박)",
+      "src": "princess-m710"
+    }
+  ],
+  "card": {
+    "dm": true,
+    "cover_kicker": "배 위 즐길 거리",
+    "cover_title": "바다 위 [영화관]",
+    "cover_sub": "프린세스 크루즈 갑판",
+    "last_line": "팔로우하고 댓글에 '크루즈'",
+    "last_say": "팔로우하고 댓글에 '크루즈'!"
+  },
+  "posts": {
+    "youtube_title": "바다 한가운데 영화관, 팝콘 공짜 #크루즈",
+    "youtube_description": "프린세스 크루즈 배 갑판에는 바다 위 영화관이 있어요. 낮에는 수영장이고, 밤이 되면 약 28㎡, 여덟 평 넘는 화면이 켜져요.\n선베드에 누우면 저녁엔 담요도 주고, 팝콘은 무료예요. 다이아몬드 프린세스는 4월 20일 요코하마에서 떠나는 9박 일정에, 4월 26일 부산에도 들러요.\n\n영상 출처(CC BY 3.0, 잘라서 색 보정·글자 얹음):\n- [Best Cruise] Princess Cruise, Big Pool Preview! (ming Worldwide) https://www.youtube.com/watch?v=ZpqZtZgGark\n- Ocean Waves off Cruise Ship Creative Commons Stock Video (catholiccontriversy) https://www.youtube.com/watch?v=uYQDeaAl9kM\n- Balcony rooms on Deck 8 are great! - Allure of the Seas 8692 room tour! (Cruising Secrets) https://www.youtube.com/watch?v=enWAYj8UWlY",
+    "instagram_first_line": "프린세스 크루즈 갑판 영화관, 화면이 28㎡",
+    "instagram_caption": "프린세스 크루즈 배 갑판에는 바다 위 영화관이 있어요. 낮에는 수영장이고, 밤이 되면 약 28㎡, 여덟 평 넘는 화면이 켜져요.\n선베드에 누우면 저녁엔 담요도 주고, 팝콘은 무료예요. 다이아몬드 프린세스는 4월 26일 부산에도 들러요.\n\n여기 누워서 무슨 영화 볼래요? 팔로우하고 영화 제목이랑 '크루즈'라고 적어 주세요",
+    "instagram_hashtags": [
+      "크루즈",
+      "크루즈여행",
+      "프린세스크루즈",
+      "다이아몬드프린세스"
+    ]
+  },
+  "brief": {
+    "type": 6,
+    "type_name": "처음 타는 사람 질문",
+    "promise": "갑판 영화관 화면 크기와 무료로 주는 것",
+    "promise_keys": [
+      "28"
+    ],
+    "facts": [
+      {
+        "text": "약 28㎡(300제곱피트), 여덟 평 넘음",
+        "src": "princess-faq"
+      },
+      {
+        "text": "무료",
+        "src": "diamond-ship"
+      },
+      {
+        "text": "선베드와 담요",
+        "src": "diamond-ship"
+      },
+      {
+        "text": "다이아몬드 프린세스에 야외 영화관이 있음",
+        "src": "diamond-ship"
+      },
+      {
+        "text": "2027년 4월 26일 부산에 들름(4월 20일 요코하마 출발 9박)",
+        "src": "princess-m710"
+      }
+    ],
+    "example": "다이아몬드 프린세스 2027-04-20 요코하마 출발 9박, 부산 들름",
+    "empty": [],
+    "end": "정리 페이지 — 댓글 '크루즈' → DM",
+    "story": true,
+    "useful": {
+      "question": "밤에 할 일이 있나",
+      "take_away": "갑판 영화, 담요와 공짜 팝콘"
+    }
+  },
+  "video": {
+    "template": "schedule",
+    "badge": "처음 타요 알림",
+    "scenes": [
+      {
+        "use": "hook",
+        "src": "diamond-ship",
+        "say": "바다 한가운데에, 영화관이 있어요.",
+        "chunks": [
+          {
+            "label": "바다 한가운데",
+            "big": "영화관"
+          }
+        ]
+      },
+      {
+        "use": "v3",
+        "src": "diamond-ship",
+        "say": "낮에는 수영장인데요.",
+        "chunks": [
+          {
+            "big": "낮에는 수영장"
+          }
+        ]
+      },
+      {
+        "use": "v3",
+        "src": "diamond-ship",
+        "say": "밤이 되면 화면이 켜져요.",
+        "chunks": [
+          {
+            "big": "밤이 되면"
+          },
+          {
+            "big": "화면이 켜져요"
+          }
+        ]
+      },
+      {
+        "use": "v3",
+        "src": "princess-faq",
+        "say": "화면만 여덟 평이 넘어요.",
+        "chunks": [
+          {
+            "label": "화면만 여덟 평 넘게",
+            "big": "28제곱미터"
+          }
+        ]
+      },
+      {
+        "use": "v3",
+        "src": "diamond-ship",
+        "say": "누워 있으면, 저녁엔 담요도 줘요.",
+        "chunks": [
+          {
+            "big": "누워 있으면"
+          },
+          {
+            "big": "담요도 줘요"
+          }
+        ]
+      },
+      {
+        "use": "v3",
+        "src": "diamond-ship",
+        "say": "다이아몬드 프린세스는, 팝콘도 공짜!",
+        "chunks": [
+          {
+            "label": "다이아몬드 프린세스는",
+            "big": "팝콘 공짜!"
+          }
+        ]
+      },
+      {
+        "use": "v3",
+        "src": "princess-m710",
+        "say": "이 배, 4월에 부산에도 와요.",
+        "chunks": [
+          {
+            "label": "다이아몬드 프린세스",
+            "big": "4월 26일 부산에 들러요",
+            "sub": "4월 20일 요코하마 출발 · 9박"
+          }
+        ]
+      },
+      {
+        "use": "v3",
+        "src": "diamond-ship",
+        "say": "여기 누워서 무슨 영화 볼래요?",
+        "chunks": [
+          {
+            "label": "여기 누워서",
+            "big": "무슨 영화?"
+          }
+        ]
+      },
+      {
+        "use": "v3",
+        "src": "diamond-ship",
+        "say": "팔로우하고, 영화 제목이랑 '크루즈'라고 적어 주세요!",
+        "chunks": [
+          {
+            "big": "영화 제목 + 크루즈"
+          }
+        ]
+      }
+    ],
+    "credits": [
+      {
+        "title": "[Best Cruise] Princess Cruise, Big Pool Preview!",
+        "author": "ming Worldwide",
+        "url": "https://www.youtube.com/watch?v=ZpqZtZgGark",
+        "license": "CC BY 3.0",
+        "license_url": "https://creativecommons.org/licenses/by/3.0/legalcode",
+        "changes": "구간 자르기, 세로로 자르기, 색 보정, 글자와 손그림 얹기"
+      },
+      {
+        "title": "Ocean Waves off Cruise Ship Creative Commons Stock Video",
+        "author": "catholiccontriversy",
+        "url": "https://www.youtube.com/watch?v=uYQDeaAl9kM",
+        "license": "CC BY 3.0",
+        "license_url": "https://creativecommons.org/licenses/by/3.0/legalcode",
+        "changes": "구간 자르기, 세로로 자르기, 색 보정, 글자와 손그림 얹기"
+      },
+      {
+        "title": "Balcony rooms on Deck 8 are great! - Allure of the Seas 8692 room tour!",
+        "author": "Cruising Secrets",
+        "url": "https://www.youtube.com/watch?v=enWAYj8UWlY",
+        "license": "CC BY 3.0",
+        "license_url": "https://creativecommons.org/licenses/by/3.0/legalcode",
+        "changes": "구간 자르기, 세로로 자르기, 색 보정, 글자와 손그림 얹기"
+      }
+    ]
+  },
+  "sail_ref": {
+    "ship": "다이아몬드 프린세스",
+    "port": "요코하마",
+    "date": "2027-04-20",
+    "nights": 9
+  },
+  "sailings": [
+    {
+      "line": "프린세스 크루즈",
+      "ship": "다이아몬드 프린세스",
+      "depart_date": "2027-04-20",
+      "nights": 9,
+      "arrive_date": "2027-04-29",
+      "embark_port": "요코하마",
+      "disembark_port": "요코하마",
+      "route": [
+        "요코하마",
+        "아오모리",
+        "무로란",
+        "하코다테",
+        "부산",
+        "나가사키",
+        "요코하마"
+      ],
+      "src": "princess-m710"
+    }
+  ],
+  "korea_departure": false
+}

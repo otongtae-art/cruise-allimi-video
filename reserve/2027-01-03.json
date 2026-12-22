@@ -1,0 +1,25 @@
+{
+ "ready": true,
+ "data_file": "data/story-01-03-ship-wake.json",
+ "by": "제작 세션",
+ "note": "릴스 10편 F 실사 \"배 뒤에 남는 하얀 길\" — 대장 프레임·표지 확인 2026-12-23. 컷·표지 CC BY 3.0(출처 video.credits)",
+ "checked": {
+  "run_id": "local-hyperframes",
+  "frames": "video-gate PASS + thumbs PASS + 눈 검사 서명 2026-12-23 01:26:43 (gate-pass size 21560494 · sha1_head 87c6b2ca 일치, 표지 sha1 일치)"
+ },
+ "video": {
+  "url": "https://github.com/otongtae-art/cruise-allimi-video/releases/download/prerendered/ship-wake.mp4",
+  "sha256": "50daac6c2cbcc87ee44b9186768aaa460841ee11fda71a73e9d10d97a66156d2",
+  "gate": "video-gate PASS 2026-12-23 01:26 FAIL 0 WARN 0 (eyes signed 01:26) — 실사 F편, 24.1초"
+ },
+ "cover": {
+  "reels": {
+   "url": "https://github.com/otongtae-art/cruise-allimi-video/releases/download/prerendered/ship-wake-reels-cover.jpg",
+   "sha256": "0f3ab695a5106388e71f31b812b83d9351df20f2788e6bb20f8d3a762b6a003e"
+  },
+  "thumb": {
+   "url": "https://github.com/otongtae-art/cruise-allimi-video/releases/download/prerendered/ship-wake-thumb.jpg",
+   "sha256": "02c61cf2889693e7d3923911f9bc9f02e3e88d8ce29698671cfd00810f16ccce"
+  }
+ }
+}
