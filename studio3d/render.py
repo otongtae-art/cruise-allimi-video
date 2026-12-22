@@ -12,8 +12,9 @@ S.cycles.max_bounces=6; S.cycles.diffuse_bounces=3; S.cycles.glossy_bounces=3; S
 S.view_settings.view_transform="Standard"; S.view_settings.look="None"; S.view_settings.exposure=-.28
 im=S.render.image_settings; im.file_format="JPEG"; im.quality=96
 out=os.environ.get("OUT","/tmp/fr"); os.makedirs(out,exist_ok=True)
-TH=name=="thumb"; name="l1" if TH else name  # thumb = 가로 표지(1280×720)용 한 장
-if TH: S.render.resolution_x=1280; S.render.resolution_y=720; S.camera.data.shift_x=-.36; S.camera.data.shift_y=-.09
+TH=name=="thumb"; CV=name=="cover"; name="l1" if TH or CV else name
+if CV: S.camera.data.shift_y=-.055
+if TH: S.render.resolution_x=1280; S.render.resolution_y=720; S.camera.data.shift_x=-.405; S.camera.data.shift_y=-.09
 sh=dict(SHOTS)[name]; st=LN[name]["s"]; D=LN[name]["e"]-st; up=sh(st,D); print("장면 만들기 %.1f초"%(time.time()-T0),flush=True)
 for n in fr:
     t=time.time(); up(n/FPS-st)

@@ -15,7 +15,7 @@ def deckbg(isl=(-7,30,2.0,0),shp=(6.2,24,-1.4,.62,3.6),cl=((-5.5,38,9,1.9),(7,42
     C=[grp(cloud,*c) for c in cl]
     def up(t,v=.55):
         sw.up(t,ox=v*2*t)
-        if I: I.location.x=v*t
+        if I: I.location=(v*t,0,-1.05)
         if R: R.location=(shp[0]-.5*t,shp[1],shp[2]+.1*sin(1.5*t)); R.rotation_euler=(.012*sin(1.1*t),.02*sin(1.4*t+1),shp[4])
         for i,c in enumerate(C): c.location.x=.22*t*(1+.3*i)
     return up
@@ -80,6 +80,7 @@ def lounge(second=False):
     blanket(); S.camera.data.dof.use_dof=True; S.camera.data.dof.aperture_fstop=3.4; return bg,U
 def s3(s,D):
     bg,U=lounge(); box(-1.22,-.1,.70,.62,.62,.08,WOOD(),.03); cone(-1.22,-.1,.35,.05,.05,.68,W()); cone(-1.22,-.1,.03,.24,.24,.05,W())
+    box(1.02,-.45,.465,.46,.46,.06,WOOD(),.03); cone(1.02,-.45,.23,.04,.04,.44,W()); cone(1.02,-.45,.03,.17,.17,.05,W())
     gl=grp(lambda:(cone(1.0,.1,.30,.13,.17,.4,mat("juice","#ff9b3d",.15,e=.15,coat=.8)),cone(1.03,.1,.6,.015,.015,.45,RED(),(0,.25,0)),torus(1.14,.1,.5,.09,.03,YEL(),(pi/2,0,0)))); gl.location=(.02,-.55,.4)
     ck=clockset(); key((-2.6,-4.6,4.6),(0,.6,1.8),190); hit=TL["w"]["alarm"]; tf=.62; sp=[ball(0,0,-20,1,mat("foam","#f4fdff",.8,e=.15),seg=16) for _ in range(16)]; R=random.Random(9); J=[(R.uniform(-1,1),R.uniform(-1,1),R.uniform(.6,1)) for _ in sp]
     yaw=lambda t:K(t,(hit-.75,.0),(hit-.35,-.42),(hit+.12,-.5),(hit+.5,-.25),(hit+.85,.06))
@@ -159,7 +160,7 @@ def s5(s,D):
         if i==2: text("삼일절",x,-.07,-.69,.2,mat("redc","#e5322d"),RT,B,.006)
         else: text("쉬는 날",x,-.07,-.69,.2,NAVY(),RT,B,.004)
     P=empty(0,-.12,.93); P.parent=B; box(0,0,-.94,hw*2,.025,1.84,W(),.01,P); box(0,-.018,-.2,hw*2,.02,.36,NAVY(),.01,P); text("2월 26일 금요일",0,-.035,-.2,.27,W(),RT,P,.006); text("부산 도착",0,-.02,-1.02,.72,mat("redc","#e5322d"),RT,P,.015)
-    yaw=lambda t:K(t,(0,-.35),(.3,.14,"b"),(f0,.05),(f0+.3,.3),(h0+.2,.05),(D,.16)); hop=lambda t:sum(.12*max(0,4*x*(1-x)) for x in [(t-(h0+.10))/.36,(t-(h0+.52))/.34] if 0<x<1)
+    yaw=lambda t:K(t,(0,-.35),(.3,.14,"b"),(f0,.05),(f0+.3,.3),(h0+.2,.05),(D,.16)); hop=lambda t:sum(.05*max(0,4*x*(1-x)) for x in [(t-(h0+.10))/.36,(t-(h0+.52))/.34] if 0<x<1)
     def up(t):
         bg(t); th=K(t,(f0-.12,.10),(f0-.02,.16),(f0+.42,-5.7,"i")); P.rotation_euler=(min(.0,th) if th>0 else th,0,0) if t>f0-.02 else (-.03*(1+sin(5*t)),0,0)
         B.location=(0,.75,3.93+.02*sin(2*t)); B.rotation_euler=(-.05+.05*math.exp(-4*max(0,t-f0-.35))*sin(14*(t-f0-.35)) if t>f0+.35 else -.05,.012*sin(1.7*t),0); show(P,t<f0+.40)
