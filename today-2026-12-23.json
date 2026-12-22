@@ -1,0 +1,82 @@
+{
+  "date": "2026-12-23",
+  "first_run": false,
+  "new_sailings": [],
+  "korea_new": [],
+  "price_changes": [],
+  "removed": [],
+  "new_deals": [],
+  "deal_price_changes": [],
+  "news": [
+    {
+      "text": "Shanghai to Make Cruises to Nowhere Routine in 2027",
+      "topics": [],
+      "url": "https://cruiseindustrynews.com/cruise-news/2026/12/shanghai-to-make-cruises-to-nowhere-routine-in-2027/",
+      "published": "2026-12-22",
+      "feed": "Cruise Industry News"
+    },
+    {
+      "text": "MSC Cruises bets on in-house talent to power MSC World Asia shows",
+      "topics": [],
+      "url": "https://www.seatrade-cruise.com/hotel-operations-entertainment/msc-cruises-bets-on-in-house-talent-to-power-msc-world-asia-shows",
+      "published": "2026-12-22",
+      "feed": "Seatrade Cruise News"
+    }
+  ],
+  "info_files": [
+    {
+      "file": "info/sch-korea-departures-2026-2027.json",
+      "type": 3,
+      "title": "2026~27년 한국에서 출발하는 크루즈 10개",
+      "pass": true,
+      "missing": []
+    },
+    {
+      "file": "info/sch-deals-2026-12.json",
+      "type": 4,
+      "title": "이번 달 한국인 대상 크루즈 특가",
+      "pass": false,
+      "missing": [
+        "금액",
+        "조건(1인/객실·기준 인원·선실·세금)",
+        "포함 항목",
+        "불포함 항목",
+        "해당 날짜",
+        "알려 줄 사실 3개 이상"
+      ]
+    },
+    {
+      "file": "info/sch-picks-2026-12.json",
+      "type": 2,
+      "title": "앞으로 3달, 한국에서 짧게 타는 크루즈 3개",
+      "pass": true,
+      "missing": []
+    },
+    {
+      "file": "info/shp-msc-bellissima-2026-12.json",
+      "type": 5,
+      "title": "MSC 벨리시마, 숫자로 보고 한국에서 타는 날까지",
+      "pass": true,
+      "missing": []
+    }
+  ],
+  "errors": [
+    "princess Y702 판매 안 뜸(요금 칸 없음) 화면: FIND A CRUISE Back to search results 6-Day Eastern Caribbean with Turks & Caicos & Celebration Key What's included Last Minute Deals SHARE Mon, Jan 4, 2027 - Sun, Jan 10, 2027 Change date Sky Princess Rooms & guests 1 room / 2 guests Accessible stateroom Selec",
+    "princess H702 판매 안 뜸(일정표 끊김·날짜 못 읽음) 화면: FIND A CRUISE Back to search results 14-Day Southeast Asia & Japan with Halong Bay What's included Last Minute Deals SHARE Sat, Jan 9, 2027 - Sat, Jan 23, 2027 Sapphire Princess Rooms & guests 1 room / 2 guests Accessible stateroom Select Stateroom Type Suite ",
+    "princess Y703 판매 안 뜸(일정표 끊김·날짜 못 읽음) 화면: FIND A CRUISE Back to search results 8-Day Eastern Caribbean with Puerto Rico & Celebration Key What's included Last Minute Deals SHARE Sun, Jan 10, 2027 - Mon, Jan 18, 2027 Change date Sky Princess Rooms & guests 1 room / 2 guests Accessible stateroom Select ",
+    "princess Y704 판매 안 뜸(요금 칸 없음) 화면: FIND A CRUISE Back to search results 6-Day Eastern Caribbean with Turks & Caicos & Celebration Key What's included Last Minute Deals SHARE Mon, Jan 18, 2027 - Sun, Jan 24, 2027 Change date Sky Princess Rooms & guests 1 room / 2 guests Accessible stateroom Sele",
+    "princess 시간 몫(40분) 다 씀 — 나머지는 다음 날",
+    "princess 판매 안 뜸 이유: {\"요금 칸 없음\":13,\"일정표 끊김·날짜 못 읽음\":96}"
+  ],
+  "notes": [
+    "부산시 선석스케줄 API: 인증키(DATA_GO_KR_KEY) 없음 — 건너뜀"
+  ],
+  "names_missing": {
+    "port": [
+      "Stavanger",
+      "Olden",
+      "Riga"
+    ],
+    "ship": []
+  }
+}
