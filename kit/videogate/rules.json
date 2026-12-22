@@ -115,7 +115,7 @@
    "주상절리": "basalt",
    "돌하르방": "hareubang|stone statue",
    "타워": "tower",
-   "다리|대교": "bridge",
+   "(?<!사)다리|대교": "bridge",
    "항|항구|터미널": "port|harbor|terminal|pier",
    "야경|밤": "night",
    "폰|휴대폰|앱": "phone|smartphone|app",
