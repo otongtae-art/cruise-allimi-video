@@ -4,6 +4,8 @@
 //  - 장면마다 구체적인 사실 하나 이상(기준 1장): 숫자, 또는 이 편 데이터의 배·항구·포함 항목 이름
 //  - 훅이 약속한 것은 영상에서 준다(기준 3장): brief.promise_keys 가 훅이 아닌 장면의 말·화면에 나오는가
 //  - 칸이 비어 뺀 장면이 핵심 칸이면 보류(기준 1장): ④ 인데 요금 장면을 뺐다 등
+import fs from "node:fs";
+import path from "node:path";
 import { plan } from "./templates.mjs";
 import { beatTexts } from "./kit.mjs";
 
@@ -21,7 +23,32 @@ function namesOf(data) {
   return [...out];
 }
 
-export function checkBrief(data) {
+// 이야기 편 예외(12-22 대장·대표 "똑같은 정보로만 하지 말고"): 아래를 모두 갖춘 편만 장면마다 숫자 규칙 대신 편 전체 규칙을 쓴다.
+//   ① brief.story === true ② 예약함(reserve/<날짜>.json · ready/*.json)에 이 정보 파일의 미리 렌더 영상(video.url·sha256)이 있고
+//   video.gate 에 PASS 와 eyes signed ③ 출처 있는 사실 3개 이상(아래 공통 검사) ④ 구체적 사실이 있는 본문 장면 3개 이상 ⑤ 약속 낱말(공통 검사).
+//   자동 편(cloud/write.mjs)은 예약함 영상이 없어 쓸 수 없다. 금지 문구·말투·캡션·요금·출발일 검사는 그대로(다른 곳).
+export const STORY_MIN_SCENES = 3;
+const ROOT_DIR = new URL("..", import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, "$1");
+export function storyOk(data, { file = null, root = ROOT_DIR, reserves = null } = {}) {
+  if (data?.brief?.story !== true) return { ok: false, why: "brief.story 아님" };
+  if (!file) return { ok: false, why: "정보 파일 경로 모름" };
+  const rel = (path.isAbsolute(file) ? path.relative(root, file) : file).split(path.sep).join("/").replace(/^\.\//, "");
+  const list = reserves || (() => {
+    const out = [];
+    for (const dir of [path.join(root, "reserve"), path.join(root, "reserve", "ready")]) {
+      if (!fs.existsSync(dir)) continue;
+      for (const f of fs.readdirSync(dir).filter((x) => x.endsWith(".json"))) { try { out.push(JSON.parse(fs.readFileSync(path.join(dir, f), "utf8"))); } catch {} }
+    }
+    return out;
+  })();
+  const rv = list.find((r) => r?.data_file === rel && r.video?.url && r.video?.sha256);
+  if (!rv) return { ok: false, why: `예약함에 미리 렌더 영상 없음(${rel})` };
+  const g = String(rv.video.gate || "");
+  if (!/\bPASS\b/.test(g) || !/eyes signed/i.test(g)) return { ok: false, why: "영상 gate 에 PASS·eyes signed 없음" };
+  return { ok: true };
+}
+
+export function checkBrief(data, opts = {}) {
   const out = [];
   const b = data.brief;
   const ids = new Set((data.sources || []).map((s) => s.id));
@@ -46,8 +73,14 @@ export function checkBrief(data) {
   // v3 장면(bt.v3: 말 + chunks·경로 화면 글자)도 본문으로 본다(2026-12-10: 전에는 v3 장면이 이 검사와 훅 약속 검사에서 빠져 있었음)
   const v3Texts = (bt) => (bt.v3 ? [...(bt.v3.chunks || []).flatMap((c) => [c.label, c.big, c.sub].flat()), ...(bt.v3.route?.stops || []).flatMap((s) => [s.name, s.tag])].filter(Boolean).map((x) => String(x).replace(/\n/g, " ")) : []);
   const isBody = (bt) => bt.gfx || bt.v3;
+  // 이야기 편 예외(12-22 대장): storyOk 이면 장면마다 규칙 대신 편 전체 규칙 — 구체적 사실이 있는 본문 장면 3개 이상
+  const story = storyOk(data, opts);
+  if (story.ok) {
+    const n = p.beats.filter(isBody).filter((bt) => concrete([bt.say || "", ...beatTexts(bt), ...v3Texts(bt)].join(" "))).length;
+    if (n < STORY_MIN_SCENES) out.push(`이야기 편인데 구체적인 사실(숫자·배·항구)이 있는 본문 장면이 ${n}개 — ${STORY_MIN_SCENES}개 이상 필요`);
+  }
   p.beats.forEach((bt, i) => {
-    if (!isBody(bt)) return; // 훅(자료화면 장면)은 약속을 거는 자리라 따로 보지 않는다
+    if (!isBody(bt) || story.ok) return; // 훅(자료화면 장면)은 약속을 거는 자리라 따로 보지 않는다
     const all = [bt.say || "", ...beatTexts(bt), ...v3Texts(bt)].join(" ");
     if (!concrete(all)) out.push(`장면${i + 1}에 구체적인 사실(숫자·배·항구·항목)이 없음: ${String(bt.say || "").slice(0, 40)}`);
   });
@@ -62,7 +95,7 @@ if (process.argv[1] && process.argv[1].endsWith("brief.mjs")) {
   let bad = 0;
   for (const f of process.argv.slice(2)) {
     const d = JSON.parse(readFileSync(f, "utf8"));
-    const r = checkBrief(d);
+    const r = checkBrief(d, { file: f });
     console.log(`## ${f} → ${r.length ? "보류" : "통과"} (${d.brief?.type_name || "기획표 없음"})`);
     r.forEach((x) => console.log("  - " + x));
     bad += r.length;

@@ -126,7 +126,7 @@ if (data.card?.dm !== false && !flag("--no-reels") && !plan0.lastSay.includes(DM
 const lintScreen = lintKo(screenTexts(data, { reels: !flag("--no-reels") }));
 if (lintScreen.hold) { console.error("화면 글자 말투 검사에서 보류:\n - " + lintScreen.holdReasons.join("\n - ") + "\n(자세히: node kit/screen-texts.mjs " + dataPath + ")"); process.exit(1); }
 // 콘텐츠 기준(2026-12-07, 콘텐츠_기준.md): 기획표·사실 3개·장면마다 구체적 사실·훅 약속 — 걸리면 보류
-const briefProblems = checkBrief(data);
+const briefProblems = checkBrief(data, { file: dataPath });
 if (briefProblems.length) { console.error("콘텐츠 기준 검사에서 보류:\n - " + briefProblems.join("\n - ") + "\n(자세히: node kit/brief.mjs " + dataPath + ")"); process.exit(1); }
 if (lint.hold) { console.error("대본 말투 검사에서 보류:\n - " + lint.holdReasons.join("\n - ") + "\n(자세히: node kit/lint-ko.mjs " + dataPath + ")"); process.exit(1); }
 
