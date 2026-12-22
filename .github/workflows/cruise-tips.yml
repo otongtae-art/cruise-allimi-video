@@ -1,4 +1,4 @@
-# 꿀팁 사실 다시 확인 — 주 1회(2026-12-10 대장 지시, 정보수집 세션)
+# 꿀팁 사실 다시 확인 — 주 1회(2026-12-10 대장 지시, 정보수집 세션). 12-22부터 이야기 창고(data/stories)도 같은 방식으로
 # 하는 일: collect/tips.mjs 가 data/tips/*.json 의 공식 페이지를 robots 를 지키며 3초 간격으로 다시 받아
 #          근거 문구(15단어 이하)가 지금도 있는지 본다. 없어지면 verified=false + changed_at, 목록은 data/tips/_changes.jsonl.
 #          페이지를 못 받거나 브라우저가 막히면 지난 결과를 그대로 둔다(일시적인 실패로 사실을 지우지 않음).
@@ -35,6 +35,9 @@ jobs:
           echo "COLLECT_PLAYWRIGHT=$RUNNER_TEMP/pw/node_modules/playwright-core" >> "$GITHUB_ENV"
       - name: 꿀팁 사실 확인
         run: node collect/tips.mjs | tee tips-out.txt
+      - name: 이야기 창고 사실 다시 확인(data/stories, 12-22 대장)
+        continue-on-error: true
+        run: node collect/tips.mjs data/stories | tee -a tips-out.txt
       - name: 배 제원 다시 확인(선사 공식 배 페이지, 배 크기 비교용)
         continue-on-error: true
         run: node collect/ship_official.mjs | tee -a tips-out.txt
@@ -43,7 +46,7 @@ jobs:
         run: cat tips-out.txt >> "$GITHUB_STEP_SUMMARY" || true
       - name: main 에 올리기(새는 것 검사 통과할 때만)
         run: |
-          git add data/tips data/ship-*.json
+          git add data/tips data/ship-*.json data/stories
           if git diff --cached --quiet; then echo "바뀐 것 없음"; exit 0; fi
           node cloud/leakcheck.mjs data
           git config user.name "cruise-allimi-bot" && git config user.email "noreply@github.com"
