@@ -1,0 +1,25 @@
+{
+ "ready": true,
+ "data_file": "data/story-01-07-luggage-goes-first.json",
+ "by": "제작 세션",
+ "note": "릴스 10편 J 3D \"가방이 저 혼자 떠나요?!\" — 대장 프레임·표지 확인 2026-12-23. 전부 직접 그림(출처 없음). 가방·체크인은 MSC 크루즈 기준, 출발 알림만 아이콘 오브 더 시즈",
+ "checked": {
+  "run_id": "local-3d",
+  "frames": "video-gate PASS + thumbs PASS + 눈 검사 서명 2026-12-23 02:08:33 (gate-pass size 18005522 · sha1_head 11a5bd47 일치, 표지 sha1 일치)"
+ },
+ "video": {
+  "url": "https://github.com/otongtae-art/cruise-allimi-video/releases/download/prerendered/luggage-goes-first.mp4",
+  "sha256": "f56e41774dfb9cabcdbfb22b10f92a82c3883824ca192c0b4e9bf43b0c2122c7",
+  "gate": "video-gate PASS 2026-12-23 02:08 FAIL 0 WARN 0 (eyes signed 02:08) — 3D J편, 24.7초"
+ },
+ "cover": {
+  "reels": {
+   "url": "https://github.com/otongtae-art/cruise-allimi-video/releases/download/prerendered/luggage-goes-first-reels-cover.jpg",
+   "sha256": "ca12b7c7beaa10b9d19733cc5f49fe69e0eff96e38c526f222b6c1a6d925a630"
+  },
+  "thumb": {
+   "url": "https://github.com/otongtae-art/cruise-allimi-video/releases/download/prerendered/luggage-goes-first-thumb.jpg",
+   "sha256": "ed412bbbaf626dada134224c5175cd23694bf0eae5004419efa418048d89273a"
+  }
+ }
+}

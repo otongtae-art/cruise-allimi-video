@@ -1,0 +1,261 @@
+{
+  "schema_version": 1,
+  "id": "story-luggage-goes-first",
+  "kind": "guide",
+  "format": "story",
+  "alert_kind": "처음",
+  "slug": "luggage-goes-first",
+  "auto": {
+    "written_at": "2026-12-22T14:23:33.183Z",
+    "by": "hand",
+    "note": "릴스 10편 J(3D) \"가방이 먼저 떠나는 날\" — 릴스_10편_대본_2026-12-22.md. 대사·화면 글자는 완성 영상(lines.json·index.html·프레임)과 대조함 — 12-23 출발 안내 변경: 아이콘 오브 더 시즈 2027-03-20 마이애미"
+  },
+  "title": "가방이 먼저 떠나는 날",
+  "summary": "MSC 크루즈 기준: 타는 날 가방은 직원이 방까지, 늦은 오후~초저녁 도착, 체크인은 배 떠나기 2시간 전 마감",
+  "status": "확인됨",
+  "checked_at": "2026-12-22",
+  "recheck_due": "2026-12-29",
+  "scope_note": "MSC 공식 승선 안내 기준",
+  "sources": [
+    {
+      "id": "msc-luggage",
+      "name": "MSC Cruises 공식(이스라엘) — 짐 안내",
+      "short": "MSC 공식",
+      "url": "https://msccruises.co.il/en/manage-booking/before-departure/luggage/",
+      "official_kind": "cruise_line",
+      "checked_at": "2026-12-22",
+      "quote": "Luggage delivered to the cabin from late afternoon into early evening"
+    },
+    {
+      "id": "msc-embark",
+      "name": "MSC Cruises 공식(이스라엘) — 승선 안내",
+      "short": "MSC 공식",
+      "url": "https://msccruises.co.il/en/manage-booking/before-departure/embarkation/",
+      "official_kind": "cruise_line",
+      "checked_at": "2026-12-22",
+      "quote": "Check-in and boarding close 2 hours before departure"
+    },
+    {
+      "id": "rci-sail",
+      "name": "Royal Caribbean 공식 — 아이콘 오브 더 시즈 2027-03-20 마이애미 출발 7박",
+      "short": "로열캐리비안 공식",
+      "url": "https://www.royalcaribbean.com/itinerary/7-night-perfect-day-cococay-caribbean-cruise-from-miami-on-icon-IC07W698",
+      "official_kind": "cruise_line",
+      "checked_at": "2026-12-21",
+      "quote": "IC07W698, 2027-03-20 마이애미 출발 7박",
+      "note": "수집기(data/catalog/sailings.json, 로열캐리비안 공식 일정 페이지)로 확인"
+    }
+  ],
+  "facts": [
+    {
+      "label": "가방",
+      "text": "이름·방 번호 적어 맡기면 직원이 방까지 옮김",
+      "src": "msc-luggage"
+    },
+    {
+      "label": "도착",
+      "text": "늦은 오후~초저녁",
+      "src": "msc-luggage"
+    },
+    {
+      "label": "체크인",
+      "text": "배 떠나기 2시간 전에 끝남(MSC 크루즈 기준)",
+      "src": "msc-embark"
+    },
+    {
+      "label": "출발",
+      "text": "출발 알림: 아이콘 오브 더 시즈 2027-03-20 마이애미 출발 7박",
+      "src": "rci-sail"
+    }
+  ],
+  "sail_ref": {
+    "ship": "아이콘 오브 더 시즈",
+    "port": "마이애미",
+    "date": "2027-03-20",
+    "nights": 7
+  },
+  "card": {
+    "dm": true,
+    "cover_kicker": "처음 타는 날",
+    "cover_title": "가방이 [먼저] 떠나요",
+    "cover_sub": "여권·약은 손가방에",
+    "last_line": "팔로우하고 댓글에 '크루즈'",
+    "last_say": "팔로우하고 댓글에 '크루즈'!"
+  },
+  "posts": {
+    "youtube_title": "크루즈 타는 날 가방이 먼저 떠나요 #크루즈",
+    "youtube_description": "MSC 크루즈 타는 날엔 가방에 이름이랑 방 번호를 적어 맡기면 직원이 방까지 옮겨 줘요. 그동안 빈손으로 밥 먹으러 가면 돼요.\n가방은 늦은 오후나 초저녁에 오니까 여권이랑 약은 꼭 손가방에 넣으세요. 체크인은 배 떠나기 2시간 전에 끝나요(MSC 크루즈 기준).\n출발 알림 하나: 3월 20일 마이애미에서 아이콘 오브 더 시즈 7박이 떠나요.",
+    "instagram_first_line": "MSC 크루즈 체크인은 배 떠나기 2시간 전에 끝나요",
+    "instagram_caption": "MSC 크루즈 타는 날엔 가방에 이름이랑 방 번호를 적어 맡기면 직원이 방까지 옮겨 줘요. 그동안 빈손으로 밥 먹으러 가면 돼요.\n가방은 늦은 오후나 초저녁에 오니까 여권이랑 약은 꼭 손가방에 넣으세요. 체크인은 배 떠나기 2시간 전에 끝나요(MSC 크루즈 기준).\n출발 알림 하나: 3월 20일 마이애미에서 아이콘 오브 더 시즈 7박이 떠나요.\n\n손가방에 딱 하나 더, 수영복이에요 충전기예요? 팔로우하고 댓글에 '크루즈'",
+    "instagram_hashtags": [
+      "크루즈",
+      "크루즈여행",
+      "크루즈준비",
+      "마이애미크루즈"
+    ]
+  },
+  "brief": {
+    "type": 6,
+    "type_name": "처음 타는 사람 질문",
+    "promise": "크루즈 타는 날 가방 맡기는 법",
+    "promise_keys": [
+      "2시간"
+    ],
+    "facts": [
+      {
+        "text": "이름·방 번호 적어 맡기면 직원이 방까지 옮김",
+        "src": "msc-luggage"
+      },
+      {
+        "text": "늦은 오후~초저녁",
+        "src": "msc-luggage"
+      },
+      {
+        "text": "배 떠나기 2시간 전에 끝남(MSC 크루즈 기준)",
+        "src": "msc-embark"
+      },
+      {
+        "text": "출발 알림: 아이콘 오브 더 시즈 2027-03-20 마이애미 출발 7박",
+        "src": "rci-sail"
+      }
+    ],
+    "example": "MSC 승선 안내",
+    "empty": [],
+    "end": "정리 페이지 — 댓글 '크루즈' → DM",
+    "story": true,
+    "useful": {
+      "question": "짐은 어떻게 하나",
+      "take_away": "여권·약은 손가방, 배 떠나기 2시간 전까지 체크인"
+    }
+  },
+  "video": {
+    "template": "schedule",
+    "badge": "처음 타요 알림",
+    "scenes": [
+      {
+        "use": "hook",
+        "src": "msc-luggage",
+        "say": "크루즈 타는 날엔, 가방이 저보다 먼저 떠나요.",
+        "chunks": [
+          {
+            "label": "가방이 저 혼자",
+            "big": "떠나요?!"
+          }
+        ]
+      },
+      {
+        "use": "v3",
+        "src": "msc-luggage",
+        "say": "이름이랑 방 번호 적어서 맡기면 끝!",
+        "chunks": [
+          {
+            "label": "이름표 하나면",
+            "big": "맡기기 끝!",
+            "sub": "MSC 벨리시마 · 이름 알리미 · 방 번호 8015"
+          }
+        ]
+      },
+      {
+        "use": "v3",
+        "src": "msc-luggage",
+        "say": "직원이 방까지 옮겨 주거든요.",
+        "chunks": [
+          {
+            "label": "직원이 내 방까지",
+            "big": "배달!"
+          }
+        ]
+      },
+      {
+        "use": "v3",
+        "src": "msc-luggage",
+        "say": "그동안 저는 빈손으로 밥 먹으러 가죠.",
+        "chunks": [
+          {
+            "big": "저는 빈손!"
+          },
+          {
+            "big": "밥부터 먹어요"
+          }
+        ]
+      },
+      {
+        "use": "v3",
+        "src": "msc-luggage",
+        "say": "가방은 늦은 오후나 초저녁에 오는데요.",
+        "chunks": [
+          {
+            "label": "가방 오는 때",
+            "big": "늦은 오후~초저녁"
+          }
+        ]
+      },
+      {
+        "use": "v3",
+        "src": "msc-luggage",
+        "say": "그러니까 여권이랑 약은 꼭 손가방에!",
+        "chunks": [
+          {
+            "label": "손가방에 꼭!",
+            "big": "여권 약"
+          }
+        ]
+      },
+      {
+        "use": "v3",
+        "src": "msc-embark",
+        "say": "체크인은 배 떠나기 2시간 전에 끝나요.",
+        "chunks": [
+          {
+            "big": "체크인 마감 2시간 전",
+            "sub": "MSC 크루즈 기준"
+          }
+        ]
+      },
+      {
+        "use": "v3",
+        "src": "msc-luggage",
+        "say": "손가방에 딱 하나 더? 수영복? 충전기?",
+        "chunks": [
+          {
+            "label": "딱 하나만 더?",
+            "big": "수영복 충전기"
+          }
+        ]
+      },
+      {
+        "use": "v3",
+        "src": "rci-sail",
+        "say": "3월 20일 마이애미 출발. 팔로우하고 댓글에 '크루즈'!",
+        "chunks": [
+          {
+            "label": "출발 알림",
+            "big": "3월 20일 마이애미",
+            "sub": "7박 · 코스타마야 · 코수멜"
+          }
+        ]
+      }
+    ]
+  },
+  "sailings": [
+    {
+      "line": "로열캐리비안",
+      "ship": "아이콘 오브 더 시즈",
+      "depart_date": "2027-03-20",
+      "nights": 7,
+      "arrive_date": "2027-03-27",
+      "embark_port": "마이애미",
+      "disembark_port": "마이애미",
+      "route": [
+        "마이애미",
+        "코스타마야",
+        "로아탄",
+        "코수멜",
+        "퍼펙트 데이 코코케이",
+        "마이애미"
+      ],
+      "src": "rci-sail"
+    }
+  ],
+  "korea_departure": false
+}
