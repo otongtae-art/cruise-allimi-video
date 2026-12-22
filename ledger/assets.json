@@ -1,0 +1,365 @@
+{
+ "note": "소재 장부 — kit/assetledger.mjs",
+ "entries": [
+  {
+   "date": "2026-12-10",
+   "name": "deck-horizon.mp4",
+   "sha256": "d943b44d1720e2e663a0233083003ba3d1345dc070c8189793687059d575cde5",
+   "release": "cruise-2026-12-09-manual-run-pick-diamond-princess-japan-9n-r48297761421-1",
+   "data_file": "data/pick-diamond-princess-japan-2027-07.json",
+   "from": "backfill"
+  },
+  {
+   "date": "2026-12-10",
+   "name": "sea-travel-ship.mp4",
+   "sha256": "d618ca10dafeee22e47af11b38b44b240e561ab6dbcca9b50bfd229627382874",
+   "release": "cruise-2026-12-09-manual-run-pick-diamond-princess-japan-9n-r48297761421-1",
+   "data_file": "data/pick-diamond-princess-japan-2027-07.json",
+   "from": "backfill"
+  },
+  {
+   "date": "2026-12-10",
+   "name": "ship-night-sea.mp4",
+   "sha256": "1677c42c1a5d728a7e00ffe8b0f7e8007812febfa8f49db77c2e6cd578030363",
+   "release": "cruise-2026-12-09-manual-run-pick-diamond-princess-japan-9n-r48297761421-1",
+   "data_file": "data/pick-diamond-princess-japan-2027-07.json",
+   "from": "backfill"
+  },
+  {
+   "date": "2026-12-10",
+   "name": "deck-aerial-wake.mp4",
+   "sha256": "a6e793c69761b2b46e1c55261b89241368877cae91fbb112c1c6c7a53ded28a9",
+   "release": "cruise-2026-12-09-manual-run-pick-diamond-princess-japan-9n-r48297761421-1",
+   "data_file": "data/pick-diamond-princess-japan-2027-07.json",
+   "from": "backfill"
+  },
+  {
+   "date": "2026-12-10",
+   "name": "ship-night-calm.mp4",
+   "sha256": "59884831298f08c9881421b5ecf903da66cc94f7e58941364e2b77df4f16a620",
+   "release": "cruise-2026-12-09-manual-run-pick-diamond-princess-japan-9n-r48297761421-1",
+   "data_file": "data/pick-diamond-princess-japan-2027-07.json",
+   "from": "backfill"
+  },
+  {
+   "date": "2026-12-10",
+   "name": "sunset-sea.mp4",
+   "sha256": "aa26b9c3a4dce45d1d30cc6ce20507199854e0ba9ba25b94ce0ae7301b12c795",
+   "release": "cruise-2026-12-09-manual-run-pick-diamond-princess-japan-9n-r48297761421-1",
+   "data_file": "data/pick-diamond-princess-japan-2027-07.json",
+   "from": "backfill"
+  },
+  {
+   "date": "2026-12-10",
+   "name": "wake-blue.mp4",
+   "sha256": "23456795a13d7d1d75884d08cf886cc4d7f84d89e309ac8dc90f5561aa45f10b",
+   "release": "cruise-2026-12-09-manual-run-pick-diamond-princess-japan-9n-r48297761421-1",
+   "data_file": "data/pick-diamond-princess-japan-2027-07.json",
+   "from": "backfill"
+  },
+  {
+   "date": "2026-12-10",
+   "name": "deck-view-sea.mp4",
+   "sha256": "1388ec26d084faea03fc7074e6d0e507941326c30f6ac537e83fe606533e6b9f",
+   "release": "cruise-2026-12-09-manual-run-pick-diamond-princess-japan-9n-r48297761421-1",
+   "data_file": "data/pick-diamond-princess-japan-2027-07.json",
+   "from": "backfill"
+  },
+  {
+   "date": "2026-12-14",
+   "name": "deck-horizon.mp4",
+   "sha256": "d943b44d1720e2e663a0233083003ba3d1345dc070c8189793687059d575cde5",
+   "release": "cruise-2026-12-14-evening-r49241916636-1",
+   "data_file": "data/auto-month-top3-2027-06-09.json",
+   "from": "backfill"
+  },
+  {
+   "date": "2026-12-14",
+   "name": "deck-view-sea.mp4",
+   "sha256": "1388ec26d084faea03fc7074e6d0e507941326c30f6ac537e83fe606533e6b9f",
+   "release": "cruise-2026-12-14-evening-r49241916636-1",
+   "data_file": "data/auto-month-top3-2027-06-09.json",
+   "from": "backfill"
+  },
+  {
+   "date": "2026-12-14",
+   "name": "sea-travel-ship.mp4",
+   "sha256": "d618ca10dafeee22e47af11b38b44b240e561ab6dbcca9b50bfd229627382874",
+   "release": "cruise-2026-12-14-evening-r49241916636-1",
+   "data_file": "data/auto-month-top3-2027-06-09.json",
+   "from": "backfill"
+  },
+  {
+   "date": "2026-12-14",
+   "name": "sunset-sea.mp4",
+   "sha256": "aa26b9c3a4dce45d1d30cc6ce20507199854e0ba9ba25b94ce0ae7301b12c795",
+   "release": "cruise-2026-12-14-evening-r49241916636-1",
+   "data_file": "data/auto-month-top3-2027-06-09.json",
+   "from": "backfill"
+  },
+  {
+   "date": "2026-12-14",
+   "name": "wake-blue.mp4",
+   "sha256": "23456795a13d7d1d75884d08cf886cc4d7f84d89e309ac8dc90f5561aa45f10b",
+   "release": "cruise-2026-12-14-evening-r49241916636-1",
+   "data_file": "data/auto-month-top3-2027-06-09.json",
+   "from": "backfill"
+  },
+  {
+   "date": "2026-12-14",
+   "name": "deck-aerial-wake.mp4",
+   "sha256": "a6e793c69761b2b46e1c55261b89241368877cae91fbb112c1c6c7a53ded28a9",
+   "release": "cruise-2026-12-14-evening-r49241916636-1",
+   "data_file": "data/auto-month-top3-2027-06-09.json",
+   "from": "backfill"
+  },
+  {
+   "date": "2026-12-14",
+   "name": "ship-night-calm.mp4",
+   "sha256": "59884831298f08c9881421b5ecf903da66cc94f7e58941364e2b77df4f16a620",
+   "release": "cruise-2026-12-14-evening-r49241916636-1",
+   "data_file": "data/auto-month-top3-2027-06-09.json",
+   "from": "backfill"
+  },
+  {
+   "date": "2026-12-16",
+   "name": "deck-horizon.mp4",
+   "sha256": "d943b44d1720e2e663a0233083003ba3d1345dc070c8189793687059d575cde5",
+   "release": "cruise-2026-12-16-evening-r49661339143-1",
+   "data_file": "data/auto-cheap-top3-2027-04-27.json",
+   "from": "backfill"
+  },
+  {
+   "date": "2026-12-16",
+   "name": "wake-blue.mp4",
+   "sha256": "23456795a13d7d1d75884d08cf886cc4d7f84d89e309ac8dc90f5561aa45f10b",
+   "release": "cruise-2026-12-16-evening-r49661339143-1",
+   "data_file": "data/auto-cheap-top3-2027-04-27.json",
+   "from": "backfill"
+  },
+  {
+   "date": "2026-12-16",
+   "name": "sunset-sea.mp4",
+   "sha256": "aa26b9c3a4dce45d1d30cc6ce20507199854e0ba9ba25b94ce0ae7301b12c795",
+   "release": "cruise-2026-12-16-evening-r49661339143-1",
+   "data_file": "data/auto-cheap-top3-2027-04-27.json",
+   "from": "backfill"
+  },
+  {
+   "date": "2026-12-16",
+   "name": "ship-night-calm.mp4",
+   "sha256": "59884831298f08c9881421b5ecf903da66cc94f7e58941364e2b77df4f16a620",
+   "release": "cruise-2026-12-16-evening-r49661339143-1",
+   "data_file": "data/auto-cheap-top3-2027-04-27.json",
+   "from": "backfill"
+  },
+  {
+   "date": "2026-12-16",
+   "name": "deck-horizon.mp4",
+   "sha256": "d943b44d1720e2e663a0233083003ba3d1345dc070c8189793687059d575cde5",
+   "release": "cruise-2026-12-16-evening-r49737891659-1",
+   "data_file": "data/tip-compare-lines-2026-12-16.json",
+   "from": "backfill"
+  },
+  {
+   "date": "2026-12-16",
+   "name": "wake-blue.mp4",
+   "sha256": "23456795a13d7d1d75884d08cf886cc4d7f84d89e309ac8dc90f5561aa45f10b",
+   "release": "cruise-2026-12-16-evening-r49737891659-1",
+   "data_file": "data/tip-compare-lines-2026-12-16.json",
+   "from": "backfill"
+  },
+  {
+   "date": "2026-12-16",
+   "name": "sunset-sea.mp4",
+   "sha256": "aa26b9c3a4dce45d1d30cc6ce20507199854e0ba9ba25b94ce0ae7301b12c795",
+   "release": "cruise-2026-12-16-evening-r49737891659-1",
+   "data_file": "data/tip-compare-lines-2026-12-16.json",
+   "from": "backfill"
+  },
+  {
+   "date": "2026-12-16",
+   "name": "ship-night-calm.mp4",
+   "sha256": "59884831298f08c9881421b5ecf903da66cc94f7e58941364e2b77df4f16a620",
+   "release": "cruise-2026-12-16-evening-r49737891659-1",
+   "data_file": "data/tip-compare-lines-2026-12-16.json",
+   "from": "backfill"
+  },
+  {
+   "date": "2026-12-17",
+   "name": "busan-bridge-aerial.mp4",
+   "sha256": "845eec5d3fa341dc197ea3eec1cdac118b198ee1a2e4b13d5a9f0ac4f02e64b2",
+   "release": "cruise-2026-12-17-evening-r49918875573-1",
+   "data_file": "data/hand-busan-msc-bellissima-2027-01-26.json",
+   "from": "backfill"
+  },
+  {
+   "date": "2026-12-17",
+   "name": "jeju-coast.mp4",
+   "sha256": "caa366a724219bde35d3e0956340be8b411e15e71ebeae70fe638b4a86c75654",
+   "release": "cruise-2026-12-17-evening-r49918875573-1",
+   "data_file": "data/hand-busan-msc-bellissima-2027-01-26.json",
+   "from": "backfill"
+  },
+  {
+   "date": "2026-12-17",
+   "name": "shanghai-night.mp4",
+   "sha256": "bd5900ea21402ae6d7a8a59b6c8ffab7b4edd00a64128ac24e2ff6c80c538689",
+   "release": "cruise-2026-12-17-evening-r49918875573-1",
+   "data_file": "data/hand-busan-msc-bellissima-2027-01-26.json",
+   "from": "backfill"
+  },
+  {
+   "date": "2026-12-17",
+   "name": "deck-horizon.mp4",
+   "sha256": "d943b44d1720e2e663a0233083003ba3d1345dc070c8189793687059d575cde5",
+   "release": "cruise-2026-12-17-evening-r49918875573-1",
+   "data_file": "data/hand-busan-msc-bellissima-2027-01-26.json",
+   "from": "backfill"
+  },
+  {
+   "date": "2026-12-17",
+   "name": "wake-blue.mp4",
+   "sha256": "23456795a13d7d1d75884d08cf886cc4d7f84d89e309ac8dc90f5561aa45f10b",
+   "release": "cruise-2026-12-17-evening-r49918875573-1",
+   "data_file": "data/hand-busan-msc-bellissima-2027-01-26.json",
+   "from": "backfill"
+  },
+  {
+   "date": "2026-12-17",
+   "name": "sunset-sea.mp4",
+   "sha256": "aa26b9c3a4dce45d1d30cc6ce20507199854e0ba9ba25b94ce0ae7301b12c795",
+   "release": "cruise-2026-12-17-evening-r49918875573-1",
+   "data_file": "data/hand-busan-msc-bellissima-2027-01-26.json",
+   "from": "backfill"
+  },
+  {
+   "date": "2026-12-17",
+   "name": "ship-night-calm.mp4",
+   "sha256": "59884831298f08c9881421b5ecf903da66cc94f7e58941364e2b77df4f16a620",
+   "release": "cruise-2026-12-17-evening-r49918875573-1",
+   "data_file": "data/hand-busan-msc-bellissima-2027-01-26.json",
+   "from": "backfill"
+  },
+  {
+   "date": "2026-12-17",
+   "name": "msc-bellissima-02.jpg",
+   "sha256": "95405d6cc1534efbca2181d37827aa799a3b7535f9b5d4e3e93f7405961194fd",
+   "release": "cruise-2026-12-17-evening-r49918875573-1",
+   "data_file": "data/hand-busan-msc-bellissima-2027-01-26.json",
+   "from": "backfill"
+  },
+  {
+   "date": "2026-12-17",
+   "name": "msc-bellissima-03.jpg",
+   "sha256": "454dba31a2682786adef6f31907af8690477a02d6b6d63d7b07e3a33dc6aec6a",
+   "release": "cruise-2026-12-17-evening-r49918875573-1",
+   "data_file": "data/hand-busan-msc-bellissima-2027-01-26.json",
+   "from": "backfill"
+  },
+  {
+   "date": "2026-12-17",
+   "name": "msc-bellissima-04.jpg",
+   "sha256": "5078a591a9ce69ad1e47fe00bbd3145bf010c0ed33f3cc81fb434df08f0f0d6b",
+   "release": "cruise-2026-12-17-evening-r49918875573-1",
+   "data_file": "data/hand-busan-msc-bellissima-2027-01-26.json",
+   "from": "backfill"
+  },
+  {
+   "date": "2026-12-17",
+   "name": "msc-bellissima-05.jpg",
+   "sha256": "32e8145cf8f99fced9d5223c479e67457b7be9cfcf8b3e1c5d822ba2cab147c0",
+   "release": "cruise-2026-12-17-evening-r49918875573-1",
+   "data_file": "data/hand-busan-msc-bellissima-2027-01-26.json",
+   "from": "backfill"
+  },
+  {
+   "date": "2026-12-17",
+   "name": "busan-msc-bellissima-2027-01-26-v1217.mp4",
+   "sha256": "dafcc4f89b25310dc657df3e88fa54c96d2095b9c970b78f3bbbfdf2cc4db315",
+   "release": "cruise-2026-12-17-evening-r49918875573-1",
+   "data_file": "data/hand-busan-msc-bellissima-2027-01-26.json",
+   "from": "backfill-prerendered"
+  },
+  {
+   "date": "2026-12-19",
+   "name": "deck-horizon.mp4",
+   "sha256": "d943b44d1720e2e663a0233083003ba3d1345dc070c8189793687059d575cde5",
+   "release": "cruise-2026-12-19-evening-r50437836667-1",
+   "data_file": "data/pick-diamond-princess-japan-2027-07.json",
+   "from": "backfill"
+  },
+  {
+   "date": "2026-12-19",
+   "name": "sea-travel-ship.mp4",
+   "sha256": "d618ca10dafeee22e47af11b38b44b240e561ab6dbcca9b50bfd229627382874",
+   "release": "cruise-2026-12-19-evening-r50437836667-1",
+   "data_file": "data/pick-diamond-princess-japan-2027-07.json",
+   "from": "backfill"
+  },
+  {
+   "date": "2026-12-19",
+   "name": "ship-night-sea.mp4",
+   "sha256": "1677c42c1a5d728a7e00ffe8b0f7e8007812febfa8f49db77c2e6cd578030363",
+   "release": "cruise-2026-12-19-evening-r50437836667-1",
+   "data_file": "data/pick-diamond-princess-japan-2027-07.json",
+   "from": "backfill"
+  },
+  {
+   "date": "2026-12-19",
+   "name": "deck-aerial-wake.mp4",
+   "sha256": "a6e793c69761b2b46e1c55261b89241368877cae91fbb112c1c6c7a53ded28a9",
+   "release": "cruise-2026-12-19-evening-r50437836667-1",
+   "data_file": "data/pick-diamond-princess-japan-2027-07.json",
+   "from": "backfill"
+  },
+  {
+   "date": "2026-12-19",
+   "name": "ship-night-calm.mp4",
+   "sha256": "59884831298f08c9881421b5ecf903da66cc94f7e58941364e2b77df4f16a620",
+   "release": "cruise-2026-12-19-evening-r50437836667-1",
+   "data_file": "data/pick-diamond-princess-japan-2027-07.json",
+   "from": "backfill"
+  },
+  {
+   "date": "2026-12-19",
+   "name": "sunset-sea.mp4",
+   "sha256": "aa26b9c3a4dce45d1d30cc6ce20507199854e0ba9ba25b94ce0ae7301b12c795",
+   "release": "cruise-2026-12-19-evening-r50437836667-1",
+   "data_file": "data/pick-diamond-princess-japan-2027-07.json",
+   "from": "backfill"
+  },
+  {
+   "date": "2026-12-19",
+   "name": "wake-blue.mp4",
+   "sha256": "23456795a13d7d1d75884d08cf886cc4d7f84d89e309ac8dc90f5561aa45f10b",
+   "release": "cruise-2026-12-19-evening-r50437836667-1",
+   "data_file": "data/pick-diamond-princess-japan-2027-07.json",
+   "from": "backfill"
+  },
+  {
+   "date": "2026-12-19",
+   "name": "deck-view-sea.mp4",
+   "sha256": "1388ec26d084faea03fc7074e6d0e507941326c30f6ac537e83fe606533e6b9f",
+   "release": "cruise-2026-12-19-evening-r50437836667-1",
+   "data_file": "data/pick-diamond-princess-japan-2027-07.json",
+   "from": "backfill"
+  },
+  {
+   "date": "2026-12-19",
+   "name": "diamond-princess-02.jpg",
+   "sha256": "0014df541b8f3aa96c5ef42743efc8ed2099d9ffc460098ace72e2128d2e584f",
+   "release": "cruise-2026-12-19-evening-r50437836667-1",
+   "data_file": "data/pick-diamond-princess-japan-2027-07.json",
+   "from": "backfill"
+  },
+  {
+   "date": "2026-12-19",
+   "name": "pick-diamond-princess-japan-9n-v2.mp4",
+   "sha256": "47f0d8c0ee6d40bcd0e94d142ebda0b9bfcf72ca855d253dbd5c2c32cfca5a55",
+   "release": "cruise-2026-12-19-evening-r50437836667-1",
+   "data_file": "data/pick-diamond-princess-japan-2027-07.json",
+   "from": "backfill-prerendered"
+  }
+ ]
+}
