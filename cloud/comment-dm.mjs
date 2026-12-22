@@ -37,7 +37,7 @@ export const GATE_SUB = "@cruise_allimi 팔로우하고 아래 버튼을 누르�
 export const GATE_SUB_STORY = "@cruise_allimi 팔로우하고 아래 버튼을 누르면 정리 페이지가 열려요.";
 export const GATE_BUTTON = "팔로우했어요";
 // 캡션 첫 사실 줄. 컨셉 B 캡션의 "띵! 크루즈 ○○ 알림, " 머리는 떼고(DM 카드는 딱지를 따로 붙임)
-export const factOf = (caption) => (String(caption || "").split("\n").map((x) => x.trim()).find((x) => x && !x.startsWith("[광고]") && !x.startsWith("#")) || "크루즈알리미 일정 정리").replace(/^띵!\s*크루즈\s*\S*\s*알림,\s*/, "").slice(0, 80);
+export const factOf = (caption) => (String(caption || "").split("\n").map((x) => x.trim()).find((x) => x && !x.startsWith("[광고]") && !x.startsWith("#")) || "크루즈알리미 일정 정리").replace(/^띵!\s*크루즈\s*[^,]{0,12}알림,\s*/, "").slice(0, 80);
 // 첫 DM 은 글자 120자 이하·버튼 1개, 링크는 버튼 누른 뒤 두 번째 메시지(기획안 v2 1장 DM 설계, Inrō 자료). 제목을 줄여 맞춘다
 export const DM_FIRST_MAX = 120;
 const fit = (t, n) => (t.length <= n ? t : t.slice(0, Math.max(0, n - 1)).trimEnd() + "…");
@@ -210,7 +210,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
     const cap = "다이아몬드 프린세스 2027년 7월 2일 요코하마 출발 9박, 1인 US$1,249부터\n\n본문\n#크루즈";
     const g = gateMessage(cap, "pick-diamond-princess-japan-9n").attachment.payload.elements[0];
     const ok = [...pages, matches("크루즈"), matches("크 루 즈!!"), matches("크루즈 정보 주세요"), !matches("정리본"),
-      g.title.startsWith("[크루즈 알림] 다이아몬드 프린세스 2027년") && gateMessage(cap, "s", "가격").attachment.payload.elements[0].title.startsWith("[가격 알림] 다이아몬드") && factOf("띵! 크루즈 출발 알림, 부산 출발 4박\n x") === "부산 출발 4박" && g.title.length <= 80, g.subtitle.length <= 80, g.buttons[0].title.length <= 20,
+      g.title.startsWith("[크루즈 알림] 다이아몬드 프린세스 2027년") && gateMessage(cap, "s", "가격").attachment.payload.elements[0].title.startsWith("[가격 알림] 다이아몬드") && factOf("띵! 크루즈 출발 알림, 부산 출발 4박\n x") === "부산 출발 4박" && factOf("띵! 크루즈 처음 타요 알림, 폭 43m\n x") === "폭 43m" && factOf("띵! 크루즈 알림, 폭 43m") === "폭 43m" && g.title.length <= 80, g.subtitle.length <= 80, g.buttons[0].title.length <= 20,
       g.buttons[0].payload === "CRUISE:pick-diamond-princess-japan-9n", gateMessage("", "").attachment.payload.elements[0].buttons[0].payload === "CRUISE:",
       checkDm(gateText(cap)).length === 0, checkDm(PUBLIC_REPLY).length === 0, checkDm(CTA_COMMENT).length === 0, !matches("좋아요"),
       // v2: 첫 DM 120자 이하·버튼 1개 · 아무 댓글 모드 · 답글 돌려쓰기
