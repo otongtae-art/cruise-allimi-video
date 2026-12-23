@@ -12,7 +12,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { listUrls, fetchMany } from './adapters/rccl.mjs';
 import { regionOfItin } from './adapters/princess.mjs';
-import { collectAgencies, attachOffers, attachTrip } from './agency.mjs';
+import { collectAgencies, attachOffers, destOf, attachTrip } from './agency.mjs';
 import { SHIP_KO as SHIP_KO_TABLE } from './lib/names.mjs';
 import * as trip from './adapters/tripcom.mjs';
 import * as panstar from './adapters/panstar.mjs';
@@ -281,6 +281,7 @@ for (const x of all.values()) {
   }
   const any = (f) => { const vals = (x.sellers || []).map(f); return vals.some((z) => z === true) ? true : vals.length && vals.every((z) => z === false) ? false : null; };
   x.incl = { tax: any((v) => v.tax_included), tip: any((v) => v.tip_included), flight: any((v) => v.flight_included) }; // true = 이것이 포함된 가격이 하나라도 있음, false = 모든 판매처가 불포함, null = 모름
+  if (x.korea_departure) Object.assign(x, destOf(x)); // 가는 곳: dest_ports·dest_countries·dest_from
   x.has_package = (x.sellers || []).some((v) => v.package === true);
   x.has_cruise_only = (x.sellers || []).some((v) => v.kind === 'cruise_only' && v.package !== true);
   x.seller_count = (x.sellers || []).length;
@@ -362,6 +363,7 @@ const find = sailings.map((x) => ({
   ...(x.price_drop ? { price_drop: x.price_drop } : {}),
   id: x.id, source_url: x.src_url || '',
   ...(x.extra_fees ? { product_name: x.product_name, depart_time: x.depart_time, arrive_time: x.arrive_time, extra_fees: x.extra_fees } : {}),
+  ...(x.dest_from ? { dest_ports: x.dest_ports, dest_countries: x.dest_countries } : {}),
   price_history: x.price_history, first_seen: x.first_seen, is_new: x.is_new, stop_count: x.stop_count, round_trip: x.round_trip, sea_days: x.sea_days, incl: x.incl, has_package: x.has_package, has_cruise_only: x.has_cruise_only, seller_count: x.seller_count,
 }));
 fs.writeFileSync(path.join(OUT_DIR, 'find-sailings.json'), JSON.stringify({ generated_at: doc.generated_at, count: find.length, sailings: find }) + '\n');

@@ -174,13 +174,16 @@ export async function collectAgencies({ stateFile, today, budget = 250, offline 
   st.lotte = { cards: (st.lotte?.cards || []).filter((c) => c.depart_date >= today && days(c.checked_at, today) <= 21) };
   fs.writeFileSync(stateFile, JSON.stringify(st) + '\n');
 
-  const offers = [
+  const all = [
     ...Object.values(st.vg.deps).filter((d) => d.status !== '예약마감').map((d) => ({ seller: vg.SELLER, product_name: d.name, depart_date: d.depart_date, trip_nights: d.trip_nights, amount: d.amount, currency: 'KRW', status: d.status, includes: st.vg.masters[d.master]?.includes || null, checked_at: d.checked_at, url: d.url, key: 'vg-' + d.product_code })),
     ...st.kyowon.deps.filter((d) => d.status !== '예약마감').map((d) => ({ seller: kw.SELLER, product_name: d.name, depart_date: d.depart_date, trip_nights: d.trip_nights, amount: d.amount, currency: 'KRW', status: d.status, includes: inclFromTitle(d.name + ' ' + (d.flight || '')), checked_at: d.checked_at, url: d.url, key: 'kw-' + d.product_code })),
     ...Object.values(st.ot.deps).filter((d) => !/마감|불가/.test(d.status || '')).map((d) => ({ seller: ot.SELLER, product_name: d.name, depart_date: d.depart_date, trip_nights: d.trip_nights, amount: d.amount, currency: 'KRW', status: d.status, includes: inclFromTitle(d.name + ' ' + (st.ot.goods[d.good_seq]?.name || '')), checked_at: d.checked_at, url: d.url, key: 'ot-' + d.product_code })),
     ...st.lotte.cards.map((c) => ({ seller: { id: 'lottetour', name: '롯데관광' }, product_name: c.name, depart_date: c.depart_date, trip_nights: c.trip_nights, amount: c.amount, currency: 'KRW', status: null, includes: inclFromTitle(c.name), checked_at: c.checked_at, url: c.url, key: 'lotte-' + c.url })),
     ...st.hana.cards.map((c) => ({ seller: { id: 'hanatour', name: '하나투어' }, product_name: c.name, depart_date: c.depart_date, trip_nights: c.trip_nights, amount: c.amount, currency: 'KRW', status: null, includes: inclFromTitle(c.name), checked_at: c.checked_at, url: c.url, key: `hana-${c.depart_date}-${c.amount}` })),
   ];
+  // 상태 칸은 비었는데 상품 이름에 '판매마감'이라고 적힌 것(12-23 롯데관광 2027-02-04)은 뺀다. '마감임박'은 아직 파는 상품이라 둔다
+  const offers = all.filter((o) => !soldOutName(o.product_name));
+  if (offers.length < all.length) notes.push(`상품 이름이 판매마감이라 뺀 여행사 상품 ${all.length - offers.length}개`);
   // 상품명에 배 이름이 없으면 공개 상세 페이지 설명(meta description)에서 찾는다(12-19 대장 "한국 출발 30편 배 이름 비어 있음").
   // 상품 주소당 14일에 한 번, 하루 DETAIL_BUDGET(20)번까지. 하나투어 상세는 빈 껍데기라(가격·내용은 robots 금지 API) 안 본다
   st.detail = Object.fromEntries(Object.entries(st.detail || {}).filter(([, e]) => days(e.checked_at, today) <= 30));
@@ -206,6 +209,8 @@ export async function collectAgencies({ stateFile, today, budget = 250, offline 
   fs.writeFileSync(stateFile, JSON.stringify(st) + '\n');
   return { offers, tripItems: st.trip.items, fails, notes };
 }
+
+export const soldOutName = (s) => /(판매|예약|모객)\s*(마감|종료|완료)(?!\s*임박)|매진(?!\s*임박)/.test(String(s || ''));
 
 function inclFromTitle(s) {
   const all = /ALL\s*포함/i.test(s);
@@ -285,7 +290,9 @@ export function attachOffers(sailings, offers, today) {
       matched++;
     } else {
       const from = KOREA_FROM.find(([, re]) => re.test(o.product_name));
-      if (from && /크루즈/.test(o.product_name) && o.trip_nights) solo.push({ o, row, from: from[0] });
+      // '[부산출발] 동남아 3개국'은 부산에서 비행기로 가서 싱가포르에서 타는 상품이라 한국 출발 배가 아니다(12-23)
+      const flies = /동남아|지중해|알래스카|카리브|북유럽|싱가포르/.test(o.product_name);
+      if (from && !flies && /크루즈/.test(o.product_name) && o.trip_nights) solo.push({ o, row, from: from[0] });
     }
   }
   // 여행사 단독(한국 출발 전세선 등): 같은 배 이름 낱말·같은 출발일·같은 박수끼리 묶는다
@@ -363,5 +370,27 @@ export function attachTrip(sailings, items) {
 const KR_PORT = /^(부산|인천|속초|제주|서귀포|여수|포항|동해)/;
 const JP_PORT = /요코하마|도쿄|고베|오사카|후쿠오카|하카타|나가사키|가고시마|나하|오키나와|고치|시미즈|오타루|하코다테|가나자와|사카이미나토|마이즈루|아오모리|사세보|이시가키|미야코지마|기륭|나고야|히로시마|벳푸|구시로|모지/;
 const ASIA_PORT = new RegExp(JP_PORT.source + '|지룽|가오슝|타이베이|홍콩|싱가포르|상하이|톈진|칭다오|샤먼|다롄|광저우|선전|포트클랑|클랑|페낭|푸껫|푸켓|램차방|방콕|호찌민|호치민|푸미|마닐라|다낭|하롱|나트랑|발리|베노아|코타키나발루|랑카위|시아누크빌|자카르타');
-const COUNTRY = /^(대한민국|한국|일본|중국|대만|타이완|베트남|태국|필리핀|말레이시아|인도네시아|캄보디아|브루나이|미국|캐나다|호주|러시아)$/;
+const COUNTRY = /^(대한민국|한국|일본|중국|대만|타이완|베트남|태국|필리핀|말레이시아|인도네시아|캄보디아|브루나이|미국|캐나다|호주|러시아|인도)$/;
 const LINE_KO = { 'Adora Cruises': '아도라 크루즈', 'Azamara Cruise': '아자마라', 'CENTURY CRUISES': '센추리 크루즈', 'Explora Journeys': '익스플로라 저니', 'MSC Cruises': 'MSC', 'Royal Caribbean': '로열캐리비안', 'Royal Caribbean International': '로열캐리비안', 'Celebrity Cruises': '셀러브리티 크루즈', 'Princess Cruises': '프린세스 크루즈', 'Carnival Cruise Line': '카니발 크루즈', 'Costa Cruises': '코스타 크루즈', 'Norwegian Cruise Line': '노르웨이지안 크루즈 라인', 'Disney Cruise Line': '디즈니 크루즈', Ponant: 'PONANT', 'Silversea Cruises': '실버시', 'Dream Cruises': '드림 크루즈', 'Star Cruises': '스타 크루즈', 'Resorts World Cruises': '리조트 월드 크루즈', 'Holland America Line': '홀랜드 아메리카', Cunard: '큐나드', 'Oceania Cruises': '오세아니아 크루즈', 'Mitsui Ocean Cruises': '미쓰이 오션 크루즈', 'Swan Hellenic': '스완 헬레닉', 'Seabourn': '시본', 'Azamara': '아자마라', 'Viking': '바이킹', 'Regent Seven Seas Cruises': '리젠트 세븐 시즈' };
+
+// 한국 출발 일정의 가는 곳(12-23 홈페이지 "일본을 고르면 팬스타가 빠짐"). 항로에 있는 항구를 쓰고, 항로가 비었으면 여행사 상품 이름에 적힌 항구만 쓴다. 적힌 것이 없으면 null
+const DEST = [
+  ['일본', new RegExp('(' + JP_PORT.source.replace('|기륭', '') + '|도바|미야지마|히메지|하기|기타큐슈|타마노|다마노|아부라쓰|아부라츠|아모모리|마이쓰루|시모노세키|쓰시마|대마도)')],
+  ['대만', /(지룽|기륭|가오슝|타이베이|타이중|화롄)/],
+  ['중국', /(상하이|상해|톈진|천진|칭다오|청도|다롄|샤먼|광저우|선전)/],
+  ['홍콩', /(홍콩)/],
+  ['러시아', /(블라디보스토크)/],
+];
+const DEST_NAME = { 상해: '상하이', 천진: '톈진', 청도: '칭다오', 기륭: '지룽', 아모모리: '아오모리', 하카타: '후쿠오카', 대마도: '쓰시마' };
+export function destOf(x) {
+  const none = { dest_ports: null, dest_countries: null, dest_from: null };
+  const mid = [...new Set([...(x.ports || []), x.disembark_port].filter((p) => p && p !== x.embark_port))];
+  const abroad = mid.filter((p) => !KR_PORT.test(p));
+  const countryOf = (p) => DEST.find(([, re]) => re.test(p))?.[0] || null;
+  if (abroad.length) return { dest_ports: abroad, dest_countries: [...new Set(abroad.map(countryOf).filter(Boolean))], dest_from: 'route' };
+  const hits = [];
+  for (const v of x.sellers || []) if (v.seller_type === 'travel_agency') for (const [c, re] of DEST) for (const m of String(v.product_name || '').matchAll(new RegExp(re.source, 'g'))) hits.push([m.index, DEST_NAME[m[0]] || m[0], c]);
+  if (!hits.length) return none;
+  hits.sort((a, b) => a[0] - b[0]);
+  return { dest_ports: [...new Set(hits.map((h) => h[1]))], dest_countries: [...new Set(hits.map((h) => h[2]))], dest_from: 'product_name' };
+}
