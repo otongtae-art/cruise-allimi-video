@@ -4,7 +4,7 @@
     "time": "19:50",
     "data_file": "data/compare-princess-twins.json",
     "format": "compare",
-    "status": "made",
+    "status": "posted",
     "reserved": true,
     "reserve_src": "reserve/2026-12-23.json",
     "made_at": "2026-12-22T22:23:44.152Z",
@@ -15,8 +15,11 @@
     "prerendered": true,
     "ig_audio_id": "675991622951253",
     "ig_audio": "AC/DC - Back In Black",
-    "publish_attempts": 1,
+    "publish_attempts": 2,
     "ig_container": "18045082589683367",
-    "note": "게시 실패 1번째(다음 실행에서 다시): fetch failed"
+    "practice": false,
+    "posted_at": "2026-12-23T10:53:19.610Z",
+    "ig_media_id": "18127692145957579",
+    "dm_pack": "packs/compare-princess-twins.txt"
   }
 ]

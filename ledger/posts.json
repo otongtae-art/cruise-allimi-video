@@ -90,5 +90,16 @@
   "prerendered": true,
   "comment_mode": "keyword",
   "posted_at": "2026-12-22T10:48:53.077Z"
+ },
+ {
+  "date": "2026-12-23",
+  "slot": "evening",
+  "data_file": "data/compare-princess-twins.json",
+  "release": "cruise-2026-12-23-evening-r51184325956-1",
+  "practice": false,
+  "ig_media_id": "18127692145957579",
+  "prerendered": true,
+  "comment_mode": "keyword",
+  "posted_at": "2026-12-23T10:53:19.610Z"
  }
 ]
