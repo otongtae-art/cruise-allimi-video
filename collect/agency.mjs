@@ -236,6 +236,7 @@ const EN_SKIP = new Set(['msc', 'of', 'the', 'seas', 'celebrity', 'carnival', 'n
 /** 한 일정의 배를 가리킬 수 있는 한글 낱말들 */
 export function shipTokens(s) {
   const out = new Set();
+  if (s.source === 'panstar') return ['팬스타크루즈미라클', '팬스타미라클']; // '미라클'만으로는 카니발 미라클과 겹친다
   const k = shipKey(s.ship); if (k && /[가-힣]/.test(k)) out.add(norm(k).length <= 2 ? norm(s.ship) : norm(k)); // '드림'·'뮤즈'처럼 짧으면 다른 배와 겹치니 전체 이름으로
   const en = String(s.ship_en || (/[A-Za-z]/.test(s.ship || '') ? s.ship : '')).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').split(/[^a-z]+/).filter((w) => w && !EN_SKIP.has(w));
   if (en[0] && SHIP_KO[en[0]]) for (const w of SHIP_KO[en[0]]) out.add(norm(w));
@@ -264,7 +265,8 @@ export function attachOffers(sailings, offers, today) {
   for (const o of offers) {
     const t = norm(o.product_name + ' ' + (o.ship_hint || ''));
     const cands = [];
-    const fit = (s) => { const dd = days(o.depart_date, s.depart_date), dn = (o.trip_nights ?? s.nights) - s.nights; return dd >= -1 && dd <= 2 && dn >= 0 && dn <= 3 ? Math.abs(dd) + dn : null; };
+    const ferry = /팬스타/.test(o.product_name); // 팬스타는 이틀마다 떠서 앞뒤 날짜로 짝지으면 다른 배편에 붙는다 → 출발일·박수가 똑같을 때만, 팬스타 일정에만
+    const fit = (s) => { if (ferry !== (s.source === 'panstar')) return null; if (ferry) return s.depart_date === o.depart_date && s.nights === o.trip_nights ? 0 : null; const dd = days(o.depart_date, s.depart_date), dn = (o.trip_nights ?? s.nights) - s.nights; return dd >= -1 && dd <= 2 && dn >= 0 && dn <= 3 ? Math.abs(dd) + dn : null; };
     const seenC = new Set();
     for (const [k, L] of byKey) if (t.includes(k)) for (const s of L) { const f = fit(s); if (f != null && !seenC.has(s)) { seenC.add(s); cands.push([f, s]); } }
     // 배 이름이 없는 상품명('#아도라' 등): 같은 선사 + 같은 한국 출발항 + 날짜·박수로

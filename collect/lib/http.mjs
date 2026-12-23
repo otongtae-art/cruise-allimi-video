@@ -77,7 +77,7 @@ export async function get(url, opts = {}) {
   const wait = (lastHit.get(host) || 0) + gap - Date.now();
   if (wait > 0) await sleep(wait);
   let lastErr;
-  for (let i = 0; i < 3; i++) {
+  for (let i = 0; i < (opts.tries ?? 3); i++) { // tries: 1 이면 실패해도 다시 부르지 않는다(팬스타)
     lastHit.set(host, Date.now());
     try {
       const r = await fetch(url, {

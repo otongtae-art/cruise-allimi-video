@@ -15,6 +15,8 @@ import { regionOfItin } from './adapters/princess.mjs';
 import { collectAgencies, attachOffers, attachTrip } from './agency.mjs';
 import { SHIP_KO as SHIP_KO_TABLE } from './lib/names.mjs';
 import * as trip from './adapters/tripcom.mjs';
+import * as panstar from './adapters/panstar.mjs';
+import { flightOf } from './adapters/verygood.mjs';
 import { fillPhotos } from './photos.mjs';
 import { portKo, portSame, SCENIC } from './lib/ports_ko.mjs';
 import * as hist from './lib/history.mjs';
@@ -86,11 +88,12 @@ function norm(s, src) {
     per_night: lowest ? Math.round(lowest.amount / s.nights * 100) / 100 : null,
     tip_per_day: TIP[src] ?? null,
     // sellers[] 한 줄 = "최저가 판매처로 이동" 버튼 하나(2026-12-19 대표 "스카이스캐너처럼"). url 은 그 판매처 상품 페이지
-    sellers: lowest ? [{ id: src === 'ick' ? 'ick' : src, name: src === 'ick' ? 'ICK(MSC 공식 파트너)' : s.line, seller_type: src === 'ick' ? 'cruise_line_kr_agent' : 'cruise_line', kind: 'cruise_only',
+    sellers: lowest ? [{ id: src === 'ick' ? 'ick' : src, name: src === 'ick' ? 'ICK(MSC 공식 파트너)' : s.seller_name || s.line, seller_type: src === 'ick' ? 'cruise_line_kr_agent' : 'cruise_line', kind: 'cruise_only',
       amount: lowest.amount, currency: lowest.currency, per: lowest.per ?? null, tax_included: lowest.tax_included ?? null, price_kind: lowest.kind || 'from', cabin: lowest.cabin ?? null,
       url: s.official_url || s.page_url || s.url || null, checked_at: (s.fetched_at || s.checked_at || today).slice(0, 10) }] : [],
     checked_at: checked, source: src, src_url: s.official_url || s.page_url || s.url || null,
     sea_days: seaDays(s),
+    ...(s.extra || {}), // 팬스타: 상품 이름·출발/도착 시간·붙는 돈
   };
   // 가격 내림(같은 id, 같은 통화의 최저가가 지난번보다 낮을 때)
   const p = prev.get(o.id);
@@ -130,7 +133,7 @@ const sitemapOk = {};
 // 막힌 선사(12-23 대장): 한 번 막히면 사람이 이 파일에서 지울 때까지 그 선사는 부르지 않는다. 마지막으로 모은 일정과 checked_at 은 그대로 남긴다
 const BLOCK_F = path.join(OUT_DIR, '_blocked.json');
 const blocked = readJson(BLOCK_F, {});
-const BRAND_KO = { rci: '로열캐리비안', cel: '셀러브리티' };
+const BRAND_KO = { rci: '로열캐리비안', cel: '셀러브리티', panstar: '팬스타' };
 const markBlocked = (brand, why, url) => { blocked[brand] = { since: today, why, url }; };
 
 // 4) 로열캐리비안·셀러브리티 돌아가며 갱신(두 회사는 서로 다른 주소라 동시에, 각자 3초 간격)
@@ -170,6 +173,20 @@ if (!OFFLINE) {
 } else {
   var agency = await collectAgencies({ stateFile: path.join(OUT_DIR, '_agency.json'), today, offline: true });
 }
+// 5) 팬스타 공식(부산 출발 원나잇·면세·오사카 왕복). 하루 한 번만 접속하고, 같은 날 다음 실행은 모아 둔 것을 쓴다.
+// 끄기: collect/sources.json 의 panstar auto 를 false 로 → 접속하지 않고 모아 둔 일정도 목록·상태에서 지운다
+const PAN_F = path.join(OUT_DIR, '_panstar.json');
+const panOn = readJson(path.join(ROOT, 'collect', 'sources.json'), { sources: [] }).sources.find((s) => s.id === 'panstar')?.auto === true;
+let pan = panOn ? readJson(PAN_F, {}) : null;
+if (panOn) {
+  if (!OFFLINE && !blocked.panstar) {
+    const r = await panstar.run({ state: pan, today });
+    pan = r.state; if (r.blocked) markBlocked('panstar', r.blocked.why, r.blocked.url);
+    notes.push(...r.notes); fails.push(...r.errors.map((e) => '팬스타: ' + e));
+    fs.writeFileSync(PAN_F, JSON.stringify(pan) + '\n');
+  }
+  for (const s of panstar.toSailings(pan)) put(norm(s, 'panstar'));
+} else { fs.rmSync(PAN_F, { force: true }); notes.push('팬스타: 꺼짐(sources.json) — 접속 안 함, 공식 일정 뺌'); }
 notes.push(...agency.notes); fails.push(...agency.fails);
 
 // ── 쓰기 ──
@@ -182,7 +199,10 @@ if (agency.tripItems?.length) {
 }
 if (agency.offers) {
   const A = attachOffers([...all.values()], agency.offers, today);
-  for (const x of A.solo) if (!all.has(x.id) && x.depart_date >= today) all.set(x.id, x);
+  // 공식 달력이 다루는 기간인데 그날 배가 없는 팬스타 여행사 상품은 뺀다(12-23: 2027-05-04). 공식이 꺼졌거나 기간 밖이면 그대로 둔다
+  const ghost = A.solo.filter((x) => pan && /팬스타/.test(x.line || x.ship || '') && panstar.officialHas(pan, x.depart_date, x.nights) === false);
+  if (ghost.length) notes.push(`팬스타: 공식 달력에 없는 날이라 뺀 여행사 상품 ${ghost.length}개 (${ghost.map((x) => x.depart_date).join(', ')})`);
+  for (const x of A.solo) if (!all.has(x.id) && x.depart_date >= today && !ghost.includes(x)) all.set(x.id, x);
   notes.push(`여행사 판매가: 상품 출발 ${agency.offers.length}, 선사 일정에 붙은 것 ${A.matched}, 여행사 단독 일정 ${A.solo.length}`);
   if (A.noShip?.length) notes.push(`배 이름을 못 찾은 여행사 단독 상품 ${A.noShip.length}개: ${A.noShip.slice(0, 20).join(' / ')}`);
 }
@@ -253,6 +273,7 @@ for (const x of all.values()) {
   if (r.length >= 2) { const mid = r.slice(1, -1).filter((p) => p && !SCENIC.test(p)); x.stop_count = mid.filter((p, i) => p !== mid[i - 1]).length; } else x.stop_count = null;
   if (x.sea_days === undefined) x.sea_days = null;
   for (const v of x.sellers || []) {
+    if (v.id === 'verygoodtour' && v.includes?.included_text) { const f = flightOf(v.includes.included_text, v.includes.excluded_text || ''); if (f !== v.includes.flight) v.includes = { ...v.includes, flight: f }; } // 모아 둔 상세도 새 기준으로
     const inc = v.includes || {}; const agent = v.seller_type === 'travel_agency';
     if (v.tax_included === undefined) v.tax_included = agent ? inc.tax ?? null : null;
     if (v.tip_included === undefined) v.tip_included = agent ? inc.tips ?? null : v.seller_type === 'cruise_line' || v.seller_type === 'cruise_line_kr_agent' ? (x.fares?.find((f) => f.amount === v.amount)?.tip_included ?? x.fares?.[0]?.tip_included ?? null) : null;
@@ -268,7 +289,7 @@ for (const x of all.values()) {
 {
   const F = path.join(OUT_DIR, '_first_seen.json'); const st = readJson(F, { since: '2026-12-19', by_id: {}, by_key: {} });
   const key = (x) => { const k = trip.shipEnKey(x.ship_en || x.ship); return k ? `${k}|${x.depart_date}|${x.nights}` : null; };
-  const FILLING = { princess: '2027-01-06' }; // 출처: 처음 채우기가 끝나는 날
+  const FILLING = { princess: '2027-01-06', panstar: '2026-12-31' }; // 출처: 처음 채우기가 끝나는 날
   let fresh = 0;
   for (const x of all.values()) {
     const k = key(x); const ids = [x.id, ...(x.merged_from || [])];
@@ -332,7 +353,7 @@ const doc = {
 };
 fs.writeFileSync(path.join(OUT_DIR, 'sailings.json'), JSON.stringify(doc) + '\n');
 // 홈페이지(/find) 받는 모양(notes 홈페이지_일정데이터_받는모양_2026-12-19.md)
-const SELLER = { ick: 'ick', rci: 'royalcaribbean', cel: 'celebrity', carnival: 'carnival', princess: 'princess', silversea: 'silversea', ponant: 'ponant' };
+const SELLER = { ick: 'ick', rci: 'royalcaribbean', cel: 'celebrity', carnival: 'carnival', princess: 'princess', silversea: 'silversea', ponant: 'ponant', panstar: 'panstar' };
 const find = sailings.map((x) => ({
   ship: x.ship, line: x.line, depart_date: x.depart_date, nights: x.nights, embark_port: x.embark_port, disembark_port: x.disembark_port,
   route: x.route, region: x.region, ...(x.tip_per_day && x.tip_per_day.amount != null && x.tip_per_day.currency === 'USD' ? { tip_per_day: x.tip_per_day.amount } : {}),
@@ -340,6 +361,7 @@ const find = sailings.map((x) => ({
   fares: x.fares.map((f) => ({ cabin: f.cabin || '', amount: f.amount, currency: f.currency, per: f.per, occupancy: f.occupancy, tax_included: f.tax_included, price_kind: f.kind || 'from', seller: SELLER[x.source] || x.source })),
   ...(x.price_drop ? { price_drop: x.price_drop } : {}),
   id: x.id, source_url: x.src_url || '',
+  ...(x.extra_fees ? { product_name: x.product_name, depart_time: x.depart_time, arrive_time: x.arrive_time, extra_fees: x.extra_fees } : {}),
   price_history: x.price_history, first_seen: x.first_seen, is_new: x.is_new, stop_count: x.stop_count, round_trip: x.round_trip, sea_days: x.sea_days, incl: x.incl, has_package: x.has_package, has_cruise_only: x.has_cruise_only, seller_count: x.seller_count,
 }));
 fs.writeFileSync(path.join(OUT_DIR, 'find-sailings.json'), JSON.stringify({ generated_at: doc.generated_at, count: find.length, sailings: find }) + '\n');

@@ -51,6 +51,14 @@ export async function monthDepartures(master, menu, yymm) {
   }));
 }
 
+/** 항공 포함 여부. '왕복 선박요금·셔틀·전철'의 왕복은 비행기가 아니다(12-23: 팬스타 상품이 항공 포함으로 잘못 나왔음) */
+export function flightOf(inc, exc) {
+  const re = /항공|왕복(?!\s*(?:선박|승선|페리|배편|셔틀|전철|버스|교통))/;
+  if (re.test(inc)) return true;
+  if (/선박\s*요금|승선권|페리/.test(inc)) return false;
+  return re.test(exc) ? false : null;
+}
+
 /** 상세의 포함/불포함 표 → includes(문구에 있는 것만 true/false, 없으면 null) */
 export async function includesOf(detailUrl) {
   const r = await get(detailUrl, { minGapMs: GAP });
@@ -62,7 +70,7 @@ export async function includesOf(detailUrl) {
   const [inc, exc] = cells;
   const has = (re) => (re.test(inc) ? true : re.test(exc) ? false : null);
   return {
-    flight: has(/항공|왕복|항공권/),
+    flight: flightOf(inc, exc),
     hotel: has(/호텔|숙박/),
     tips: has(/선상팁|크루즈\s*팁|봉사료|gratuit/i),
     guide: has(/인솔|가이드/),
