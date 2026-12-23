@@ -1,0 +1,301 @@
+{
+  "schema_version": 1,
+  "id": "story-solo-price",
+  "kind": "guide",
+  "format": "story",
+  "alert_kind": "처음",
+  "slug": "solo-price",
+  "auto": {
+    "written_at": "2026-12-23T09:52:45.950Z",
+    "by": "hand",
+    "note": "릴스 둘째 묶음 Q(실사) \"혼자 타는데 왜 두 명 값?\" — 릴스_10편_대본_2026-12-23.md, 질문 창고 B04. 대사·화면 글자는 완성 영상(lines.json·spec.mjs·프레임)과 대조함"
+  },
+  "title": "혼자 타는데 왜 두 명 값?",
+  "summary": "로열캐리비안은 혼자 방을 쓰면 1인 요금의 200%, 노르웨이지안 크루즈에는 처음부터 한 명 값인 1인실이 있어요",
+  "status": "확인됨",
+  "checked_at": "2026-12-23",
+  "recheck_due": "2026-12-30",
+  "scope_note": "로열캐리비안·노르웨이지안 크루즈 공식 안내 기준",
+  "sources": [
+    {
+      "id": "rci-solo",
+      "name": "Royal Caribbean 공식 - 1인 사용 요금 안내",
+      "short": "로열캐리비안 공식",
+      "url": "https://www.royalcaribbean.com/faq/questions/single-occupancy-pricing",
+      "official_kind": "cruise_line",
+      "checked_at": "2026-12-23",
+      "quote": "A single guest who wishes to have a stateroom to themselves will be expected to pay 200% of the category rate",
+      "note": "질문 창고 B04(정보수집 세션 확인)"
+    },
+    {
+      "id": "ncl-solo",
+      "name": "Norwegian Cruise Line 공식 - 1인실 안내",
+      "short": "노르웨이지안 공식",
+      "url": "https://www.ncl.com/uk/en/why-cruise-norwegian/cruise-accommodations/studios",
+      "official_kind": "cruise_line",
+      "checked_at": "2026-12-23",
+      "quote": "Solo Staterooms are priced for one.",
+      "note": "질문 창고 B04(정보수집 세션 확인)"
+    },
+    {
+      "id": "rci-sail",
+      "name": "Royal Caribbean 공식 - 마리너 오브 더 시즈 2027-06-24 바르셀로나 출발 8박",
+      "short": "로열캐리비안 공식",
+      "url": "https://www.royalcaribbean.com/itinerary/8-night-spain-morocco-cruise-from-barcelona-on-mariner-MA08M176",
+      "official_kind": "cruise_line",
+      "checked_at": "2026-12-22",
+      "quote": "MA08M176, 2027-06-24 바르셀로나 출발 8박",
+      "note": "수집기(data/catalog/sailings.json, 로열캐리비안 공식 일정 페이지)로 확인"
+    }
+  ],
+  "facts": [
+    {
+      "label": "혼자 방을 쓰면",
+      "text": "1인 요금의 200%(로열캐리비안 기준)",
+      "src": "rci-solo"
+    },
+    {
+      "label": "1인실",
+      "text": "처음부터 한 명 값(노르웨이지안 크루즈 기준)",
+      "src": "ncl-solo"
+    },
+    {
+      "label": "요금 기준",
+      "text": "한 방에 둘이 자는 값(로열캐리비안 기준)",
+      "src": "rci-solo"
+    },
+    {
+      "label": "출발",
+      "text": "출발 알림: 마리너 오브 더 시즈 2027-06-24 바르셀로나 출발 8박",
+      "src": "rci-sail"
+    }
+  ],
+  "sail_ref": {
+    "ship": "마리너 오브 더 시즈",
+    "port": "바르셀로나",
+    "date": "2027-06-24",
+    "nights": 8
+  },
+  "korea_departure": false,
+  "sailings": [
+    {
+      "line": "로열캐리비안",
+      "ship": "마리너 오브 더 시즈",
+      "depart_date": "2027-06-24",
+      "nights": 8,
+      "arrive_date": "2027-07-02",
+      "embark_port": "바르셀로나",
+      "disembark_port": "바르셀로나",
+      "route": [
+        "바르셀로나",
+        "탕헤르",
+        "카사블랑카",
+        "카디스(세비야)",
+        "말라가",
+        "팔마(마요르카)",
+        "바르셀로나"
+      ],
+      "src": "rci-sail"
+    }
+  ],
+  "card": {
+    "dm": true,
+    "cover_kicker": "혼자 타기",
+    "cover_title": "혼자 타는데 왜 [2명 값]?",
+    "cover_sub": "인원을 1명으로 바꾸고 총액 보기",
+    "last_line": "팔로우하고 댓글에 '크루즈'",
+    "last_say": "팔로우하고 댓글에 '크루즈'!"
+  },
+  "posts": {
+    "youtube_title": "크루즈, 혼자 타는데 왜 두 명 값? #크루즈",
+    "youtube_description": "크루즈 요금은 한 방에 둘이 자는 값이에요. 그래서 로열캐리비안은 혼자 방을 쓰면 1인 요금의 200%를 내요. 예를 들어 1인 70만 원짜리면 혼자선 140만 원인 거예요.\n노르웨이지안 크루즈에는 혼자 쓰는 방이 따로 있고, 그 방은 처음부터 한 명 값이에요. 예약 화면에서 인원을 1명으로 바꾼 다음 총액을 보세요.\n출발 알림 하나: 6월 24일 바르셀로나에서 로열캐리비안 마리너 오브 더 시즈 8박이 떠나요.\n\n영상 출처(CC BY 3.0, 잘라서 색 보정·글자 얹음):\n- Wonder of the Seas: Suite Sun Deck Tour (Exclusive Retreat for Suite Guests!) 4K (QuietTravelers) https://www.youtube.com/watch?v=eNGp3Gmmrf0\n- Royal Caribbean Adventure of the Seas | Stateroom 9244 Balcony Tour | Cruise Ship Room Tour (Halee with a Flair) https://www.youtube.com/watch?v=hzM5IQ0Lp9M\n- Life onboard a Royal Caribbean cruise. (Robert Neff) https://www.youtube.com/watch?v=5JmQJLkmXDA",
+    "instagram_first_line": "로열캐리비안은 혼자 방을 쓰면 1인 요금의 200%예요",
+    "instagram_caption": "크루즈 요금은 한 방에 둘이 자는 값이에요. 그래서 로열캐리비안은 혼자 방을 쓰면 1인 요금의 200%를 내요. 예를 들어 1인 70만 원짜리면 혼자선 140만 원인 거예요.\n노르웨이지안 크루즈에는 혼자 쓰는 방이 따로 있고, 그 방은 처음부터 한 명 값이에요. 예약 화면에서 인원을 1명으로 바꾼 다음 총액을 보세요.\n출발 알림 하나: 6월 24일 바르셀로나에서 로열캐리비안 마리너 오브 더 시즈 8박이 떠나요.\n\n혼자 조용히 갈래요, 친구랑 반반 낼래요? 팔로우하고 댓글에 '크루즈'",
+    "instagram_hashtags": [
+      "크루즈",
+      "크루즈여행",
+      "혼자여행",
+      "바르셀로나크루즈"
+    ]
+  },
+  "brief": {
+    "type": 6,
+    "type_name": "처음 타는 사람 질문",
+    "promise": "혼자 탈 때 내는 값",
+    "promise_keys": [
+      "200"
+    ],
+    "facts": [
+      {
+        "text": "1인 요금의 200%(로열캐리비안 기준)",
+        "src": "rci-solo"
+      },
+      {
+        "text": "처음부터 한 명 값(노르웨이지안 크루즈 기준)",
+        "src": "ncl-solo"
+      },
+      {
+        "text": "한 방에 둘이 자는 값(로열캐리비안 기준)",
+        "src": "rci-solo"
+      },
+      {
+        "text": "출발 알림: 마리너 오브 더 시즈 2027-06-24 바르셀로나 출발 8박",
+        "src": "rci-sail"
+      }
+    ],
+    "example": "로열캐리비안 1인 사용 요금 안내",
+    "empty": [],
+    "end": "정리 페이지 — 댓글 '크루즈' → DM",
+    "story": true,
+    "useful": {
+      "question": "혼자 타면 얼마를 내나",
+      "take_away": "인원을 1명으로 바꿔 총액을 본다"
+    }
+  },
+  "video": {
+    "template": "schedule",
+    "badge": "처음 타요 알림",
+    "scenes": [
+      {
+        "use": "hook",
+        "src": "rci-solo",
+        "say": "혼자 타는데, 왜 두 명 값을 내요?",
+        "chunks": [
+          {
+            "label": "혼자 타는데",
+            "big": "왜 2명 값?"
+          }
+        ]
+      },
+      {
+        "use": "v3",
+        "src": "rci-solo",
+        "say": "크루즈 요금은 한 방에 둘이 자는 값이거든요.",
+        "chunks": [
+          {
+            "label": "크루즈 요금은",
+            "big": "한 방에 2명"
+          }
+        ]
+      },
+      {
+        "use": "v3",
+        "src": "rci-solo",
+        "say": "로열캐리비안은, 혼자 쓰면 200퍼센트예요.",
+        "chunks": [
+          {
+            "label": "로열캐리비안은 혼자 쓰면",
+            "big": "1인 요금의 200%"
+          }
+        ]
+      },
+      {
+        "use": "v3",
+        "src": "rci-solo",
+        "say": "1인 70만 원짜리면, 혼자선 140만 원인 거죠.",
+        "chunks": [
+          {
+            "label": "예를 들면",
+            "big": "1인 70만 원"
+          },
+          {
+            "label": "혼자 쓰면",
+            "big": "140만",
+            "sub": "내 자리 70만 + 빈 자리 70만"
+          }
+        ]
+      },
+      {
+        "use": "v3",
+        "src": "ncl-solo",
+        "say": "그런데 혼자 쓰는 방이 따로 있는 회사도 있어요.",
+        "chunks": [
+          {
+            "label": "이런 회사도 있어요",
+            "big": "혼자 쓰는 방",
+            "sub": "노르웨이지안 크루즈"
+          }
+        ]
+      },
+      {
+        "use": "v3",
+        "src": "ncl-solo",
+        "say": "그 방은 처음부터 한 명 값이에요.",
+        "chunks": [
+          {
+            "label": "그 방은",
+            "big": "처음부터 1명 값",
+            "sub": "노르웨이지안 크루즈"
+          }
+        ]
+      },
+      {
+        "use": "v3",
+        "src": "rci-solo",
+        "say": "그러니까 인원을 1명으로 바꾸고, 총액을 보세요.",
+        "chunks": [
+          {
+            "label": "예약 화면에서",
+            "big": "인원을 1명"
+          },
+          {
+            "label": "바꾼 다음",
+            "big": "총액 보기"
+          }
+        ]
+      },
+      {
+        "use": "v3",
+        "src": "rci-solo",
+        "say": "혼자 조용히? 친구랑 반반?",
+        "chunks": [
+          {
+            "label": "혼자",
+            "big": "조용히?"
+          },
+          {
+            "label": "친구랑",
+            "big": "반반?"
+          }
+        ]
+      },
+      {
+        "use": "v3",
+        "src": "rci-sail",
+        "say": "6월 24일, 바르셀로나 출발. 팔로우하고 댓글에 '크루즈'!",
+        "chunks": [
+          {
+            "big": "6월 24일 바르셀로나 출발",
+            "sub": "8박 · 마리너 오브 더 시즈"
+          }
+        ]
+      }
+    ],
+    "credits": [
+      {
+        "title": "Wonder of the Seas: Suite Sun Deck Tour (Exclusive Retreat for Suite Guests!) 4K ⚓☀️",
+        "author": "QuietTravelers",
+        "url": "https://www.youtube.com/watch?v=eNGp3Gmmrf0",
+        "license": "CC BY 3.0",
+        "license_url": "https://creativecommons.org/licenses/by/3.0/legalcode",
+        "changes": "구간 자르기, 세로로 자르기, 색 보정, 글자와 손그림 얹기"
+      },
+      {
+        "title": "Royal Caribbean Adventure of the Seas | Stateroom 9244 Balcony Tour | Cruise Ship Room Tour",
+        "author": "Halee with a Flair",
+        "url": "https://www.youtube.com/watch?v=hzM5IQ0Lp9M",
+        "license": "CC BY 3.0",
+        "license_url": "https://creativecommons.org/licenses/by/3.0/legalcode",
+        "changes": "구간 자르기, 세로로 자르기, 색 보정, 글자와 손그림 얹기"
+      },
+      {
+        "title": "Life onboard a Royal Caribbean cruise.",
+        "author": "Robert Neff",
+        "url": "https://www.youtube.com/watch?v=5JmQJLkmXDA",
+        "license": "CC BY 3.0",
+        "license_url": "https://creativecommons.org/licenses/by/3.0/legalcode",
+        "changes": "구간 자르기, 세로로 자르기, 색 보정, 글자와 손그림 얹기"
+      }
+    ]
+  }
+}

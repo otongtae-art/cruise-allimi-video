@@ -1,0 +1,299 @@
+{
+  "schema_version": 1,
+  "id": "story-left-behind",
+  "kind": "guide",
+  "format": "story",
+  "alert_kind": "처음",
+  "slug": "left-behind",
+  "auto": {
+    "written_at": "2026-12-23T09:52:45.948Z",
+    "by": "hand",
+    "note": "릴스 둘째 묶음 M(실사) \"배가 떠나는데 내가 땅에 있으면\" — 릴스_10편_대본_2026-12-23.md, 질문 창고 C01. 대사·화면 글자는 완성 영상(lines.json·spec.mjs·프레임)과 대조함"
+  },
+  "title": "배가 떠나는데 내가 땅에 있으면",
+  "summary": "노르웨이지안 크루즈 기준: 배 떠나기 1시간 전까지 돌아오고, 시각은 배 시계로. 배를 놓치면 쫓아가는 돈은 내 돈",
+  "status": "확인됨",
+  "checked_at": "2026-12-23",
+  "recheck_due": "2026-12-30",
+  "scope_note": "노르웨이지안 크루즈 공식 승선 시각 안내 기준",
+  "sources": [
+    {
+      "id": "ncl-boarding",
+      "name": "Norwegian Cruise Line 공식 - 승선 시각 안내",
+      "short": "노르웨이지안 공식",
+      "url": "https://www.ncl.com/ca/en/faq/boarding-times",
+      "official_kind": "cruise_line",
+      "checked_at": "2026-12-23",
+      "quote": "be back on board the ship no later than one (1) hour prior to the ship's scheduled departure time / shipboard time may differ from the port of call / it will be the guest's responsibility to pay all expenses incurred to rejoin the ship",
+      "note": "질문 창고 C01(정보수집 세션 확인)"
+    },
+    {
+      "id": "rci-sail",
+      "name": "Royal Caribbean 공식 - 랩소디 오브 더 시즈 2027-07-09 피레우스(아테네) 출발 7박",
+      "short": "로열캐리비안 공식",
+      "url": "https://www.royalcaribbean.com/itinerary/7-night-greek-isles-turkey-cruise-from-athens-piraeus-on-rhapsody-RH07M876",
+      "official_kind": "cruise_line",
+      "checked_at": "2026-12-22",
+      "quote": "RH07M876, 2027-07-09 피레우스(아테네) 출발 7박",
+      "note": "수집기(data/catalog/sailings.json, 로열캐리비안 공식 일정 페이지)로 확인"
+    }
+  ],
+  "facts": [
+    {
+      "label": "돌아올 시각",
+      "text": "배 떠나기 1시간 전까지(노르웨이지안 크루즈 기준)",
+      "src": "ncl-boarding"
+    },
+    {
+      "label": "기준 시계",
+      "text": "배 시계. 동네 시계와 다를 때가 있음(노르웨이지안 크루즈 기준)",
+      "src": "ncl-boarding"
+    },
+    {
+      "label": "배를 놓치면",
+      "text": "다음에 배 타는 데까지 가는 돈은 전부 내 돈(노르웨이지안 크루즈 기준)",
+      "src": "ncl-boarding"
+    },
+    {
+      "label": "출발",
+      "text": "출발 알림: 랩소디 오브 더 시즈 2027-07-09 피레우스(아테네) 출발 7박",
+      "src": "rci-sail"
+    }
+  ],
+  "sail_ref": {
+    "ship": "랩소디 오브 더 시즈",
+    "port": "피레우스(아테네)",
+    "date": "2027-07-09",
+    "nights": 7
+  },
+  "korea_departure": false,
+  "sailings": [
+    {
+      "line": "로열캐리비안",
+      "ship": "랩소디 오브 더 시즈",
+      "depart_date": "2027-07-09",
+      "nights": 7,
+      "arrive_date": "2027-07-16",
+      "embark_port": "피레우스(아테네)",
+      "disembark_port": "피레우스(아테네)",
+      "route": [
+        "피레우스(아테네)",
+        "미코노스",
+        "산토리니",
+        "쿠사다시(에페소스)",
+        "보드룸",
+        "로도스",
+        "피레우스(아테네)"
+      ],
+      "src": "rci-sail"
+    }
+  ],
+  "card": {
+    "dm": true,
+    "cover_kicker": "내려서 놀 때",
+    "cover_title": "[1시간] 전까지 돌아와요",
+    "cover_sub": "노르웨이지안 크루즈 기준",
+    "last_line": "팔로우하고 댓글에 '크루즈'",
+    "last_say": "팔로우하고 댓글에 '크루즈'!"
+  },
+  "posts": {
+    "youtube_title": "배가 떠나는데 내가 땅에 있으면? #크루즈",
+    "youtube_description": "항구에서 놀다가 배를 놓치면, 다음에 배 타는 데까지 가는 돈은 전부 내 돈이에요. 그래서 노르웨이지안 크루즈는 배 떠나기 1시간 전까지 돌아오라고 해요.\n이때 보는 건 배 시계예요. 동네 시계와 다를 때가 있거든요. 예를 들어 배가 6시에 떠나면, 배 시계로 5시에 알람을 맞춰 두세요(노르웨이지안 크루즈 기준).\n출발 알림 하나: 7월 9일 아테네에서 로열캐리비안 랩소디 오브 더 시즈 7박이 떠나요.\n\n영상 출처(CC BY 3.0, 잘라서 색 보정·글자 얹음):\n- Serenade of the Seas - Port Everglades Sail Away (Mogens Hallas) https://www.youtube.com/watch?v=Y1LfqA9crS8\n- Exploring Ketchikan's Waterfront - Cruise Passenger POV (AJ7 Travel Vlogs) https://www.youtube.com/watch?v=besMz-TWPu0\n- Caribbean Princess Beautiful Cruise Ship (Nikolaos Sakellaris) https://www.youtube.com/watch?v=cGJjMcPZkcU\n- Afternoon on the pool deck onboard the Royal Caribbean cruise ship (Robert Neff) https://www.youtube.com/watch?v=AcXGgu4uzcA\n- Wonder of the Seas: Suite Sun Deck Tour (Exclusive Retreat for Suite Guests!) 4K (QuietTravelers) https://www.youtube.com/watch?v=eNGp3Gmmrf0",
+    "instagram_first_line": "배 떠나기 1시간 전, 알람은 배 시계로 맞추세요",
+    "instagram_caption": "항구에서 놀다가 배를 놓치면, 다음에 배 타는 데까지 가는 돈은 전부 내 돈이에요. 그래서 노르웨이지안 크루즈는 배 떠나기 1시간 전까지 돌아오라고 해요.\n이때 보는 건 배 시계예요. 동네 시계와 다를 때가 있거든요. 예를 들어 배가 6시에 떠나면, 배 시계로 5시에 알람을 맞춰 두세요(노르웨이지안 크루즈 기준).\n출발 알림 하나: 7월 9일 아테네에서 로열캐리비안 랩소디 오브 더 시즈 7박이 떠나요.\n\n관광 하나 더 할래요, 일찍 와서 수영장 갈래요? 팔로우하고 댓글에 '크루즈'",
+    "instagram_hashtags": [
+      "크루즈",
+      "크루즈여행",
+      "크루즈준비",
+      "그리스크루즈"
+    ]
+  },
+  "brief": {
+    "type": 6,
+    "type_name": "처음 타는 사람 질문",
+    "promise": "배를 놓치지 않는 법",
+    "promise_keys": [
+      "1시간"
+    ],
+    "facts": [
+      {
+        "text": "배 떠나기 1시간 전까지(노르웨이지안 크루즈 기준)",
+        "src": "ncl-boarding"
+      },
+      {
+        "text": "배 시계. 동네 시계와 다를 때가 있음(노르웨이지안 크루즈 기준)",
+        "src": "ncl-boarding"
+      },
+      {
+        "text": "다음에 배 타는 데까지 가는 돈은 전부 내 돈(노르웨이지안 크루즈 기준)",
+        "src": "ncl-boarding"
+      },
+      {
+        "text": "출발 알림: 랩소디 오브 더 시즈 2027-07-09 피레우스(아테네) 출발 7박",
+        "src": "rci-sail"
+      }
+    ],
+    "example": "노르웨이지안 크루즈 승선 시각 안내",
+    "empty": [],
+    "end": "정리 페이지 — 댓글 '크루즈' → DM",
+    "story": true,
+    "useful": {
+      "question": "내려서 놀다 늦으면 어떻게 되나",
+      "take_away": "배 시계로 떠나기 1시간 전 알람"
+    }
+  },
+  "video": {
+    "template": "schedule",
+    "badge": "처음 타요 알림",
+    "scenes": [
+      {
+        "use": "hook",
+        "src": "ncl-boarding",
+        "say": "배가 떠나는데, 제가 아직 땅에 있으면요?",
+        "chunks": [
+          {
+            "label": "나 아직",
+            "big": "안 탔는데?"
+          }
+        ]
+      },
+      {
+        "use": "v3",
+        "src": "ncl-boarding",
+        "say": "다음에 배 타는 데까지, 제 돈으로 쫓아가야 해요.",
+        "chunks": [
+          {
+            "label": "배가 먼저 갔다면",
+            "big": "다음 항구로"
+          },
+          {
+            "label": "쫓아가는 돈은",
+            "big": "전부 내 돈"
+          }
+        ]
+      },
+      {
+        "use": "v3",
+        "src": "ncl-boarding",
+        "say": "그래서 떠나기 한 시간 전엔 돌아와야 하고요.",
+        "chunks": [
+          {
+            "label": "배 떠나기",
+            "big": "1시간 전까지",
+            "sub": "노르웨이지안 크루즈 기준"
+          }
+        ]
+      },
+      {
+        "use": "v3",
+        "src": "ncl-boarding",
+        "say": "그런데, 함정이 하나 있어요.",
+        "chunks": [
+          {
+            "label": "그런데",
+            "big": "함정 하나!"
+          }
+        ]
+      },
+      {
+        "use": "v3",
+        "src": "ncl-boarding",
+        "say": "배 시계랑 동네 시계가 다를 때가 있거든요.",
+        "chunks": [
+          {
+            "label": "두 시계가 다를 때가 있어요",
+            "big": "배 시계 5시"
+          },
+          {
+            "label": "한 시간 차이!",
+            "big": "동네 시계 4시"
+          }
+        ]
+      },
+      {
+        "use": "v3",
+        "src": "ncl-boarding",
+        "say": "배가 6시에 떠나면? 배 시계로 5시에 알람!",
+        "chunks": [
+          {
+            "label": "배가 떠나는 시각",
+            "big": "6시"
+          },
+          {
+            "label": "한 시간 전",
+            "big": "5시 알람!",
+            "sub": "배 시계로"
+          }
+        ]
+      },
+      {
+        "use": "v3",
+        "src": "ncl-boarding",
+        "say": "관광 하나 더? 일찍 와서 수영장?",
+        "chunks": [
+          {
+            "label": "관광",
+            "big": "하나 더?"
+          },
+          {
+            "label": "일찍 와서",
+            "big": "수영장?"
+          }
+        ]
+      },
+      {
+        "use": "v3",
+        "src": "rci-sail",
+        "say": "7월 9일, 아테네 출발. 팔로우하고 댓글에 '크루즈'!",
+        "chunks": [
+          {
+            "big": "7월 9일 아테네 출발",
+            "sub": "7박 · 랩소디 오브 더 시즈"
+          }
+        ]
+      }
+    ],
+    "credits": [
+      {
+        "title": "Serenade of the Seas - Port Everglades Sail Away",
+        "author": "Mogens Hallas",
+        "url": "https://www.youtube.com/watch?v=Y1LfqA9crS8",
+        "license": "CC BY 3.0",
+        "license_url": "https://creativecommons.org/licenses/by/3.0/legalcode",
+        "changes": "구간 자르기, 세로로 자르기, 색 보정, 글자와 손그림 얹기"
+      },
+      {
+        "title": "Exploring Ketchikan's Waterfront - Cruise Passenger POV",
+        "author": "AJ7 Travel Vlogs",
+        "url": "https://www.youtube.com/watch?v=besMz-TWPu0",
+        "license": "CC BY 3.0",
+        "license_url": "https://creativecommons.org/licenses/by/3.0/legalcode",
+        "changes": "구간 자르기, 세로로 자르기, 색 보정, 글자와 손그림 얹기"
+      },
+      {
+        "title": "Caribbean Princess 🚢 Beautiful Cruise Ship",
+        "author": "Nikolaos Sakellaris",
+        "url": "https://www.youtube.com/watch?v=cGJjMcPZkcU",
+        "license": "CC BY 3.0",
+        "license_url": "https://creativecommons.org/licenses/by/3.0/legalcode",
+        "changes": "구간 자르기, 세로로 자르기, 색 보정, 글자와 손그림 얹기"
+      },
+      {
+        "title": "Afternoon on the pool deck onboard the Royal Caribbean cruise ship",
+        "author": "Robert Neff",
+        "url": "https://www.youtube.com/watch?v=AcXGgu4uzcA",
+        "license": "CC BY 3.0",
+        "license_url": "https://creativecommons.org/licenses/by/3.0/legalcode",
+        "changes": "구간 자르기, 세로로 자르기, 색 보정, 글자와 손그림 얹기"
+      },
+      {
+        "title": "Wonder of the Seas: Suite Sun Deck Tour (Exclusive Retreat for Suite Guests!) 4K ⚓☀️",
+        "author": "QuietTravelers",
+        "url": "https://www.youtube.com/watch?v=eNGp3Gmmrf0",
+        "license": "CC BY 3.0",
+        "license_url": "https://creativecommons.org/licenses/by/3.0/legalcode",
+        "changes": "구간 자르기, 세로로 자르기, 색 보정, 글자와 손그림 얹기"
+      }
+    ]
+  }
+}
