@@ -236,3 +236,16 @@ test("새 모양은 12-24 게시분부터, 12-23 은 예전 모양(대장 12-23)
   assert.ok(!buildCaptionAt(d, { date: "2026-12-23" }).caption.startsWith("띵!"));
   assert.ok(buildCaptionAt(d, { date: "2026-12-24" }).caption.startsWith("띵!"));
 });
+
+test("posts.hook_line 이 있으면 게시글 첫 줄·DM 카드 제목이 그 문장, 없거나 비면 영상 훅 그대로(제작 12-23)", async () => {
+  const { gateMessage } = await import("./comment-dm.mjs");
+  const d = JSON.parse(readFileSync(new URL("../data/cutaway-middle-room-bellissima-2027-01-26.json", import.meta.url), "utf8"));
+  const say = "MSC 벨리시마엔 방이 2,200개가 넘어요.";
+  const x = { ...d, posts: { ...d.posts, hook_line: say } };
+  const { caption, problems } = buildCaptionAt(x, { date: "2026-12-25" });
+  assert.deepEqual(problems, []);
+  assert.equal(caption.split("\n")[0], `띵! 크루즈 ${alertKind(x)} 알림, ${say}`);
+  assert.equal(gateMessage(caption, "s", alertKind(x), true).attachment.payload.elements[0].title, `[${alertKind(x)} 알림] ${say}`);
+  const { hook_line, ...rest } = d.posts;
+  for (const posts of [rest, { ...rest, hook_line: "" }, { ...rest, hook_line: "  " }]) assert.equal(hookLine({ ...d, posts }), "이 배엔 방이 2,200개가 넘어요.");
+});

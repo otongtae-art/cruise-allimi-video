@@ -32,7 +32,10 @@ export const alertHead = (data) => `띵! 크루즈 ${alertKind(data)} 알림`;
 const seoulDate = () => new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Seoul", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
 export const isV2 = (date) => String(date || seoulDate()) >= V2_FROM;
 // 첫 화면 훅 문장(영상 첫 장면 use:"hook"). 없으면 null → 예전 첫 줄(posts.instagram_first_line)
+// 정보 파일 posts.hook_line 이 있으면 그 문장이 먼저(제작 12-23: 영상 대사는 "이 배엔"이어도 게시글·DM 은 배 이름을 말하게)
 export function hookLine(data = {}) {
+  const own = typeof data.posts?.hook_line === "string" ? data.posts.hook_line.replace(/\s+/g, " ").trim() : "";
+  if (own) return own.slice(0, 120);
   const sc = (data.video?.scenes || []).find((x) => x?.use === "hook") || data.video?.scenes?.[0];
   if (!sc) return null;
   // 화면 숫자가 '?!' 훅이면(예: 1인 약 50만 원?!) 큰 제목과 함께, 아니면 말하는 훅 문장(숫자만 떼면 뜻이 안 남는 편: '2만 원')
