@@ -1,5 +1,5 @@
 // 버튼(postback 'CRUISE:<slug>') 또는 답장 '크루즈' 에 대한 답(2026-12-14 대표: 반값노트 방식, 인스타 세션)
-// 팔로우 확인(is_user_follow_business) → 팔로워면 '크루즈 일정 보기' 버튼(그 편 /v/<slug>, 없으면 /v), 아니면 팔로우 안내 + 다시 확인 버튼.
+// 팔로우 확인(is_user_follow_business) → 팔로워면 '정리 페이지 보기' 버튼(그 편 /v/<slug>, 편을 모르면 /v), 아니면 팔로우 안내 + 다시 확인 버튼.
 // 확인을 못 하면(null) 막지 않고 링크를 준다(반값노트와 같음).
 // 두 곳에서 쓴다: Vercel 웹훅(ig-webhook, 토큰이 있을 때 바로) / GitHub cruise-dm-reply 워크플로(웹훅이 암호화한 상자를 넘길 때).
 // 공개 저장소: 사람 아이디는 워크플로 입력에 암호문(AES-256-GCM, 키 DM_KEY)으로만 오고, 기록에는 결과 종류만 찍는다.
@@ -11,8 +11,9 @@ export const SITE = "https://cruise-allimi.vercel.app";
 const PROFILE = "https://www.instagram.com/cruise_allimi/";
 const KEYWORD = "크루즈";
 const graphBase = (t) => `https://graph.${String(t).startsWith("EAA") ? "facebook" : "instagram"}.com/v27.0`;
-const slugOk = (s) => /^[a-z0-9-]{1,120}$/.test(String(s || ""));
-export const pageUrl = (slug) => (slugOk(slug) ? `${SITE}/v/${slug}` : `${SITE}/v`);
+const slugOk = (s) => /^(?!\d+$)[a-z0-9-]{1,120}$/.test(String(s || "")); // 숫자만이면 편 이름이 아님(slugOf 는 e- 를 붙임) — 사람·댓글 번호가 주소에 들어갈 길을 막는다
+// 들어온 길 이름표(유입과_묶기_기획안_2026-12-23 3장): src=ig-dm, campaign=<편>, 편을 모르면 no-reel. 사람을 알 수 있는 값은 넣지 않는다
+export const pageUrl = (slug) => (slugOk(slug) ? `${SITE}/v/${slug}?src=ig-dm&campaign=${slug}` : `${SITE}/v?src=ig-dm&campaign=no-reel`);
 
 const card = (title, subtitle, buttons) => ({ attachment: { type: "template", payload: { template_type: "generic", elements: [{ title: title.slice(0, 80), subtitle: subtitle.slice(0, 80), buttons: buttons.slice(0, 3) }] } } });
 // 이야기 편은 이야기 속 배와 페이지 아래 출발 알림 배가 다를 수 있어, 어느 편에나 맞는 말로 쓴다(대장 12-23)
@@ -72,11 +73,31 @@ export function open(box, k) {
   return JSON.parse(Buffer.concat([d.update(b.subarray(28)), d.final()]).toString("utf8"));
 }
 
+// 자체 시험용(가짜 fetch): 버튼 → 팔로우 확인 → 링크. 나간 주소에 편 이름표만 있고 사람 번호가 없는지
+async function linkTests() {
+  const sid = "7777777777", out = [];
+  for (const [ev, want] of [
+    [{ postback: { payload: "CRUISE:a-b" } }, `${SITE}/v/a-b?src=ig-dm&campaign=a-b`],
+    [{ postback: { payload: "CRUISE:" } }, `${SITE}/v?src=ig-dm&campaign=no-reel`], // 편 이름 없이 이미 나간 옛 버튼
+    [{ message: { text: "크루즈" } }, `${SITE}/v?src=ig-dm&campaign=no-reel`],
+  ]) for (const follow of [true, null, false]) {
+    const sent = [];
+    const fetchFn = async (url, init) => (init?.method === "POST" ? (sent.push(JSON.parse(init.body)), { ok: true, json: async () => ({}) }) : { ok: true, json: async () => ({ is_user_follow_business: follow }) });
+    const r = await reply(parseEvent({ sender: { id: sid }, ...ev }, "1"), { token: "EAAt", igUserId: "1", fetchFn });
+    const b = sent[0].message.attachment.payload.elements[0].buttons;
+    out.push(sent.length === 1, !JSON.stringify(sent[0].message).includes(sid), !/드려요/.test(JSON.stringify(sent[0].message)));
+    if (follow === false) out.push(r === "follow_required", b[1].payload === (ev.postback?.payload || "CRUISE:"));
+    else out.push(r === (follow ? "link_sent" : "link_sent_unverified"), b.length === 1, b[0].url === want);
+  }
+  return out;
+}
+
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   if (process.argv[2] === "--self-test") {
     const k = "ab".repeat(32), box = seal({ sid: "9", slug: "a-b", t: 1 }, k);
     let bad = false; try { open(box, "cd".repeat(32)); } catch { bad = true; }
-    const ok = [open(box, k).sid === "9", bad, !box.includes("9\""), pageUrl("../x") === `${SITE}/v`, pageUrl("a-b") === `${SITE}/v/a-b`,
+    const ok = [open(box, k).sid === "9", bad, !box.includes("9\""), ...["../x", "", undefined, "17841400000000000", "a-b&x=1"].map((s) => pageUrl(s) === `${SITE}/v?src=ig-dm&campaign=no-reel`), pageUrl("a-b") === `${SITE}/v/a-b?src=ig-dm&campaign=a-b`,
+      ...(await linkTests()),
       parseEvent({ sender: { id: "9" }, postback: { payload: "CRUISE:a-b" } }, "1")?.slug === "a-b",
       parseEvent({ sender: { id: "9" }, message: { text: "크 루즈" } }, "1")?.slug === "",
       parseEvent({ sender: { id: "1" }, message: { text: "크루즈" } }, "1") === null,
