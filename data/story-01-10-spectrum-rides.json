@@ -1,0 +1,324 @@
+{
+  "schema_version": 1,
+  "id": "story-spectrum-rides",
+  "kind": "ship",
+  "format": "story",
+  "alert_kind": "처음",
+  "slug": "spectrum-rides",
+  "auto": {
+    "written_at": "2026-12-23T12:11:16.373Z",
+    "by": "hand",
+    "note": "릴스 둘째 묶음 P(3D) \"크루즈 안에서 몸이 붕 떠요\" 배 소개 편 — data/ships/spectrum-of-the-seas.json 의 verified:true 만. 대사·화면 글자는 완성 영상(lines.json·index.html·프레임)과 대조함"
+  },
+  "title": "크루즈 안에서 몸이 붕 떠요, 스펙트럼 오브 더 시즈",
+  "summary": "스펙트럼 오브 더 시즈에는 만 3세부터 하는 실내 스카이다이빙, 바다 위 90m 유리 캡슐, 무료 범퍼카가 있어요",
+  "status": "확인됨",
+  "checked_at": "2026-12-23",
+  "recheck_due": "2027-01-06",
+  "scope_note": "로열캐리비안 공식 배 안내 기준",
+  "line": "로열캐리비안",
+  "ship": "스펙트럼 오브 더 시즈",
+  "sources": [
+    {
+      "id": "rci-rip",
+      "name": "로열캐리비안 공식 - 실내 스카이다이빙",
+      "short": "로열캐리비안 공식",
+      "url": "https://www.royalcaribbean.com/cruise-activities/ripcord-by-ifly",
+      "official_kind": "cruise_line",
+      "checked_at": "2026-12-23",
+      "quote": "feel the freedom of freefall without even leaving the deck / Price: Additional Cost",
+      "note": "배 소개 카드 data/ships/spectrum-of-the-seas.json"
+    },
+    {
+      "id": "rci-ns",
+      "name": "로열캐리비안 공식 - 유리 전망 캡슐",
+      "short": "로열캐리비안 공식",
+      "url": "https://www.royalcaribbean.com/cruise-activities/north-star",
+      "official_kind": "cruise_line",
+      "checked_at": "2026-12-23",
+      "quote": "winner of the Guinness World Record for tallest viewing deck on a cruise ship",
+      "note": "배 소개 카드 data/ships/spectrum-of-the-seas.json"
+    },
+    {
+      "id": "rci-act",
+      "name": "로열캐리비안 공식 - 할 거리",
+      "short": "로열캐리비안 공식",
+      "url": "https://www.royalcaribbean.com/guides/top-things-to-do-on-spectrum-of-the-seas",
+      "official_kind": "cruise_line",
+      "checked_at": "2026-12-23",
+      "quote": "lifts you 300 feet above sea level",
+      "note": "배 소개 카드 data/ships/spectrum-of-the-seas.json"
+    },
+    {
+      "id": "rci-free",
+      "name": "로열캐리비안 공식 - 시설 안내",
+      "short": "로열캐리비안 공식",
+      "url": "https://www.royalcaribbean.com/guides/free-cruise-activities-spectrum-of-the-seas",
+      "official_kind": "cruise_line",
+      "checked_at": "2026-12-23",
+      "quote": "admission and access to all the activities at SeaPlex are complimentary",
+      "note": "배 소개 카드 data/ships/spectrum-of-the-seas.json"
+    },
+    {
+      "id": "rci-ship",
+      "name": "로열캐리비안 공식 - 배 소개",
+      "short": "로열캐리비안 공식",
+      "url": "https://www.royalcaribbean.com/cruise-ships/spectrum-of-the-seas",
+      "official_kind": "cruise_line",
+      "checked_at": "2026-12-23",
+      "quote": "Spectrum of the Seas",
+      "note": "배 소개 카드 data/ships/spectrum-of-the-seas.json"
+    },
+    {
+      "id": "rci-tour",
+      "name": "로열캐리비안 공식 - 2027-11-20 홍콩 출발 11박",
+      "short": "로열캐리비안 공식",
+      "url": "https://www.royalcaribbean.com/itinerary/11-night-best-of-japan-south-korea-cruise-from-hong-kong-on-spectrum-SC11I024",
+      "official_kind": "cruise_line",
+      "checked_at": "2026-12-23",
+      "quote": "SC11I024, 부산 11/23 07:00~18:00",
+      "note": "배 소개 카드 data/ships/spectrum-of-the-seas.json"
+    }
+  ],
+  "facts": [
+    {
+      "label": "실내 스카이다이빙",
+      "text": "만 3세부터, 돈은 따로",
+      "src": "rci-rip"
+    },
+    {
+      "label": "유리 캡슐",
+      "text": "바다 위 약 90m까지 올라감, 돈이 붙을 수 있음",
+      "src": "rci-act"
+    },
+    {
+      "label": "기네스 기록",
+      "text": "크루즈선에서 가장 높은 전망대",
+      "src": "rci-ns"
+    },
+    {
+      "label": "범퍼카",
+      "text": "무료, 만 5세·키 107cm부터",
+      "src": "rci-free"
+    },
+    {
+      "label": "출발",
+      "text": "출발 알림: 스펙트럼 오브 더 시즈 2027-11-20 홍콩 출발 11박(부산은 11월 23일 낮에 들르는 곳)",
+      "src": "rci-tour"
+    }
+  ],
+  "sail_ref": {
+    "ship": "스펙트럼 오브 더 시즈",
+    "ship_en": "Spectrum of the Seas",
+    "port": "홍콩",
+    "date": "2027-11-20",
+    "nights": 11
+  },
+  "korea_departure": false,
+  "sailings": [
+    {
+      "line": "로열캐리비안",
+      "ship": "스펙트럼 오브 더 시즈",
+      "depart_date": "2027-11-20",
+      "nights": 11,
+      "arrive_date": "2027-12-01",
+      "embark_port": "홍콩",
+      "disembark_port": "홍콩",
+      "route": [
+        "홍콩",
+        "부산",
+        "제주",
+        "구마모토",
+        "후쿠오카",
+        "나가사키",
+        "가고시마",
+        "홍콩"
+      ],
+      "src": "rci-tour"
+    }
+  ],
+  "length_note": "영상의 길이 347미터는 배를 지은 조선소(마이어 베르프트) 공식 제원 347.1m(data/ships/spectrum-of-the-seas.json numbers.length). 조선소는 허용 출처 종류가 아니라 sources·facts·게시글에는 넣지 않음",
+  "card": {
+    "dm": true,
+    "cover_kicker": "배 소개",
+    "cover_title": "크루즈 안에서 [몸이 붕 떠요]!",
+    "cover_sub": "스펙트럼 오브 더 시즈",
+    "last_line": "팔로우하고 댓글에 '크루즈'",
+    "last_say": "팔로우하고 댓글에 '크루즈'!"
+  },
+  "posts": {
+    "youtube_title": "크루즈 안에서 몸이 붕 떠요! 스펙트럼 오브 더 시즈 #크루즈",
+    "youtube_description": "스펙트럼 오브 더 시즈에서는 바람으로 몸이 붕 뜨는 실내 스카이다이빙을 해요. 만 3세부터 되고, 돈은 따로 내요.\n유리 캡슐을 타면 바다 위 90m까지 올라가요. 크루즈 전망대 중 제일 높아서 기네스에도 올랐어요. 캡슐은 돈이 붙을 수 있어요.\n범퍼카는 공짜예요. 만 5세부터, 키 107cm부터 탈 수 있어요.\n11월 20일 홍콩에서 타서 홍콩으로 돌아오는 11박이 있어요. 부산은 11월 23일 낮에 들르는 곳이에요.\n출발 알림 하나: 11월 20일 홍콩에서 스펙트럼 오브 더 시즈 11박이 떠나요.",
+    "hook_line": "스펙트럼 오브 더 시즈에선 배 안에서 스카이다이빙을 해요",
+    "instagram_first_line": "스펙트럼 오브 더 시즈에선 배 안에서 스카이다이빙을 해요",
+    "instagram_caption": "스펙트럼 오브 더 시즈에서는 바람으로 몸이 붕 뜨는 실내 스카이다이빙을 해요. 만 3세부터 되고, 돈은 따로 내요.\n유리 캡슐을 타면 바다 위 90m까지 올라가요. 크루즈 전망대 중 제일 높아서 기네스에도 올랐어요. 캡슐은 돈이 붙을 수 있어요.\n범퍼카는 공짜예요. 만 5세부터, 키 107cm부터 탈 수 있어요.\n11월 20일 홍콩에서 타서 홍콩으로 돌아오는 11박이 있어요. 부산은 11월 23일 낮에 들르는 곳이에요.\n출발 알림 하나: 11월 20일 홍콩에서 스펙트럼 오브 더 시즈 11박이 떠나요.\n\n날기, 오르기, 박기 중에 뭐부터 탈래요? 팔로우하고 댓글에 '크루즈'",
+    "instagram_hashtags": [
+      "크루즈",
+      "크루즈여행",
+      "스펙트럼오브더시즈",
+      "가족여행"
+    ]
+  },
+  "brief": {
+    "type": 6,
+    "type_name": "배 소개",
+    "promise": "배 안에서 하는 스카이다이빙",
+    "promise_keys": [
+      "스카이다이빙"
+    ],
+    "facts": [
+      {
+        "text": "만 3세부터, 돈은 따로",
+        "src": "rci-rip"
+      },
+      {
+        "text": "바다 위 약 90m까지 올라감, 돈이 붙을 수 있음",
+        "src": "rci-act"
+      },
+      {
+        "text": "크루즈선에서 가장 높은 전망대",
+        "src": "rci-ns"
+      },
+      {
+        "text": "무료, 만 5세·키 107cm부터",
+        "src": "rci-free"
+      },
+      {
+        "text": "출발 알림: 스펙트럼 오브 더 시즈 2027-11-20 홍콩 출발 11박(부산은 11월 23일 낮에 들르는 곳)",
+        "src": "rci-tour"
+      }
+    ],
+    "example": "스펙트럼 오브 더 시즈 2027년 11월 20일 홍콩 출발 11박",
+    "empty": [],
+    "end": "정리 페이지 — 댓글 '크루즈' → DM",
+    "story": true,
+    "useful": {
+      "question": "이 배에서 아이는 몇 살부터 무엇을 탈 수 있나",
+      "take_away": "스카이다이빙은 만 3세부터 돈은 따로, 범퍼카는 무료이고 만 5세·키 107cm부터다"
+    }
+  },
+  "video": {
+    "template": "schedule",
+    "badge": "처음 타요 알림",
+    "scenes": [
+      {
+        "use": "hook",
+        "src": "rci-rip",
+        "say": "이 배에선, 사람이 붕 떠요!",
+        "chunks": [
+          {
+            "label": "어? 어어? 발이",
+            "big": "안 닿아요!"
+          }
+        ]
+      },
+      {
+        "use": "v3",
+        "src": "rci-rip",
+        "say": "배 안에서 하는 스카이다이빙. 세 살부터 돼요.",
+        "chunks": [
+          {
+            "label": "배 꼭대기에",
+            "big": "바람 통이 우뚝!"
+          },
+          {
+            "big": "만 3세부터",
+            "sub": "돈은 따로"
+          }
+        ]
+      },
+      {
+        "use": "v3",
+        "src": "rci-act",
+        "say": "이번엔 유리 캡슐! 바다 위 90미터까지 올라가요.",
+        "chunks": [
+          {
+            "label": "아래층 여러분",
+            "big": "안녕!"
+          },
+          {
+            "label": "발밑이",
+            "big": "찌릿찌릿!",
+            "sub": "90미터"
+          }
+        ]
+      },
+      {
+        "use": "v3",
+        "src": "rci-ns",
+        "say": "크루즈 전망대 중 제일 높아서, 기네스에도 올랐고요.",
+        "chunks": [
+          {
+            "label": "구름이",
+            "big": "코앞에!"
+          },
+          {
+            "label": "머리 위로",
+            "big": "왕관이 쿵!",
+            "sub": "돈이 붙을 수 있어요"
+          }
+        ]
+      },
+      {
+        "use": "v3",
+        "src": "rci-free",
+        "say": "내려오면 범퍼카! 이건 공짜예요.",
+        "chunks": [
+          {
+            "big": "공짜",
+            "sub": "만 5세·키 107cm부터"
+          }
+        ]
+      },
+      {
+        "use": "v3",
+        "say": "스펙트럼 오브 더 시즈. 길이가 347미터예요.",
+        "chunks": [
+          {
+            "label": "갑판이 온통",
+            "big": "놀이동산!"
+          },
+          {
+            "label": "옆에 통통배는",
+            "big": "콩알만 해!",
+            "sub": "347미터"
+          }
+        ]
+      },
+      {
+        "use": "v3",
+        "src": "rci-ship",
+        "say": "심심한 거 못 참는 가족한테, 딱이죠.",
+        "chunks": [
+          {
+            "label": "문 열리면",
+            "big": "뛸 준비 끝!"
+          }
+        ]
+      },
+      {
+        "use": "v3",
+        "src": "rci-rip",
+        "say": "날기? 오르기? 박기? 뭐부터 탈래요?",
+        "chunks": [
+          {
+            "label": "셋 다",
+            "big": "타면 안 돼요?"
+          }
+        ]
+      },
+      {
+        "use": "v3",
+        "src": "rci-tour",
+        "say": "11월 20일 홍콩 출발. 팔로우하고 댓글에 '크루즈'!",
+        "chunks": [
+          {
+            "label": "출발 알림 · 11박",
+            "big": "11월 20일 홍콩",
+            "sub": "11월 23일 부산에 낮에 들러요"
+          }
+        ]
+      }
+    ]
+  }
+}

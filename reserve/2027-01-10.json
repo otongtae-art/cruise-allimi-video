@@ -1,0 +1,25 @@
+{
+ "ready": true,
+ "data_file": "data/story-01-10-spectrum-rides.json",
+ "by": "제작 세션",
+ "note": "릴스 둘째 묶음 P 3D \"크루즈 안에서 몸이 붕 떠요\" 배 소개 — 대장 프레임·표지 확인 2026-12-23. 전부 직접 만든 3D",
+ "checked": {
+  "run_id": "local-hyperframes",
+  "frames": "video-gate PASS + thumbs PASS + 눈 검사 서명 2026-12-23 21:09:11 (gate-pass size 21155116 · sha1_head 01be6df6 일치, 표지 21:09 판 sha1 일치)"
+ },
+ "video": {
+  "url": "https://github.com/otongtae-art/cruise-allimi-video/releases/download/prerendered/spectrum-rides.mp4",
+  "sha256": "cf1dfd2488adf7a4b460b655c19ee53ca00119275d56d191989e246a0d60dec5",
+  "gate": "video-gate PASS 2026-12-23 21:02 FAIL 0 WARN 0 (eyes signed 21:09) — 3D P편, 27.0초"
+ },
+ "cover": {
+  "reels": {
+   "url": "https://github.com/otongtae-art/cruise-allimi-video/releases/download/prerendered/spectrum-rides-reels-cover.jpg",
+   "sha256": "88a814bfb618057b88c5b77bd7c3698c46f3289ff3c502e43e4df5e259299216"
+  },
+  "thumb": {
+   "url": "https://github.com/otongtae-art/cruise-allimi-video/releases/download/prerendered/spectrum-rides-thumb.jpg",
+   "sha256": "cb976a7fd1bc5b5efaa0b2bb2da1306633e811f5544a5add94f7236d0ebf0ef4"
+  }
+ }
+}

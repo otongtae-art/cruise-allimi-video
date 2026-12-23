@@ -1,0 +1,265 @@
+{
+  "schema_version": 1,
+  "id": "story-ship-coaster",
+  "kind": "ship",
+  "format": "story",
+  "alert_kind": "처음",
+  "slug": "ship-coaster",
+  "auto": {
+    "written_at": "2026-12-23T12:11:16.375Z",
+    "by": "hand",
+    "note": "릴스 둘째 묶음 R(3D) \"바다 한가운데 롤러코스터\" 배 소개 편 — data/ships/disney-adventure.json 의 verified:true 만. 대사·화면 글자는 완성 영상(lines.json·index.html·프레임)과 대조함"
+  },
+  "title": "바다 한가운데 롤러코스터, 디즈니 어드벤처",
+  "summary": "디즈니 어드벤처에는 길이 250m가 넘는, 바다 위에서 가장 긴 롤러코스터가 있어요. 만 7세 미만은 14세 이상과 함께 타요",
+  "status": "확인됨",
+  "checked_at": "2026-12-23",
+  "recheck_due": "2027-01-06",
+  "scope_note": "선사 공식 배 안내 기준",
+  "line": "디즈니 크루즈",
+  "ship": "디즈니 어드벤처",
+  "sources": [
+    {
+      "id": "dcl-areas",
+      "name": "선사 공식 - 배 안 구역",
+      "short": "선사 공식",
+      "url": "https://disneycruise.disney.go.com/ships/adventure/themed-areas/",
+      "official_kind": "cruise_line",
+      "checked_at": "2026-12-23",
+      "quote": "the longest roller coaster at sea—spanning over 820 feet (250 meters)",
+      "note": "배 소개 카드 data/ships/disney-adventure.json"
+    },
+    {
+      "id": "dcl-plan",
+      "name": "선사 운영 문답 2026-03-10",
+      "short": "선사 공식",
+      "url": "https://plandisney.disney.go.com/question/swim-suit-requirement-disney-cruise-adventure-minimum-633901/",
+      "official_kind": "cruise_line",
+      "checked_at": "2026-12-23",
+      "quote": "만 7세 미만은 14세 이상과 함께(문답 내용 요약)",
+      "note": "배 소개 카드 data/ships/disney-adventure.json"
+    },
+    {
+      "id": "dcl-first",
+      "name": "본사 공식 - 이름 붙이는 행사",
+      "short": "선사 공식",
+      "url": "https://thewaltdisneycompany.com/news/adventure-cruise-ship-christening/",
+      "official_kind": "cruise_line",
+      "checked_at": "2026-12-23",
+      "quote": "The ship embarks on its maiden voyage on March 10",
+      "note": "배 소개 카드 data/ships/disney-adventure.json"
+    },
+    {
+      "id": "dcl-dine",
+      "name": "선사 공식 - 식당",
+      "short": "선사 공식",
+      "url": "https://disneycruise.disney.go.com/ships/adventure/dining/",
+      "official_kind": "cruise_line",
+      "checked_at": "2026-12-23",
+      "quote": "저녁마다 다른 식당으로 옮겨 다니며 먹는 방식(요약)",
+      "note": "배 소개 카드 data/ships/disney-adventure.json"
+    }
+  ],
+  "facts": [
+    {
+      "label": "롤러코스터",
+      "text": "갑판 위에 있음. 길이 250m 넘게, 바다 위에서 가장 긴 롤러코스터",
+      "src": "dcl-areas"
+    },
+    {
+      "label": "함께 타기",
+      "text": "만 7세 미만은 14세 이상과 함께",
+      "src": "dcl-plan"
+    },
+    {
+      "label": "새 배",
+      "text": "2026년 3월 10일 첫 항해",
+      "src": "dcl-first"
+    },
+    {
+      "label": "저녁 식사",
+      "text": "저녁마다 다른 식당으로 옮겨 가며 먹음, 요금에 포함",
+      "src": "dcl-dine"
+    }
+  ],
+  "sail_ref": {
+    "ship": "디즈니 어드벤처",
+    "ship_en": "Disney Adventure",
+    "port": "싱가포르",
+    "date": "2027-04-19",
+    "nights": 3
+  },
+  "korea_departure": false,
+  "sail_note": "2027-04-19 싱가포르 3박은 예약 사이트(트립닷컴)에서만 확인됨(2026-12-23). 선사 공식 확인은 정보수집 세션이 진행 중이라 sailings 칸과 출처를 넣지 않음",
+  "card": {
+    "dm": true,
+    "cover_kicker": "배 소개",
+    "cover_title": "바다 한가운데 [롤러코스터]!",
+    "cover_sub": "디즈니 어드벤처",
+    "last_line": "팔로우하고 댓글에 '크루즈'",
+    "last_say": "팔로우하고 댓글에 '크루즈'!"
+  },
+  "posts": {
+    "youtube_title": "바다 한가운데 롤러코스터! 디즈니 어드벤처 #크루즈",
+    "youtube_description": "디즈니 어드벤처 갑판에는 롤러코스터가 있어요. 길이가 250m를 넘고, 바다 위에서는 제일 길어요. 만 7세 미만은 14세 이상과 함께 타요.\n2026년 3월에 첫 항해를 한 새 배예요. 낮에는 미끄럼틀을 타고 버블티를 마시고, 저녁에는 날마다 다른 식당으로 옮겨 가며 먹어요.\n출발 알림 하나: 4월 19일 싱가포르에서 떠나는 3박이 예약 사이트에 올라와 있어요.",
+    "hook_line": "디즈니 어드벤처엔 250m 넘는 롤러코스터가 있어요",
+    "instagram_first_line": "디즈니 어드벤처엔 250m 넘는 롤러코스터가 있어요",
+    "instagram_caption": "디즈니 어드벤처 갑판에는 롤러코스터가 있어요. 길이가 250m를 넘고, 바다 위에서는 제일 길어요. 만 7세 미만은 14세 이상과 함께 타요.\n2026년 3월에 첫 항해를 한 새 배예요. 낮에는 미끄럼틀을 타고 버블티를 마시고, 저녁에는 날마다 다른 식당으로 옮겨 가며 먹어요.\n출발 알림 하나: 4월 19일 싱가포르에서 떠나는 3박이 예약 사이트에 올라와 있어요.\n\n롤러코스터 먼저 탈래요, 미끄럼틀 먼저 탈래요? 팔로우하고 댓글에 '크루즈'",
+    "instagram_hashtags": [
+      "크루즈",
+      "크루즈여행",
+      "싱가포르여행",
+      "가족여행"
+    ]
+  },
+  "brief": {
+    "type": 6,
+    "type_name": "배 소개",
+    "promise": "배 위 롤러코스터",
+    "promise_keys": [
+      "롤러코스터"
+    ],
+    "facts": [
+      {
+        "text": "갑판 위에 있음. 길이 250m 넘게, 바다 위에서 가장 긴 롤러코스터",
+        "src": "dcl-areas"
+      },
+      {
+        "text": "만 7세 미만은 14세 이상과 함께",
+        "src": "dcl-plan"
+      },
+      {
+        "text": "2026년 3월 10일 첫 항해",
+        "src": "dcl-first"
+      },
+      {
+        "text": "저녁마다 다른 식당으로 옮겨 가며 먹음, 요금에 포함",
+        "src": "dcl-dine"
+      }
+    ],
+    "example": "디즈니 어드벤처 2027년 4월 19일 싱가포르 출발 3박(예약 사이트 기준)",
+    "empty": [],
+    "end": "정리 페이지 — 댓글 '크루즈' → DM",
+    "story": true,
+    "useful": {
+      "question": "어린아이도 배 위 롤러코스터를 탈 수 있나",
+      "take_away": "만 7세 미만은 14세 이상과 함께 타야 한다"
+    }
+  },
+  "video": {
+    "template": "schedule",
+    "badge": "처음 타요 알림",
+    "scenes": [
+      {
+        "use": "hook",
+        "src": "dcl-areas",
+        "say": "롤러코스터가, 배 위에 있어요!",
+        "chunks": [
+          {
+            "label": "설마 여기가",
+            "big": "바다 위?!"
+          }
+        ]
+      },
+      {
+        "use": "v3",
+        "src": "dcl-areas",
+        "say": "길이가 250미터 넘어요. 바다 위에선 제일 길고요.",
+        "chunks": [
+          {
+            "label": "끝이 어디야?",
+            "big": "250미터 넘음"
+          },
+          {
+            "big": "으아아아아!"
+          }
+        ]
+      },
+      {
+        "use": "v3",
+        "src": "dcl-plan",
+        "say": "일곱 살이 안 되면, 열네 살 넘은 사람이랑 같이 타요.",
+        "chunks": [
+          {
+            "label": "만 7세 미만은",
+            "big": "14세 이상과 함께"
+          }
+        ]
+      },
+      {
+        "use": "v3",
+        "src": "dcl-first",
+        "say": "디즈니 어드벤처. 2026년에 나온 새 배예요.",
+        "chunks": [
+          {
+            "label": "두구두구",
+            "big": "짜잔!"
+          },
+          {
+            "label": "2026년 3월",
+            "big": "첫 항해!"
+          }
+        ]
+      },
+      {
+        "use": "v3",
+        "src": "dcl-areas",
+        "say": "미끄럼틀 타고, 버블티 마시고. 아직 낮이에요.",
+        "chunks": [
+          {
+            "label": "한 번 더?",
+            "big": "이미 출발!"
+          },
+          {
+            "label": "언니는 벌써",
+            "big": "방전 직전!"
+          }
+        ]
+      },
+      {
+        "use": "v3",
+        "src": "dcl-dine",
+        "say": "저녁엔 날마다 다른 식당으로 옮겨 가며 먹어요.",
+        "chunks": [
+          {
+            "label": "오늘 밤은",
+            "big": "어느 문일까?"
+          }
+        ]
+      },
+      {
+        "use": "v3",
+        "src": "dcl-areas",
+        "say": "배에서 실컷 놀고 싶은 가족한테, 딱이죠.",
+        "chunks": [
+          {
+            "label": "아이들 100",
+            "big": "언니 0"
+          }
+        ]
+      },
+      {
+        "use": "v3",
+        "src": "dcl-areas",
+        "say": "롤러코스터 먼저? 미끄럼틀 먼저?",
+        "chunks": [
+          {
+            "label": "제발",
+            "big": "한 명씩만!"
+          }
+        ]
+      },
+      {
+        "use": "v3",
+        "say": "4월 19일 싱가포르 출발. 팔로우하고 댓글에 '크루즈'!",
+        "chunks": [
+          {
+            "label": "출발 알림",
+            "big": "4월 19일 싱가포르",
+            "sub": "3박"
+          }
+        ]
+      }
+    ]
+  }
+}
