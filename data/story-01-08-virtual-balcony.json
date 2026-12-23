@@ -1,0 +1,254 @@
+{
+  "schema_version": 1,
+  "id": "story-virtual-balcony",
+  "kind": "guide",
+  "format": "story",
+  "alert_kind": "처음",
+  "slug": "virtual-balcony",
+  "auto": {
+    "written_at": "2026-12-23T09:37:11.079Z",
+    "by": "hand",
+    "note": "릴스 둘째 묶음 K(3D) \"창문 없는 방인데 바다가 보여요\" — 릴스_10편_대본_2026-12-23.md, 질문 창고 A04. 대사·화면 글자는 완성 영상(lines.json·index.html·프레임)과 대조함"
+  },
+  "title": "창문 없는 방인데 바다가 보여요",
+  "summary": "로열캐리비안 기준: 이름에 '가상 발코니'가 붙은 안쪽 방에는 80인치 화면으로 지금 바깥 바다가 나와요",
+  "status": "확인됨",
+  "checked_at": "2026-12-23",
+  "recheck_due": "2026-12-30",
+  "scope_note": "로열캐리비안 공식 가상 발코니 안내 기준",
+  "line": "로열캐리비안",
+  "sources": [
+    {
+      "id": "rci-virtual-balcony",
+      "name": "Royal Caribbean 공식 — 가상 발코니 안내",
+      "short": "로열캐리비안 공식",
+      "url": "https://royalcaribbean.com/faq/questions/what-is-a-virtual-balcony",
+      "official_kind": "cruise_line",
+      "checked_at": "2026-12-23",
+      "quote": "A Virtual Balcony is an 80-inch high-definition screen inside interior staterooms that spans nearly floor to ceiling. / *Please note, not every interior stateroom has a Virtual Balcony.",
+      "note": "질문 창고 A04(정보수집 세션 확인)"
+    },
+    {
+      "id": "rci-sail",
+      "name": "Royal Caribbean 공식 — 네비게이터 오브 더 시즈 2027-03-17 싱가포르 출발 4박",
+      "short": "로열캐리비안 공식",
+      "url": "https://www.royalcaribbean.com/itinerary/4-night-penang-phuket-cruise-from-singapore-on-navigator-NV04I848",
+      "official_kind": "cruise_line",
+      "checked_at": "2026-12-22",
+      "quote": "NV04I848, 2027-03-17 싱가포르 출발 4박",
+      "note": "수집기(data/catalog/sailings.json, 로열캐리비안 공식 일정 페이지)로 확인"
+    }
+  ],
+  "facts": [
+    {
+      "label": "가상 발코니",
+      "text": "창문 없는 안쪽 방 벽에 80인치 화면(로열캐리비안 기준)",
+      "src": "rci-virtual-balcony"
+    },
+    {
+      "label": "화면 크기",
+      "text": "거의 바닥부터 천장까지",
+      "src": "rci-virtual-balcony"
+    },
+    {
+      "label": "나오는 것",
+      "text": "지금 바깥 바다와 항구가 실시간으로",
+      "src": "rci-virtual-balcony"
+    },
+    {
+      "label": "고르는 법",
+      "text": "안쪽 방 중 일부에만 있어서, 이름에 '가상 발코니'가 붙은 방을 고르기",
+      "src": "rci-virtual-balcony"
+    },
+    {
+      "label": "출발",
+      "text": "출발 알림: 네비게이터 오브 더 시즈 2027-03-17 싱가포르 출발 4박(페낭·푸껫)",
+      "src": "rci-sail"
+    }
+  ],
+  "sail_ref": {
+    "ship": "네비게이터 오브 더 시즈",
+    "port": "싱가포르",
+    "date": "2027-03-17",
+    "nights": 4
+  },
+  "korea_departure": false,
+  "sailings": [
+    {
+      "line": "로열캐리비안",
+      "ship": "네비게이터 오브 더 시즈",
+      "depart_date": "2027-03-17",
+      "nights": 4,
+      "arrive_date": "2027-03-21",
+      "embark_port": "싱가포르",
+      "disembark_port": "싱가포르",
+      "route": [
+        "싱가포르",
+        "페낭",
+        "푸껫",
+        "싱가포르"
+      ],
+      "src": "rci-sail"
+    }
+  ],
+  "card": {
+    "dm": true,
+    "cover_kicker": "방 고르기",
+    "cover_title": "창문 없는 방인데 [바다]가",
+    "cover_sub": "벽이 80인치 화면",
+    "last_line": "팔로우하고 댓글에 '크루즈'",
+    "last_say": "팔로우하고 댓글에 '크루즈'!"
+  },
+  "posts": {
+    "youtube_title": "창문 없는 방인데 바다가 보여요 #크루즈",
+    "youtube_description": "로열캐리비안의 안쪽 방 중에는 '가상 발코니'가 붙은 방이 있어요. 창문은 없지만 벽에 80인치 화면이 있고, 지금 바깥 바다가 거의 바닥부터 천장까지 나와요.\n녹화한 영상이 아니라서 항구에 들어가는 것도 침대에서 볼 수 있어요. 안쪽 방마다 있는 건 아니니, 방 고를 때 이름에 '가상 발코니'가 붙은 걸 찾으세요(로열캐리비안 기준).\n출발 알림 하나: 3월 17일 싱가포르에서 네비게이터 오브 더 시즈 4박이 떠나요.",
+    "instagram_first_line": "창문 없는 방인데 80인치 화면에 지금 바깥 바다가 나와요",
+    "instagram_caption": "로열캐리비안의 안쪽 방 중에는 '가상 발코니'가 붙은 방이 있어요. 창문은 없지만 벽에 80인치 화면이 있고, 지금 바깥 바다가 거의 바닥부터 천장까지 나와요.\n녹화한 영상이 아니라서 항구에 들어가는 것도 침대에서 볼 수 있어요. 안쪽 방마다 있는 건 아니니, 방 고를 때 이름에 '가상 발코니'가 붙은 걸 찾으세요(로열캐리비안 기준).\n출발 알림 하나: 3월 17일 싱가포르에서 네비게이터 오브 더 시즈 4박이 떠나요.\n\n진짜 발코니와 화면 발코니, 어느 쪽이에요? 팔로우하고 댓글에 '크루즈'",
+    "instagram_hashtags": [
+      "크루즈",
+      "크루즈여행",
+      "크루즈객실",
+      "싱가포르크루즈"
+    ]
+  },
+  "brief": {
+    "type": 6,
+    "type_name": "처음 타는 사람 질문",
+    "promise": "창문 없는 방에서 바다 보는 법",
+    "promise_keys": [
+      "화면"
+    ],
+    "facts": [
+      {
+        "text": "창문 없는 안쪽 방 벽에 80인치 화면(로열캐리비안 기준)",
+        "src": "rci-virtual-balcony"
+      },
+      {
+        "text": "거의 바닥부터 천장까지",
+        "src": "rci-virtual-balcony"
+      },
+      {
+        "text": "지금 바깥 바다와 항구가 실시간으로",
+        "src": "rci-virtual-balcony"
+      },
+      {
+        "text": "안쪽 방 중 일부에만 있어서, 이름에 '가상 발코니'가 붙은 방을 고르기",
+        "src": "rci-virtual-balcony"
+      },
+      {
+        "text": "출발 알림: 네비게이터 오브 더 시즈 2027-03-17 싱가포르 출발 4박(페낭·푸껫)",
+        "src": "rci-sail"
+      }
+    ],
+    "example": "로열캐리비안 가상 발코니 안내",
+    "empty": [],
+    "end": "정리 페이지 — 댓글 '크루즈' → DM",
+    "story": true,
+    "useful": {
+      "question": "안쪽 방은 답답하지 않나",
+      "take_away": "이름에 '가상 발코니'가 붙은 방을 고른다"
+    }
+  },
+  "video": {
+    "template": "schedule",
+    "badge": "처음 타요 알림",
+    "scenes": [
+      {
+        "use": "hook",
+        "src": "rci-virtual-balcony",
+        "say": "창문 없는 방인데, 바다가 보여요!",
+        "chunks": [
+          {
+            "label": "배 안쪽 방에",
+            "big": "바다가 켜져요?!"
+          }
+        ]
+      },
+      {
+        "use": "v3",
+        "src": "rci-virtual-balcony",
+        "say": "벽 한쪽이 커다란 화면이거든요.",
+        "chunks": [
+          {
+            "label": "창문이 아니라",
+            "big": "화면!"
+          }
+        ]
+      },
+      {
+        "use": "v3",
+        "src": "rci-virtual-balcony",
+        "say": "80인치. 거의 바닥부터 천장까지요.",
+        "chunks": [
+          {
+            "big": "80인치"
+          },
+          {
+            "big": "대각선 약 2미터",
+            "sub": "로열캐리비안 기준"
+          }
+        ]
+      },
+      {
+        "use": "v3",
+        "src": "rci-virtual-balcony",
+        "say": "녹화한 거 아니에요. 지금 바깥 바다예요.",
+        "chunks": [
+          {
+            "big": "밖에 갈매기가 휙!"
+          },
+          {
+            "label": "화면에도",
+            "big": "똑같이!"
+          }
+        ]
+      },
+      {
+        "use": "v3",
+        "src": "rci-virtual-balcony",
+        "say": "항구에 들어가는 것도 침대에서 다 봐요.",
+        "chunks": [
+          {
+            "label": "밖에 안 나가고",
+            "big": "이불 속에서!"
+          }
+        ]
+      },
+      {
+        "use": "v3",
+        "src": "rci-virtual-balcony",
+        "say": "방 고를 때, 이름에 '가상 발코니'가 붙은 걸 찾으세요.",
+        "chunks": [
+          {
+            "label": "로열캐리비안 기준",
+            "big": "방 이름표 보기!",
+            "sub": "가상 발코니 안쪽 방"
+          }
+        ]
+      },
+      {
+        "use": "v3",
+        "src": "rci-virtual-balcony",
+        "say": "진짜 발코니? 화면 발코니? 어느 쪽이에요?",
+        "chunks": [
+          {
+            "label": "나라면",
+            "big": "어느 방?"
+          }
+        ]
+      },
+      {
+        "use": "v3",
+        "src": "rci-sail",
+        "say": "3월 17일 싱가포르 출발. 팔로우하고 댓글에 '크루즈'!",
+        "chunks": [
+          {
+            "label": "출발 알림",
+            "big": "3월 17일 싱가포르",
+            "sub": "4박 · 페낭 · 푸껫"
+          }
+        ]
+      }
+    ]
+  }
+}
