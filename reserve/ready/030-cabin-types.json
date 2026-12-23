@@ -1,5 +1,6 @@
 {
- "ready": false,
+ "ready": true,
+ "use_until": "2027-06-19",
  "data_file": "data/guide-cabin-types.json",
  "by": "대장",
  "note": "대장 새 엔진(알림+탑승권) 08-cabins — 대표 2026-12-17 \"다 되면 바로 예약함에 넣으세요 썸네일도 넣어서\" → 2026-12-19 v2 개선판(08v2-cabins) 대표 \"개선해서 오늘 저녁부터 예약\"",

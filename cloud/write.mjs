@@ -1178,7 +1178,7 @@ if (!arg("--format") && !flag("--no-reserve")) {
       if (!data.slug) problems.push("slug 칸 없음(/v/<slug> 페이지·DM 링크에 필요)");
       if (problems.length) why = problems.join(" / ").slice(0, 300);
     }
-    if (why) { if (!(c.src === "box" && /^이미 쓴 편/.test(why))) skipped.push({ file: c.file, why }); log(`예약 편을 못 씀(${c.file} → ${df}): ${why}`); continue; }
+    if (why) { if (!(c.src === "box" && /^(이미 쓴 편|쓸 수 있는 날이 지남)/.test(why))) skipped.push({ file: c.file, why }); log(`예약 편을 못 씀(${c.file} → ${df}): ${why}`); continue; }
     const data = readJson(abs, {}), rv = c.rv;
     if (!flag("--no-ledger")) {
       const all = readJson(ledF, []);

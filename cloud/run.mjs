@@ -11,7 +11,7 @@ import { createHash } from "node:crypto";
 import { fileURLToPath } from "node:url";
 import { seoulNow, addDays, readDay, CATCHUP, PUBLISH_LEAD_MIN, plusMin } from "./due.mjs";
 import { fix as autoFix } from "../kit/autofix.mjs";
-import { swapIn } from "./reserve.mjs";
+import { swapIn, findPrerendered } from "./reserve.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const QUEUE = process.env.CRUISE_QUEUE || path.join(ROOT, "cloud", "queue");
@@ -140,17 +140,9 @@ function verify(dataFile, ep) {
 }
 
 // 미리 렌더한 영상(12-16 대표 "예약함 넣고 시스템 전부 가동", 대장이 이 PC 에서 video-gate 를 통과시킨 편).
-//   reserve/*.json 중 data_file 이 같고 video: { url, sha256, gate } 가 있는 것을 찾는다. ready 와 상관없이 찾는다(게시 날짜는 예약함·보관함이 정한다).
+//   reserve/<날짜>.json 과 보관함 reserve/ready/*.json(cloud/reserve.mjs findPrerendered) 중 data_file 이 같고 video: { url, sha256, gate } 가 있는 것을 찾는다. ready 와 상관없이 찾는다(게시 날짜는 예약함·보관함이 정한다).
 //   url = 이 저장소 릴리스 자산 주소(https://github.com/<저장소>/releases/download/<태그>/<파일>) 권장. 저장소 안 경로(repo:assets/…)도 받는다.
-function prerenderedOf(dataFile) {
-  const dir = path.join(ROOT, "reserve");
-  if (!fs.existsSync(dir)) return null;
-  for (const f of fs.readdirSync(dir).filter((x) => /^\d{4}-\d{2}-\d{2}\.json$/.test(x)).sort().reverse()) {
-    const rv = readJson(path.join(dir, f), null);
-    if (rv?.data_file === dataFile && rv.video?.url && rv.video?.sha256) return { ...rv.video, cover: rv.cover || null, repost: rv.repost === true, reserve: f };
-  }
-  return null;
-}
+const prerenderedOf = (dataFile) => findPrerendered({ root: ROOT, dataFile });
 function fetchVideo(v, dest) {
   const m = String(v.url).match(/^https:\/\/github\.com\/([\w.-]+\/[\w.-]+)\/releases\/download\/([^/]+)\/([^/?#]+)$/);
   if (m) {

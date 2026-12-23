@@ -4,7 +4,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import assert from "node:assert/strict";
-import { pick, swapIn, swapLikely, reusable, noteSkipped } from "./reserve.mjs";
+import { pick, swapIn, swapLikely, reusable, noteSkipped, findPrerendered } from "./reserve.mjs";
 
 const TODAY = "2027-01-10";
 let n = 0;
@@ -79,4 +79,22 @@ ok("5) 요금 바뀜·출발일 지남 → 그 편은 안 올리고 다음 편, 
   noteSkipped({ queue: g.queue, today: TODAY, skipped: [{ file: "reserve/ready/01-gone.json", why: "출발일이 지남" }] });
   assert.equal(swapLikely({ ...g, today: TODAY, time: "15:00", day }), false);
 });
-console.log(`${n}/5 통과`);
+const V = (k) => ({ url: `https://x/${k}.mp4`, sha256: k });
+ok("6) 완성 영상 찾기: 날짜 예약 먼저, 없으면 보관함, 둘 다 없으면 없음", () => {
+  const box = { "01-b.json": { ready: true, data_file: "data/b.json", video: V("box-b"), cover: { reels: V("cv") } } };
+  const both = fake({ dated: { ready: true, data_file: "data/b.json", video: V("dated-b") }, box });
+  assert.equal(findPrerendered({ root: both.root, dataFile: "data/b.json" }).sha256, "dated-b");
+  const only = fake({ dated: { ready: true, data_file: "data/a.json", video: V("dated-a") }, box });
+  const r = findPrerendered({ root: only.root, dataFile: "data/b.json" });
+  assert.deepEqual([r.sha256, r.reserve, r.cover.reels.sha256, r.repost], ["box-b", "ready/01-b.json", "cv", false]);
+  assert.equal(findPrerendered({ root: only.root, dataFile: "data/c.json" }), null, "예약에 없는 편은 없음");
+  assert.equal(findPrerendered({ root: fake().root, dataFile: "data/b.json" }), null, "예약 폴더가 없어도 안 멈춤");
+});
+ok("7) 보관함 편도 요금 바뀜·출발일 지남·쓸 수 있는 날 지남이면 다음 편", () => {
+  const f = fake({ box: { "01-gone.json": { ready: true, data_file: "data/gone.json" }, "02-a.json": { ready: true, data_file: "data/a.json" }, "03-b.json": { ready: true, data_file: "data/nofare.json", use_until: "2027-01-09" }, "04-c.json": { ready: true, data_file: "data/nofare.json", use_until: TODAY } },
+    catalog: [{ ship: "MSC 벨리시마", depart_date: "2027-02-01", fares: [{ amount: 612, currency: "USD", kind: "from" }] }] });
+  const r = pick({ ...f, today: TODAY });
+  assert.equal(r.pick.file, "reserve/ready/04-c.json", "기한 마지막 날까지는 씀");
+  assert.deepEqual(r.skipped.map((x) => x.file), ["reserve/ready/01-gone.json", "reserve/ready/02-a.json"], "기한 지난 편은 알림 안 쌓음");
+});
+console.log(`${n}/7 통과`);

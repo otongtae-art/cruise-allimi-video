@@ -52,6 +52,7 @@ export function whyNot(c, { root, today, used, fares, dayFiles = new Set() }) {
   const rv = c.rv;
   if (!rv) return "예약 파일을 못 읽음";
   if (rv.ready !== true) return "ready 가 아님";
+  if (rv.use_until && today > rv.use_until) return `쓸 수 있는 날이 지남(${rv.use_until}까지)`; // 영상·게시글에 적힌 출발일이 정보 파일 칸에 없는 편(12-23)
   const df = String(rv.data_file || "");
   if (!/^data\/[\w.-]+\.json$/.test(df) || !fs.existsSync(path.join(root, df))) return `정보 파일 없음(${df})`;
   if (used.has(df) && !(rv.repost === true && rv.video?.url)) return "이미 쓴 편(게시했거나 다른 날 만듦)";
@@ -73,9 +74,19 @@ export function pick({ root, queue, today, dayFiles = new Set(), exclude = new S
     if (exclude.has(c.file)) continue;
     const why = whyNot(c, { root, today, used, fares, dayFiles });
     if (!why) return { pick: { ...c, data_file: c.rv.data_file }, skipped };
-    if (!(c.src === "box" && /^이미 쓴 편/.test(why))) skipped.push({ file: c.file, why }); // 다 쓴 보관함 편은 조용히 넘김(알림 쌓이지 않게)
+    if (!(c.src === "box" && /^(이미 쓴 편|쓸 수 있는 날이 지남)/.test(why))) skipped.push({ file: c.file, why }); // 다 쓴·기한 지난 보관함 편은 조용히 넘김(알림 쌓이지 않게)
   }
   return { pick: null, skipped };
+}
+
+// 미리 렌더한 영상 찾기: 날짜 예약(늦은 날짜 먼저) → 보관함 reserve/ready/(이름 순). ready 와 상관없이 찾는다 → { url, sha256, gate, cover, repost, reserve } | null
+export function findPrerendered({ root, dataFile }) {
+  const list = (dir, re) => { try { return fs.readdirSync(path.join(root, "reserve", dir)).filter((x) => re.test(x)).sort().map((x) => path.posix.join(dir, x)); } catch { return []; } };
+  for (const f of [...list("", /^\d{4}-\d{2}-\d{2}\.json$/).reverse(), ...list("ready", /\.json$/i)]) {
+    const rv = readJson(path.join(root, "reserve", f), null);
+    if (rv?.data_file === dataFile && rv.video?.url && rv.video?.sha256) return { ...rv.video, cover: rv.cover || null, repost: rv.repost === true, reserve: f };
+  }
+  return null;
 }
 
 // ③ 바뀌어 남은 자동 편(최근 7일, 릴리스 있음, 안 올림, 출발일 안 지남) — 이미 만든 영상을 다시 씀
