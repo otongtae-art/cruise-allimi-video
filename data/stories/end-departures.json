@@ -3,7 +3,7 @@
   "episodes": [
     {
       "episode": "D",
-      "slot": "2027-01-01",
+      "slot": "2026-12-29",
       "data_file": "data/story-01-01-ship-horn-signals.json",
       "say": "8월 31일 싱가포르 출발. 팔로우하고 댓글에 '크루즈'!",
       "card": {
@@ -28,7 +28,7 @@
     },
     {
       "episode": "E",
-      "slot": "2027-01-02",
+      "slot": "2026-12-30",
       "data_file": "data/story-01-02-one-card-no-wallet.json",
       "say": "11월 15일 홍콩 출발. 팔로우하고 댓글에 '크루즈'!",
       "card": {
@@ -53,7 +53,7 @@
     },
     {
       "episode": "F",
-      "slot": "2027-01-03",
+      "slot": "2026-12-31",
       "data_file": "data/story-01-03-ship-wake.json",
       "say": "5월 14일, 알래스카로 떠나요. 팔로우하고 댓글에 '크루즈'!",
       "card": {
@@ -81,7 +81,7 @@
     },
     {
       "episode": "G",
-      "slot": "2027-01-04",
+      "slot": "2027-01-01",
       "data_file": "data/story-01-04-why-ship-stays-upright.json",
       "say": "5월 11일 바르셀로나 출발. 팔로우하고 댓글에 '크루즈'!",
       "card": {
@@ -108,7 +108,7 @@
     },
     {
       "episode": "J",
-      "slot": "2027-01-07",
+      "slot": "2027-01-04",
       "data_file": "data/story-01-07-luggage-goes-first.json",
       "say": "3월 20일 마이애미 출발. 팔로우하고 댓글에 '크루즈'!",
       "card": {

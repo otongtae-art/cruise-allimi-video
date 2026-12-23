@@ -1,0 +1,25 @@
+{
+ "ready": false,
+ "data_file": "data/guide-whats-included.json",
+ "by": "대장",
+ "note": "대장 새 엔진(알림+탑승권) 07-tip-math — 대표 2026-12-17 \"다 되면 바로 예약함에 넣으세요 썸네일도 넣어서\" → 2026-12-19 v2 개선판(07v2-tip-math) 대표 \"개선해서 오늘 저녁부터 예약\"",
+ "checked": {
+  "run_id": "local-hyperframes",
+  "frames": "video-gate FAIL 0 + thumb.py PASS + 눈 검사 서명 2026-12-17 01:42:38"
+ },
+ "video": {
+  "url": "https://github.com/otongtae-art/cruise-allimi-video/releases/download/prerendered/whats-included-v2.mp4",
+  "sha256": "ca8839c35f3466b8a43a70b4c23e6e865f084683a44ce06d9c90e328cf15f510",
+  "gate": "video-gate PASS 2026-12-19 FAIL 0 WARN 0 (eyes signed) — 기획안 v2 개선판"
+ },
+ "cover": {
+  "reels": {
+   "url": "https://github.com/otongtae-art/cruise-allimi-video/releases/download/prerendered/whats-included-v2-reels-cover.jpg",
+   "sha256": "620554ee70b755c6255da6907136d285dd85cfcb5eccff18aec92272f5be2997"
+  },
+  "thumb": {
+   "url": "https://github.com/otongtae-art/cruise-allimi-video/releases/download/prerendered/whats-included-v2-thumb.jpg",
+   "sha256": "5b313ae67b85d12090eb5c5e054d2ee0b3583d84f6260afe2b48440d21fc14b4"
+  }
+ }
+}

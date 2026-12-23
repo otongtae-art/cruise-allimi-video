@@ -1,25 +1,25 @@
 {
  "ready": true,
- "data_file": "data/guide-whats-included.json",
- "by": "대장",
- "note": "대장 새 엔진(알림+탑승권) 07-tip-math — 대표 2026-12-17 \"다 되면 바로 예약함에 넣으세요 썸네일도 넣어서\" → 2026-12-19 v2 개선판(07v2-tip-math) 대표 \"개선해서 오늘 저녁부터 예약\"",
+ "data_file": "data/cutaway-middle-room-bellissima-2027-01-26.json",
+ "by": "제작 세션",
+ "note": "배 속 단면도 1편 \"덜 흔들리는 방\" v2(방 2,200개 넘게 · 끝 대사 '정리해 놨어요') — 대표 예약 승인, 대장 프레임 확인 2026-12-22",
  "checked": {
   "run_id": "local-hyperframes",
-  "frames": "video-gate FAIL 0 + thumb.py PASS + 눈 검사 서명 2026-12-17 01:42:38"
+  "frames": "video-gate PASS + thumb.py PASS + 눈 검사 서명 2026-12-22 23:28:52 (gate-pass size 24401077 · sha1_head 6be1e2f0 일치, 표지 sha1 일치)"
  },
  "video": {
-  "url": "https://github.com/otongtae-art/cruise-allimi-video/releases/download/prerendered/whats-included-v2.mp4",
-  "sha256": "ca8839c35f3466b8a43a70b4c23e6e865f084683a44ce06d9c90e328cf15f510",
-  "gate": "video-gate PASS 2026-12-19 FAIL 0 WARN 0 (eyes signed) — 기획안 v2 개선판"
+  "url": "https://github.com/otongtae-art/cruise-allimi-video/releases/download/prerendered/middle-room-bellissima-2027-01-26-v2.mp4",
+  "sha256": "669577cfa1040d963f1977b0368e151f9f1ef2b49d8410f8fb250d24d04abe2e",
+  "gate": "video-gate PASS 2026-12-22 23:27 FAIL 0 (eyes signed 23:28) — 단면도 1편 v2, 30.53초, -14.1 LUFS"
  },
  "cover": {
   "reels": {
-   "url": "https://github.com/otongtae-art/cruise-allimi-video/releases/download/prerendered/whats-included-v2-reels-cover.jpg",
-   "sha256": "620554ee70b755c6255da6907136d285dd85cfcb5eccff18aec92272f5be2997"
+   "url": "https://github.com/otongtae-art/cruise-allimi-video/releases/download/prerendered/middle-room-bellissima-2027-01-26-v2-reels-cover.jpg",
+   "sha256": "d42c8a9e04b22caa9668786569fafeca9dddd49e6e36f2ea50fc4d487ac6ca00"
   },
   "thumb": {
-   "url": "https://github.com/otongtae-art/cruise-allimi-video/releases/download/prerendered/whats-included-v2-thumb.jpg",
-   "sha256": "5b313ae67b85d12090eb5c5e054d2ee0b3583d84f6260afe2b48440d21fc14b4"
+   "url": "https://github.com/otongtae-art/cruise-allimi-video/releases/download/prerendered/middle-room-bellissima-2027-01-26-v2-thumb.jpg",
+   "sha256": "2e89fd6885b06825975ac65178ff3b908d2fc02c7e488586a2553f75858556e1"
   }
  }
 }

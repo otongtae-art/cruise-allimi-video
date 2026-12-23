@@ -1,5 +1,5 @@
 // 이야기 편 예외(kit/brief.mjs storyOk) 시험 — 12-22 대장. 네트워크·게시 없음.  node kit/test-story.mjs
-//   조건을 하나씩 뺀 이야기 편은 막히고, 다 갖춘 편은 통과하고, 예약된 12-23~26 편 판정은 예외 전후가 같아야 한다.
+//   조건을 하나씩 뺀 이야기 편은 막히고, 다 갖춘 편은 통과하고, 이야기 아닌 옛 예약 편 판정은 예외 전후가 같아야 한다.
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import { checkBrief, storyOk, sourceKindProblems } from "./brief.mjs";
@@ -41,7 +41,7 @@ ok("7) 출처 있는 사실 2개 → 막힘", () => assert.ok(run(story((d) => {
 ok("8) 숫자 있는 본문 장면 2개 → 막힘", () => assert.ok(run(story((d) => { d.video.scenes[5].say = "많이 타요."; d.video.scenes[5].chunks = []; })).some((x) => /본문 장면이 2개/.test(x))));
 ok("9) 약속 낱말이 본문에 없음 → 막힘", () => assert.ok(run(story((d) => { d.brief.promise_keys = ["555"]; })).some((x) => /훅 약속 '555'/.test(x))));
 ok("10) 예약된 12-23~26 편 판정은 예외 전후 같음", () => {
-  for (const day of ["2026-12-23", "2026-12-24", "2026-12-25", "2026-12-26"]) {
+  for (const day of ["2026-12-23", "ready/010-korea-ports-2027", "ready/020-whats-included", "ready/030-cabin-types"]) {
     const r = JSON.parse(fs.readFileSync(`reserve/${day}.json`, "utf8"));
     const d = JSON.parse(fs.readFileSync(r.data_file, "utf8"));
     assert.equal(d.brief?.story, undefined, `${day} 편에 story 칸이 생김`);

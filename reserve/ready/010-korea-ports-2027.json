@@ -1,0 +1,25 @@
+{
+ "ready": false,
+ "data_file": "data/schedule-korea-ports-2027.json",
+ "by": "대장",
+ "note": "대장 새 엔진(알림+탑승권) 06-incheon-2027 — 대표 2026-12-17 \"다 되면 바로 예약함에 넣으세요 썸네일도 넣어서\" → 2026-12-19 v2 개선판(06v2-incheon-2027) 대표 \"개선해서 오늘 저녁부터 예약\"",
+ "checked": {
+  "run_id": "local-hyperframes",
+  "frames": "video-gate FAIL 0 + thumb.py PASS + 눈 검사 서명 2026-12-17 01:42:33"
+ },
+ "video": {
+  "url": "https://github.com/otongtae-art/cruise-allimi-video/releases/download/prerendered/korea-ports-2027-v2.mp4",
+  "sha256": "e1b775972e8e30df96a388c1e35b6d0df40dc496c7e887732bacd6454c77f3b1",
+  "gate": "video-gate PASS 2026-12-19 FAIL 0 WARN 0 (eyes signed) — 기획안 v2 개선판"
+ },
+ "cover": {
+  "reels": {
+   "url": "https://github.com/otongtae-art/cruise-allimi-video/releases/download/prerendered/korea-ports-2027-v2-reels-cover.jpg",
+   "sha256": "bd7c687018fc606a4e0531156ce5c00824bc0918e197895101209cdcd6281a34"
+  },
+  "thumb": {
+   "url": "https://github.com/otongtae-art/cruise-allimi-video/releases/download/prerendered/korea-ports-2027-v2-thumb.jpg",
+   "sha256": "8586b065977255762a7413d8d16d9b446e7f8993620a3e175c442ddaf2d723cb"
+  }
+ }
+}

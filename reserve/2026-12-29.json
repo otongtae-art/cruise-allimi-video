@@ -1,25 +1,25 @@
 {
  "ready": true,
- "data_file": "data/story-12-29-smallest-room-bellissima.json",
+ "data_file": "data/story-01-01-ship-horn-signals.json",
  "by": "제작 세션",
- "note": "릴스 10편 A 배 속 단면도 2편 \"이 배에서 제일 작은 방\" v2(2층 이름표 뺌, 끝 카드 '2월 일정, 한 번에 정리') — 대표 10편 제작·예약 승인, 대장 프레임·표지 확인 2026-12-23",
+ "note": "릴스 10편 D 3D \"뱃고동 세 번, 무슨 뜻?\" — 대장 프레임·표지 확인 2026-12-23. 전부 직접 그림·직접 만든 소리(출처 없음)",
  "checked": {
-  "run_id": "local-hyperframes",
-  "frames": "video-gate PASS + thumbs PASS + 눈 검사 서명 2026-12-23 00:22:32 (gate-pass size 18048996 · sha1_head a92fbf99 일치, 표지 sha1 일치)"
+  "run_id": "local-3d",
+  "frames": "video-gate PASS + thumbs PASS(02:00 표지) + 눈 검사 서명 2026-12-23 01:58:52 (gate-pass size 21241677 · sha1_head cb59c372 일치, 표지 sha1 일치)"
  },
  "video": {
-  "url": "https://github.com/otongtae-art/cruise-allimi-video/releases/download/prerendered/smallest-room-bellissima-v2.mp4",
-  "sha256": "bd3ec4071ca663c887b6971dedd398c6f38b8d34c21040e93ca6cb5edfe60448",
-  "gate": "video-gate PASS 2026-12-23 00:10 FAIL 0 WARN 0 (eyes signed 00:22) — 단면도 2편 v2, 25.3초, -14.2 LUFS"
+  "url": "https://github.com/otongtae-art/cruise-allimi-video/releases/download/prerendered/ship-horn-signals.mp4",
+  "sha256": "9731ac620dd11e7543427607ea52766c64f1bce8ee69622fa3fbeb0cbcc9bc3a",
+  "gate": "video-gate PASS 2026-12-23 01:58 FAIL 0 WARN 0 (eyes signed 01:58) — 3D D편, 26.3초"
  },
  "cover": {
   "reels": {
-   "url": "https://github.com/otongtae-art/cruise-allimi-video/releases/download/prerendered/smallest-room-bellissima-v2-reels-cover.jpg",
-   "sha256": "1e4ae76b2ccacaaaba14b9fed8674494afc305e8a456819a3cd615b21367300f"
+   "url": "https://github.com/otongtae-art/cruise-allimi-video/releases/download/prerendered/ship-horn-signals-reels-cover.jpg",
+   "sha256": "6e827611bfcefb1a96126c866989c69745549990aa250cd9302fd5fc6c77c45c"
   },
   "thumb": {
-   "url": "https://github.com/otongtae-art/cruise-allimi-video/releases/download/prerendered/smallest-room-bellissima-v2-thumb.jpg",
-   "sha256": "a41dbaffb1878c0cce548cfb2a520b7feb48de02b1d43bf14dd3fae60d77387f"
+   "url": "https://github.com/otongtae-art/cruise-allimi-video/releases/download/prerendered/ship-horn-signals-thumb.jpg",
+   "sha256": "7e87b1e94481c95570c3b536979fa2b99e4f90adfcc3e9013ab85fc443807aeb"
   }
  }
 }

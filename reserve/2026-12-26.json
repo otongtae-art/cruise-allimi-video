@@ -1,25 +1,25 @@
 {
  "ready": true,
- "data_file": "data/guide-cabin-types.json",
- "by": "대장",
- "note": "대장 새 엔진(알림+탑승권) 08-cabins — 대표 2026-12-17 \"다 되면 바로 예약함에 넣으세요 썸네일도 넣어서\" → 2026-12-19 v2 개선판(08v2-cabins) 대표 \"개선해서 오늘 저녁부터 예약\"",
+ "data_file": "data/story-12-29-smallest-room-bellissima.json",
+ "by": "제작 세션",
+ "note": "릴스 10편 A 배 속 단면도 2편 \"이 배에서 제일 작은 방\" v2(2층 이름표 뺌, 끝 카드 '2월 일정, 한 번에 정리') — 대표 10편 제작·예약 승인, 대장 프레임·표지 확인 2026-12-23",
  "checked": {
   "run_id": "local-hyperframes",
-  "frames": "video-gate FAIL 0 + thumb.py PASS + 눈 검사 서명 2026-12-17 01:42:41"
+  "frames": "video-gate PASS + thumbs PASS + 눈 검사 서명 2026-12-23 00:22:32 (gate-pass size 18048996 · sha1_head a92fbf99 일치, 표지 sha1 일치)"
  },
  "video": {
-  "url": "https://github.com/otongtae-art/cruise-allimi-video/releases/download/prerendered/cabin-types-v2.mp4",
-  "sha256": "e4458bfd78a038f1707252dc3c345723f8cd8eb5169fbf32fb4e159bff9af133",
-  "gate": "video-gate PASS 2026-12-19 FAIL 0 WARN 0 (eyes signed) — 기획안 v2 개선판"
+  "url": "https://github.com/otongtae-art/cruise-allimi-video/releases/download/prerendered/smallest-room-bellissima-v2.mp4",
+  "sha256": "bd3ec4071ca663c887b6971dedd398c6f38b8d34c21040e93ca6cb5edfe60448",
+  "gate": "video-gate PASS 2026-12-23 00:10 FAIL 0 WARN 0 (eyes signed 00:22) — 단면도 2편 v2, 25.3초, -14.2 LUFS"
  },
  "cover": {
   "reels": {
-   "url": "https://github.com/otongtae-art/cruise-allimi-video/releases/download/prerendered/cabin-types-v2-reels-cover.jpg",
-   "sha256": "061ad4eb1807d050822dd750b64257fa99ff554762878c39332717334f8cb9cf"
+   "url": "https://github.com/otongtae-art/cruise-allimi-video/releases/download/prerendered/smallest-room-bellissima-v2-reels-cover.jpg",
+   "sha256": "1e4ae76b2ccacaaaba14b9fed8674494afc305e8a456819a3cd615b21367300f"
   },
   "thumb": {
-   "url": "https://github.com/otongtae-art/cruise-allimi-video/releases/download/prerendered/cabin-types-v2-thumb.jpg",
-   "sha256": "7764a52ff3daa964ada1d66590f252a65dec9ca101182cac4bca54ff9edae392"
+   "url": "https://github.com/otongtae-art/cruise-allimi-video/releases/download/prerendered/smallest-room-bellissima-v2-thumb.jpg",
+   "sha256": "a41dbaffb1878c0cce548cfb2a520b7feb48de02b1d43bf14dd3fae60d77387f"
   }
  }
 }
