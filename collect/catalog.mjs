@@ -164,6 +164,7 @@ if (!OFFLINE) {
     if (r.opened >= 20 && r.sailings.length < r.opened * 0.3) fails.push(`${brand}: 연 ${r.opened}쪽 중 ${r.sailings.length}쪽만 읽힘(페이지 모양 바뀜?)`);
     for (const s of r.sailings) put(norm(s, brand));
     notes.push(`${brand}: 사이트맵 ${urls.length}, 이번에 연 것 ${r.opened}, 읽은 일정 ${r.sailings.length}, 오류 ${r.errors.length}`);
+    { const U = r.sailings.flatMap((x) => x.unread_days || []); notes.push(`${brand}: 여러 날 머무는 항구가 있는 일정 ${r.sailings.filter((x) => x.multi_day).length}, 못 읽은 날짜 항목 ${U.length}${U.length ? ' (' + [...new Set(U)].slice(0, 5).join(' / ') + ')' : ''}`); }
   }));
   var agency = await agencyJob;
 } else {

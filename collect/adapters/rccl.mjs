@@ -38,10 +38,19 @@ export async function listUrls(brand) {
     .filter((u) => u.startsWith(b.host + '/itinerary/'));
 }
 
-/** "Day 3 - Busan, South Korea" → 항구 영문 이름(바다·경치는 null) */
+/** 날짜 항목 앞머리. "Day 3 - 항구"와 하룻밤 머무는 "Days 3-4 - 항구"(12-24: 여러 날 항목을 놓쳐 하롱베이·방콕·고베 같은 항구가 빠졌음)
+ *  → { from, to, rest }. 못 읽으면 null */
+export function dayHead(s) {
+  const m = String(s).match(/^Days?\s*(\d+)(?:\s*(?:-|–|—|&|,|to|and)\s*(?:Day\s*)?(\d+))?\s*(?:-|–|—|:)\s*(.+)$/i);
+  if (!m) return null;
+  const from = Number(m[1]), to = m[2] ? Number(m[2]) : from;
+  return from >= 1 && to >= from && to - from <= 14 ? { from, to, rest: m[3].trim() } : null;
+}
+
+/** 날짜 항목의 뒷부분 "Busan, South Korea" → 항구 영문 이름(바다·경치는 null) */
 function dayPort(s) {
-  const x = s.replace(/^Day \d+\s*-\s*/, '').replace(/^(Departure from|Depart from|Return to|Arrive in|Arrival in|Disembark in)\s+/i, '').trim();
-  if (/^(Day at Sea|At Sea|Cruising|Scenic Cruising|Cruise|Sea Day)/i.test(x)) return null;
+  const x = s.replace(/^(Overnight (?:in|at)|Departure from|Depart from|Return to|Arrive in|Arrival in|Disembark in)\s+/i, '').trim();
+  if (/^(Days? at Sea|At Sea|Cruising|Scenic Cruising|Cruise|Sea Day)/i.test(x)) return null;
   return x;
 }
 
@@ -57,16 +66,18 @@ export function parsePage(html, url, brand) {
   const nights = Number((seg.match(/"totalNights":(\d+)/) || [])[1]) || Number((url.match(/\/(\d+)-night-/) || [])[1]) || null;
   const shipEn = ((seg.match(/"ship":\{"code":"[A-Z0-9]+","name":"([^"]+)"/) || [])[1] || '').replace(/\s+$/, '') || null;
   const dest = (seg.match(/"destination":\{"code":"[^"]*","name":"([^"]+)"/) || [])[1] || null;
-  const days = [...t.matchAll(/itemProp="name" content="(Day \d+ - [^"]+)"/g)].map((m) => attr(m[1]));
+  const days = [...t.matchAll(/itemProp="name" content="(Days?\s*\d[^"]*)"/g)].map((m) => attr(m[1]));
+  const heads = days.map(dayHead).filter(Boolean);
+  const unread = days.filter((d) => !dayHead(d)); // 모양이 또 바뀌면 실행 기록에서 바로 보이게
   const low = Number((t.match(/itemProp="lowPrice" content="([\d.]+)"/) || [])[1]) || null;
   const cur = (t.match(/itemProp="priceCurrency" content="([A-Z]{3})"/) || [])[1] || null;
   const offers = Number((t.match(/itemProp="offerCount" content="(\d+)"/) || [])[1]) || null;
-  if (!code || !sailDate || !nights || !days.length) return null;
-  const portsEn = days.map(dayPort).filter(Boolean);
+  if (!code || !sailDate || !nights || !heads.length) return null;
+  const portsEn = heads.map((h) => dayPort(h.rest)).filter(Boolean);
   // 바다에만 있는 날(12-23): "Day N - …" 가 출발~도착 모든 날을 덮을 때만. 그날 항목이 모두 바다·경치(Cruising·Glacier·Fjord·Inside Passage)면 바다 날
   const dayMap = new Map();
-  for (const d of days) { const n = Number((d.match(/^Day (\d+)/) || [])[1]); if (!n) continue; const p = dayPort(d); const sea = !p || /Cruising|Glacier|Fjord|Inside Passage|Strait|Sound \(/i.test(p); dayMap.set(n, (dayMap.get(n) ?? true) && sea); }
-  const seaDays = nights && dayMap.size === nights + 1 && Math.max(...dayMap.keys()) === nights + 1 ? [...dayMap.values()].filter(Boolean).length : null;
+  for (const h of heads) { const p = dayPort(h.rest); const sea = !p || /Cruising|Glacier|Fjord|Inside Passage|Strait|Sound \(/i.test(p); for (let n = h.from; n <= h.to; n++) dayMap.set(n, (dayMap.get(n) ?? true) && sea); }
+  const seaDays = nights && !unread.length && dayMap.size === nights + 1 && Math.max(...dayMap.keys()) === nights + 1 ? [...dayMap.values()].filter(Boolean).length : null;
   const route = portsEn.map((p) => portKo(p));
   const b = BRANDS[brand];
   // 2026-12-19: 정규식 결과 글자가 850KB 원문을 붙잡아 1,400쪽에서 메모리가 넘쳤다 → JSON 으로 한 번 복사해 원문과 끊는다
@@ -76,7 +87,7 @@ export function parsePage(html, url, brand) {
     arrive_date: new Date(Date.parse(sailDate) + nights * 864e5).toISOString().slice(0, 10), nights,
     embark_port: route[0] || null, disembark_port: route[route.length - 1] || null, route, route_en: portsEn, sea_days: seaDays,
     korea_ports: [...new Set(route.filter((p) => KOREA_PORTS.has(p)))], korea_departure: KOREA_PORTS.has(route[0]),
-    destination_en: dest,
+    destination_en: dest, multi_day: heads.filter((h) => h.to > h.from).length, unread_days: unread,
     fares: low ? [{ amount: low, currency: cur || 'USD', cabin: null, per: null, occupancy: null, tax_included: null, tip_included: false, price_kind: 'from',
       basis: `schema.org AggregateOffer lowPrice ${low} ${cur || ''} (offerCount ${offers ?? '?'})` }] : [],
     official_url: url, page_url: url, official_kind: 'cruise_line', voyage_code: code,
