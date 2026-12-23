@@ -1,0 +1,253 @@
+{
+  "schema_version": 1,
+  "id": "story-two-to-remove",
+  "kind": "guide",
+  "format": "story",
+  "alert_kind": "처음",
+  "slug": "two-to-remove",
+  "auto": {
+    "written_at": "2026-12-23T09:26:05.770Z",
+    "by": "hand",
+    "note": "릴스 둘째 묶음 O(2D) \"가방에서 빼야 할 물건 두 개\" — 릴스_10편_대본_2026-12-23.md, 질문 창고 A07. 대사·화면 글자는 완성 영상(lines.json·spec.mjs·프레임)과 대조함"
+  },
+  "title": "가방에서 빼야 할 물건 두 개",
+  "summary": "로열캐리비안 기준: 멀티탭·연장선·다리미·스팀다리미는 못 가져가고, 고데기와 인증 표시 있는 USB 충전기는 돼요",
+  "status": "확인됨",
+  "checked_at": "2026-12-23",
+  "recheck_due": "2026-12-30",
+  "scope_note": "로열캐리비안 공식 금지 물품 안내 기준",
+  "line": "로열캐리비안",
+  "sources": [
+    {
+      "id": "rci-prohibited",
+      "name": "Royal Caribbean 공식 — 금지 물품 안내",
+      "short": "로열캐리비안 공식",
+      "url": "https://www.royalcaribbean.com/aus/en/faq/questions/prohibited-items-onboard-policy",
+      "official_kind": "cruise_line",
+      "checked_at": "2026-12-23",
+      "quote": "clothing irons, garment steamers, extension cords, power strips / Personal hair appliances like curling and flat irons are permitted for personal use.",
+      "note": "질문 창고 A07(정보수집 세션 확인)"
+    },
+    {
+      "id": "rci-sail",
+      "name": "Royal Caribbean 공식 — 앤섬 오브 더 시즈 2027-05-07 밴쿠버 출발 7박",
+      "short": "로열캐리비안 공식",
+      "url": "https://www.royalcaribbean.com/itinerary/7-night-alaska-adventure-from-vancouver-on-anthem-AN07A460",
+      "official_kind": "cruise_line",
+      "checked_at": "2026-12-22",
+      "quote": "AN07A460, 2027-05-07 밴쿠버 출발 7박",
+      "note": "수집기(data/catalog/sailings.json, 로열캐리비안 공식 일정 페이지)로 확인"
+    }
+  ],
+  "facts": [
+    {
+      "label": "못 가져가요",
+      "text": "멀티탭·연장선·다리미·스팀다리미(로열캐리비안 기준)",
+      "src": "rci-prohibited"
+    },
+    {
+      "label": "돼요",
+      "text": "고데기·매직기 같은 머리 손질 기기(로열캐리비안 기준)",
+      "src": "rci-prohibited"
+    },
+    {
+      "label": "충전기",
+      "text": "인증 표시가 있는 USB 충전기(로열캐리비안 기준)",
+      "src": "rci-prohibited"
+    },
+    {
+      "label": "출발",
+      "text": "출발 알림: 앤섬 오브 더 시즈 2027-05-07 밴쿠버 출발 7박",
+      "src": "rci-sail"
+    }
+  ],
+  "sail_ref": {
+    "ship": "앤섬 오브 더 시즈",
+    "port": "밴쿠버",
+    "date": "2027-05-07",
+    "nights": 7
+  },
+  "korea_departure": false,
+  "sailings": [
+    {
+      "line": "로열캐리비안",
+      "ship": "앤섬 오브 더 시즈",
+      "depart_date": "2027-05-07",
+      "nights": 7,
+      "arrive_date": "2027-05-14",
+      "embark_port": "밴쿠버",
+      "disembark_port": "밴쿠버",
+      "route": [
+        "밴쿠버",
+        "허버드 빙하",
+        "싯카",
+        "케치칸",
+        "밴쿠버"
+      ],
+      "src": "rci-sail"
+    }
+  ],
+  "card": {
+    "dm": true,
+    "cover_kicker": "짐 싸기",
+    "cover_title": "가방에서 [두 개] 빼요",
+    "cover_sub": "로열캐리비안 기준",
+    "last_line": "팔로우하고 댓글에 '크루즈'",
+    "last_say": "팔로우하고 댓글에 '크루즈'!"
+  },
+  "posts": {
+    "youtube_title": "크루즈 가방에서 빼야 할 물건 두 개 #크루즈",
+    "youtube_description": "로열캐리비안 배를 탈 때 가방에서 빼야 할 물건이 두 개 있어요. 멀티탭이랑 다리미예요. 연장선과 스팀다리미도 안 돼요.\n고데기랑 매직기는 가져가도 돼요. 충전기는 인증 표시가 있는 USB 충전기로 챙기세요. 구멍 여러 개짜리 하나면 돼요(로열캐리비안 기준).\n출발 알림 하나: 5월 7일 밴쿠버에서 앤섬 오브 더 시즈 알래스카 7박이 떠나요.",
+    "instagram_first_line": "로열캐리비안 탈 때, 멀티탭이랑 다리미는 가방에서 빼세요",
+    "instagram_caption": "로열캐리비안 배를 탈 때 가방에서 빼야 할 물건이 두 개 있어요. 멀티탭이랑 다리미예요. 연장선과 스팀다리미도 안 돼요.\n고데기랑 매직기는 가져가도 돼요. 충전기는 인증 표시가 있는 USB 충전기로 챙기세요. 구멍 여러 개짜리 하나면 돼요(로열캐리비안 기준).\n출발 알림 하나: 5월 7일 밴쿠버에서 앤섬 오브 더 시즈 알래스카 7박이 떠나요.\n\n내 가방에서 제일 먼저 뺄 물건은 뭐예요? 팔로우하고 댓글에 '크루즈'",
+    "instagram_hashtags": [
+      "크루즈",
+      "크루즈여행",
+      "크루즈준비",
+      "알래스카크루즈"
+    ]
+  },
+  "brief": {
+    "type": 6,
+    "type_name": "처음 타는 사람 질문",
+    "promise": "배에 못 가져가는 물건 두 개",
+    "promise_keys": [
+      "멀티탭"
+    ],
+    "facts": [
+      {
+        "text": "멀티탭·연장선·다리미·스팀다리미(로열캐리비안 기준)",
+        "src": "rci-prohibited"
+      },
+      {
+        "text": "고데기·매직기 같은 머리 손질 기기(로열캐리비안 기준)",
+        "src": "rci-prohibited"
+      },
+      {
+        "text": "인증 표시가 있는 USB 충전기(로열캐리비안 기준)",
+        "src": "rci-prohibited"
+      },
+      {
+        "text": "출발 알림: 앤섬 오브 더 시즈 2027-05-07 밴쿠버 출발 7박",
+        "src": "rci-sail"
+      }
+    ],
+    "example": "로열캐리비안 금지 물품 안내",
+    "empty": [],
+    "end": "정리 페이지 — 댓글 '크루즈' → DM",
+    "story": true,
+    "useful": {
+      "question": "짐 쌀 때 무엇을 빼야 하나",
+      "take_away": "멀티탭·다리미는 빼고 USB 충전기 하나"
+    }
+  },
+  "video": {
+    "template": "schedule",
+    "badge": "처음 타요 알림",
+    "scenes": [
+      {
+        "use": "hook",
+        "src": "rci-prohibited",
+        "say": "이 가방에, 배에는 못 가져가는 게, 두 개 있어요.",
+        "chunks": [
+          {
+            "label": "가방 속 물건",
+            "big": "두 개 찾기"
+          }
+        ]
+      },
+      {
+        "use": "v3",
+        "src": "rci-prohibited",
+        "say": "찾았어요? 멀티탭이랑, 다리미!",
+        "chunks": [
+          {
+            "big": "멀티탭이랑,"
+          },
+          {
+            "big": "다리미!",
+            "sub": "로열캐리비안 기준"
+          }
+        ]
+      },
+      {
+        "use": "v3",
+        "src": "rci-prohibited",
+        "say": "연장선도, 스팀다리미도 안 돼요.",
+        "chunks": [
+          {
+            "big": "연장선도,"
+          },
+          {
+            "big": "스팀다리미도 안 돼요",
+            "sub": "로열캐리비안 기준"
+          }
+        ]
+      },
+      {
+        "use": "v3",
+        "src": "rci-prohibited",
+        "say": "그럼 고데기는요? 그건 돼요!",
+        "chunks": [
+          {
+            "big": "그럼 고데기는요?"
+          },
+          {
+            "label": "매직기도 OK",
+            "big": "그건 돼요!"
+          }
+        ]
+      },
+      {
+        "use": "v3",
+        "src": "rci-prohibited",
+        "say": "충전기는 인증 표시 있는 USB 충전기로요.",
+        "chunks": [
+          {
+            "label": "인증 표시 있는 것만",
+            "big": "USB 충전기로요"
+          }
+        ]
+      },
+      {
+        "use": "v3",
+        "src": "rci-prohibited",
+        "say": "멀티탭은 빼고요, 구멍 여러 개짜리 충전기 하나면 돼요!",
+        "chunks": [
+          {
+            "big": "멀티탭은 빼고요,"
+          },
+          {
+            "label": "충전기 1개로 4대",
+            "big": "충전기 하나면 돼요!"
+          }
+        ]
+      },
+      {
+        "use": "v3",
+        "src": "rci-prohibited",
+        "say": "내 가방에서, 제일 먼저 뺄 물건은 뭐예요?",
+        "chunks": [
+          {
+            "big": "제일 먼저 뺄 물건은"
+          },
+          {
+            "big": "뭐예요?"
+          }
+        ]
+      },
+      {
+        "use": "v3",
+        "src": "rci-sail",
+        "say": "5월 7일, 알래스카로 떠나요. 팔로우하고, 댓글에 '크루즈'!",
+        "chunks": [
+          {
+            "label": "출발 알림",
+            "big": "5월 7일 밴쿠버",
+            "sub": "7박 · 싯카 · 케치칸 · 앤섬 오브 더 시즈"
+          }
+        ]
+      }
+    ]
+  }
+}
