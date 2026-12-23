@@ -1,0 +1,25 @@
+{
+ "ready": true,
+ "data_file": "data/story-01-09-diamond-princess-bath.json",
+ "by": "제작 세션",
+ "note": "릴스 둘째 묶음 N 단면도 \"배 안에 일본 목욕탕?\" 배 소개 1편 — 대장 프레임·표지 확인 2026-12-23. 전부 직접 그림(영상 출처 없음)",
+ "checked": {
+  "run_id": "local-hyperframes",
+  "frames": "video-gate PASS + thumbs PASS + 눈 검사 서명 2026-12-23 19:39:48 (gate-pass size 14329984 · sha1_head f9822d0c 일치, 표지 sha1 일치)"
+ },
+ "video": {
+  "url": "https://github.com/otongtae-art/cruise-allimi-video/releases/download/prerendered/diamond-princess-bath.mp4",
+  "sha256": "7809640b75383e57f149513ff3fa1fa1a412447b9df715996b62a5933e2575b0",
+  "gate": "video-gate PASS 2026-12-23 19:28 FAIL 0 WARN 0 (eyes signed 19:39) — 단면도 N편, 30.6초"
+ },
+ "cover": {
+  "reels": {
+   "url": "https://github.com/otongtae-art/cruise-allimi-video/releases/download/prerendered/diamond-princess-bath-reels-cover.jpg",
+   "sha256": "c1780ec0729cacd831c45930282ae7ffb0ad1d309065a3791f843534798d80c2"
+  },
+  "thumb": {
+   "url": "https://github.com/otongtae-art/cruise-allimi-video/releases/download/prerendered/diamond-princess-bath-thumb.jpg",
+   "sha256": "994ba44267938b2fb3606a9dbdd0ff60afa36c122bfbdeb678ee9812dd3f3416"
+  }
+ }
+}

@@ -1,0 +1,313 @@
+{
+  "schema_version": 1,
+  "id": "story-diamond-princess-bath",
+  "kind": "ship",
+  "format": "story",
+  "alert_kind": "처음",
+  "slug": "diamond-princess-bath",
+  "auto": {
+    "written_at": "2026-12-23T10:41:01.517Z",
+    "by": "hand",
+    "note": "릴스 둘째 묶음 N(단면도) \"배 안에 일본 목욕탕?\" 배 소개 1편 — data/ships/diamond-princess.json 의 verified:true 만. 대사·화면 글자는 완성 영상(lines.json·index.html·프레임)과 대조함"
+  },
+  "title": "배 안에 일본 목욕탕? 다이아몬드 프린세스",
+  "summary": "다이아몬드 프린세스에는 바다가 보이는 일본식 목욕탕이 있어요. 프린세스 배 중에서도 이 배에만 있고, 돈은 따로 내고 18살부터예요",
+  "status": "확인됨",
+  "checked_at": "2026-12-23",
+  "recheck_due": "2027-01-06",
+  "scope_note": "프린세스 크루즈 공식 배 안내 기준",
+  "line": "프린세스 크루즈",
+  "ship": "다이아몬드 프린세스",
+  "sources": [
+    {
+      "id": "pcl-bath",
+      "name": "프린세스 일본 공식 - 전망 목욕탕 이즈미노유",
+      "short": "프린세스 공식",
+      "url": "https://www.princesscruises.jp/ships/diamond-princess/japanbath",
+      "official_kind": "cruise_line",
+      "checked_at": "2026-12-23",
+      "quote": "オーシャンビューの展望浴場「泉の湯」 / ご予約、入場料が必要です / 18歳以上のみ利用可能",
+      "note": "배 소개 카드(정보수집 세션, data/ships/diamond-princess.json)"
+    },
+    {
+      "id": "pcl-ship",
+      "name": "프린세스 공식 - Diamond Princess",
+      "short": "프린세스 공식",
+      "url": "https://www.princess.com/en-int/ships-and-experience/ships/di-diamond-princess",
+      "official_kind": "cruise_line",
+      "checked_at": "2026-12-23",
+      "quote": "Exclusively on Diamond Princess / Number of Decks: 18",
+      "note": "배 소개 카드"
+    },
+    {
+      "id": "pcl-jpship",
+      "name": "프린세스 일본 공식 - 배 소개",
+      "short": "프린세스 공식",
+      "url": "https://www.princesscruises.jp/ships/diamond-princess",
+      "official_kind": "cruise_line",
+      "checked_at": "2026-12-23",
+      "quote": "日本で建造された最大の客船として / 全長 290 m / 全幅 37.5 m",
+      "note": "배 소개 카드"
+    },
+    {
+      "id": "pcl-food",
+      "name": "프린세스 일본 공식 - 식당",
+      "short": "프린세스 공식",
+      "url": "https://www.princesscruises.jp/ships/diamond-princess/restaurants",
+      "official_kind": "cruise_line",
+      "checked_at": "2026-12-23",
+      "quote": "朝食には日替わりの和定食も毎日ご用意",
+      "note": "배 소개 카드"
+    },
+    {
+      "id": "pcl-m723",
+      "name": "프린세스 공식 - 다이아몬드 프린세스 2027-08-16 요코하마 출발 10박",
+      "short": "프린세스 공식",
+      "url": "https://www.princess.com/cruise-search/details/?voyageCode=M723",
+      "official_kind": "cruise_line",
+      "checked_at": "2026-12-23",
+      "quote": "M723, 2027-08-16 요코하마 출발 10박, 부산 8/21 07:00~16:00",
+      "note": "배 소개 카드 일정 칸"
+    }
+  ],
+  "facts": [
+    {
+      "label": "일본식 목욕탕",
+      "text": "바다를 보면서 몸을 담그는 목욕탕. 프린세스 배 중에서도 이 배에만 있음",
+      "src": "pcl-ship"
+    },
+    {
+      "label": "목욕탕 이용",
+      "text": "돈은 따로 내고, 예약 먼저, 18살부터",
+      "src": "pcl-bath"
+    },
+    {
+      "label": "아침밥",
+      "text": "주 식당 일본식 정식, 메뉴가 날마다 바뀜(일본 출발 일정)",
+      "src": "pcl-food"
+    },
+    {
+      "label": "배",
+      "text": "일본에서 지은 배, 길이 290m · 폭 37.5m",
+      "src": "pcl-jpship"
+    },
+    {
+      "label": "층",
+      "text": "18층",
+      "src": "pcl-ship"
+    },
+    {
+      "label": "출발",
+      "text": "출발 알림: 다이아몬드 프린세스 2027-08-16 요코하마 출발 10박(부산은 8월 21일 낮에 들르는 곳)",
+      "src": "pcl-m723"
+    }
+  ],
+  "sail_ref": {
+    "ship": "다이아몬드 프린세스",
+    "ship_en": "Diamond Princess",
+    "port": "요코하마",
+    "date": "2027-08-16",
+    "nights": 10
+  },
+  "korea_departure": false,
+  "sailings": [
+    {
+      "line": "프린세스 크루즈",
+      "ship": "다이아몬드 프린세스",
+      "depart_date": "2027-08-16",
+      "nights": 10,
+      "arrive_date": "2027-08-26",
+      "embark_port": "요코하마",
+      "disembark_port": "요코하마",
+      "route": [
+        "요코하마",
+        "구마노",
+        "오사카",
+        "고치",
+        "부산",
+        "나가사키",
+        "가고시마",
+        "미야자키",
+        "요코하마"
+      ],
+      "src": "pcl-m723"
+    }
+  ],
+  "card": {
+    "dm": true,
+    "cover_kicker": "배 소개",
+    "cover_title": "배 안에 [일본 목욕탕]?",
+    "cover_sub": "다이아몬드 프린세스",
+    "last_line": "팔로우하고 댓글에 '크루즈'",
+    "last_say": "팔로우하고 댓글에 '크루즈'!"
+  },
+  "posts": {
+    "youtube_title": "배 안에 일본 목욕탕? 다이아몬드 프린세스 #크루즈",
+    "youtube_description": "다이아몬드 프린세스에는 바다를 보면서 몸을 담그는 일본식 목욕탕이 있어요. 프린세스 배 중에서도 이 배에만 있어요. 돈은 따로 내고, 예약이 먼저고, 18살부터 들어가요.\n아침엔 날마다 메뉴가 바뀌는 일본식 밥상이 나와요. 알고 보니 일본에서 지은 배고, 길이는 290m예요.\n8월 16일 요코하마에서 타서 오사카, 고치, 나가사키 등을 돌고 요코하마로 돌아오는 10박이 있어요. 부산은 8월 21일 낮에 들르는 곳이에요.\n출발 알림 하나: 8월 16일 요코하마에서 다이아몬드 프린세스 10박이 떠나요.",
+    "hook_line": "다이아몬드 프린세스 안에는 일본식 목욕탕이 있어요",
+    "instagram_first_line": "다이아몬드 프린세스 안에는 일본식 목욕탕이 있어요",
+    "instagram_caption": "다이아몬드 프린세스에는 바다를 보면서 몸을 담그는 일본식 목욕탕이 있어요. 프린세스 배 중에서도 이 배에만 있어요. 돈은 따로 내고, 예약이 먼저고, 18살부터 들어가요.\n아침엔 날마다 메뉴가 바뀌는 일본식 밥상이 나와요. 알고 보니 일본에서 지은 배고, 길이는 290m예요.\n8월 16일 요코하마에서 타서 오사카, 고치, 나가사키 등을 돌고 요코하마로 돌아오는 10박이 있어요. 부산은 8월 21일 낮에 들르는 곳이에요.\n출발 알림 하나: 8월 16일 요코하마에서 다이아몬드 프린세스 10박이 떠나요.\n\n목욕 먼저 할래요, 아침밥 먼저 먹을래요? 팔로우하고 댓글에 '크루즈'",
+    "instagram_hashtags": [
+      "크루즈",
+      "크루즈여행",
+      "다이아몬드프린세스",
+      "일본크루즈"
+    ]
+  },
+  "brief": {
+    "type": 6,
+    "type_name": "배 소개",
+    "promise": "일본식 목욕탕이 있는 배",
+    "promise_keys": [
+      "목욕탕"
+    ],
+    "facts": [
+      {
+        "text": "바다를 보면서 몸을 담그는 목욕탕. 프린세스 배 중에서도 이 배에만 있음",
+        "src": "pcl-ship"
+      },
+      {
+        "text": "돈은 따로 내고, 예약 먼저, 18살부터",
+        "src": "pcl-bath"
+      },
+      {
+        "text": "주 식당 일본식 정식, 메뉴가 날마다 바뀜(일본 출발 일정)",
+        "src": "pcl-food"
+      },
+      {
+        "text": "일본에서 지은 배, 길이 290m · 폭 37.5m",
+        "src": "pcl-jpship"
+      },
+      {
+        "text": "18층",
+        "src": "pcl-ship"
+      },
+      {
+        "text": "출발 알림: 다이아몬드 프린세스 2027-08-16 요코하마 출발 10박(부산은 8월 21일 낮에 들르는 곳)",
+        "src": "pcl-m723"
+      }
+    ],
+    "example": "다이아몬드 프린세스 2027년 8월 16일 요코하마 출발 10박",
+    "empty": [],
+    "end": "정리 페이지 — 댓글 '크루즈' → DM",
+    "story": true,
+    "useful": {
+      "question": "이 배에는 다른 배에 없는 무엇이 있나",
+      "take_away": "목욕탕은 돈을 따로 내고 예약해야 하며 18살부터다"
+    }
+  },
+  "video": {
+    "template": "schedule",
+    "badge": "처음 타요 알림",
+    "scenes": [
+      {
+        "use": "hook",
+        "src": "pcl-bath",
+        "say": "여기, 일본 온천 같죠? 사실은, 배 안에 있어요!",
+        "chunks": [
+          {
+            "big": "여기 어디?"
+          }
+        ]
+      },
+      {
+        "use": "v3",
+        "src": "pcl-bath",
+        "say": "바다를 보면서 몸을 담그는, 일본식 목욕탕이에요.",
+        "chunks": [
+          {
+            "big": "일본식 목욕탕이에요",
+            "label": "바다를 보면서"
+          }
+        ]
+      },
+      {
+        "use": "v3",
+        "src": "pcl-ship",
+        "say": "프린세스 배 중에서도, 딱 이 배에만 있어요.",
+        "chunks": [
+          {
+            "label": "딱 이 배에만",
+            "big": "다이아몬드 프린세스"
+          }
+        ]
+      },
+      {
+        "use": "v3",
+        "src": "pcl-bath",
+        "say": "돈은 따로 내고, 18살부터 들어가요.",
+        "chunks": [
+          {
+            "big": "예약 먼저",
+            "sub": "18살부터"
+          }
+        ]
+      },
+      {
+        "use": "v3",
+        "src": "pcl-food",
+        "say": "아침엔 일본식 밥상. 메뉴가 날마다 바뀌고요.",
+        "chunks": [
+          {
+            "label": "일본식 밥상",
+            "big": "1일째"
+          },
+          {
+            "big": "2일째"
+          },
+          {
+            "big": "3일째"
+          }
+        ]
+      },
+      {
+        "use": "v3",
+        "src": "pcl-jpship",
+        "say": "알고 보니, 일본에서 지은 배거든요. 길이는 290미터!",
+        "chunks": [
+          {
+            "label": "길이 290미터",
+            "big": "폭 37.5미터 · 18층"
+          }
+        ]
+      },
+      {
+        "use": "v3",
+        "src": "pcl-m723",
+        "say": "오사카, 고치, 나가사키까지. 한 번에 돌고 싶은 분께 딱!",
+        "chunks": [
+          {
+            "label": "8월 16일 요코하마 · 10박",
+            "big": "오사카 · 고치 · 나가사키",
+            "sub": "부산 · 8월 21일 낮에 들러요"
+          }
+        ]
+      },
+      {
+        "use": "v3",
+        "src": "pcl-bath",
+        "say": "여러분은 목욕 먼저? 아침밥 먼저?",
+        "chunks": [
+          {
+            "big": "목욕 먼저?"
+          },
+          {
+            "big": "아침밥 먼저?"
+          }
+        ]
+      },
+      {
+        "use": "v3",
+        "src": "pcl-m723",
+        "say": "8월 16일 요코하마 출발. 팔로우하고, 댓글에 '크루즈'!",
+        "chunks": [
+          {
+            "label": "출발 알림",
+            "big": "8월 16일 요코하마",
+            "sub": "10박 · 오사카 · 고치 · 나가사키 · 다이아몬드 프린세스"
+          }
+        ]
+      }
+    ]
+  }
+}
