@@ -1,0 +1,238 @@
+{
+  "schema_version": 1,
+  "id": "story-baby-months",
+  "kind": "guide",
+  "format": "story",
+  "alert_kind": "처음",
+  "slug": "baby-months",
+  "auto": {
+    "written_at": "2026-12-23T12:07:53.916Z",
+    "by": "hand",
+    "note": "릴스 둘째 묶음 S(단면도) \"우리 아기 몇 개월부터?\" — 질문 창고 B01 공식 문장. 대사·화면 글자는 완성 영상(lines.json·index.html·프레임)과 대조함"
+  },
+  "title": "우리 아기, 크루즈는 몇 개월부터? 로열캐리비안 기준",
+  "summary": "로열캐리비안은 배가 떠나는 날 기준 생후 6개월부터, 바다에만 있는 날이 사흘 이상 이어지는 일정은 12개월부터 탈 수 있어요",
+  "status": "확인됨",
+  "checked_at": "2026-12-23",
+  "recheck_due": "2027-01-06",
+  "scope_note": "로열캐리비안 공식 나이 안내 기준",
+  "sources": [
+    {
+      "id": "rci-age",
+      "name": "로열캐리비안 공식 - 나이 안내(International Age Policy)",
+      "short": "로열캐리비안 공식",
+      "url": "https://www.royalcaribbean.com/faq/questions/international-age-policy",
+      "official_kind": "cruise_line",
+      "checked_at": "2026-12-23",
+      "quote": "Infants sailing on a cruise must be at least 6 months old as of the first day of the cruise / any cruise that has 3 or more days consecutive at sea will require infants to be 12 months old",
+      "note": "질문 창고 data/stories/bank.json B01"
+    },
+    {
+      "id": "rci-ad",
+      "name": "로열캐리비안 공식 - 어드벤처 오브 더 시즈 2027-04-30 5박",
+      "short": "로열캐리비안 공식",
+      "url": "https://www.royalcaribbean.com/itinerary/5-night-perfect-day-cococay-caribbean-cruise-from-orlando-port-canaveral-on-adventure-AD05E087",
+      "official_kind": "cruise_line",
+      "checked_at": "2026-12-22",
+      "note": "일정 목록 data/catalog/sailings.json rci-ad05e087-2027-04-30"
+    }
+  ],
+  "facts": [
+    {
+      "label": "6개월부터",
+      "text": "로열캐리비안은 생후 6개월부터 탈 수 있음",
+      "src": "rci-age"
+    },
+    {
+      "label": "세는 날",
+      "text": "예약하는 날이 아니라 배가 떠나는 날 기준",
+      "src": "rci-age"
+    },
+    {
+      "label": "12개월부터",
+      "text": "로열캐리비안에서 바다에만 있는 날이 사흘 이상 이어지는 일정",
+      "src": "rci-age"
+    },
+    {
+      "label": "출발",
+      "text": "출발 알림: 어드벤처 오브 더 시즈 2027-04-30 포트커내버럴(올랜도) 출발 5박",
+      "src": "rci-ad"
+    }
+  ],
+  "sail_ref": {
+    "ship": "어드벤처 오브 더 시즈",
+    "ship_en": "Adventure of the Seas",
+    "port": "포트커내버럴(올랜도)",
+    "date": "2027-04-30",
+    "nights": 5
+  },
+  "korea_departure": false,
+  "sailings": [
+    {
+      "line": "로열캐리비안",
+      "ship": "어드벤처 오브 더 시즈",
+      "depart_date": "2027-04-30",
+      "nights": 5,
+      "arrive_date": "2027-05-05",
+      "embark_port": "포트커내버럴(올랜도)",
+      "disembark_port": "포트커내버럴(올랜도)",
+      "route": [
+        "포트커내버럴(올랜도)",
+        "퍼펙트 데이 코코케이",
+        "그랜드터크",
+        "포트커내버럴(올랜도)"
+      ],
+      "src": "rci-ad"
+    }
+  ],
+  "card": {
+    "dm": true,
+    "cover_kicker": "아기와 크루즈",
+    "cover_title": "우리 아기 [몇 개월부터]?",
+    "cover_sub": "로열캐리비안 기준",
+    "last_line": "팔로우하고 댓글에 '크루즈'",
+    "last_say": "팔로우하고 댓글에 '크루즈'!"
+  },
+  "posts": {
+    "youtube_title": "우리 아기, 크루즈는 몇 개월부터? 로열캐리비안 기준 #크루즈",
+    "youtube_description": "로열캐리비안은 생후 6개월부터 탈 수 있어요. 예약하는 날 말고, 배가 떠나는 날로 세요.\n로열캐리비안에도 12개월은 돼야 하는 일정이 있어요. 바다에만 있는 날이 사흘 이상 이어질 때예요. 예약 전에 일정표에서 바다가 며칠 이어지는지 꼭 보세요.\n출발 알림 하나: 4월 30일 올랜도 근처 포트커내버럴에서 어드벤처 오브 더 시즈 5박이 떠나요.",
+    "hook_line": "로열캐리비안은 생후 6개월 아기부터 탈 수 있어요",
+    "instagram_first_line": "로열캐리비안은 생후 6개월 아기부터 탈 수 있어요",
+    "instagram_caption": "로열캐리비안은 생후 6개월부터 탈 수 있어요. 예약하는 날 말고, 배가 떠나는 날로 세요.\n로열캐리비안에도 12개월은 돼야 하는 일정이 있어요. 바다에만 있는 날이 사흘 이상 이어질 때예요. 예약 전에 일정표에서 바다가 며칠 이어지는지 꼭 보세요.\n출발 알림 하나: 4월 30일 올랜도 근처 포트커내버럴에서 어드벤처 오브 더 시즈 5박이 떠나요.\n\n아기랑 첫 배 여행, 돌 전에 갈래요, 돌 지나고 갈래요? 팔로우하고 댓글에 '크루즈'",
+    "instagram_hashtags": [
+      "크루즈",
+      "크루즈여행",
+      "아기랑여행",
+      "로열캐리비안"
+    ]
+  },
+  "brief": {
+    "type": 6,
+    "type_name": "아기와 크루즈",
+    "promise": "아기는 몇 개월부터 탈 수 있나",
+    "promise_keys": [
+      "6개월"
+    ],
+    "facts": [
+      {
+        "text": "로열캐리비안은 생후 6개월부터 탈 수 있음",
+        "src": "rci-age"
+      },
+      {
+        "text": "예약하는 날이 아니라 배가 떠나는 날 기준",
+        "src": "rci-age"
+      },
+      {
+        "text": "로열캐리비안에서 바다에만 있는 날이 사흘 이상 이어지는 일정",
+        "src": "rci-age"
+      },
+      {
+        "text": "출발 알림: 어드벤처 오브 더 시즈 2027-04-30 포트커내버럴(올랜도) 출발 5박",
+        "src": "rci-ad"
+      }
+    ],
+    "example": "어드벤처 오브 더 시즈 2027년 4월 30일 포트커내버럴(올랜도) 출발 5박",
+    "empty": [],
+    "end": "정리 페이지 — 댓글 '크루즈' → DM",
+    "story": true,
+    "useful": {
+      "question": "우리 아기도 크루즈를 탈 수 있나",
+      "take_away": "배 떠나는 날로 개월 수를 세고, 일정표에서 바다가 사흘 이어지는지 본다"
+    }
+  },
+  "video": {
+    "template": "schedule",
+    "badge": "처음 타요 알림",
+    "scenes": [
+      {
+        "use": "hook",
+        "src": "rci-age",
+        "say": "이 아기도, 크루즈를 탈 수 있을까요?",
+        "chunks": [
+          {
+            "label": "우리 아기",
+            "big": "몇 개월부터?"
+          }
+        ]
+      },
+      {
+        "use": "v3",
+        "src": "rci-age",
+        "say": "로열캐리비안은요, 생후 6개월부터예요.",
+        "chunks": [
+          {
+            "label": "배 떠나는 날 기준",
+            "big": "6개월"
+          }
+        ]
+      },
+      {
+        "use": "v3",
+        "src": "rci-age",
+        "say": "예약하는 날 말고, 배가 떠나는 날로 세요.",
+        "chunks": [
+          {
+            "big": "배가 떠나는 날로 세요"
+          }
+        ]
+      },
+      {
+        "use": "v3",
+        "src": "rci-age",
+        "say": "그런데, 12달은 돼야 하는 일정도 있어요.",
+        "chunks": [
+          {
+            "label": "로열캐리비안 기준",
+            "big": "12개월"
+          }
+        ]
+      },
+      {
+        "use": "v3",
+        "src": "rci-age",
+        "say": "바다에만 있는 날이, 사흘 이상, 이어질 때요.",
+        "chunks": [
+          {
+            "label": "로열캐리비안 기준",
+            "big": "사흘 이상 이어질 때요"
+          }
+        ]
+      },
+      {
+        "use": "v3",
+        "src": "rci-age",
+        "say": "일정표에, 바다가 며칠 이어지는지, 꼭 보세요.",
+        "chunks": [
+          {
+            "big": "사흘 이어지면 12개월부터"
+          }
+        ]
+      },
+      {
+        "use": "v3",
+        "src": "rci-age",
+        "say": "아기랑 첫 배 여행. 돌 전에? 아니면, 돌 지나고?",
+        "chunks": [
+          {
+            "big": "돌 전에?"
+          },
+          {
+            "big": "돌 지나고?"
+          }
+        ]
+      },
+      {
+        "use": "v3",
+        "src": "rci-ad",
+        "say": "4월 30일, 올랜도에서 출발! 팔로우하고, 댓글에 '크루즈'!",
+        "chunks": [
+          {
+            "label": "출발 알림",
+            "big": "4월 30일 올랜도",
+            "sub": "5박 · 코코케이 · 그랜드터크 · 어드벤처 오브 더 시즈"
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,318 @@
+{
+  "schema_version": 1,
+  "id": "story-mitsui-ocean-sakura",
+  "kind": "ship",
+  "format": "story",
+  "alert_kind": "처음",
+  "slug": "mitsui-ocean-sakura",
+  "auto": {
+    "written_at": "2026-12-23T12:07:53.919Z",
+    "by": "hand",
+    "note": "릴스 둘째 묶음 T(단면도) \"작은 방이 없는 배\" 배 소개 편 — data/ships/mitsui-ocean-sakura.json 의 verified:true 만. 대사·화면 글자는 완성 영상(lines.json·index.html·프레임)과 대조함"
+  },
+  "title": "작은 방이 없는 배, 미쓰이 오션 사쿠라",
+  "summary": "미쓰이 오션 사쿠라는 방 229개가 전부 바다가 보이는 스위트예요. 가장 작은 방도 24㎡(7평 넘게)이고, 손님은 458명까지 타요",
+  "status": "확인됨",
+  "checked_at": "2026-12-23",
+  "recheck_due": "2027-01-06",
+  "scope_note": "미쓰이 오션 크루즈 공식 배 안내 기준",
+  "line": "미쓰이 오션 크루즈",
+  "ship": "미쓰이 오션 사쿠라",
+  "sources": [
+    {
+      "id": "moc-ship",
+      "name": "미쓰이 오션 크루즈 공식 - 사쿠라 소개",
+      "short": "미쓰이 오션 공식",
+      "url": "https://www.mitsuioceancruises.com/",
+      "official_kind": "cruise_line",
+      "checked_at": "2026-12-23",
+      "quote": "全室オーシャンビューかつスイート仕様 / 約9割の部屋にプライベートベランダ / 458名 / 198.15m / 26m",
+      "note": "배 소개 카드 data/ships/mitsui-ocean-sakura.json. 선사 이용 안내에 따라 첫 화면 주소만 적음"
+    },
+    {
+      "id": "moc-room",
+      "name": "미쓰이 오션 크루즈 공식 - 객실",
+      "short": "미쓰이 오션 공식",
+      "url": "https://www.mitsuioceancruises.com/",
+      "official_kind": "cruise_line",
+      "checked_at": "2026-12-23",
+      "quote": "全室が、オーシャンビュー、スイートルーム",
+      "note": "배 소개 카드 data/ships/mitsui-ocean-sakura.json. 선사 이용 안내에 따라 첫 화면 주소만 적음"
+    },
+    {
+      "id": "moc-onb",
+      "name": "미쓰이 오션 크루즈 공식 - 배 안 생활",
+      "short": "미쓰이 오션 공식",
+      "url": "https://www.mitsuioceancruises.com/",
+      "official_kind": "cruise_line",
+      "checked_at": "2026-12-23",
+      "quote": "服を着たまま気軽にお寛ぎいただけます",
+      "note": "배 소개 카드 data/ships/mitsui-ocean-sakura.json. 선사 이용 안내에 따라 첫 화면 주소만 적음"
+    },
+    {
+      "id": "moc-faq",
+      "name": "미쓰이 오션 크루즈 공식 - 자주 묻는 질문",
+      "short": "미쓰이 오션 공식",
+      "url": "https://www.mitsuioceancruises.com/",
+      "official_kind": "cruise_line",
+      "checked_at": "2026-12-23",
+      "quote": "チップは不要です / 船内放送、船内の案内等は日本語",
+      "note": "배 소개 카드 data/ships/mitsui-ocean-sakura.json. 선사 이용 안내에 따라 첫 화면 주소만 적음"
+    },
+    {
+      "id": "moc-tour",
+      "name": "미쓰이 오션 크루즈 공식 - 2027-05-27 하카타 출발 2박 일정",
+      "short": "미쓰이 오션 공식",
+      "url": "https://www.mitsuioceancruises.com/",
+      "official_kind": "cruise_line",
+      "checked_at": "2026-12-23",
+      "quote": "S70527, 부산 5/28 08:00~18:00",
+      "note": "배 소개 카드 data/ships/mitsui-ocean-sakura.json. 선사 이용 안내에 따라 첫 화면 주소만 적음"
+    }
+  ],
+  "facts": [
+    {
+      "label": "방",
+      "text": "방 229개가 전부 바다가 보이는 스위트, 약 90%에 베란다",
+      "src": "moc-ship"
+    },
+    {
+      "label": "가장 작은 방",
+      "text": "24㎡, 7평 넘게",
+      "src": "moc-room"
+    },
+    {
+      "label": "손님",
+      "text": "458명까지",
+      "src": "moc-ship"
+    },
+    {
+      "label": "배 크기",
+      "text": "길이 198m · 폭 26m",
+      "src": "moc-ship"
+    },
+    {
+      "label": "족욕탕",
+      "text": "8층, 옷을 입은 채로 바다를 보면서 발을 담금",
+      "src": "moc-onb"
+    },
+    {
+      "label": "요금에 든 것",
+      "text": "기본 식사와 와이파이, 팁 없음",
+      "src": "moc-faq"
+    },
+    {
+      "label": "안내",
+      "text": "안내와 방송은 일본어",
+      "src": "moc-faq"
+    },
+    {
+      "label": "출발",
+      "text": "출발 알림: 미쓰이 오션 사쿠라 2027-05-27 후쿠오카(하카타항) 출발 2박(부산은 5월 28일 낮에 들르는 곳)",
+      "src": "moc-tour"
+    }
+  ],
+  "sail_ref": {
+    "ship": "미쓰이 오션 사쿠라",
+    "ship_en": "Mitsui Ocean Sakura",
+    "port": "하카타",
+    "date": "2027-05-27",
+    "nights": 2
+  },
+  "korea_departure": false,
+  "sailings": [
+    {
+      "line": "미쓰이 오션 크루즈",
+      "ship": "미쓰이 오션 사쿠라",
+      "depart_date": "2027-05-27",
+      "nights": 2,
+      "arrive_date": "2027-05-29",
+      "embark_port": "후쿠오카(하카타항)",
+      "disembark_port": "후쿠오카(하카타항)",
+      "route": [
+        "후쿠오카(하카타항)",
+        "부산",
+        "후쿠오카(하카타항)"
+      ],
+      "src": "moc-tour"
+    }
+  ],
+  "card": {
+    "dm": true,
+    "cover_kicker": "배 소개",
+    "cover_title": "작은 방이 [없는 배]",
+    "cover_sub": "미쓰이 오션 사쿠라",
+    "last_line": "팔로우하고 댓글에 '크루즈'",
+    "last_say": "팔로우하고 댓글에 '크루즈'!"
+  },
+  "posts": {
+    "youtube_title": "작은 방이 없는 배, 미쓰이 오션 사쿠라 #크루즈",
+    "youtube_description": "미쓰이 오션 사쿠라에는 작은 방이 없어요. 방 229개가 전부 바다가 보이는 스위트고, 가장 작은 방도 24㎡, 7평이 넘어요. 손님이 다 타도 458명이에요.\n8층 족욕탕에서는 옷을 입은 채로 바다를 보면서 발만 담가도 돼요. 기본 식사와 와이파이는 요금에 들어 있고 팁도 없어요. 안내는 일본어라, 조용히 쉬고 싶은 분께 맞아요.\n5월 27일 후쿠오카(하카타항)에서 타서 후쿠오카로 돌아오는 2박이 있어요. 부산은 5월 28일 낮에 들르는 곳이에요.\n출발 알림 하나: 5월 27일 후쿠오카(하카타항)에서 미쓰이 오션 사쿠라 2박이 떠나요.",
+    "hook_line": "미쓰이 오션 사쿠라는 방 229개가 전부 스위트예요",
+    "instagram_first_line": "미쓰이 오션 사쿠라는 방 229개가 전부 스위트예요",
+    "instagram_caption": "미쓰이 오션 사쿠라에는 작은 방이 없어요. 방 229개가 전부 바다가 보이는 스위트고, 가장 작은 방도 24㎡, 7평이 넘어요. 손님이 다 타도 458명이에요.\n8층 족욕탕에서는 옷을 입은 채로 바다를 보면서 발만 담가도 돼요. 기본 식사와 와이파이는 요금에 들어 있고 팁도 없어요. 안내는 일본어라, 조용히 쉬고 싶은 분께 맞아요.\n5월 27일 후쿠오카(하카타항)에서 타서 후쿠오카로 돌아오는 2박이 있어요. 부산은 5월 28일 낮에 들르는 곳이에요.\n출발 알림 하나: 5월 27일 후쿠오카(하카타항)에서 미쓰이 오션 사쿠라 2박이 떠나요.\n\n북적북적 큰 배가 좋아요, 조용한 작은 배가 좋아요? 팔로우하고 댓글에 '크루즈'",
+    "instagram_hashtags": [
+      "크루즈",
+      "크루즈여행",
+      "미쓰이오션사쿠라",
+      "후쿠오카"
+    ]
+  },
+  "brief": {
+    "type": 6,
+    "type_name": "배 소개",
+    "promise": "작은 방이 없는 배",
+    "promise_keys": [
+      "작은 방"
+    ],
+    "facts": [
+      {
+        "text": "방 229개가 전부 바다가 보이는 스위트, 약 90%에 베란다",
+        "src": "moc-ship"
+      },
+      {
+        "text": "24㎡, 7평 넘게",
+        "src": "moc-room"
+      },
+      {
+        "text": "458명까지",
+        "src": "moc-ship"
+      },
+      {
+        "text": "길이 198m · 폭 26m",
+        "src": "moc-ship"
+      },
+      {
+        "text": "8층, 옷을 입은 채로 바다를 보면서 발을 담금",
+        "src": "moc-onb"
+      },
+      {
+        "text": "기본 식사와 와이파이, 팁 없음",
+        "src": "moc-faq"
+      },
+      {
+        "text": "안내와 방송은 일본어",
+        "src": "moc-faq"
+      },
+      {
+        "text": "출발 알림: 미쓰이 오션 사쿠라 2027-05-27 후쿠오카(하카타항) 출발 2박(부산은 5월 28일 낮에 들르는 곳)",
+        "src": "moc-tour"
+      }
+    ],
+    "example": "미쓰이 오션 사쿠라 2027년 5월 27일 후쿠오카(하카타항) 출발 2박",
+    "empty": [],
+    "end": "정리 페이지 — 댓글 '크루즈' → DM",
+    "story": true,
+    "useful": {
+      "question": "이 배의 가장 작은 방은 얼마나 큰가",
+      "take_away": "가장 작은 방도 24㎡이고 식사와 와이파이가 요금에 들어 있으며 팁이 없다"
+    }
+  },
+  "video": {
+    "template": "schedule",
+    "badge": "처음 타요 알림",
+    "scenes": [
+      {
+        "use": "hook",
+        "src": "moc-room",
+        "say": "이 배에는, 작은 방이 없어요. 전부 스위트예요!",
+        "chunks": [
+          {
+            "big": "작은 방 실종!"
+          }
+        ]
+      },
+      {
+        "use": "v3",
+        "src": "moc-ship",
+        "say": "방이 229개. 바다 안 보이는 방이 하나도 없고요.",
+        "chunks": [
+          {
+            "label": "방이 229개",
+            "big": "베란다 있는 방 약 90%"
+          }
+        ]
+      },
+      {
+        "use": "v3",
+        "src": "moc-room",
+        "say": "제일 작은 방도 24제곱미터. 7평이 넘어요.",
+        "chunks": [
+          {
+            "big": "24제곱미터"
+          },
+          {
+            "big": "7평이 넘어요"
+          }
+        ]
+      },
+      {
+        "use": "v3",
+        "src": "moc-ship",
+        "say": "미쓰이 오션 사쿠라. 손님이 다 타도, 458명이에요.",
+        "chunks": [
+          {
+            "label": "458명이에요",
+            "big": "길이 198미터 · 폭 26미터"
+          }
+        ]
+      },
+      {
+        "use": "v3",
+        "src": "moc-onb",
+        "say": "옷을 입은 채로, 바다를 보면서, 발만 담가도 되고요.",
+        "chunks": [
+          {
+            "big": "8층 족욕탕"
+          }
+        ]
+      },
+      {
+        "use": "v3",
+        "src": "moc-faq",
+        "say": "밥이랑 와이파이는 값에 들어 있고, 팁도 없어요.",
+        "chunks": [
+          {
+            "label": "추가로 낼 돈",
+            "big": "식사 · 와이파이 · 팁"
+          }
+        ]
+      },
+      {
+        "use": "v3",
+        "src": "moc-faq",
+        "say": "안내는 일본어예요. 조용히 쉬고 싶은 분께 딱!",
+        "chunks": [
+          {
+            "big": "방송도 일본어"
+          }
+        ]
+      },
+      {
+        "use": "v3",
+        "src": "moc-ship",
+        "say": "북적북적 큰 배? 조용한 작은 배?",
+        "chunks": [
+          {
+            "big": "북적북적 큰 배?"
+          },
+          {
+            "big": "조용한 작은 배?"
+          }
+        ]
+      },
+      {
+        "use": "v3",
+        "src": "moc-tour",
+        "say": "5월 27일, 후쿠오카 출발. 팔로우하고, 댓글에 '크루즈'!",
+        "chunks": [
+          {
+            "label": "출발 알림",
+            "big": "5월 27일 후쿠오카",
+            "sub": "2박 · 5월 28일 부산에 낮에 들러요 · 미쓰이 오션 사쿠라"
+          }
+        ]
+      }
+    ]
+  }
+}
