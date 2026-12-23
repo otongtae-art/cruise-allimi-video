@@ -11,6 +11,12 @@
     "release": "cruise-2026-12-23-evening-r51184325956-1",
     "episode": "run-compare-princess-twins",
     "verifier": "skipped",
-    "pre_sha": "ff0d690ec71dab976115a8b2d7e76291a0c4c4e27f3b625dcb82159160349d65"
+    "pre_sha": "ff0d690ec71dab976115a8b2d7e76291a0c4c4e27f3b625dcb82159160349d65",
+    "prerendered": true,
+    "ig_audio_id": "675991622951253",
+    "ig_audio": "AC/DC - Back In Black",
+    "publish_attempts": 1,
+    "ig_container": "18045082589683367",
+    "note": "게시 실패 1번째(다음 실행에서 다시): fetch failed"
   }
 ]
