@@ -3,136 +3,22 @@
   "first_run": false,
   "new_sailings": [
     {
-      "text": "2027-08-28 도쿄 출발 사파이어 프린세스 17박 (도쿄→도바→고치→제주→가고시마→도쿄→도바→와카야마→미야자키→구마모토→부산→히로시마→고치→시미즈→도쿄)",
+      "text": "2027-07-02 요코하마 출발 다이아몬드 프린세스 9박 (요코하마→하코다테→니가타→부산→나가사키→가고시마→요코하마)",
       "korea_departure": false,
-      "url": "https://www.princess.com/itinerary-details?voyageCode=H723A",
-      "official_url": "https://www.princess.com/itinerary-details?voyageCode=H723A"
+      "url": "https://www.princess.com/itinerary-details?voyageCode=M718",
+      "official_url": "https://www.princess.com/itinerary-details?voyageCode=M718"
     },
     {
-      "text": "2027-09-04 도쿄 출발 사파이어 프린세스 10박 (도쿄→도바→와카야마→미야자키→구마모토→부산→히로시마→고치→시미즈→도쿄)",
+      "text": "2027-07-07 도쿄 출발 사파이어 프린세스 10박 (도쿄→나고야→오사카→고치→히로시마→부산→나가사키→시미즈→도쿄)",
       "korea_departure": false,
-      "url": "https://www.princess.com/itinerary-details?voyageCode=H724",
-      "official_url": "https://www.princess.com/itinerary-details?voyageCode=H724"
+      "url": "https://www.princess.com/itinerary-details?voyageCode=H718",
+      "official_url": "https://www.princess.com/itinerary-details?voyageCode=H718"
     },
     {
-      "text": "2027-09-04 도쿄 출발 사파이어 프린세스 24박 (도쿄→도바→와카야마→미야자키→구마모토→부산→히로시마→고치→시미즈→도쿄→고치→나하→가오슝→홍콩→다낭(찬메이)→호찌민→싱가포르)",
+      "text": "2027-08-15 도쿄 출발 사파이어 프린세스 20박 (도쿄→나고야→구마노→고베→와카야마→벳푸→히로시마→부산→나가사키→가고시마→고치→시미즈→도쿄→도바→고치→제주→가고시마→도쿄)",
       "korea_departure": false,
-      "url": "https://www.princess.com/itinerary-details?voyageCode=H724A",
-      "official_url": "https://www.princess.com/itinerary-details?voyageCode=H724A"
-    },
-    {
-      "text": "2027-10-30 요코하마 출발 다이아몬드 프린세스 28박 (요코하마→히타치나카→하코다테→아키타→니가타→가나자와→사카이미나토→부산→나가사키→미야자키→고치→시미즈→요코하마→미야코→아오모리→사카타→쓰루가→제주→구마모토→가고시마→벳푸→오사카→와카야마→오마에자키→요코하마)",
-      "korea_departure": false,
-      "url": "https://www.princess.com/itinerary-details?voyageCode=M731A",
-      "official_url": "https://www.princess.com/itinerary-details?voyageCode=M731A"
-    },
-    {
-      "text": "2027-03-06 도쿄 출발 사파이어 프린세스 11박 (도쿄→도바→고치→부산→나가사키→가고시마→마쓰야마→미야자키→고베→도쿄)",
-      "korea_departure": false,
-      "url": "https://www.princess.com/itinerary-details?voyageCode=H706",
-      "official_url": "https://www.princess.com/itinerary-details?voyageCode=H706"
-    },
-    {
-      "text": "2027-03-17 도쿄 출발 사파이어 프린세스 12박 (도쿄→나고야→도바→도쿠시마→고치→나가사키→부산→히로시마→벳푸→도쿄)",
-      "korea_departure": false,
-      "url": "https://www.princess.com/itinerary-details?voyageCode=H707",
-      "official_url": "https://www.princess.com/itinerary-details?voyageCode=H707"
-    },
-    {
-      "text": "2027-03-29 도쿄 출발 사파이어 프린세스 10박 (도쿄→도바→와카야마→고치→가고시마→구마모토→부산→히로시마→도쿄)",
-      "korea_departure": false,
-      "url": "https://www.princess.com/itinerary-details?voyageCode=H708",
-      "official_url": "https://www.princess.com/itinerary-details?voyageCode=H708"
-    },
-    {
-      "text": "2027-04-08 도쿄 출발 사파이어 프린세스 13박 (도쿄→미야코→하코다테→아오모리→아키타→니가타→가나자와→사카이미나토→부산→나가사키→시미즈→도쿄)",
-      "korea_departure": false,
-      "url": "https://www.princess.com/itinerary-details?voyageCode=H709",
-      "official_url": "https://www.princess.com/itinerary-details?voyageCode=H709"
-    },
-    {
-      "text": "2027-04-21 도쿄 출발 사파이어 프린세스 11박 (도쿄→아오모리→무로란→하코다테→사카이미나토→부산→나가사키→가고시마→도쿄)",
-      "korea_departure": false,
-      "url": "https://www.princess.com/itinerary-details?voyageCode=H710",
-      "official_url": "https://www.princess.com/itinerary-details?voyageCode=H710"
-    },
-    {
-      "text": "2027-05-09 도쿄 출발 사파이어 프린세스 9박 (도쿄→하코다테→니가타→부산→사세보→가고시마→도쿄)",
-      "korea_departure": false,
-      "url": "https://www.princess.com/itinerary-details?voyageCode=H712",
-      "official_url": "https://www.princess.com/itinerary-details?voyageCode=H712"
-    },
-    {
-      "text": "2027-05-18 도쿄 출발 사파이어 프린세스 11박 (도쿄→나고야→오사카→고치→히로시마→부산→나가사키→가고시마→시미즈→도쿄)",
-      "korea_departure": false,
-      "url": "https://www.princess.com/itinerary-details?voyageCode=H713",
-      "official_url": "https://www.princess.com/itinerary-details?voyageCode=H713"
-    },
-    {
-      "text": "2027-06-05 도쿄 출발 사파이어 프린세스 11박 (도쿄→하코다테→아오모리→사카타→가나자와→부산→나가사키→가고시마→도쿄)",
-      "korea_departure": false,
-      "url": "https://www.princess.com/itinerary-details?voyageCode=H715",
-      "official_url": "https://www.princess.com/itinerary-details?voyageCode=H715"
-    },
-    {
-      "text": "2027-06-05 도쿄 출발 사파이어 프린세스 22박 (도쿄→하코다테→아오모리→사카타→가나자와→부산→나가사키→가고시마→도쿄→나고야→오사카→고치→히로시마→부산→나가사키→가고시마→시미즈→도쿄)",
-      "korea_departure": false,
-      "url": "https://www.princess.com/itinerary-details?voyageCode=H715A",
-      "official_url": "https://www.princess.com/itinerary-details?voyageCode=H715A"
-    },
-    {
-      "text": "2027-06-16 도쿄 출발 사파이어 프린세스 11박 (도쿄→나고야→오사카→고치→히로시마→부산→나가사키→가고시마→시미즈→도쿄)",
-      "korea_departure": false,
-      "url": "https://www.princess.com/itinerary-details?voyageCode=H716",
-      "official_url": "https://www.princess.com/itinerary-details?voyageCode=H716"
-    },
-    {
-      "text": "2027-06-16 도쿄 출발 사파이어 프린세스 21박 (도쿄→나고야→오사카→고치→히로시마→부산→나가사키→가고시마→시미즈→도쿄→하코다테→사카타→가나자와→부산→나가사키→가고시마→도쿄)",
-      "korea_departure": false,
-      "url": "https://www.princess.com/itinerary-details?voyageCode=H716A",
-      "official_url": "https://www.princess.com/itinerary-details?voyageCode=H716A"
-    },
-    {
-      "text": "2027-06-27 도쿄 출발 사파이어 프린세스 10박 (도쿄→하코다테→사카타→가나자와→부산→나가사키→가고시마→도쿄)",
-      "korea_departure": false,
-      "url": "https://www.princess.com/itinerary-details?voyageCode=H717",
-      "official_url": "https://www.princess.com/itinerary-details?voyageCode=H717"
-    },
-    {
-      "text": "2027-08-04 도쿄 출발 사파이어 프린세스 24박 (도쿄→아키타→사카타→사카타→가나자와→사카이미나토→부산→나가사키→가고시마→도쿄→나고야→구마노→고베→와카야마→벳푸→히로시마→부산→나가사키→가고시마→고치→시미즈→도쿄)",
-      "korea_departure": false,
-      "url": "https://www.princess.com/itinerary-details?voyageCode=H721A",
-      "official_url": "https://www.princess.com/itinerary-details?voyageCode=H721A"
-    },
-    {
-      "text": "2027-02-20 싱가포르 출발 사파이어 프린세스 25박 (싱가포르→나트랑(깜라인)→하롱베이(까이란)→하롱베이(까이란)→홍콩→지룽(타이베이)→이시가키→나가사키→도쿄→도바→고치→부산→나가사키→가고시마→마쓰야마→미야자키→고베→도쿄)",
-      "korea_departure": false,
-      "url": "https://www.princess.com/itinerary-details?voyageCode=H705A",
-      "official_url": "https://www.princess.com/itinerary-details?voyageCode=H705A"
-    },
-    {
-      "text": "2027-07-24 도쿄 출발 사파이어 프린세스 11박 (도쿄→나고야→오사카→고치→히로시마→부산→하코다테→히타치나카→도쿄)",
-      "korea_departure": false,
-      "url": "https://www.princess.com/itinerary-details?voyageCode=H720",
-      "official_url": "https://www.princess.com/itinerary-details?voyageCode=H720"
-    },
-    {
-      "text": "2027-08-04 도쿄 출발 사파이어 프린세스 11박 (도쿄→아키타→사카타→사카타→가나자와→사카이미나토→부산→나가사키→가고시마→도쿄)",
-      "korea_departure": false,
-      "url": "https://www.princess.com/itinerary-details?voyageCode=H721",
-      "official_url": "https://www.princess.com/itinerary-details?voyageCode=H721"
-    },
-    {
-      "text": "2027-08-15 도쿄 출발 사파이어 프린세스 13박 (도쿄→나고야→구마노→고베→와카야마→벳푸→히로시마→부산→나가사키→가고시마→고치→시미즈→도쿄)",
-      "korea_departure": false,
-      "url": "https://www.princess.com/itinerary-details?voyageCode=H722",
-      "official_url": "https://www.princess.com/itinerary-details?voyageCode=H722"
-    },
-    {
-      "text": "2027-08-28 도쿄 출발 사파이어 프린세스 7박 (도쿄→도바→고치→제주→가고시마→도쿄)",
-      "korea_departure": false,
-      "url": "https://www.princess.com/itinerary-details?voyageCode=H723",
-      "official_url": "https://www.princess.com/itinerary-details?voyageCode=H723"
+      "url": "https://www.princess.com/itinerary-details?voyageCode=H722A",
+      "official_url": "https://www.princess.com/itinerary-details?voyageCode=H722A"
     }
   ],
   "korea_new": [],
@@ -179,11 +65,11 @@
     }
   ],
   "errors": [
-    "princess 1733B 판매 안 뜸(일정표 끊김·날짜 못 읽음) 화면: FIND A CRUISE Back to search results 24-Day Tahiti, Hawaii & South Pacific Crossing What's included Up to 40% Off SHARE Tue, Sep 21, 2027 - Sat, Oct 16, 2027 Royal Princess Rooms & guests 1 room / 2 guests Accessible stateroom Select Stateroom Type Suite $12,8",
-    "princess 1734A 판매 안 뜸(일정표 끊김·날짜 못 읽음) 화면: FIND A CRUISE Back to search results 20-Day Tahiti, Hawaii & South Pacific Crossing What's included Up to 40% Off SHARE Sat, Sep 25, 2027 - Sat, Oct 16, 2027 Royal Princess Rooms & guests 1 room / 2 guests Accessible stateroom Select Stateroom Type Suite $16,2",
-    "princess A718A 판매 안 뜸(요금 칸 없음) 화면: FIND A CRUISE Back to search results 5-Day Southern Australia Seacation What's included SHARE Sat, Oct 9, 2027 - Thu, Oct 14, 2027 Grand Princess Rooms & guests 1 room / 2 guests Accessible stateroom Select Stateroom Type Suite Sold Out Mini-Suite Sold Out Bal",
-    "princess A719A 판매 안 뜸(요금 칸 없음) 화면: FIND A CRUISE Back to search results 43-Day Round Australia & New Zealand What's included SHARE Wed, Oct 20, 2027 - Thu, Dec 2, 2027 Grand Princess Rooms & guests 1 room / 2 guests Accessible stateroom Select Stateroom Type Suite Sold Out Mini-Suite Sold Out B",
-    "princess 판매 안 뜸 이유: {\"일정표 끊김·날짜 못 읽음\":4,\"요금 칸 없음\":7}"
+    "princess U706A 판매 안 뜸(요금 칸 없음) 화면: FIND A CRUISE Back to search results 14-Day Eastern/Western Caribbean Adventurer with Celebration Key What's included SHARE Sun, Jan 31, 2027 - Sun, Feb 14, 2027 Change date Sun Princess Rooms & guests 1 room / 2 guests Accessible stateroom Select Stateroom Ty",
+    "princess 3709B 판매 안 뜸(요금 칸 없음) 화면: FIND A CRUISE Back to search results 7-Day Southern Caribbean with Puerto Rico What's included SHARE Fri, Feb 26, 2027 - Fri, Mar 5, 2027 Change date Crown Princess Rooms & guests 1 room / 2 guests Accessible stateroom Select Stateroom Type Suite Sold Out Mini",
+    "princess A715 판매 안 뜸(일정표 끊김·날짜 못 읽음) 화면: FIND A CRUISE Back to search results 20-Day Circle Pacific Segment (Los Angeles to Tokyo) What's included Up to 40% Off SHARE Thu, Jul 15, 2027 - Thu, Aug 5, 2027 Grand Princess Rooms & guests 1 room / 2 guests Accessible stateroom Select Stateroom Type Suite ",
+    "princess A715A 판매 안 뜸(일정표 끊김·날짜 못 읽음) 화면: FIND A CRUISE Back to search results 50-Day Circle Pacific Liner (Los Angeles to Sydney) What's included Up to 40% Off SHARE Thu, Jul 15, 2027 - Sat, Sep 4, 2027 Grand Princess Rooms & guests 1 room / 2 guests Accessible stateroom Select Stateroom Type Suite S",
+    "princess 판매 안 뜸 이유: {\"요금 칸 없음\":6,\"일정표 끊김·날짜 못 읽음\":4}"
   ],
   "notes": [
     "부산시 선석스케줄 API: 인증키(DATA_GO_KR_KEY) 없음 — 건너뜀"
@@ -204,7 +90,27 @@
       "Isafjordur",
       "Grundarfjordur",
       "Reykjavik",
-      "Astoria"
+      "Astoria",
+      "Riga",
+      "Klaipeda",
+      "Gdansk (Gdynia)",
+      "Runavik",
+      "Seydisfjordur",
+      "Boston",
+      "Santa Barbara",
+      "Huatulco",
+      "Puerto Quetzal",
+      "Fuerte Amador",
+      "Panama Canal Full Transit Historic Locks",
+      "Puerto Chiapas",
+      "Panama Canal Partial Transit New Locks",
+      "Colon",
+      "Limon",
+      "Saguenay",
+      "Quebec",
+      "Sept Iles",
+      "Havre-Saint-Pierre",
+      "Iles De La Madeleine (Cap-Aux-Meules)"
     ],
     "ship": []
   }
