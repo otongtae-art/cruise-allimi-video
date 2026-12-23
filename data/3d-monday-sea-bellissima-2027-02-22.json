@@ -1,0 +1,290 @@
+{
+  "schema_version": 1,
+  "id": "hnd-3d-monday-sea-bellissima-2027-02-22",
+  "kind": "schedule",
+  "format": "ref-korea-deal",
+  "alert_kind": "출발",
+  "slug": "monday-sea-bellissima-2027-02-22",
+  "auto": {
+    "written_at": "2026-12-22T14:13:07.638Z",
+    "by": "hand",
+    "note": "3D 1편 \"월요일에 바다로 출근\"(cruise-3d/ep01/대본.md) — 미리 렌더 영상, 장면 say 는 실제 대사 — v2 판(3d-01-v2.mp4, 끝 대사·카드 \"일정 정리\")",
+    "format_scenes": [
+      "훅: 월요일 출근",
+      "출발",
+      "바다",
+      "상하이·제주",
+      "삼일절 연휴",
+      "가격",
+      "누구랑",
+      "댓글"
+    ]
+  },
+  "title": "월요일에 바다로 출근, 부산 출발 4박 MSC 벨리시마",
+  "summary": "MSC 벨리시마 2027.2.22(월) 부산 출발 4박, 상하이·제주, 2.26(금) 도착, 1인 US$369부터(2인 1실, 세금·팁 별도)",
+  "status": "확인됨",
+  "checked_at": "2026-12-22",
+  "recheck_due": "2026-12-29",
+  "scope_note": "MSC 공식 파트너(ICK) 기준",
+  "korea_departure": true,
+  "sources": [
+    {
+      "id": "ick-1000",
+      "name": "MSC 공식 파트너 ICK — MSC 벨리시마 2027-02-22",
+      "short": "MSC 공식 파트너(ICK)",
+      "url": "https://cruisebooking.co.kr/bbs/board.php?bo_table=p1&wr_id=79",
+      "checked_at": "2026-12-22",
+      "official_kind": "cruise_line_kr_agent",
+      "partner_basis": {
+        "url": "https://www.msccruises.com/int/korea/contact-us",
+        "partner": "ICK — International Cruise Korea",
+        "operator_evidence": "사이트 하단 \"COPYRIGHT ⓒICK, ALL RIGHTS RESERVED.\"",
+        "checked_at": "2026-12-02"
+      },
+      "quote": "상기 요금은 2인 1실 기준 1인 최저 비용이며, 세금, 선상팁(1일 $18), 개인 경비는 별도입니다."
+    },
+    {
+      "id": "msc-ship",
+      "name": "MSC Cruises 공식 — MSC Bellissima",
+      "short": "MSC 공식",
+      "url": "https://www.msccruises.com/int/our-cruises/ships/msc-bellissima",
+      "checked_at": "2026-12-02",
+      "official_kind": "cruise_line",
+      "quote": "Gross tonnage: 171,598 tons"
+    },
+    {
+      "id": "ship-msc-ship",
+      "name": "MSC Cruises 공식 — MSC Bellissima",
+      "short": "MSC 공식",
+      "url": "https://www.msccruises.com/int/our-cruises/ships/msc-bellissima",
+      "checked_at": "2026-12-02",
+      "official_kind": "cruise_line",
+      "quote": "Gross tonnage: 171,598 tons"
+    }
+  ],
+  "line": "MSC",
+  "ship": "MSC 벨리시마",
+  "depart_date": "2027-02-22",
+  "nights": 4,
+  "embark_port": "부산",
+  "disembark_port": "부산",
+  "sailings": [
+    {
+      "line": "MSC",
+      "ship": "MSC 벨리시마",
+      "depart_date": "2027-02-22",
+      "nights": 4,
+      "embark_port": "부산",
+      "disembark_port": "부산",
+      "route": [
+        "부산",
+        "상하이",
+        "제주",
+        "부산"
+      ],
+      "src": "ick-1000",
+      "arrive_date": "2027-02-26"
+    }
+  ],
+  "fares": [
+    {
+      "amount": 369,
+      "currency": "USD",
+      "per": "1인",
+      "occupancy": "2인 1실",
+      "cabin": "최저가 선실(등급 미표기)",
+      "tax_included": false,
+      "checked_at": "2026-12-22",
+      "source": "ick-1000",
+      "tip_included": false,
+      "price_kind": "from",
+      "valid_for": "2027-02-22",
+      "basis": "상기 요금은 2인 1실 기준 1인 최저 비용이며, 세금, 선상팁(1일 $18), 개인 경비는 별도입니다.",
+      "not_included": [
+        "세금",
+        "선상팁(1일 $18)",
+        "개인 경비"
+      ]
+    }
+  ],
+  "sail_ref": {
+    "ship": "MSC 벨리시마",
+    "port": "부산",
+    "date": "2027-02-22"
+  },
+  "video": {
+    "template": "schedule",
+    "badge": "출발 알림",
+    "clip_scope": {
+      "lines": [
+        "MSC",
+        "MSC 벨리시마"
+      ],
+      "places": [
+        "부산",
+        "상하이",
+        "제주"
+      ]
+    },
+    "scenes": [
+      {
+        "use": "hook",
+        "src": "ick-1000",
+        "say": "월요일에, 바다로 출근할래요?",
+        "chunks": [
+          {
+            "label": "월요일에",
+            "big": "바다로 출근"
+          }
+        ]
+      },
+      {
+        "use": "v3",
+        "src": "ick-1000",
+        "say": "2월 22일 월요일, 부산에서 떠나요.",
+        "chunks": [
+          {
+            "label": "출발",
+            "big": "2월 22일 부산",
+            "sub": "4박 · 상하이 · 제주 · 부산 도착"
+          }
+        ]
+      },
+      {
+        "use": "v3",
+        "src": "ick-1000",
+        "say": "화요일은 하루 종일 바다. 알람 꺼도 돼요.",
+        "chunks": [
+          {
+            "label": "화요일",
+            "big": "알람 오전 7:00"
+          }
+        ]
+      },
+      {
+        "use": "v3",
+        "src": "ick-1000",
+        "say": "수요일은 상하이, 목요일은 제주!",
+        "chunks": [
+          {
+            "label": "수요일 · 목요일",
+            "big": "상하이 · 제주"
+          }
+        ]
+      },
+      {
+        "use": "v3",
+        "src": "ick-1000",
+        "say": "금요일에 돌아오면, 바로 삼일절 연휴예요.",
+        "chunks": [
+          {
+            "label": "2월 26일 금요일",
+            "big": "부산 도착",
+            "sub": "삼일절 연휴 2.27 · 2.28 · 3.1"
+          }
+        ]
+      },
+      {
+        "use": "v3",
+        "src": "ick-1000",
+        "say": "4박에 1인 369달러부터, 세금하고 팁은 따로예요.",
+        "chunks": [
+          {
+            "label": "MSC 벨리시마 · 2월 22일 부산 출발",
+            "big": "4박 1인 369달러부터",
+            "sub": "2인 1실 기준 · 세금·팁 별도"
+          }
+        ]
+      },
+      {
+        "use": "v3",
+        "src": "ick-1000",
+        "say": "월요일에 누구랑 도망갈래요?",
+        "chunks": [
+          {
+            "label": "월요일",
+            "big": "누구랑?"
+          }
+        ]
+      },
+      {
+        "use": "v3",
+        "src": "ick-1000",
+        "say": "팔로우하고 댓글에 '크루즈'! 일정 정리해 놨어요.",
+        "chunks": [
+          {
+            "label": "부산 출발 일정 정리",
+            "big": "2월 22일 · 4박 · 1인 369달러부터"
+          }
+        ]
+      }
+    ]
+  },
+  "card": {
+    "dm": true,
+    "cover_lines": [
+      "MSC 벨리시마",
+      "2027.2.22(월) 부산 출발 4박",
+      "1인 US$369부터"
+    ],
+    "cover_kicker": "출발 알림 · 2027년 2월",
+    "cover_title": "월요일에 [바다로 출근]",
+    "cover_sub": "MSC 벨리시마 · 1인 US$369부터(2인 1실, 세금·팁 별도)",
+    "last_line": "팔로우하고 댓글에 '크루즈'",
+    "last_say": "팔로우하고 댓글에 '크루즈'!"
+  },
+  "posts": {
+    "youtube_title": "월요일에 바다로 출근, 부산 출발 MSC 벨리시마 4박 #크루즈",
+    "youtube_description": "MSC 벨리시마 2027년 2월 22일(월) 부산 출발 4박. 화요일 바다, 수요일 상하이, 목요일 제주, 2월 26일(금) 부산 도착.\n2인 1실 1인 US$369부터, 세금·선상팁(1일 US$18) 별도.",
+    "instagram_first_line": "2월 22일 월요일 부산에서 떠나는 MSC 벨리시마 4박",
+    "instagram_caption": "월요일 아침, 사무실 대신 부산항으로 출근하는 일정이에요.\n화요일은 하루 종일 바다 위, 수요일 상하이, 목요일 제주를 들르고 금요일에 부산으로 돌아와요. 돌아온 다음 날부터 삼일절 연휴(2.27~3.1)라 쉬는 날이 길게 이어져요.\n선상팁은 1인 하루 US$18이에요.\n\n월요일에 같이 도망갈 사람, 팔로우하고 댓글에 '크루즈'",
+    "instagram_hashtags": [
+      "크루즈",
+      "크루즈여행",
+      "부산크루즈",
+      "MSC벨리시마"
+    ]
+  },
+  "brief": {
+    "type": 1,
+    "type_name": "새 일정·추천 / 포맷 한국 출발 특가(R3형)",
+    "promise": "월요일 부산 출발 4박, 요일별 일정과 가격",
+    "promise_keys": [
+      "MSC 벨리시마",
+      "부산",
+      "4박",
+      "369"
+    ],
+    "facts": [
+      {
+        "text": "배: MSC 벨리시마",
+        "src": "ick-1000"
+      },
+      {
+        "text": "출발: 2027.2.22(월) 부산, 도착 2027.2.26(금) 부산",
+        "src": "ick-1000"
+      },
+      {
+        "text": "들르는 곳: 바다 위 하루, 상하이, 제주",
+        "src": "ick-1000"
+      },
+      {
+        "text": "2인 1실 1인: US$369부터 · 세금 별도 · 4박",
+        "src": "ick-1000"
+      },
+      {
+        "text": "선상팁: 1인 1일 US$18 따로",
+        "src": "ick-1000"
+      }
+    ],
+    "example": "MSC 벨리시마 2027년 2월 22일(월) 부산 출발 4박, 1인 US$369부터",
+    "empty": [],
+    "end": "정리본(알리미 카드와 같은 모양) — 댓글 '정리본' → DM",
+    "story": true,
+    "useful": {
+      "question": "연차를 며칠 써야 다녀오나",
+      "take_away": "2월 22일 월요일에 떠나 금요일에 돌아오면 삼일절 연휴로 이어진다"
+    }
+  },
+  "arrive_date": "2027-02-26"
+}

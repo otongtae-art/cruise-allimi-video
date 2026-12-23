@@ -343,5 +343,18 @@
    "사파이어 프린세스|2027-06-27"
   ],
   "data_file": "data/compare-princess-twins.json"
+ },
+ {
+  "date": "2026-12-24",
+  "format": "ref-korea-deal",
+  "reserved": true,
+  "reserve_src": "reserve/2026-12-24.json",
+  "line": "MSC",
+  "ship": "MSC 벨리시마",
+  "depart_date": "2027-02-22",
+  "ships": [
+   "MSC 벨리시마|2027-02-22"
+  ],
+  "data_file": "data/3d-monday-sea-bellissima-2027-02-22.json"
  }
 ]

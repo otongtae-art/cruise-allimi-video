@@ -1,0 +1,16 @@
+[
+  {
+    "slot": "evening",
+    "time": "19:50",
+    "data_file": "data/3d-monday-sea-bellissima-2027-02-22.json",
+    "format": "ref-korea-deal",
+    "status": "made",
+    "reserved": true,
+    "reserve_src": "reserve/2026-12-24.json",
+    "made_at": "2026-12-23T22:33:37.369Z",
+    "release": "cruise-2026-12-24-evening-r51451335433-1",
+    "episode": "run-monday-sea-bellissima-2027-02-22",
+    "verifier": "skipped",
+    "pre_sha": "cc823b70d0cb0d0ae8a3a2b78dc1266fa7612ac1d3af2cdf827748d8fdf77cfa"
+  }
+]
