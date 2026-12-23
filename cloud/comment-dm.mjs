@@ -3,7 +3,7 @@
 // 켜기(2026-12-14 바뀜): 보낼 길(인스타에 연결된 페이스북 페이지)이 생기면 자동으로 보낸다. 메타가 막으면(개발 모드·검수 전) 그 실행은 멈추고 다음에 다시.
 //   첫 DM 이 실제로 가면 보관함 state/dm.json ok:true → write.mjs 가 다음 편부터 끝 안내를 '크루즈 댓글'로 바꾼다(사람 손 없이).
 // 2026-12-14 대표(반값노트 방식): DM 에 정보 본문을 넣지 않는다. 첫 DM 은 '팔로우하고 버튼 누르기' 카드(postback CRUISE:<slug>).
-//   버튼을 누르면 Vercel ig-webhook 이 팔로우를 확인하고 '크루즈 일정 보기' 버튼(그 편 /v/<slug>, 없으면 /v)을 보낸다.
+//   버튼을 누르면 Vercel ig-webhook 이 팔로우를 확인하고 '정리 페이지 보기' 버튼(그 편 /v/<slug>, 편을 모르면 /v)을 보낸다.
 //   DM 내용은 그 게시물의 정리본(cloud/dm-pack.mjs, 영상과 같은 정보 파일). cloud/comment-dm.on 은 강제로 켤 때만.
 // 공개 저장소 규칙: 사람 정보(아이디·댓글 내용·댓글 id)는 찍지도 저장하지도 않는다. 이미 처리했는지는
 //   그 댓글 아래 우리 계정 답글이 있는지로 본다(저장소에 기록을 남기지 않기 위해).
@@ -12,7 +12,6 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { apiBase, checkDm, alertKind, isStory } from "./instagram.mjs";
-import { SITE } from "./dm-pack.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const QUEUE = process.env.CRUISE_QUEUE || path.join(HERE, "..", "queue");
@@ -20,16 +19,15 @@ const STATE = path.join(QUEUE, "state", "dm.json"); // { ok, since, checked_at, 
 const readJson = (f, d) => { try { return JSON.parse(fs.readFileSync(f, "utf8")); } catch { return d; } };
 export const dmState = () => readJson(STATE, { ok: false });
 function saveState(st) { const cur = dmState(); if (cur.ok === st.ok && (cur.why || "") === (st.why || "")) return; fs.mkdirSync(path.dirname(STATE), { recursive: true }); fs.writeFileSync(STATE, JSON.stringify({ ...cur, ...st, changed_at: new Date().toISOString() }, null, 1) + "\n"); }
-// 끝 링크(2026-12-14 대장): 그 편 정리본 페이지 SITE/v/<slug> — slug 는 정보 파일의 slug 칸, 없으면 파일 이름. 페이지가 없으면 /v 목록
-// 게시물 id → 그 편 정리 페이지 slug(페이지가 실제로 있을 때만, 없으면 "" → 버튼이 /v 목록으로)
-// 반환 { slug, kind } — kind 는 DM 알림 카드 딱지(가격/출발/처음), 정보 파일이 없으면 ""
-async function slugFor(mediaId, { pageCheck = pageExists } = {}) {
+// 게시물 id → 그 편 slug(정보 파일의 slug 칸, 없으면 파일 이름). 주소는 버튼을 누른 뒤 dm-reply.mjs 가 만든다.
+// 정리 페이지가 아직 없어도 편 이름을 넣는다(유입과_묶기_기획안_2026-12-23 1단계 4번): 없는 /v/<slug> 는 사이트가 목록을 열고, 어느 릴스에서 왔는지는 남는다
+// 반환 { slug, kind, story } — kind 는 DM 알림 카드 딱지(가격/출발/처음), 정보 파일이 없으면 ""
+export function slugFor(mediaId) {
   const led = readJson(path.join(QUEUE, "ledger", "posts.json"), []).find((l) => !l.practice && l.ig_media_id === mediaId);
   if (!led) return { slug: "", kind: "", story: false };
   const data = readJson(path.join(QUEUE, led.data_file), null) ?? readJson(path.join(HERE, "..", led.data_file), null);
   if (!data) return { slug: "", kind: "", story: false };
-  const url = summaryUrl(led.data_file, data);
-  return { slug: (await pageCheck(url)) ? slugOf(data, led.data_file) : "", kind: alertKind(data), story: isStory(data) };
+  return { slug: slugOf(data, led.data_file), kind: alertKind(data), story: isStory(data) };
 }
 // 첫 DM(비공개 답장): 그 릴스 사실 한 줄 + 팔로우 안내 + 버튼 하나. 정보 본문은 페이지에서 본다
 export const GATE_SUB = "@cruise_allimi 팔로우하고 아래 버튼을 누르면 일정 페이지가 열려요.";
@@ -48,7 +46,7 @@ export function gateMessage(caption, slug, kind = "", story = false) {
   return { attachment: { type: "template", payload: { template_type: "generic", elements: [{ title: gateTitle(caption, kind), subtitle: story ? GATE_SUB_STORY : GATE_SUB, buttons: [{ type: "postback", title: GATE_BUTTON, payload: `CRUISE:${slug || ""}` }] }] } } };
 }
 // 카드가 안 될 때 글로만: 답장으로 '크루즈'를 보내면 웹훅이 같은 흐름으로 이어 받는다
-const GATE_TEXT_TAIL = "@cruise_allimi 팔로우하고 이 메시지에 '크루즈'라고 답장하면 일정 페이지 버튼을 보내 드려요.";
+const GATE_TEXT_TAIL = "@cruise_allimi 팔로우하고 이 메시지에 '크루즈'라고 답장하면 일정 페이지 버튼이 와요.";
 export const gateText = (caption, kind = "") => `${fit(tagOf(kind) + factOf(caption), DM_FIRST_MAX - GATE_TEXT_TAIL.length - 1)}\n${GATE_TEXT_TAIL}`;
 // 홈페이지 _build/episodes.py slug_of 와 같은 규칙: 소문자, 영문·숫자·하이픈 밖은 하이픈, 앞뒤 하이픈 제거, 숫자만이면 e- 붙임
 export function slugOf(data = {}, dataFile = "") {
@@ -56,24 +54,12 @@ export function slugOf(data = {}, dataFile = "") {
   const slug = raw.toLowerCase().replace(/[^a-z0-9-]+/g, "-").replace(/^-+|-+$/g, "");
   return /^\d+$/.test(slug) ? `e-${slug}` : slug;
 }
-export const summaryUrl = (dataFile, data = {}) => `${SITE}/v/${slugOf(data, dataFile)}`;
-// 없는 slug 도 사이트가 목록을 200 으로 보여 주므로, 200 + canonical 이 그 주소로 끝나는지까지 본다
-export async function pageExists(url, fetchFn = fetch) {
-  try {
-    const r = await fetchFn(url, { redirect: "follow" });
-    if (r.status !== 200) return false;
-    const html = await r.text();
-    const slug = url.split("/v/")[1];
-    const canon = html.match(/<link[^>]+rel="canonical"[^>]+href="([^"]+)"/i)?.[1] || "";
-    return !!slug && canon.endsWith(`/v/${slug}`);
-  } catch { return false; }
-}
 // 권한·개발 모드 때문에 막힌 오류(이때는 다음 실행에서 다시 시도, 같은 실행에선 더 안 보냄)
 const NOT_ALLOWED = /\(#(3|10|200|230|190)\)|permission|capability|not allowed|2534022|2018278|development/i;
 // 2026-12-14 대표: 키워드 '정리본' → '크루즈'. 우리 계정 댓글은 빼고, '크루즈'가 들어간 댓글이면 보낸다
 export const KEYWORD = "크루즈";
 // 이미 올린 릴스(캡션을 API 로 고칠 수 없음)에는 우리 계정이 안내 댓글을 한 번 단다. DM 이 실제로 나가는 실행(live)에서만 — 약속과 발송이 같이 켜지게
-export const CTA_COMMENT = "알림 전문은 댓글에 '크루즈' 남겨 주세요. 팔로우하면 DM으로 바로 보내 드려요."; // 컨셉 B(12-19)
+export const CTA_COMMENT = "알림 전문은 댓글에 '크루즈' 남겨 주세요. 팔로우하면 DM으로 바로 와요."; // 컨셉 B(12-19)
 // 2026-12-14 휴머나이즈(인스타 세션): 이모지·감탄 없이 짧게
 export const PUBLIC_REPLY = "DM 보냈어요. 팔로우하면 일정 페이지 버튼이 열려요.";
 // 공개 답글은 편마다·댓글마다 돌려 쓴다(기획안 v2 1장 "같은 말 반복 금지"). 시작 위치는 게시물마다, 그 뒤는 이미 단 답글 수만큼 넘김
@@ -95,7 +81,7 @@ export const PUBLIC_REPLIES_STORY = [
 ];
 export const replyFor = (mid, nth, story = false) => { const L = story ? PUBLIC_REPLIES_STORY : PUBLIC_REPLIES; return L[(hashN(mid) + nth) % L.length]; };
 // '아무 댓글' 시험(기획안 v2 9장 1번, 기본 끔): 게시 때 cloud/comment-any.on 이 있었던 편(장부 comment_mode:"any")은 키워드 없이 모든 새 댓글에 같은 흐름
-export const CTA_COMMENT_ANY = "알림 전문은 아무 댓글이나 남겨 주세요. 팔로우하면 DM으로 바로 보내 드려요.";
+export const CTA_COMMENT_ANY = "알림 전문은 아무 댓글이나 남겨 주세요. 팔로우하면 DM으로 바로 와요.";
 export const modeFor = (mediaId, ledger) => (ledger.find((l) => !l.practice && l.ig_media_id === mediaId)?.comment_mode === "any" ? "any" : "keyword");
 const WINDOW_MS = 7 * 24 * 3600 * 1000 - 3600 * 1000; // 7일보다 1시간 짧게(경계 실패 방지)
 const MAX_PER_RUN = 30;
@@ -175,7 +161,7 @@ export async function run({ token = process.env.INSTAGRAM_ACCESS_TOKEN, igUserId
   const send = (message, id) => fbLogin && page ? api("POST", `${base}/${page.id}/messages`, { recipient: { comment_id: id }, message }, page.access_token)
     : api("POST", `${base}/${fbLogin ? igUserId : "me"}/messages`, { recipient: { comment_id: id }, message }, token);
   for (const { id, mid, caption } of todo.slice(0, MAX_PER_RUN)) {
-    if (!slugs.has(mid)) slugs.set(mid, await slugFor(mid));
+    if (!slugs.has(mid)) slugs.set(mid, slugFor(mid));
     try {
       const { slug, kind, story } = slugs.get(mid);
       const bad = checkDm([factOf(caption), GATE_SUB, GATE_BUTTON, gateText(caption, kind)].join("\n"));
@@ -201,12 +187,8 @@ export async function run({ token = process.env.INSTAGRAM_ACCESS_TOKEN, igUserId
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   if (process.argv[2] === "--self-test") {
-    const fake = (html, status = 200) => async () => ({ status, text: async () => html });
-    const u = summaryUrl("data/pick-diamond-princess-japan-2027-07.json", { slug: "pick-diamond-princess-japan-9n" });
-    const pages = [u === `${SITE}/v/pick-diamond-princess-japan-9n`, summaryUrl("data/a-b.json") === `${SITE}/v/a-b`,
-      slugOf({ slug: "Cruise_Top 3!" }) === "cruise-top-3", slugOf({}, "data/123.json") === "e-123",
-      await pageExists(u, fake('<link rel="canonical" href="https://x/v/pick-diamond-princess-japan-9n">')),
-      !(await pageExists(u, fake('<link rel="canonical" href="https://x/v">'))), !(await pageExists(u, fake("", 404)))];
+    const pages = [slugOf({ slug: "Cruise_Top 3!" }) === "cruise-top-3", slugOf({}, "data/123.json") === "e-123", slugOf({}, "data/a-b.json") === "a-b",
+      [GATE_SUB, GATE_SUB_STORY, gateText("x"), CTA_COMMENT, CTA_COMMENT_ANY].every((t) => !/보내 드려요/.test(t))];
     const cap = "다이아몬드 프린세스 2027년 7월 2일 요코하마 출발 9박, 1인 US$1,249부터\n\n본문\n#크루즈";
     const g = gateMessage(cap, "pick-diamond-princess-japan-9n").attachment.payload.elements[0];
     const ok = [...pages, matches("크루즈"), matches("크 루 즈!!"), matches("크루즈 정보 주세요"), !matches("정리본"),
