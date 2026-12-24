@@ -19,6 +19,7 @@ import * as panstar from './adapters/panstar.mjs';
 import { flightOf } from './adapters/verygood.mjs';
 import { fillPhotos } from './photos.mjs';
 import { portKo, portSame, SCENIC } from './lib/ports_ko.mjs';
+import { cleanRoute, notPort, stopCount, markCruisetours } from './lib/landtour.mjs';
 import * as hist from './lib/history.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -265,12 +266,19 @@ for (const x of all.values()) { x.embark_port = portKo(x.embark_port); x.disemba
   }
   notes.push(`같은 일정 합침 ${merged}개(판매처로 붙임)${skipped ? `, 선사 일정이 여럿이라 안 합친 묶음 ${skipped}` : ''}`);
 }
+// 항구가 아닌 글(육지 관광·바다 날) 빼기와 크루즈투어 표시(12-24). 지난 목록에서 넘어온 것도 여기서 고친다
+{
+  let n = 0; for (const x of all.values()) if (cleanRoute(x)) n++;
+  const left = [...all.values()].filter((x) => [x.embark_port, x.disembark_port, ...(x.route || [])].some(notPort));
+  if (left.length) fails.push(`항구 자리에 육지 관광·바다 날 글이 남은 일정 ${left.length}편: ${left.slice(0, 5).map((x) => x.id).join(', ')}`);
+  const t = markCruisetours([...all.values()]);
+  notes.push(`항구 아닌 글 뺀 일정 ${n}편 · 크루즈투어 ${t.n}편(배 박수를 아는 것 ${t.known})`);
+}
 // 거르기용 칸(12-23 대장 3-3·3-6). 자료로 확실한 것만, 모르면 null
 for (const x of all.values()) {
   const r = x.route || [];
   x.round_trip = x.embark_port && x.disembark_port ? x.embark_port === x.disembark_port : null;
-  // 들르는 곳 수: 출발·도착 항구 빼고, 지나가며 보기만 하는 곳 빼고, 같은 항구 이어서 묵는 것은 하나로. 일정표가 출발 항구 하나뿐이면 모름
-  if (r.length >= 2) { const mid = r.slice(1, -1).filter((p) => p && !SCENIC.test(p)); x.stop_count = mid.filter((p, i) => p !== mid[i - 1]).length; } else x.stop_count = null;
+  x.stop_count = stopCount(r);
   if (x.sea_days === undefined) x.sea_days = null;
   for (const v of x.sellers || []) {
     if (v.id === 'verygoodtour' && v.includes?.included_text) { const f = flightOf(v.includes.included_text, v.includes.excluded_text || ''); if (f !== v.includes.flight) v.includes = { ...v.includes, flight: f }; } // 모아 둔 상세도 새 기준으로
@@ -363,6 +371,7 @@ const find = sailings.map((x) => ({
   ...(x.price_drop ? { price_drop: x.price_drop } : {}),
   id: x.id, source_url: x.src_url || '',
   ...(x.extra_fees ? { product_name: x.product_name, depart_time: x.depart_time, arrive_time: x.arrive_time, extra_fees: x.extra_fees } : {}),
+  ...(x.cruisetour ? { cruisetour: true, land_tour: x.land_tour || null, cruise_nights: x.cruise_nights, land_nights: x.land_nights, cruise_arrive_date: x.cruise_arrive_date } : {}),
   ...(x.dest_from ? { dest_ports: x.dest_ports, dest_countries: x.dest_countries } : {}),
   price_history: x.price_history, first_seen: x.first_seen, is_new: x.is_new, stop_count: x.stop_count, round_trip: x.round_trip, sea_days: x.sea_days, incl: x.incl, has_package: x.has_package, has_cruise_only: x.has_cruise_only, seller_count: x.seller_count,
 }));

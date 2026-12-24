@@ -10,6 +10,7 @@
 // - 헤드리스 브라우저로 열면 "점검 중" 화면이 나온다 → 브라우저는 쓰지 않는다(우회하지 않음). 일반 요청 HTML 만 읽는다.
 import { get } from '../lib/http.mjs';
 import { portKo, shipKo, KOREA_PORTS } from '../lib/names.mjs';
+import { landTour, atSea, landOf } from '../lib/landtour.mjs';
 
 export const BRANDS = {
   rci: { line: '로열캐리비안', line_en: 'Royal Caribbean', host: 'https://www.royalcaribbean.com', sitemap: 'https://www.royalcaribbean.com/sitemap/sitemap_itineraries.xml' },
@@ -47,9 +48,10 @@ export function dayHead(s) {
   return from >= 1 && to >= from && to - from <= 14 ? { from, to, rest: m[3].trim() } : null;
 }
 
-/** 날짜 항목의 뒷부분 "Busan, South Korea" → 항구 영문 이름(바다·경치는 null) */
-function dayPort(s) {
+/** 날짜 항목의 뒷부분 "Busan, South Korea" → 항구 영문 이름(바다·경치·육지 관광은 null) */
+export function dayPort(s) {
   const x = s.replace(/^(Overnight (?:in|at)|Departure from|Depart from|Return to|Arrive in|Arrival in|Disembark in)\s+/i, '').trim();
+  if (landTour(x) || atSea(x)) return null; // "4 Day Post-Tour", "2 Days at Sea" 는 항구가 아니다(12-24)
   if (/^(Days? at Sea|At Sea|Cruising|Scenic Cruising|Cruise|Sea Day)/i.test(x)) return null;
   return x;
 }
@@ -76,7 +78,7 @@ export function parsePage(html, url, brand) {
   const portsEn = heads.map((h) => dayPort(h.rest)).filter(Boolean);
   // 바다에만 있는 날(12-23): "Day N - …" 가 출발~도착 모든 날을 덮을 때만. 그날 항목이 모두 바다·경치(Cruising·Glacier·Fjord·Inside Passage)면 바다 날
   const dayMap = new Map();
-  for (const h of heads) { const p = dayPort(h.rest); const sea = !p || /Cruising|Glacier|Fjord|Inside Passage|Strait|Sound \(/i.test(p); for (let n = h.from; n <= h.to; n++) dayMap.set(n, (dayMap.get(n) ?? true) && sea); }
+  for (const h of heads) { const p = dayPort(h.rest); const sea = !landTour(h.rest) && (!p || /Cruising|Glacier|Fjord|Inside Passage|Strait|Sound \(/i.test(p)); for (let n = h.from; n <= h.to; n++) dayMap.set(n, (dayMap.get(n) ?? true) && sea); }
   const seaDays = nights && !unread.length && dayMap.size === nights + 1 && Math.max(...dayMap.keys()) === nights + 1 ? [...dayMap.values()].filter(Boolean).length : null;
   const route = portsEn.map((p) => portKo(p));
   const b = BRANDS[brand];
@@ -87,6 +89,7 @@ export function parsePage(html, url, brand) {
     arrive_date: new Date(Date.parse(sailDate) + nights * 864e5).toISOString().slice(0, 10), nights,
     embark_port: route[0] || null, disembark_port: route[route.length - 1] || null, route, route_en: portsEn, sea_days: seaDays,
     korea_ports: [...new Set(route.filter((p) => KOREA_PORTS.has(p)))], korea_departure: KOREA_PORTS.has(route[0]),
+    ...(landOf(heads.map((h) => h.rest)) ? { extra: { land_tour: landOf(heads.map((h) => h.rest)) } } : {}),
     destination_en: dest, multi_day: heads.filter((h) => h.to > h.from).length, unread_days: unread,
     fares: low ? [{ amount: low, currency: cur || 'USD', cabin: null, per: null, occupancy: null, tax_included: null, tip_included: false, price_kind: 'from',
       basis: `schema.org AggregateOffer lowPrice ${low} ${cur || ''} (offerCount ${offers ?? '?'})` }] : [],
