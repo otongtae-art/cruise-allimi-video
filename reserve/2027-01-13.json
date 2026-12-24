@@ -5,12 +5,12 @@
  "note": "릴스 둘째 묶음 T 단면도 \"작은 방이 없는 배\" 배 소개 — 대장 프레임·표지 확인 2026-12-23. 전부 직접 그림",
  "checked": {
   "run_id": "local-hyperframes",
-  "frames": "video-gate PASS + thumbs PASS + 눈 검사 서명 2026-12-23 21:05:20 (gate-pass size 13140495 · sha1_head 28d0c428 일치, 표지 sha1 일치)"
+  "frames": "video-gate PASS + thumbs PASS + 눈 검사 서명 2026-12-24 20:23:47 (gate-pass size 13142524 · sha1_head 1c652bf7 일치, 표지는 전과 같은 파일)"
  },
  "video": {
-  "url": "https://github.com/otongtae-art/cruise-allimi-video/releases/download/prerendered/mitsui-ocean-sakura.mp4",
-  "sha256": "99bc7cfe56155f08233ed911623208f6c773b112599713db9631a229c66d06cc",
-  "gate": "video-gate PASS 2026-12-23 20:58 FAIL 0 WARN 0 (eyes signed 21:05) — 단면도 T편, 30.7초"
+  "url": "https://github.com/otongtae-art/cruise-allimi-video/releases/download/prerendered/mitsui-ocean-sakura-v2.mp4",
+  "sha256": "ba0e17532a79e4a3f12b72489d0723d6d2faaadee40a36cb0100a0cb6f719b9a",
+  "gate": "video-gate PASS 2026-12-24 20:14 FAIL 0 WARN 0 (eyes signed 20:23) — 단면도 T편, 30.7초, 자막 간격 고친 판"
  },
  "cover": {
   "reels": {

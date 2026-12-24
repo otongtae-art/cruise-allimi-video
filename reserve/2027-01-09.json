@@ -5,12 +5,12 @@
  "note": "릴스 둘째 묶음 N 단면도 \"배 안에 일본 목욕탕?\" 배 소개 1편 — 대장 프레임·표지 확인 2026-12-23. 전부 직접 그림(영상 출처 없음)",
  "checked": {
   "run_id": "local-hyperframes",
-  "frames": "video-gate PASS + thumbs PASS + 눈 검사 서명 2026-12-23 19:39:48 (gate-pass size 14329984 · sha1_head f9822d0c 일치, 표지 sha1 일치)"
+  "frames": "video-gate PASS + thumbs PASS + 눈 검사 서명 2026-12-24 20:23:47 (gate-pass size 14328651 · sha1_head a1812baf 일치, 표지는 전과 같은 파일)"
  },
  "video": {
-  "url": "https://github.com/otongtae-art/cruise-allimi-video/releases/download/prerendered/diamond-princess-bath.mp4",
-  "sha256": "7809640b75383e57f149513ff3fa1fa1a412447b9df715996b62a5933e2575b0",
-  "gate": "video-gate PASS 2026-12-23 19:28 FAIL 0 WARN 0 (eyes signed 19:39) — 단면도 N편, 30.6초"
+  "url": "https://github.com/otongtae-art/cruise-allimi-video/releases/download/prerendered/diamond-princess-bath-v2.mp4",
+  "sha256": "632f65f795c802c62de5354c2333d9cbb9d770ef9e7aa7ae055c383699008bba",
+  "gate": "video-gate PASS 2026-12-24 20:12 FAIL 0 WARN 0 (eyes signed 20:23) — 단면도 N편, 30.6초, 자막 간격 고친 판"
  },
  "cover": {
   "reels": {

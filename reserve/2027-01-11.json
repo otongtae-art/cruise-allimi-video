@@ -5,12 +5,12 @@
  "note": "릴스 둘째 묶음 S 단면도 \"우리 아기, 몇 개월부터?\" — 대장 프레임·표지 확인 2026-12-23. 전부 직접 그림",
  "checked": {
   "run_id": "local-hyperframes",
-  "frames": "video-gate PASS + thumbs PASS + 눈 검사 서명 2026-12-23 21:05:04 (gate-pass size 13445385 · sha1_head 80b870a6 일치, 표지 sha1 일치)"
+  "frames": "video-gate PASS + thumbs PASS + 눈 검사 서명 2026-12-24 20:23:47 (gate-pass size 13446684 · sha1_head d1d1fc98 일치, 표지는 전과 같은 파일)"
  },
  "video": {
-  "url": "https://github.com/otongtae-art/cruise-allimi-video/releases/download/prerendered/baby-months.mp4",
-  "sha256": "9ac03e344634a1ceb7d07cf3ca7877669cbf5cdfdc841f0556a1da6710d73426",
-  "gate": "video-gate PASS 2026-12-23 21:04 FAIL 0 WARN 0 (eyes signed 21:05) — 단면도 S편, 26.1초"
+  "url": "https://github.com/otongtae-art/cruise-allimi-video/releases/download/prerendered/baby-months-v2.mp4",
+  "sha256": "55f1334b2eff06bcb06cfff411a208a5b8d4fc6858f7ab84b60ac262ad63ba09",
+  "gate": "video-gate PASS 2026-12-24 20:13 FAIL 0 WARN 0 (eyes signed 20:23) — 단면도 S편, 26.1초, 자막 간격 고친 판"
  },
  "cover": {
   "reels": {
