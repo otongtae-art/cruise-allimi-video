@@ -1,0 +1,326 @@
+{
+  "schema_version": 1,
+  "id": "story-panstar-miracle-onenight",
+  "kind": "ship",
+  "format": "story",
+  "alert_kind": "처음",
+  "slug": "panstar-miracle-onenight",
+  "auto": {
+    "written_at": "2026-12-24T02:44:15.893Z",
+    "by": "hand",
+    "note": "릴스 둘째 묶음 L(3D) \"밤바다 위에서 불꽃이 펑\" 배 소개 편 — data/ships/panstar-miracle.json 의 verified:true 와 data/catalog/sailings.json panstar-onc-2027-03-06. 대사·화면 글자는 완성 영상(lines.json·index.html·프레임)과 대조함. 날짜와 요금은 2027-01-08~01-11에 다시 확인"
+  },
+  "title": "밤바다 위에서 불꽃이 펑, 부산 1박 팬스타 미라클",
+  "summary": "팬스타 미라클은 토요일 5시에 부산을 떠나 일요일 9시에 돌아와요. 광안대교 불꽃놀이를 배 위에서 보고, 8인실은 1인 16만 원부터예요(두 끼 포함, 터미널 이용료·세금 별도)",
+  "status": "확인됨",
+  "checked_at": "2026-12-23",
+  "recheck_due": "2027-01-08",
+  "scope_note": "팬스타크루즈 공식 안내 기준",
+  "line": "팬스타크루즈",
+  "ship": "팬스타 미라클",
+  "sources": [
+    {
+      "id": "ps-faq",
+      "name": "팬스타크루즈 공식 - 자주 묻는 질문",
+      "short": "팬스타크루즈 공식",
+      "url": "https://www.panstarcruise.com/support/faq",
+      "official_kind": "cruise_line",
+      "checked_at": "2026-12-23",
+      "quote": "오후 8시50분 경 광안대교를 배경으로",
+      "note": "배 소개 카드 data/ships/panstar-miracle.json"
+    },
+    {
+      "id": "ps-info",
+      "name": "팬스타크루즈 공식 - 원나잇 운항 정보",
+      "short": "팬스타크루즈 공식",
+      "url": "https://www.panstarcruise.com/product/one-night/info",
+      "official_kind": "cruise_line",
+      "checked_at": "2026-12-23",
+      "quote": "부산 원나잇 크루즈 2027-03-06, 17:00 출항 / 다음 날 09:00 입항",
+      "note": "배 소개 카드 data/ships/panstar-miracle.json"
+    },
+    {
+      "id": "ps-spec",
+      "name": "팬스타크루즈 공식 - 미라클호 제원",
+      "short": "팬스타크루즈 공식",
+      "url": "https://www.panstar.co.kr/business/cruise/miracle",
+      "official_kind": "cruise_line",
+      "checked_at": "2026-12-23",
+      "quote": "승객정원 355명 / 길이 171m",
+      "note": "배 소개 카드 data/ships/panstar-miracle.json"
+    },
+    {
+      "id": "ps-fac",
+      "name": "팬스타크루즈 공식 - 선내 시설 안내",
+      "short": "팬스타크루즈 공식",
+      "url": "https://www.panstarcruise.com/facility/miracle/info",
+      "official_kind": "cruise_line",
+      "checked_at": "2026-12-23",
+      "quote": "선상 야외포차에서 낭만적인 저녁",
+      "note": "배 소개 카드 data/ships/panstar-miracle.json"
+    },
+    {
+      "id": "ps-price",
+      "name": "팬스타크루즈 공식 - 원나잇 요금",
+      "short": "팬스타크루즈 공식",
+      "url": "https://www.panstarcruise.com/product/one-night/price",
+      "official_kind": "cruise_line",
+      "checked_at": "2026-12-23",
+      "quote": "패밀리 8인 1실 1인 160,000원, 숙박·식사·이벤트·공연 포함, 터미널 이용료·세금 별도",
+      "note": "배 소개 카드 data/ships/panstar-miracle.json"
+    }
+  ],
+  "facts": [
+    {
+      "label": "불꽃놀이",
+      "text": "광안대교 앞, 저녁 8시 50분쯤 배 위에서 봄",
+      "src": "ps-faq"
+    },
+    {
+      "label": "시간",
+      "text": "토요일 17:00 부산 출발, 일요일 09:00 부산 도착",
+      "src": "ps-info"
+    },
+    {
+      "label": "배 크기",
+      "text": "355명 타는 크루즈페리, 길이 171m",
+      "src": "ps-spec"
+    },
+    {
+      "label": "포장마차와 사우나",
+      "text": "7층 바깥에 포장마차, 5층에 바다 보이는 사우나",
+      "src": "ps-fac"
+    },
+    {
+      "label": "사우나 값",
+      "text": "스위트 손님은 무료, 그 밖은 1인 1만 원",
+      "src": "ps-faq"
+    },
+    {
+      "label": "요금",
+      "text": "8인실 1인 16만 원 · 두 끼 포함 · 터미널 이용료·세금 별도",
+      "src": "ps-price"
+    },
+    {
+      "label": "출발",
+      "text": "출발 알림: 팬스타 미라클 2027-03-06 부산 출발 1박",
+      "src": "ps-info"
+    }
+  ],
+  "sail_ref": {
+    "ship": "팬스타 미라클",
+    "ship_en": "PanStar Miracle",
+    "port": "부산",
+    "date": "2027-03-06",
+    "nights": 1
+  },
+  "korea_departure": true,
+  "sailings": [
+    {
+      "line": "팬스타",
+      "ship": "팬스타 미라클",
+      "depart_date": "2027-03-06",
+      "nights": 1,
+      "arrive_date": "2027-03-07",
+      "embark_port": "부산",
+      "disembark_port": "부산",
+      "route": [
+        "부산",
+        "부산"
+      ],
+      "src": "ps-info"
+    }
+  ],
+  "interest": "부산·인천 출발",
+  "card": {
+    "dm": true,
+    "cover_kicker": "배 소개",
+    "cover_title": "밤바다 위에서 [불꽃이 펑!]",
+    "cover_sub": "부산 출발 1박 2일 · 3월 6일 팬스타 미라클",
+    "last_line": "팔로우하고 댓글에 '크루즈'",
+    "last_say": "팔로우하고 댓글에 '크루즈'!"
+  },
+  "posts": {
+    "youtube_title": "밤바다 위에서 불꽃이 펑! 부산 1박 팬스타 미라클 #크루즈",
+    "youtube_description": "팬스타 미라클은 토요일 5시에 부산을 떠나서 일요일 9시에 돌아오는 1박짜리 배예요. 저녁 8시 50분쯤 광안대교 앞에서 불꽃놀이를 해요.\n355명 타는 작은 크루즈페리예요. 갑판에는 포장마차가 있고, 바다 보이는 사우나도 있어요. 사우나는 스위트 손님은 무료, 다른 방은 1인 1만 원이에요.\n8인실 1인 16만 원 · 두 끼 포함 · 터미널 이용료·세금 별도\n출발 알림 하나: 3월 6일 부산에서 팬스타 미라클 1박이 떠나요.",
+    "hook_line": "팬스타 미라클에선 광안대교 불꽃놀이를 배 위에서 봐요",
+    "instagram_first_line": "팬스타 미라클에선 광안대교 불꽃놀이를 배 위에서 봐요",
+    "instagram_caption": "팬스타 미라클은 토요일 5시에 부산을 떠나서 일요일 9시에 돌아오는 1박짜리 배예요. 저녁 8시 50분쯤 광안대교 앞에서 불꽃놀이를 해요.\n355명 타는 작은 크루즈페리예요. 갑판에는 포장마차가 있고, 바다 보이는 사우나도 있어요. 사우나는 스위트 손님은 무료, 다른 방은 1인 1만 원이에요.\n8인실 1인 16만 원 · 두 끼 포함 · 터미널 이용료·세금 별도\n출발 알림 하나: 3월 6일 부산에서 팬스타 미라클 1박이 떠나요.\n\n불꽃놀이랑 포장마차 중에 어디부터 갈래요? 팔로우하고 댓글에 '크루즈'",
+    "instagram_hashtags": [
+      "크루즈",
+      "크루즈여행",
+      "팬스타미라클",
+      "부산여행"
+    ]
+  },
+  "brief": {
+    "type": 6,
+    "type_name": "배 소개",
+    "promise": "부산에서 하룻밤 타는 배",
+    "promise_keys": [
+      "1박"
+    ],
+    "facts": [
+      {
+        "text": "광안대교 앞, 저녁 8시 50분쯤 배 위에서 봄",
+        "src": "ps-faq"
+      },
+      {
+        "text": "토요일 17:00 부산 출발, 일요일 09:00 부산 도착",
+        "src": "ps-info"
+      },
+      {
+        "text": "355명 타는 크루즈페리, 길이 171m",
+        "src": "ps-spec"
+      },
+      {
+        "text": "7층 바깥에 포장마차, 5층에 바다 보이는 사우나",
+        "src": "ps-fac"
+      },
+      {
+        "text": "스위트 손님은 무료, 그 밖은 1인 1만 원",
+        "src": "ps-faq"
+      },
+      {
+        "text": "8인실 1인 16만 원 · 두 끼 포함 · 터미널 이용료·세금 별도",
+        "src": "ps-price"
+      },
+      {
+        "text": "출발 알림: 팬스타 미라클 2027-03-06 부산 출발 1박",
+        "src": "ps-info"
+      }
+    ],
+    "example": "팬스타 미라클 2027년 3월 6일 부산 출발 1박",
+    "empty": [],
+    "end": "정리 페이지 — 댓글 '크루즈' → DM",
+    "story": true,
+    "useful": {
+      "question": "배 여행이 처음인데 하룻밤만 타 볼 수 있나",
+      "take_away": "토요일 5시에 부산을 떠나 일요일 9시에 돌아오고, 8인실은 두 끼 포함 1인 16만 원부터다(터미널 이용료·세금 별도)"
+    }
+  },
+  "video": {
+    "template": "schedule",
+    "badge": "처음 타요 알림",
+    "scenes": [
+      {
+        "use": "hook",
+        "src": "ps-faq",
+        "say": "광안대교 불꽃놀이를, 배 위에서 봐요!",
+        "chunks": [
+          {
+            "label": "밤바다 위에서",
+            "big": "불꽃이 펑!"
+          }
+        ]
+      },
+      {
+        "use": "v3",
+        "src": "ps-info",
+        "say": "토요일 5시에 떠나서, 일요일 9시에 돌아와요.",
+        "chunks": [
+          {
+            "label": "배에서 자고 오는",
+            "big": "1박 여행!"
+          },
+          {
+            "big": "토요일 5시"
+          },
+          {
+            "big": "일요일 9시"
+          }
+        ]
+      },
+      {
+        "use": "v3",
+        "src": "ps-spec",
+        "say": "팬스타 미라클. 355명 타는 작은 크루즈페리예요.",
+        "chunks": [
+          {
+            "label": "오늘의 배는",
+            "big": "너로 정했다!"
+          },
+          {
+            "big": "손님이 톡톡!",
+            "sub": "길이 171m"
+          }
+        ]
+      },
+      {
+        "use": "v3",
+        "src": "ps-price",
+        "say": "저녁이랑 아침 뷔페는 값에 들어 있고요.",
+        "chunks": [
+          {
+            "label": "창가에 앉아",
+            "big": "두 번 냠냠!"
+          }
+        ]
+      },
+      {
+        "use": "v3",
+        "src": "ps-fac",
+        "say": "갑판엔 포장마차! 바다 보이는 사우나도 있어요.",
+        "chunks": [
+          {
+            "label": "바람 맞으며",
+            "big": "꼬치 한 입!"
+          },
+          {
+            "label": "땀 쏙 빼고",
+            "big": "후끈후끈!"
+          }
+        ]
+      },
+      {
+        "use": "v3",
+        "src": "ps-price",
+        "say": "8명이 쓰는 방은, 한 사람 16만 원부터요.",
+        "chunks": [
+          {
+            "label": "8인실",
+            "big": "1인 16만 원",
+            "sub": "두 끼 포함 · 터미널 이용료·세금 별도"
+          }
+        ]
+      },
+      {
+        "use": "v3",
+        "say": "배 여행이 처음이면, 하룻밤만 먼저 타 보는 거죠.",
+        "chunks": [
+          {
+            "label": "큰 짐은 두고",
+            "big": "작은 가방 하나!"
+          },
+          {
+            "label": "가볍게",
+            "big": "맛보기!"
+          }
+        ]
+      },
+      {
+        "use": "v3",
+        "src": "ps-faq",
+        "say": "불꽃놀이? 포장마차? 어디부터 갈래요?",
+        "chunks": [
+          {
+            "label": "마음이",
+            "big": "왔다 갔다!"
+          }
+        ]
+      },
+      {
+        "use": "v3",
+        "src": "ps-info",
+        "say": "3월 6일 부산 출발. 팔로우하고 댓글에 '크루즈'!",
+        "chunks": [
+          {
+            "label": "출발 알림",
+            "big": "3월 6일 부산",
+            "sub": "원나잇 1박"
+          }
+        ]
+      }
+    ]
+  }
+}
