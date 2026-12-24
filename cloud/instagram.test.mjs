@@ -137,7 +137,7 @@ test("릴스 음원: 인스타 로그인 토큰이면 고르지 않는다(ig_aud
 test("캡션 순서(2026-12-16): 첫 줄 사실 → 둘째 줄 '크루즈' 안내 → 📅·✔️·💰 카드(있는 칸만)", async () => {
   const { buildCaption: bc, captionCard: cc, COMMENT_CTA: cta } = await import("./instagram.mjs");
   const d = JSON.parse((await import("node:fs")).readFileSync(new URL("../data/pick-diamond-princess-japan-2027-07.json", import.meta.url), "utf8"));
-  const { caption, problems } = bc(d);
+  const { caption, problems } = bc(d, { date: "2026-12-23" }); // 예전 모양(V2_FROM 전)
   const L = caption.split("\n");
   assert.deepEqual(problems, []);
   assert.equal(L[1], cta);
