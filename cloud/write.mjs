@@ -22,6 +22,7 @@ import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { seoulNow, addDays } from "./due.mjs";
 import { fareTag, cabinLabeled } from "../kit/templates.mjs";
+import { interestOf, FIRST as FIRST_INTEREST } from "../kit/interest.mjs"; // 관심 이름(대장 12-23)
 import { loadFormats, loadMetrics, percentiles, statsBy, pickFormat, rng, sceneKind, hookKind, drawable, optionalScene, fitsNights, loadTipItems, tipCosts, tipChecks, tipEntries } from "../kit/formats.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -1297,6 +1298,7 @@ for (let t = 0; t < MAX_TRIES && live.length; t++) {
       if (cap.problems.length) throw new Error(`캡션 검사 보류: ${cap.problems.join(" / ")}`);
     }
     const out = arg("--out", path.join(ROOT, "data", `${data.slug}.json`));
+    data.interest ||= interestOf(data) || FIRST_INTEREST; // 자동 편도 관심 이름을 채운다
     fs.writeFileSync(out, JSON.stringify(data, null, 2) + "\n");
     const chk = checkFile(out), chars = data.video.scenes.reduce((a, x) => a + x.say.length, 0);
     const lenOk = chars >= SAY_MIN && chars <= SAY_MAX;
