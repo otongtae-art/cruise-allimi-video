@@ -5,21 +5,21 @@
  "note": "릴스 10편 H 단면도 \"바닷물로 샤워하는 배\" — 대표 10편 제작·예약 승인, 대장 프레임·표지·2월 26일 일정 확인 2026-12-23",
  "checked": {
   "run_id": "local-hyperframes",
-  "frames": "video-gate PASS + thumbs PASS + 눈 검사 서명 2026-12-23 00:43:58 (gate-pass size 16004507 · sha1_head b3ca9ddb 일치, 표지 sha1 일치)"
+  "frames": "video-gate PASS + thumbs PASS + 눈 검사 서명 2026-12-24 20:58:19 (gate-pass size 16013789 · sha1_head fd006bc9 일치, 새 표지 v2 sha1 일치)"
  },
  "video": {
-  "url": "https://github.com/otongtae-art/cruise-allimi-video/releases/download/prerendered/seawater-shower.mp4",
-  "sha256": "01bf85ea34e99c42521c80e35ccc080b1df2276dc04334b0f528be2f49b5b93a",
-  "gate": "video-gate PASS 2026-12-23 00:41 FAIL 0 WARN 0 (eyes signed 00:43) — 단면도 H편, 23.33초, -14.1 LUFS"
+  "url": "https://github.com/otongtae-art/cruise-allimi-video/releases/download/prerendered/seawater-shower-v2.mp4",
+  "sha256": "83a81e52ec893b2d21121739a06c502332b1bc281584eca0475232a6d7bfce0c",
+  "gate": "video-gate PASS 2026-12-24 20:12 FAIL 0 WARN 0 (eyes signed 20:58) — 단면도 H편, 23.33초, -14.1 LUFS, 자막 간격 고친 판"
  },
  "cover": {
   "reels": {
-   "url": "https://github.com/otongtae-art/cruise-allimi-video/releases/download/prerendered/seawater-shower-reels-cover.jpg",
-   "sha256": "03f29a102feeca6045490f65449a3e00296ccd0e3fb153d11538e9e36c0a64db"
+   "url": "https://github.com/otongtae-art/cruise-allimi-video/releases/download/prerendered/seawater-shower-v2-reels-cover.jpg",
+   "sha256": "2ba8ae3d00a3f9f2b2fbe57f05f2aeada29a3ad11ba72ea63f6b9dfff3dae355"
   },
   "thumb": {
-   "url": "https://github.com/otongtae-art/cruise-allimi-video/releases/download/prerendered/seawater-shower-thumb.jpg",
-   "sha256": "329c7352c1c0917c86ef0204864e9743afaac460ef27e073c3341f57f233bfd8"
+   "url": "https://github.com/otongtae-art/cruise-allimi-video/releases/download/prerendered/seawater-shower-v2-thumb.jpg",
+   "sha256": "7c1574aa7532192dcb9a68189930a30fb676f13874d3295d924b350552a3190e"
   }
  }
 }
