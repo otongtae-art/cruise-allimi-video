@@ -101,5 +101,16 @@
   "prerendered": true,
   "comment_mode": "keyword",
   "posted_at": "2026-12-23T10:53:19.610Z"
+ },
+ {
+  "date": "2026-12-24",
+  "slot": "evening",
+  "data_file": "data/3d-monday-sea-bellissima-2027-02-22.json",
+  "release": "cruise-2026-12-24-evening-r51451335433-1",
+  "practice": false,
+  "ig_media_id": "18671449075028169",
+  "prerendered": true,
+  "comment_mode": "keyword",
+  "posted_at": "2026-12-24T10:47:48.906Z"
  }
 ]

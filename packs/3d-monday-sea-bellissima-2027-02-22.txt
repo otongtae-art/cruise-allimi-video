@@ -1,0 +1,9 @@
+MSC 벨리시마 2027.2.22 부산 출발 4박, 1인 US$369부터
+요청하신 크루즈 일정 정리예요.
+
+조건: 2인 1실, 최저가 선실(등급 미표기), 세금 별도, 팁 별도
+경로: 부산 → 상하이 → 제주 → 부산
+공식: https://cruisebooking.co.kr/bbs/board.php
+2026.12.22 MSC 공식 사이트 기준이에요.
+
+정리 페이지: https://cruise-allimi.vercel.app/v
