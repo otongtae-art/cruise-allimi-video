@@ -1,0 +1,104 @@
+{
+  "date": "2026-12-24",
+  "first_run": false,
+  "new_sailings": [],
+  "korea_new": [],
+  "price_changes": [],
+  "removed": [],
+  "new_deals": [],
+  "deal_price_changes": [],
+  "news": [],
+  "info_files": [
+    {
+      "file": "info/sch-korea-departures-2026-2027.json",
+      "type": 3,
+      "title": "2026~27년 한국에서 출발하는 크루즈 10개",
+      "pass": true,
+      "missing": []
+    },
+    {
+      "file": "info/sch-deals-2026-12.json",
+      "type": 4,
+      "title": "이번 달 한국인 대상 크루즈 특가",
+      "pass": false,
+      "missing": [
+        "금액",
+        "조건(1인/객실·기준 인원·선실·세금)",
+        "포함 항목",
+        "불포함 항목",
+        "해당 날짜",
+        "알려 줄 사실 3개 이상"
+      ]
+    },
+    {
+      "file": "info/sch-picks-2026-12.json",
+      "type": 2,
+      "title": "앞으로 3달, 한국에서 짧게 타는 크루즈 3개",
+      "pass": true,
+      "missing": []
+    },
+    {
+      "file": "info/shp-msc-bellissima-2026-12.json",
+      "type": 5,
+      "title": "MSC 벨리시마, 숫자로 보고 한국에서 타는 날까지",
+      "pass": true,
+      "missing": []
+    }
+  ],
+  "errors": [
+    "princess B701 판매 안 뜸(요금 칸 없음) 화면: FIND A CRUISE Back to search results 12-Day Panama Canal with Costa Rica & Caribbean Holiday What's included SHARE Tue, Dec 29, 2026 - Sun, Jan 10, 2027 Caribbean Princess Rooms & guests 1 room / 2 guests Accessible stateroom Select Stateroom Type Suite Sold O",
+    "princess B702 판매 안 뜸(요금 칸 없음) 화면: FIND A CRUISE Back to search results 12-Day Panama Canal with Costa Rica & Caribbean What's included SHARE Sun, Jan 10, 2027 - Fri, Jan 22, 2027 Change date Caribbean Princess Rooms & guests 1 room / 2 guests Accessible stateroom Select Stateroom Type Suite So",
+    "princess A715 판매 안 뜸(일정표 끊김·날짜 못 읽음) 화면: FIND A CRUISE Back to search results 20-Day Circle Pacific Segment (Los Angeles to Tokyo) What's included Up to 40% Off SHARE Thu, Jul 15, 2027 - Thu, Aug 5, 2027 Grand Princess Rooms & guests 1 room / 2 guests Accessible stateroom Select Stateroom Type Suite ",
+    "princess A715A 판매 안 뜸(일정표 끊김·날짜 못 읽음) 화면: FIND A CRUISE Back to search results 50-Day Circle Pacific Liner (Los Angeles to Sydney) What's included Up to 40% Off SHARE Thu, Jul 15, 2027 - Sat, Sep 4, 2027 Grand Princess Rooms & guests 1 room / 2 guests Accessible stateroom Select Stateroom Type Suite S",
+    "princess 판매 안 뜸 이유: {\"요금 칸 없음\":6,\"일정표 끊김·날짜 못 읽음\":2}"
+  ],
+  "notes": [
+    "부산시 선석스케줄 API: 인증키(DATA_GO_KR_KEY) 없음 — 건너뜀"
+  ],
+  "names_missing": {
+    "port": [
+      "Astoria",
+      "Stavanger",
+      "Olden",
+      "Honningsvag (For North Cape)",
+      "Bergen",
+      "Wrangell",
+      "Akureyri",
+      "Isafjordur",
+      "Grundarfjordur",
+      "Reykjavik",
+      "Prince Rupert, British Columbia",
+      "Riga",
+      "Klaipeda",
+      "Gdansk (Gdynia)",
+      "Runavik",
+      "Seydisfjordur",
+      "Boston",
+      "Kauai (Nawiliwili)",
+      "Ravenna",
+      "Santa Barbara",
+      "Huatulco",
+      "Puerto Quetzal",
+      "Fuerte Amador",
+      "Panama Canal Full Transit Historic Locks",
+      "Puerto Chiapas",
+      "Panama Canal Partial Transit New Locks",
+      "Colon",
+      "Limon",
+      "Manzanillo",
+      "Saguenay",
+      "Quebec",
+      "Sept Iles",
+      "Havre-Saint-Pierre",
+      "Iles De La Madeleine (Cap-Aux-Meules)",
+      "Tortola",
+      "Bornholm",
+      "Stornoway",
+      "Nordfjordeid",
+      "New York City (Manhattan Or Brooklyn)",
+      "Eastport",
+      "Newport"
+    ],
+    "ship": []
+  }
+}

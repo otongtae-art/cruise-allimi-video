@@ -10,63 +10,63 @@
     "depart_date": "2027-03-18",
     "region": "카리브",
     "ship_en": "Island Princess",
-    "checked": "2026-12-23"
+    "checked": "2026-12-24"
   },
   "2709": {
     "status": "ok",
     "depart_date": "2027-05-05",
     "region": "기타",
     "ship_en": "Island Princess",
-    "checked": "2026-12-23"
+    "checked": "2026-12-24"
   },
   "2710": {
     "status": "ok",
     "depart_date": "2027-05-12",
     "region": "알래스카",
     "ship_en": "Island Princess",
-    "checked": "2026-12-23"
+    "checked": "2026-12-24"
   },
   "2711": {
     "status": "ok",
     "depart_date": "2027-05-19",
     "region": "알래스카",
     "ship_en": "Island Princess",
-    "checked": "2026-12-23"
+    "checked": "2026-12-24"
   },
   "2714": {
     "status": "ok",
     "depart_date": "2027-06-09",
     "region": "알래스카",
     "ship_en": "Island Princess",
-    "checked": "2026-12-23"
+    "checked": "2026-12-24"
   },
   "2717": {
     "status": "ok",
     "depart_date": "2027-06-30",
     "region": "알래스카",
     "ship_en": "Island Princess",
-    "checked": "2026-12-23"
+    "checked": "2026-12-24"
   },
   "2722": {
     "status": "ok",
     "depart_date": "2027-08-04",
     "region": "알래스카",
     "ship_en": "Island Princess",
-    "checked": "2026-12-23"
+    "checked": "2026-12-24"
   },
   "2723": {
     "status": "ok",
     "depart_date": "2027-08-11",
     "region": "알래스카",
     "ship_en": "Island Princess",
-    "checked": "2026-12-23"
+    "checked": "2026-12-24"
   },
   "2726": {
     "status": "ok",
     "depart_date": "2027-09-01",
     "region": "알래스카",
     "ship_en": "Island Princess",
-    "checked": "2026-12-23"
+    "checked": "2026-12-24"
   },
   "2727": {
     "status": "ok",
@@ -123,14 +123,14 @@
     "depart_date": "2027-05-15",
     "region": "알래스카",
     "ship_en": "Crown Princess",
-    "checked": "2026-12-23"
+    "checked": "2026-12-24"
   },
   "3722": {
     "status": "ok",
     "depart_date": "2027-05-29",
     "region": "알래스카",
     "ship_en": "Crown Princess",
-    "checked": "2026-12-23"
+    "checked": "2026-12-24"
   },
   "4701": {
     "status": "unavailable",
@@ -252,14 +252,14 @@
     "depart_date": "2027-06-30",
     "region": "알래스카",
     "ship_en": "Coral Princess",
-    "checked": "2026-12-23"
+    "checked": "2026-12-24"
   },
   "6716": {
     "status": "ok",
     "depart_date": "2027-07-14",
     "region": "알래스카",
     "ship_en": "Coral Princess",
-    "checked": "2026-12-23"
+    "checked": "2026-12-24"
   },
   "6722": {
     "status": "unavailable",
@@ -301,14 +301,14 @@
     "depart_date": "2027-02-09",
     "region": "지중해",
     "ship_en": "Majestic Princess",
-    "checked": "2026-12-23"
+    "checked": "2026-12-24"
   },
   "8715": {
     "status": "out",
     "depart_date": "2027-03-03",
     "region": "북유럽",
     "ship_en": "Majestic Princess",
-    "checked": "2026-12-23"
+    "checked": "2026-12-24"
   },
   "8716": {
     "status": "unavailable",
@@ -320,21 +320,21 @@
     "depart_date": "2027-03-31",
     "region": "북유럽",
     "ship_en": "Majestic Princess",
-    "checked": "2026-12-23"
+    "checked": "2026-12-24"
   },
   "8718": {
     "status": "ok",
     "depart_date": "2027-04-07",
     "region": "북유럽",
     "ship_en": "Majestic Princess",
-    "checked": "2026-12-23"
+    "checked": "2026-12-24"
   },
   "8719": {
     "status": "ok",
     "depart_date": "2027-04-19",
     "region": "북유럽",
     "ship_en": "Majestic Princess",
-    "checked": "2026-12-23"
+    "checked": "2026-12-24"
   },
   "8720": {
     "status": "unavailable",
@@ -346,35 +346,35 @@
     "depart_date": "2027-05-13",
     "region": "북유럽",
     "ship_en": "Majestic Princess",
-    "checked": "2026-12-23"
+    "checked": "2026-12-24"
   },
   "8722": {
     "status": "ok",
     "depart_date": "2027-05-25",
     "region": "북유럽",
     "ship_en": "Majestic Princess",
-    "checked": "2026-12-23"
+    "checked": "2026-12-24"
   },
   "8723": {
     "status": "ok",
     "depart_date": "2027-06-06",
     "region": "북유럽",
     "ship_en": "Majestic Princess",
-    "checked": "2026-12-23"
+    "checked": "2026-12-24"
   },
   "8724": {
     "status": "ok",
     "depart_date": "2027-06-18",
     "region": "북유럽",
     "ship_en": "Majestic Princess",
-    "checked": "2026-12-23"
+    "checked": "2026-12-24"
   },
   "8725": {
     "status": "ok",
     "depart_date": "2027-07-02",
     "region": "북유럽",
     "ship_en": "Majestic Princess",
-    "checked": "2026-12-23"
+    "checked": "2026-12-24"
   },
   "8726": {
     "status": "unavailable",
@@ -386,28 +386,28 @@
     "depart_date": "2027-07-24",
     "region": "북유럽",
     "ship_en": "Majestic Princess",
-    "checked": "2026-12-23"
+    "checked": "2026-12-24"
   },
   "8728": {
     "status": "ok",
     "depart_date": "2027-08-05",
     "region": "북유럽",
     "ship_en": "Majestic Princess",
-    "checked": "2026-12-23"
+    "checked": "2026-12-24"
   },
   "8729": {
     "status": "ok",
     "depart_date": "2027-08-17",
     "region": "북유럽",
     "ship_en": "Majestic Princess",
-    "checked": "2026-12-23"
+    "checked": "2026-12-24"
   },
   "8730": {
     "status": "ok",
     "depart_date": "2027-08-29",
     "region": "북유럽",
     "ship_en": "Majestic Princess",
-    "checked": "2026-12-23"
+    "checked": "2026-12-24"
   },
   "8731": {
     "status": "ok",
@@ -463,28 +463,28 @@
     "depart_date": "2027-03-28",
     "region": "호주·뉴질랜드",
     "ship_en": "Royal Princess",
-    "checked": "2026-12-23"
+    "checked": "2026-12-24"
   },
   "1710C": {
     "status": "ok",
     "depart_date": "2027-03-28",
     "region": "호주·뉴질랜드",
     "ship_en": "Royal Princess",
-    "checked": "2026-12-23"
+    "checked": "2026-12-24"
   },
   "1710E": {
     "status": "ok",
     "depart_date": "2027-04-02",
     "region": "호주·뉴질랜드",
     "ship_en": "Royal Princess",
-    "checked": "2026-12-23"
+    "checked": "2026-12-24"
   },
   "1710F": {
     "status": "ok",
     "depart_date": "2027-04-16",
     "region": "기타",
     "ship_en": "Royal Princess",
-    "checked": "2026-12-23"
+    "checked": "2026-12-24"
   },
   "1733B": {
     "status": "unavailable",
@@ -530,11 +530,11 @@
     "depart_date": "2027-02-21",
     "region": "카리브",
     "ship_en": "Crown Princess",
-    "checked": "2026-12-23"
+    "checked": "2026-12-24"
   },
   "3709B": {
     "status": "unavailable",
-    "checked": "2026-12-23",
+    "checked": "2026-12-24",
     "depart_date": "2027-02-26",
     "v": 2
   },
@@ -543,35 +543,35 @@
     "depart_date": "2027-03-06",
     "region": "카리브",
     "ship_en": "Star Princess",
-    "checked": "2026-12-23"
+    "checked": "2026-12-24"
   },
   "4712A": {
     "status": "out",
     "depart_date": "2027-03-13",
     "region": "카리브",
     "ship_en": "Star Princess",
-    "checked": "2026-12-23"
+    "checked": "2026-12-24"
   },
   "4713A": {
     "status": "out",
     "depart_date": "2027-03-20",
     "region": "카리브",
     "ship_en": "Star Princess",
-    "checked": "2026-12-23"
+    "checked": "2026-12-24"
   },
   "A707A": {
     "status": "out",
     "depart_date": "2027-03-08",
     "region": "호주·뉴질랜드",
     "ship_en": "Grand Princess",
-    "checked": "2026-12-23"
+    "checked": "2026-12-24"
   },
   "A710": {
     "status": "unavailable",
     "depart_date": "2027-04-02",
     "region": "호주·뉴질랜드",
     "ship_en": "Grand Princess",
-    "checked": "2026-12-23",
+    "checked": "2026-12-24",
     "v": 2
   },
   "A711": {
@@ -579,88 +579,89 @@
     "depart_date": "2027-04-30",
     "region": "호주·뉴질랜드",
     "ship_en": "Grand Princess",
-    "checked": "2026-12-23"
+    "checked": "2026-12-24"
   },
   "A712": {
     "status": "ok",
     "depart_date": "2027-05-17",
     "region": "호주·뉴질랜드",
     "ship_en": "Grand Princess",
-    "checked": "2026-12-23"
+    "checked": "2026-12-24"
   },
   "A713": {
     "status": "ok",
     "depart_date": "2027-06-03",
     "region": "호주·뉴질랜드",
     "ship_en": "Grand Princess",
-    "checked": "2026-12-23"
+    "checked": "2026-12-24"
   },
   "A714": {
     "status": "ok",
     "depart_date": "2027-06-17",
     "region": "호주·뉴질랜드",
     "ship_en": "Grand Princess",
-    "checked": "2026-12-23"
+    "checked": "2026-12-24"
   },
   "A714A": {
     "status": "ok",
     "depart_date": "2027-06-17",
     "region": "호주·뉴질랜드",
     "ship_en": "Grand Princess",
-    "checked": "2026-12-23"
+    "checked": "2026-12-24"
   },
   "A714B": {
     "status": "ok",
     "depart_date": "2027-06-17",
     "region": "호주·뉴질랜드",
     "ship_en": "Grand Princess",
-    "checked": "2026-12-23"
+    "checked": "2026-12-24"
   },
   "A714C": {
     "status": "ok",
     "depart_date": "2027-06-17",
     "region": "호주·뉴질랜드",
     "ship_en": "Grand Princess",
-    "checked": "2026-12-23"
+    "checked": "2026-12-24"
   },
   "A714D": {
     "status": "ok",
     "depart_date": "2027-06-21",
     "region": "호주·뉴질랜드",
     "ship_en": "Grand Princess",
-    "checked": "2026-12-23"
+    "checked": "2026-12-24"
   },
   "A715": {
     "status": "unavailable",
-    "checked": "2026-12-23",
+    "checked": "2026-12-24",
     "depart_date": "2027-07-15",
     "v": 2
   },
   "A715A": {
     "status": "unavailable",
-    "checked": "2026-12-23",
+    "checked": "2026-12-24",
     "depart_date": "2027-07-15",
     "v": 2
   },
   "A716": {
-    "status": "unavailable",
-    "checked": "2026-12-23",
+    "status": "ok",
     "depart_date": "2027-08-05",
-    "v": 2
+    "region": "일본",
+    "ship_en": "Grand Princess",
+    "checked": "2026-12-24"
   },
   "A716A": {
     "status": "ok",
     "depart_date": "2027-09-02",
     "region": "호주·뉴질랜드",
     "ship_en": "Grand Princess",
-    "checked": "2026-12-23"
+    "checked": "2026-12-24"
   },
   "A717": {
     "status": "ok",
     "depart_date": "2027-09-04",
     "region": "호주·뉴질랜드",
     "ship_en": "Grand Princess",
-    "checked": "2026-12-23"
+    "checked": "2026-12-24"
   },
   "A717A": {
     "status": "ok",
@@ -748,14 +749,14 @@
     "depart_date": "2027-08-10",
     "region": "북유럽",
     "ship_en": "Caribbean Princess",
-    "checked": "2026-12-23"
+    "checked": "2026-12-24"
   },
   "E712A": {
     "status": "ok",
     "depart_date": "2027-05-13",
     "region": "알래스카",
     "ship_en": "Emerald Princess",
-    "checked": "2026-12-23"
+    "checked": "2026-12-24"
   },
   "E741A": {
     "status": "ok",
@@ -776,88 +777,88 @@
     "depart_date": "2027-02-20",
     "region": "카리브",
     "ship_en": "Regal Princess",
-    "checked": "2026-12-23"
+    "checked": "2026-12-24"
   },
   "H702": {
     "status": "out",
     "depart_date": "2027-01-09",
     "region": "동남아·아시아",
     "ship_en": "Sapphire Princess",
-    "checked": "2026-12-23"
+    "checked": "2026-12-24"
   },
   "H703": {
     "status": "out",
     "depart_date": "2027-01-23",
     "region": "동남아·아시아",
     "ship_en": "Sapphire Princess",
-    "checked": "2026-12-23"
+    "checked": "2026-12-24"
   },
   "H704": {
     "status": "out",
     "depart_date": "2027-02-06",
     "region": "동남아·아시아",
     "ship_en": "Sapphire Princess",
-    "checked": "2026-12-23"
+    "checked": "2026-12-24"
   },
   "H705": {
     "status": "out",
     "depart_date": "2027-02-20",
     "region": "동남아·아시아",
     "ship_en": "Sapphire Princess",
-    "checked": "2026-12-23"
+    "checked": "2026-12-24"
   },
   "H706": {
     "status": "out",
     "depart_date": "2027-03-06",
     "region": "일본",
     "ship_en": "Sapphire Princess",
-    "checked": "2026-12-23"
+    "checked": "2026-12-24"
   },
   "H707": {
     "status": "out",
     "depart_date": "2027-03-17",
     "region": "일본",
     "ship_en": "Sapphire Princess",
-    "checked": "2026-12-23"
+    "checked": "2026-12-24"
   },
   "H708": {
     "status": "ok",
     "depart_date": "2027-03-29",
     "region": "일본",
     "ship_en": "Sapphire Princess",
-    "checked": "2026-12-23"
+    "checked": "2026-12-24"
   },
   "H709": {
     "status": "ok",
     "depart_date": "2027-04-08",
     "region": "일본",
     "ship_en": "Sapphire Princess",
-    "checked": "2026-12-23"
+    "checked": "2026-12-24"
   },
   "H710": {
     "status": "ok",
     "depart_date": "2027-04-21",
     "region": "일본",
     "ship_en": "Sapphire Princess",
-    "checked": "2026-12-23"
+    "checked": "2026-12-24"
   },
   "H712": {
     "status": "ok",
     "depart_date": "2027-05-09",
     "region": "일본",
     "ship_en": "Sapphire Princess",
-    "checked": "2026-12-23"
+    "checked": "2026-12-24"
   },
   "H713": {
     "status": "ok",
     "depart_date": "2027-05-18",
     "region": "일본",
     "ship_en": "Sapphire Princess",
-    "checked": "2026-12-23"
+    "checked": "2026-12-24"
   },
   "H714A": {
     "status": "unavailable",
-    "checked": "2026-12-23",
+    "checked": "2026-12-24",
     "depart_date": "2027-05-29",
     "v": 2
   },
@@ -866,56 +867,56 @@
     "depart_date": "2027-06-05",
     "region": "일본",
     "ship_en": "Sapphire Princess",
-    "checked": "2026-12-23"
+    "checked": "2026-12-24"
   },
   "H715A": {
     "status": "ok",
     "depart_date": "2027-06-05",
     "region": "일본",
     "ship_en": "Sapphire Princess",
-    "checked": "2026-12-23"
+    "checked": "2026-12-24"
   },
   "H716": {
     "status": "ok",
     "depart_date": "2027-06-16",
     "region": "일본",
     "ship_en": "Sapphire Princess",
-    "checked": "2026-12-23"
+    "checked": "2026-12-24"
   },
   "H716A": {
     "status": "ok",
     "depart_date": "2027-06-16",
     "region": "일본",
     "ship_en": "Sapphire Princess",
-    "checked": "2026-12-23"
+    "checked": "2026-12-24"
   },
   "H717": {
     "status": "ok",
     "depart_date": "2027-06-27",
     "region": "일본",
     "ship_en": "Sapphire Princess",
-    "checked": "2026-12-23"
+    "checked": "2026-12-24"
   },
   "H718": {
     "status": "ok",
     "depart_date": "2027-07-07",
     "region": "일본",
     "ship_en": "Sapphire Princess",
-    "checked": "2026-12-23"
+    "checked": "2026-12-24"
   },
   "H722A": {
     "status": "ok",
     "depart_date": "2027-08-15",
     "region": "일본",
     "ship_en": "Sapphire Princess",
-    "checked": "2026-12-23"
+    "checked": "2026-12-24"
   },
   "H723A": {
     "status": "ok",
     "depart_date": "2027-08-28",
     "region": "일본",
     "ship_en": "Sapphire Princess",
-    "checked": "2026-12-23"
+    "checked": "2026-12-24"
   },
   "H724": {
     "status": "ok",
@@ -964,7 +965,7 @@
     "depart_date": "2027-07-02",
     "region": "일본",
     "ship_en": "Diamond Princess",
-    "checked": "2026-12-23"
+    "checked": "2026-12-24"
   },
   "M731A": {
     "status": "ok",
@@ -978,21 +979,21 @@
     "depart_date": "2027-06-12",
     "region": "지중해",
     "ship_en": "Enchanted Princess",
-    "checked": "2026-12-23"
+    "checked": "2026-12-24"
   },
   "N718A": {
     "status": "ok",
     "depart_date": "2027-06-19",
     "region": "지중해",
     "ship_en": "Enchanted Princess",
-    "checked": "2026-12-23"
+    "checked": "2026-12-24"
   },
   "N719A": {
     "status": "ok",
     "depart_date": "2027-06-26",
     "region": "지중해",
     "ship_en": "Enchanted Princess",
-    "checked": "2026-12-23"
+    "checked": "2026-12-24"
   },
   "N728A": {
     "status": "ok",
@@ -1034,21 +1035,21 @@
     "depart_date": "2027-08-09",
     "region": "알래스카",
     "ship_en": "Ruby Princess",
-    "checked": "2026-12-23"
+    "checked": "2026-12-24"
   },
   "R721": {
     "status": "ok",
     "depart_date": "2027-08-19",
     "region": "알래스카",
     "ship_en": "Ruby Princess",
-    "checked": "2026-12-23"
+    "checked": "2026-12-24"
   },
   "R722": {
     "status": "ok",
     "depart_date": "2027-08-29",
     "region": "알래스카",
     "ship_en": "Ruby Princess",
-    "checked": "2026-12-23"
+    "checked": "2026-12-24"
   },
   "R723": {
     "status": "ok",
@@ -1114,143 +1115,144 @@
     "checked": "2026-12-23"
   },
   "U706A": {
-    "status": "unavailable",
-    "checked": "2026-12-23",
+    "status": "out",
     "depart_date": "2027-01-31",
-    "v": 2
+    "region": "카리브",
+    "ship_en": "Sun Princess",
+    "checked": "2026-12-24"
   },
   "U707A": {
     "status": "out",
     "depart_date": "2027-02-07",
     "region": "카리브",
     "ship_en": "Sun Princess",
-    "checked": "2026-12-23"
+    "checked": "2026-12-24"
   },
   "U708A": {
     "status": "out",
     "depart_date": "2027-02-14",
     "region": "카리브",
     "ship_en": "Sun Princess",
-    "checked": "2026-12-23"
+    "checked": "2026-12-24"
   },
   "U714A": {
     "status": "ok",
     "depart_date": "2027-03-28",
     "region": "지중해",
     "ship_en": "Sun Princess",
-    "checked": "2026-12-23"
+    "checked": "2026-12-24"
   },
   "U715A": {
     "status": "ok",
     "depart_date": "2027-04-11",
     "region": "지중해",
     "ship_en": "Sun Princess",
-    "checked": "2026-12-23"
+    "checked": "2026-12-24"
   },
   "U715B": {
     "status": "ok",
     "depart_date": "2027-04-11",
     "region": "지중해",
     "ship_en": "Sun Princess",
-    "checked": "2026-12-23"
+    "checked": "2026-12-24"
   },
   "U716B": {
     "status": "ok",
     "depart_date": "2027-04-18",
     "region": "지중해",
     "ship_en": "Sun Princess",
-    "checked": "2026-12-23"
+    "checked": "2026-12-24"
   },
   "U717A": {
     "status": "ok",
     "depart_date": "2027-04-25",
     "region": "지중해",
     "ship_en": "Sun Princess",
-    "checked": "2026-12-23"
+    "checked": "2026-12-24"
   },
   "U717B": {
     "status": "ok",
     "depart_date": "2027-04-25",
     "region": "지중해",
     "ship_en": "Sun Princess",
-    "checked": "2026-12-23"
+    "checked": "2026-12-24"
   },
   "U718A": {
     "status": "ok",
     "depart_date": "2027-05-02",
     "region": "지중해",
     "ship_en": "Sun Princess",
-    "checked": "2026-12-23"
+    "checked": "2026-12-24"
   },
   "U718B": {
     "status": "ok",
     "depart_date": "2027-05-02",
     "region": "지중해",
     "ship_en": "Sun Princess",
-    "checked": "2026-12-23"
+    "checked": "2026-12-24"
   },
   "U719B": {
     "status": "ok",
     "depart_date": "2027-05-09",
     "region": "지중해",
     "ship_en": "Sun Princess",
-    "checked": "2026-12-23"
+    "checked": "2026-12-24"
   },
   "U725A": {
     "status": "ok",
     "depart_date": "2027-06-24",
     "region": "지중해",
     "ship_en": "Sun Princess",
-    "checked": "2026-12-23"
+    "checked": "2026-12-24"
   },
   "U725B": {
     "status": "ok",
     "depart_date": "2027-06-24",
     "region": "지중해",
     "ship_en": "Sun Princess",
-    "checked": "2026-12-23"
+    "checked": "2026-12-24"
   },
   "U726A": {
     "status": "ok",
     "depart_date": "2027-07-04",
     "region": "지중해",
     "ship_en": "Sun Princess",
-    "checked": "2026-12-23"
+    "checked": "2026-12-24"
   },
   "U726B": {
     "status": "ok",
     "depart_date": "2027-07-04",
     "region": "지중해",
     "ship_en": "Sun Princess",
-    "checked": "2026-12-23"
+    "checked": "2026-12-24"
   },
   "U727A": {
     "status": "ok",
     "depart_date": "2027-07-15",
     "region": "지중해",
     "ship_en": "Sun Princess",
-    "checked": "2026-12-23"
+    "checked": "2026-12-24"
   },
   "U727B": {
     "status": "ok",
     "depart_date": "2027-07-15",
     "region": "지중해",
     "ship_en": "Sun Princess",
-    "checked": "2026-12-23"
+    "checked": "2026-12-24"
   },
   "U729A": {
     "status": "ok",
     "depart_date": "2027-08-04",
     "region": "지중해",
     "ship_en": "Sun Princess",
-    "checked": "2026-12-23"
+    "checked": "2026-12-24"
   },
   "U729B": {
     "status": "ok",
     "depart_date": "2027-08-04",
     "region": "지중해",
     "ship_en": "Sun Princess",
-    "checked": "2026-12-23"
+    "checked": "2026-12-24"
   },
   "U736B": {
     "status": "ok",
@@ -1299,28 +1301,28 @@
     "depart_date": "2027-05-29",
     "region": "알래스카",
     "ship_en": "Discovery Princess",
-    "checked": "2026-12-23"
+    "checked": "2026-12-24"
   },
   "X729A": {
     "status": "ok",
     "depart_date": "2027-07-10",
     "region": "알래스카",
     "ship_en": "Discovery Princess",
-    "checked": "2026-12-23"
+    "checked": "2026-12-24"
   },
   "Y702": {
     "status": "out",
     "depart_date": "2027-01-04",
     "region": "카리브",
     "ship_en": "Sky Princess",
-    "checked": "2026-12-23"
+    "checked": "2026-12-24"
   },
   "Y703": {
     "status": "out",
     "depart_date": "2027-01-10",
     "region": "카리브",
     "ship_en": "Sky Princess",
-    "checked": "2026-12-23"
+    "checked": "2026-12-24"
   },
   "N728B": {
     "status": "ok",
@@ -1349,7 +1351,7 @@
     "depart_date": "2027-04-24",
     "region": "기타",
     "ship_en": "Discovery Princess",
-    "checked": "2026-12-23"
+    "checked": "2026-12-24"
   },
   "U704A": {
     "status": "unavailable",
@@ -1416,7 +1418,7 @@
     "depart_date": "2027-03-28",
     "region": "호주·뉴질랜드",
     "ship_en": "Royal Princess",
-    "checked": "2026-12-23"
+    "checked": "2026-12-24"
   },
   "1710D": {
     "status": "unavailable",
@@ -1428,14 +1430,14 @@
     "depart_date": "2027-07-25",
     "region": "지중해",
     "ship_en": "Sun Princess",
-    "checked": "2026-12-23"
+    "checked": "2026-12-24"
   },
   "U728B": {
     "status": "ok",
     "depart_date": "2027-07-25",
     "region": "지중해",
     "ship_en": "Sun Princess",
-    "checked": "2026-12-23"
+    "checked": "2026-12-24"
   },
   "Y701": {
     "status": "unavailable",
@@ -1447,7 +1449,7 @@
     "depart_date": "2027-01-24",
     "region": "카리브",
     "ship_en": "Sky Princess",
-    "checked": "2026-12-23"
+    "checked": "2026-12-24"
   },
   "Y706": {
     "status": "unavailable",
@@ -1455,9 +1457,11 @@
     "depart_date": "2027-02-01"
   },
   "Y708": {
-    "status": "unavailable",
-    "checked": "2026-12-10",
-    "depart_date": "2027-02-15"
+    "status": "out",
+    "depart_date": "2027-02-15",
+    "region": "카리브",
+    "ship_en": "Sky Princess",
+    "checked": "2026-12-24"
   },
   "1733A": {
     "status": "unavailable",
@@ -1475,147 +1479,147 @@
     "depart_date": "2027-01-18",
     "region": "카리브",
     "ship_en": "Sky Princess",
-    "checked": "2026-12-23"
+    "checked": "2026-12-24"
   },
   "Y707": {
     "status": "out",
     "depart_date": "2027-02-07",
     "region": "카리브",
     "ship_en": "Sky Princess",
-    "checked": "2026-12-23"
+    "checked": "2026-12-24"
   },
   "Y709": {
     "status": "out",
     "depart_date": "2027-02-21",
     "region": "카리브",
     "ship_en": "Sky Princess",
-    "checked": "2026-12-23"
+    "checked": "2026-12-24"
   },
   "Y710": {
     "status": "out",
     "depart_date": "2027-03-01",
     "region": "카리브",
     "ship_en": "Sky Princess",
-    "checked": "2026-12-23"
+    "checked": "2026-12-24"
   },
   "Y711": {
     "status": "out",
     "depart_date": "2027-03-07",
     "region": "지중해",
     "ship_en": "Sky Princess",
-    "checked": "2026-12-23"
+    "checked": "2026-12-24"
   },
   "Y711A": {
     "status": "out",
     "depart_date": "2027-03-07",
     "region": "지중해",
     "ship_en": "Sky Princess",
-    "checked": "2026-12-23"
+    "checked": "2026-12-24"
   },
   "Y712": {
     "status": "out",
     "depart_date": "2027-03-22",
     "region": "지중해",
     "ship_en": "Sky Princess",
-    "checked": "2026-12-23"
+    "checked": "2026-12-24"
   },
   "Y714": {
     "status": "ok",
     "depart_date": "2027-04-12",
     "region": "북유럽",
     "ship_en": "Sky Princess",
-    "checked": "2026-12-23"
+    "checked": "2026-12-24"
   },
   "Y715": {
     "status": "ok",
     "depart_date": "2027-04-24",
     "region": "북유럽",
     "ship_en": "Sky Princess",
-    "checked": "2026-12-23"
+    "checked": "2026-12-24"
   },
   "Y716": {
     "status": "ok",
     "depart_date": "2027-05-08",
     "region": "북유럽",
     "ship_en": "Sky Princess",
-    "checked": "2026-12-23"
+    "checked": "2026-12-24"
   },
   "Y717": {
     "status": "ok",
     "depart_date": "2027-05-15",
     "region": "북유럽",
     "ship_en": "Sky Princess",
-    "checked": "2026-12-23"
+    "checked": "2026-12-24"
   },
   "Y719": {
     "status": "ok",
     "depart_date": "2027-05-29",
     "region": "북유럽",
     "ship_en": "Sky Princess",
-    "checked": "2026-12-23"
+    "checked": "2026-12-24"
   },
   "Y720": {
     "status": "ok",
     "depart_date": "2027-06-12",
     "region": "북유럽",
     "ship_en": "Sky Princess",
-    "checked": "2026-12-23"
+    "checked": "2026-12-24"
   },
   "Y721": {
     "status": "ok",
     "depart_date": "2027-06-26",
     "region": "북유럽",
     "ship_en": "Sky Princess",
-    "checked": "2026-12-23"
+    "checked": "2026-12-24"
   },
   "Y722": {
     "status": "ok",
     "depart_date": "2027-07-10",
     "region": "북유럽",
     "ship_en": "Sky Princess",
-    "checked": "2026-12-23"
+    "checked": "2026-12-24"
   },
   "Y722A": {
     "status": "ok",
     "depart_date": "2027-07-10",
     "region": "북유럽",
     "ship_en": "Sky Princess",
-    "checked": "2026-12-23"
+    "checked": "2026-12-24"
   },
   "Y723": {
     "status": "ok",
     "depart_date": "2027-07-17",
     "region": "북유럽",
     "ship_en": "Sky Princess",
-    "checked": "2026-12-23"
+    "checked": "2026-12-24"
   },
   "Y724": {
     "status": "ok",
     "depart_date": "2027-07-24",
     "region": "지중해",
     "ship_en": "Sky Princess",
-    "checked": "2026-12-23"
+    "checked": "2026-12-24"
   },
   "Y725": {
     "status": "ok",
     "depart_date": "2027-08-07",
     "region": "지중해",
     "ship_en": "Sky Princess",
-    "checked": "2026-12-23"
+    "checked": "2026-12-24"
   },
   "Y726": {
     "status": "ok",
     "depart_date": "2027-08-21",
     "region": "북유럽",
     "ship_en": "Sky Princess",
-    "checked": "2026-12-23"
+    "checked": "2026-12-24"
   },
   "Y727": {
     "status": "ok",
     "depart_date": "2027-08-28",
     "region": "지중해",
     "ship_en": "Sky Princess",
-    "checked": "2026-12-23"
+    "checked": "2026-12-24"
   },
   "Y728": {
     "status": "ok",
@@ -1669,21 +1673,21 @@
     "depart_date": "2027-07-24",
     "region": "일본",
     "ship_en": "Sapphire Princess",
-    "checked": "2026-12-23"
+    "checked": "2026-12-24"
   },
   "H721": {
     "status": "ok",
     "depart_date": "2027-08-04",
     "region": "일본",
     "ship_en": "Sapphire Princess",
-    "checked": "2026-12-23"
+    "checked": "2026-12-24"
   },
   "H722": {
     "status": "ok",
     "depart_date": "2027-08-15",
     "region": "일본",
     "ship_en": "Sapphire Princess",
-    "checked": "2026-12-23"
+    "checked": "2026-12-24"
   },
   "Y730": {
     "status": "ok",
@@ -1704,7 +1708,7 @@
     "depart_date": "2027-08-28",
     "region": "일본",
     "ship_en": "Sapphire Princess",
-    "checked": "2026-12-23"
+    "checked": "2026-12-24"
   },
   "H725": {
     "status": "ok",
@@ -1791,7 +1795,7 @@
     "depart_date": "2027-04-21",
     "region": "북유럽",
     "ship_en": "Caribbean Princess",
-    "checked": "2026-12-23"
+    "checked": "2026-12-24"
   },
   "H730": {
     "status": "unavailable",
@@ -1799,19 +1803,25 @@
     "depart_date": "2027-11-24"
   },
   "Y737A": {
-    "status": "unavailable",
-    "checked": "2026-12-11",
-    "depart_date": "2027-12-19"
+    "status": "ok",
+    "depart_date": "2027-12-19",
+    "region": "카리브",
+    "ship_en": "Sky Princess",
+    "checked": "2026-12-24"
   },
   "E737B": {
-    "status": "unavailable",
-    "checked": "2026-12-11",
-    "depart_date": "2027-11-26"
+    "status": "ok",
+    "depart_date": "2027-11-26",
+    "region": "카리브",
+    "ship_en": "Emerald Princess",
+    "checked": "2026-12-24"
   },
   "E737C": {
-    "status": "unavailable",
-    "checked": "2026-12-11",
-    "depart_date": "2027-11-21"
+    "status": "ok",
+    "depart_date": "2027-11-21",
+    "region": "카리브",
+    "ship_en": "Emerald Princess",
+    "checked": "2026-12-24"
   },
   "H718A": {
     "status": "unavailable",
@@ -1834,9 +1844,11 @@
     "depart_date": "2027-01-09"
   },
   "G705": {
-    "status": "unavailable",
-    "checked": "2026-12-12",
-    "depart_date": "2027-01-23"
+    "status": "out",
+    "depart_date": "2027-01-23",
+    "region": "카리브",
+    "ship_en": "Regal Princess",
+    "checked": "2026-12-24"
   },
   "X717": {
     "status": "unavailable",
@@ -1854,9 +1866,11 @@
     "depart_date": "2027-07-17"
   },
   "Y716A": {
-    "status": "unavailable",
-    "checked": "2026-12-12",
-    "depart_date": "2027-05-08"
+    "status": "ok",
+    "depart_date": "2027-05-08",
+    "region": "북유럽",
+    "ship_en": "Sky Princess",
+    "checked": "2026-12-24"
   },
   "8735A": {
     "status": "unavailable",
@@ -1864,9 +1878,11 @@
     "depart_date": "2027-10-30"
   },
   "G712": {
-    "status": "unavailable",
-    "checked": "2026-12-12",
-    "depart_date": "2027-03-14"
+    "status": "out",
+    "depart_date": "2027-03-14",
+    "region": "카리브",
+    "ship_en": "Regal Princess",
+    "checked": "2026-12-24"
   },
   "X720": {
     "status": "unavailable",
@@ -1884,29 +1900,39 @@
     "depart_date": "2027-05-22"
   },
   "G715": {
-    "status": "unavailable",
-    "checked": "2026-12-12",
-    "depart_date": "2027-04-17"
+    "status": "ok",
+    "depart_date": "2027-04-17",
+    "region": "지중해",
+    "ship_en": "Regal Princess",
+    "checked": "2026-12-24"
   },
   "G716": {
-    "status": "unavailable",
-    "checked": "2026-12-12",
-    "depart_date": "2027-04-30"
+    "status": "ok",
+    "depart_date": "2027-04-30",
+    "region": "지중해",
+    "ship_en": "Regal Princess",
+    "checked": "2026-12-24"
   },
   "G717": {
-    "status": "unavailable",
-    "checked": "2026-12-12",
-    "depart_date": "2027-05-15"
+    "status": "ok",
+    "depart_date": "2027-05-15",
+    "region": "북유럽",
+    "ship_en": "Regal Princess",
+    "checked": "2026-12-24"
   },
   "G718": {
-    "status": "unavailable",
-    "checked": "2026-12-12",
-    "depart_date": "2027-05-22"
+    "status": "ok",
+    "depart_date": "2027-05-22",
+    "region": "북유럽",
+    "ship_en": "Regal Princess",
+    "checked": "2026-12-24"
   },
   "G719": {
-    "status": "unavailable",
-    "checked": "2026-12-12",
-    "depart_date": "2027-05-29"
+    "status": "ok",
+    "depart_date": "2027-05-29",
+    "region": "북유럽",
+    "ship_en": "Regal Princess",
+    "checked": "2026-12-24"
   },
   "H709A": {
     "status": "unavailable",
@@ -1919,41 +1945,53 @@
     "depart_date": "2027-02-09"
   },
   "G720": {
-    "status": "unavailable",
-    "checked": "2026-12-12",
-    "depart_date": "2027-06-06"
+    "status": "ok",
+    "depart_date": "2027-06-06",
+    "region": "북유럽",
+    "ship_en": "Regal Princess",
+    "checked": "2026-12-24"
   },
   "G721": {
-    "status": "unavailable",
-    "checked": "2026-12-12",
-    "depart_date": "2027-06-15"
+    "status": "ok",
+    "depart_date": "2027-06-15",
+    "region": "북유럽",
+    "ship_en": "Regal Princess",
+    "checked": "2026-12-24"
   },
   "G722": {
-    "status": "unavailable",
-    "checked": "2026-12-12",
-    "depart_date": "2027-06-25"
+    "status": "ok",
+    "depart_date": "2027-06-25",
+    "region": "북유럽",
+    "ship_en": "Regal Princess",
+    "checked": "2026-12-24"
   },
   "G723": {
-    "status": "unavailable",
-    "checked": "2026-12-12",
-    "depart_date": "2027-07-03"
+    "status": "ok",
+    "depart_date": "2027-07-03",
+    "region": "북유럽",
+    "ship_en": "Regal Princess",
+    "checked": "2026-12-24"
   },
   "G725": {
-    "status": "unavailable",
-    "checked": "2026-12-12",
-    "depart_date": "2027-07-20"
+    "status": "ok",
+    "depart_date": "2027-07-20",
+    "region": "북유럽",
+    "ship_en": "Regal Princess",
+    "checked": "2026-12-24"
   },
   "G726": {
-    "status": "unavailable",
-    "checked": "2026-12-12",
-    "depart_date": "2027-07-30"
+    "status": "ok",
+    "depart_date": "2027-07-30",
+    "region": "북유럽",
+    "ship_en": "Regal Princess",
+    "checked": "2026-12-24"
   },
   "U709A": {
     "status": "out",
     "depart_date": "2027-02-21",
     "region": "카리브",
     "ship_en": "Sun Princess",
-    "checked": "2026-12-23"
+    "checked": "2026-12-24"
   },
   "X705": {
     "status": "unavailable",
@@ -1961,24 +1999,32 @@
     "depart_date": "2027-01-23"
   },
   "G711": {
-    "status": "unavailable",
-    "checked": "2026-12-13",
-    "depart_date": "2027-03-06"
+    "status": "out",
+    "depart_date": "2027-03-06",
+    "region": "카리브",
+    "ship_en": "Regal Princess",
+    "checked": "2026-12-24"
   },
   "G727": {
-    "status": "unavailable",
-    "checked": "2026-12-13",
-    "depart_date": "2027-08-06"
+    "status": "ok",
+    "depart_date": "2027-08-06",
+    "region": "북유럽",
+    "ship_en": "Regal Princess",
+    "checked": "2026-12-24"
   },
   "Y729A": {
-    "status": "unavailable",
-    "checked": "2026-12-13",
-    "depart_date": "2027-09-25"
+    "status": "ok",
+    "depart_date": "2027-09-25",
+    "region": "지중해",
+    "ship_en": "Sky Princess",
+    "checked": "2026-12-24"
   },
   "E729A": {
-    "status": "unavailable",
-    "checked": "2026-12-13",
-    "depart_date": "2027-09-07"
+    "status": "ok",
+    "depart_date": "2027-09-07",
+    "region": "알래스카",
+    "ship_en": "Emerald Princess",
+    "checked": "2026-12-24"
   },
   "G734": {
     "status": "unavailable",
@@ -2001,9 +2047,11 @@
     "depart_date": "2027-11-20"
   },
   "Y719A": {
-    "status": "unavailable",
-    "checked": "2026-12-13",
-    "depart_date": "2027-05-29"
+    "status": "ok",
+    "depart_date": "2027-05-29",
+    "region": "북유럽",
+    "ship_en": "Sky Princess",
+    "checked": "2026-12-24"
   },
   "G741": {
     "status": "unavailable",
@@ -2011,19 +2059,25 @@
     "depart_date": "2027-10-23"
   },
   "G742": {
-    "status": "unavailable",
-    "checked": "2026-12-13",
-    "depart_date": "2027-10-30"
+    "status": "ok",
+    "depart_date": "2027-10-30",
+    "region": "기타",
+    "ship_en": "Regal Princess",
+    "checked": "2026-12-24"
   },
   "G743": {
-    "status": "unavailable",
-    "checked": "2026-12-13",
-    "depart_date": "2027-11-06"
+    "status": "ok",
+    "depart_date": "2027-11-06",
+    "region": "카리브",
+    "ship_en": "Regal Princess",
+    "checked": "2026-12-24"
   },
   "G744": {
-    "status": "unavailable",
-    "checked": "2026-12-13",
-    "depart_date": "2027-11-20"
+    "status": "ok",
+    "depart_date": "2027-11-20",
+    "region": "카리브",
+    "ship_en": "Regal Princess",
+    "checked": "2026-12-24"
   },
   "X752": {
     "status": "unavailable",
@@ -2427,7 +2481,7 @@
     "depart_date": "2027-08-04",
     "region": "일본",
     "ship_en": "Sapphire Princess",
-    "checked": "2026-12-23"
+    "checked": "2026-12-24"
   },
   "H714": {
     "status": "unavailable",
@@ -2440,84 +2494,87 @@
     "depart_date": "2027-04-19",
     "region": "기타",
     "ship_en": "Star Princess",
-    "checked": "2026-12-23"
+    "checked": "2026-12-24"
   },
   "H705A": {
-    "status": "out",
+    "status": "unavailable",
     "depart_date": "2027-02-20",
     "region": "일본",
     "ship_en": "Sapphire Princess",
-    "checked": "2026-12-23"
+    "checked": "2026-12-24",
+    "v": 2
   },
   "2708A": {
     "status": "ok",
     "depart_date": "2027-04-19",
     "region": "카리브",
     "ship_en": "Island Princess",
-    "checked": "2026-12-23"
+    "checked": "2026-12-24"
   },
   "B701": {
-    "status": "out",
+    "status": "unavailable",
     "depart_date": "2026-12-29",
     "region": "카리브",
     "ship_en": "Caribbean Princess",
-    "checked": "2026-12-23"
+    "checked": "2026-12-24",
+    "v": 2
   },
   "B702": {
-    "status": "out",
+    "status": "unavailable",
     "depart_date": "2027-01-10",
     "region": "카리브",
     "ship_en": "Caribbean Princess",
-    "checked": "2026-12-23"
+    "checked": "2026-12-24",
+    "v": 2
   },
   "B704": {
     "status": "out",
     "depart_date": "2027-02-03",
     "region": "카리브",
     "ship_en": "Caribbean Princess",
-    "checked": "2026-12-23"
+    "checked": "2026-12-24"
   },
   "B706": {
     "status": "out",
     "depart_date": "2027-02-27",
     "region": "카리브",
     "ship_en": "Caribbean Princess",
-    "checked": "2026-12-23"
+    "checked": "2026-12-24"
   },
   "B709": {
     "status": "ok",
     "depart_date": "2027-03-28",
     "region": "카리브",
     "ship_en": "Caribbean Princess",
-    "checked": "2026-12-23"
+    "checked": "2026-12-24"
   },
   "B710": {
     "status": "ok",
     "depart_date": "2027-04-09",
     "region": "카리브",
     "ship_en": "Caribbean Princess",
-    "checked": "2026-12-23"
+    "checked": "2026-12-24"
   },
   "B711": {
     "status": "ok",
     "depart_date": "2027-04-21",
     "region": "북유럽",
     "ship_en": "Caribbean Princess",
-    "checked": "2026-12-23"
+    "checked": "2026-12-24"
   },
   "B715": {
     "status": "ok",
     "depart_date": "2027-06-11",
     "region": "북유럽",
     "ship_en": "Caribbean Princess",
-    "checked": "2026-12-23"
+    "checked": "2026-12-24"
   },
   "B721": {
     "status": "ok",
     "depart_date": "2027-08-22",
     "region": "북유럽",
     "ship_en": "Caribbean Princess",
-    "checked": "2026-12-23"
+    "checked": "2026-12-24"
   },
   "B722": {
     "status": "ok",
@@ -2539,5 +2596,33 @@
     "region": "기타",
     "ship_en": "Caribbean Princess",
     "checked": "2026-12-23"
+  },
+  "G706": {
+    "status": "out",
+    "depart_date": "2027-01-31",
+    "region": "카리브",
+    "ship_en": "Regal Princess",
+    "checked": "2026-12-24"
+  },
+  "E739B": {
+    "status": "ok",
+    "depart_date": "2027-12-10",
+    "region": "카리브",
+    "ship_en": "Emerald Princess",
+    "checked": "2026-12-24"
+  },
+  "G735": {
+    "status": "ok",
+    "depart_date": "2027-09-11",
+    "region": "기타",
+    "ship_en": "Regal Princess",
+    "checked": "2026-12-24"
+  },
+  "G739": {
+    "status": "ok",
+    "depart_date": "2027-10-09",
+    "region": "기타",
+    "ship_en": "Regal Princess",
+    "checked": "2026-12-24"
   }
 }
