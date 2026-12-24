@@ -1,0 +1,328 @@
+{
+  "schema_version": 1,
+  "id": "hnd-cutaway-middle-room-bellissima-2027-01-26",
+  "kind": "schedule",
+  "format": "ref-korea-deal",
+  "alert_kind": "처음",
+  "slug": "middle-room-bellissima-2027-01-26",
+  "interest": "부산·인천 출발",
+  "auto": {
+    "written_at": "2026-12-22T14:13:07.642Z",
+    "by": "hand",
+    "note": "배 속 단면도 1편 \"덜 흔들리는 방\"(cruise-cutaway/대본_01.md) — 미리 렌더 영상, 장면 say 는 실제 대사 — v2 판(cutaway-01-middle-room-v2.mp4, 방 2,200개 넘게·정리해 놨어요)",
+    "format_scenes": [
+      "훅: 방 2,200개 넘게",
+      "뱃멀미",
+      "맨 앞방",
+      "시소",
+      "가운데",
+      "답",
+      "출발",
+      "가격",
+      "고르기",
+      "댓글",
+      "다음 편"
+    ]
+  },
+  "title": "덜 흔들리는 방, 배 한가운데 — MSC 벨리시마 부산 출발 4박",
+  "summary": "뱃멀미 걱정되면 배 한가운데 방. MSC 벨리시마(방 2,200개 넘게) 2027.1.26 부산 출발 4박, 1인 US$369부터(2인 1실, 세금·팁 별도)",
+  "status": "확인됨",
+  "checked_at": "2026-12-22",
+  "recheck_due": "2026-12-29",
+  "scope_note": "MSC 공식 파트너(ICK) 기준",
+  "korea_departure": true,
+  "sources": [
+    {
+      "id": "ick-1000",
+      "name": "MSC 공식 파트너 ICK — MSC 벨리시마 2027-01-26",
+      "short": "MSC 공식 파트너(ICK)",
+      "url": "https://cruisebooking.co.kr/bbs/board.php?bo_table=p1&wr_id=79",
+      "checked_at": "2026-12-22",
+      "official_kind": "cruise_line_kr_agent",
+      "partner_basis": {
+        "url": "https://www.msccruises.com/int/korea/contact-us",
+        "partner": "ICK — International Cruise Korea",
+        "operator_evidence": "사이트 하단 \"COPYRIGHT ⓒICK, ALL RIGHTS RESERVED.\"",
+        "checked_at": "2026-12-02"
+      },
+      "quote": "상기 요금은 2인 1실 기준 1인 최저 비용이며, 세금, 선상팁(1일 $18), 개인 경비는 별도입니다."
+    },
+    {
+      "id": "msc-ship",
+      "name": "MSC Cruises 공식 — MSC Bellissima",
+      "short": "MSC 공식",
+      "url": "https://www.msccruises.com/int/our-cruises/ships/msc-bellissima",
+      "checked_at": "2026-12-02",
+      "official_kind": "cruise_line",
+      "quote": "Gross tonnage: 171,598 tons"
+    },
+    {
+      "id": "ship-msc-ship",
+      "name": "MSC Cruises 공식 — MSC Bellissima",
+      "short": "MSC 공식",
+      "url": "https://www.msccruises.com/int/our-cruises/ships/msc-bellissima",
+      "checked_at": "2026-12-02",
+      "official_kind": "cruise_line",
+      "quote": "Gross tonnage: 171,598 tons"
+    }
+  ],
+  "line": "MSC",
+  "ship": "MSC 벨리시마",
+  "depart_date": "2027-01-26",
+  "nights": 4,
+  "embark_port": "부산",
+  "disembark_port": "부산",
+  "sailings": [
+    {
+      "line": "MSC",
+      "ship": "MSC 벨리시마",
+      "depart_date": "2027-01-26",
+      "nights": 4,
+      "embark_port": "부산",
+      "disembark_port": "부산",
+      "route": [
+        "부산",
+        "상하이",
+        "제주",
+        "부산"
+      ],
+      "src": "ick-1000",
+      "arrive_date": "2027-01-30"
+    }
+  ],
+  "fares": [
+    {
+      "amount": 369,
+      "currency": "USD",
+      "per": "1인",
+      "occupancy": "2인 1실",
+      "cabin": "최저가 선실(등급 미표기)",
+      "tax_included": false,
+      "checked_at": "2026-12-22",
+      "source": "ick-1000",
+      "tip_included": false,
+      "price_kind": "from",
+      "valid_for": "2027-01-26",
+      "basis": "상기 요금은 2인 1실 기준 1인 최저 비용이며, 세금, 선상팁(1일 $18), 개인 경비는 별도입니다.",
+      "not_included": [
+        "세금",
+        "선상팁(1일 $18)",
+        "개인 경비"
+      ]
+    }
+  ],
+  "sail_ref": {
+    "ship": "MSC 벨리시마",
+    "port": "부산",
+    "date": "2027-01-26"
+  },
+  "video": {
+    "template": "schedule",
+    "badge": "출발 알림",
+    "clip_scope": {
+      "lines": [
+        "MSC",
+        "MSC 벨리시마"
+      ],
+      "places": [
+        "부산",
+        "상하이",
+        "제주"
+      ]
+    },
+    "scenes": [
+      {
+        "use": "hook",
+        "src": "ick-1000",
+        "say": "이 배엔 방이 2,200개가 넘어요.",
+        "chunks": [
+          {
+            "label": "이 배에 방이",
+            "big": "2,200개 넘게",
+            "sub": "덜 흔들리는 방은 어디?"
+          }
+        ]
+      },
+      {
+        "use": "v3",
+        "src": "ick-1000",
+        "say": "뱃멀미 걱정되면, 고를 방은 따로 있어요.",
+        "chunks": [
+          {
+            "big": "뱃멀미 걱정되면"
+          }
+        ]
+      },
+      {
+        "use": "v3",
+        "src": "ick-1000",
+        "say": "전망 좋은 맨 앞방? 거긴 더 흔들려요.",
+        "chunks": [
+          {
+            "big": "전망 좋은 맨 앞방?"
+          }
+        ]
+      },
+      {
+        "use": "v3",
+        "src": "ick-1000",
+        "say": "배는 파도 위에서 시소처럼 움직이거든요.",
+        "chunks": [
+          {
+            "big": "시소처럼 움직이거든요"
+          }
+        ]
+      },
+      {
+        "use": "v3",
+        "src": "ick-1000",
+        "say": "그런데 시소도 한가운데는 거의 그대로죠.",
+        "chunks": [
+          {
+            "big": "한가운데는 거의 그대로죠"
+          }
+        ]
+      },
+      {
+        "use": "v3",
+        "src": "ick-1000",
+        "say": "그러니까 정답은, 배 한가운데 방!",
+        "chunks": [
+          {
+            "big": "배 한가운데 방!"
+          }
+        ]
+      },
+      {
+        "use": "v3",
+        "src": "ick-1000",
+        "say": "이 배, 1월 26일 부산에서 떠나요.",
+        "chunks": [
+          {
+            "label": "출발",
+            "big": "1월 26일 부산",
+            "sub": "4박 · 상하이 · 제주 · 부산 도착"
+          }
+        ]
+      },
+      {
+        "use": "v3",
+        "src": "ick-1000",
+        "say": "4박에 1인 369달러부터, 세금하고 팁은 따로예요.",
+        "chunks": [
+          {
+            "big": "4박 1인 369달러부터",
+            "sub": "2인 1실 기준 · 세금·팁 별도"
+          }
+        ]
+      },
+      {
+        "use": "v3",
+        "src": "ick-1000",
+        "say": "앞방 전망, 가운데 꿀잠. 어디 고르실래요?",
+        "chunks": [
+          {
+            "big": "앞방 전망 · 가운데 꿀잠"
+          }
+        ]
+      },
+      {
+        "use": "v3",
+        "src": "ick-1000",
+        "say": "팔로우하고 댓글에 '크루즈'! 부산 출발 여덟 번, 정리해 놨어요.",
+        "chunks": [
+          {
+            "big": "부산 출발 8번",
+            "sub": "1~2월 일정"
+          }
+        ]
+      },
+      {
+        "use": "v3",
+        "src": "ick-1000",
+        "say": "다음 편은 이 배에서 제일 작은 방이에요.",
+        "chunks": [
+          {
+            "label": "다음 편",
+            "big": "제일 작은 방이에요"
+          }
+        ]
+      }
+    ]
+  },
+  "card": {
+    "dm": true,
+    "cover_lines": [
+      "MSC 벨리시마",
+      "2027.1.26 부산 출발 4박",
+      "1인 US$369부터"
+    ],
+    "cover_kicker": "배 속 단면도 · 방 고르기",
+    "cover_title": "덜 흔들리는 방은 [한가운데]",
+    "cover_sub": "MSC 벨리시마 · 1인 US$369부터(2인 1실, 세금·팁 별도)",
+    "last_line": "팔로우하고 댓글에 '크루즈'",
+    "last_say": "팔로우하고 댓글에 '크루즈'!"
+  },
+  "posts": {
+    "youtube_title": "뱃멀미 걱정되면 배 한가운데 방, MSC 벨리시마 #크루즈",
+    "youtube_description": "배는 파도 위에서 시소처럼 앞뒤로 움직여서, 맨 앞방이 더 흔들리고 한가운데 방이 덜 흔들려요.\nMSC 벨리시마 2027년 1월 26일 부산 출발 4박(상하이·제주), 2인 1실 1인 US$369부터, 세금·선상팁(1일 US$18) 별도.",
+    "hook_line": "MSC 벨리시마엔 방이 2,200개가 넘어요.",
+    "instagram_first_line": "MSC 벨리시마 방 2,200개 넘게, 덜 흔들리는 방은 배 한가운데",
+    "instagram_caption": "배는 파도 위에서 시소처럼 앞뒤로 움직여요. 그래서 전망 좋은 맨 앞방이 더 흔들리고, 배 한가운데 방이 가장 덜 흔들려요. 뱃멀미가 걱정되면 가운데, 낮은 층 방을 고르세요.\n이 배는 1월 26일 부산에서 떠나 상하이·제주를 들르고 1월 30일에 돌아와요. 1~2월 부산 출발은 모두 여덟 번이에요.\n선상팁은 1인 하루 US$18이에요.\n\n앞방 전망과 가운데 꿀잠 중 고르셨으면, 팔로우하고 댓글에 '크루즈'",
+    "instagram_hashtags": [
+      "크루즈",
+      "크루즈여행",
+      "부산크루즈",
+      "MSC벨리시마"
+    ]
+  },
+  "brief": {
+    "type": 1,
+    "type_name": "새 일정·추천 / 포맷 한국 출발 특가(R3형)",
+    "promise": "덜 흔들리는 방 위치와 그 배의 부산 출발 일정·가격",
+    "promise_keys": [
+      "부산",
+      "4박",
+      "369"
+    ],
+    "facts": [
+      {
+        "text": "MSC 벨리시마 방: 2,200개 넘게",
+        "src": "msc-ship"
+      },
+      {
+        "text": "배: MSC 벨리시마",
+        "src": "ick-1000"
+      },
+      {
+        "text": "출발: 2027.1.26 부산, 도착 2027.1.30 부산",
+        "src": "ick-1000"
+      },
+      {
+        "text": "들르는 항구: 상하이, 제주",
+        "src": "ick-1000"
+      },
+      {
+        "text": "2인 1실 1인: US$369부터 · 세금 별도 · 4박",
+        "src": "ick-1000"
+      },
+      {
+        "text": "선상팁: 1인 1일 US$18 따로",
+        "src": "ick-1000"
+      },
+      {
+        "text": "1~2월 부산 출발 MSC 벨리시마: 8번",
+        "src": "ick-1000"
+      }
+    ],
+    "example": "MSC 벨리시마 2027년 1월 26일 부산 출발 4박, 1인 US$369부터",
+    "empty": [],
+    "end": "정리본(알리미 카드와 같은 모양) — 댓글 '정리본' → DM",
+    "story": true,
+    "useful": {
+      "question": "뱃멀미가 걱정되면 어느 방이 좋은가",
+      "take_away": "배 한가운데 방을 고른다"
+    }
+  },
+  "arrive_date": "2027-01-30"
+}

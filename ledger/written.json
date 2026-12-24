@@ -356,5 +356,18 @@
    "MSC 벨리시마|2027-02-22"
   ],
   "data_file": "data/3d-monday-sea-bellissima-2027-02-22.json"
+ },
+ {
+  "date": "2026-12-25",
+  "format": "ref-korea-deal",
+  "reserved": true,
+  "reserve_src": "reserve/2026-12-25.json",
+  "line": "MSC",
+  "ship": "MSC 벨리시마",
+  "depart_date": "2027-01-26",
+  "ships": [
+   "MSC 벨리시마|2027-01-26"
+  ],
+  "data_file": "data/cutaway-middle-room-bellissima-2027-01-26.json"
  }
 ]

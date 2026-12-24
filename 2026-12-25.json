@@ -1,0 +1,16 @@
+[
+  {
+    "slot": "evening",
+    "time": "19:50",
+    "data_file": "data/cutaway-middle-room-bellissima-2027-01-26.json",
+    "format": "ref-korea-deal",
+    "status": "made",
+    "reserved": true,
+    "reserve_src": "reserve/2026-12-25.json",
+    "made_at": "2026-12-24T22:22:24.877Z",
+    "release": "cruise-2026-12-25-evening-r51676871213-1",
+    "episode": "run-middle-room-bellissima-2027-01-26",
+    "verifier": "skipped",
+    "pre_sha": "18fee8be7384450df5e3d2f6b81067fe098044f5569019e9de0add68f235065d"
+  }
+]
