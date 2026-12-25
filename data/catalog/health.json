@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-25T01:50:41.976Z",
+ "generated_at": "2026-12-25T05:50:44.270Z",
  "today": "2026-12-25",
  "count": 4733,
  "by_line": {
@@ -43,13 +43,5 @@
    "last_checked": "2026-12-24"
   }
  },
- "fails": [
-  "온라인투어 메뉴 13188: fetch failed",
-  "온라인투어 메뉴 11582: fetch failed",
-  "온라인투어 메뉴 11583: fetch failed",
-  "온라인투어 메뉴 11584: fetch failed",
-  "온라인투어 메뉴 11586: fetch failed",
-  "온라인투어 메뉴 12733: fetch failed",
-  "온라인투어 크루즈 목록: 상품 0개(모양 바뀜?) — 지난 목록 유지"
- ]
+ "fails": []
 }
