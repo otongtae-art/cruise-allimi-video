@@ -112,5 +112,16 @@
   "prerendered": true,
   "comment_mode": "keyword",
   "posted_at": "2026-12-24T10:47:48.906Z"
+ },
+ {
+  "date": "2026-12-25",
+  "slot": "evening",
+  "data_file": "data/cutaway-middle-room-bellissima-2027-01-26.json",
+  "release": "cruise-2026-12-25-evening-r51676871213-1",
+  "practice": false,
+  "ig_media_id": "18003949532823177",
+  "prerendered": true,
+  "comment_mode": "keyword",
+  "posted_at": "2026-12-25T10:44:48.536Z"
  }
 ]
