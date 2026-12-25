@@ -369,5 +369,15 @@
    "MSC 벨리시마|2027-01-26"
   ],
   "data_file": "data/cutaway-middle-room-bellissima-2027-01-26.json"
+ },
+ {
+  "date": "2026-12-26",
+  "format": "story",
+  "reserved": true,
+  "reserve_src": "reserve/2026-12-26.json",
+  "ships": [
+   "MSC 벨리시마|2027-02-04"
+  ],
+  "data_file": "data/story-12-29-smallest-room-bellissima.json"
  }
 ]

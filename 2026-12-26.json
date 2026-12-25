@@ -1,0 +1,16 @@
+[
+  {
+    "slot": "evening",
+    "time": "19:50",
+    "data_file": "data/story-12-29-smallest-room-bellissima.json",
+    "format": "story",
+    "status": "made",
+    "reserved": true,
+    "reserve_src": "reserve/2026-12-26.json",
+    "made_at": "2026-12-25T22:52:31.462Z",
+    "release": "cruise-2026-12-26-evening-r51859638236-1",
+    "episode": "run-smallest-room-bellissima",
+    "verifier": "skipped",
+    "pre_sha": "bd3ec4071ca663c887b6971dedd398c6f38b8d34c21040e93ca6cb5edfe60448"
+  }
+]
