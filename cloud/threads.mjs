@@ -15,10 +15,10 @@ import crypto from "node:crypto";
 import { fileURLToPath } from "node:url";
 import { checkCaption } from "./instagram.mjs";
 import { threadsUrl } from "../kit/interest.mjs";
-import { SITE, openIssue, pushQueue, readJson, realPost, seoulDay, sleep } from "./social.mjs";
+import { SITE, issues, pushQueue, readJson, realPost, seoulDay, sleep } from "./social.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-export const ACCOUNT = "cruise_allimi", TEXT_MAX = 500, MAX_TRIES = 3;
+export const ACCOUNT = "cruise_allimi", TEXT_MAX = 500, MAX_TRIES = 2; // 시계가 글마다 하루 두 번 부른다(clock.mjs). 이보다 크면 날마다 막혀도 알림이 가지 않는다
 const API = () => process.env.THREADS_API || "https://graph.threads.net";
 const ALERTS = () => process.env.ALERTS_URL || "https://raw.githubusercontent.com/otongtae-art/cruiselog-landing/main/alerts.json";
 const DAY = 86400000;
@@ -55,15 +55,18 @@ const cut = (i) => (i.kind === "drop" ? i.cut / i.was : 0);
 export function score(i) {
   return (i.korea ? 100 : i.near ? 50 : 0) + cut(i) * 100 + (i.won / i.nights < 100000 ? 20 : 0) + (i.stops.length > 1 ? 10 : 0) + (i.kind === "new" ? 10 : 0) - (i.won / i.nights > 300000 ? 20 : 0);
 }
-export function pickAlert(items, ledger, today) {
-  const mine = ledger.filter((l) => l.kind === "alert" && l.state === "done"), last = (n) => mine.slice(-n);
+const FRESH = 3; // 요금을 확인한 지 이 날수를 넘으면 '지금 얼마'라고 쓰지 않는다
+export const pickAlert = (...a) => rankAlerts(...a)[0] || null;
+export function rankAlerts(items, ledger, today) {
+  // 지난날 것은 끝까지 못 적은 줄(올리는 중·실패)도 쓴 것으로 본다: 올라갔는데 답만 못 받았을 수 있고, 거절당한 일정이 날마다 앞을 막지 않게
+  const mine = ledger.filter((l) => l.kind === "alert" && l.key && (l.state === "done" || l.day !== today)), last = (n) => mine.slice(-n);
   return items
-    .filter((i) => i.id && i.ship && i.port && i.won > 0 && i.nights > 0 && i.nights <= 20 && days(today, i.date) >= 14 && days(today, i.date) <= 400)
+    .filter((i) => i.id && i.ship && i.port && i.won > 0 && i.nights > 0 && i.nights <= 20 && days(today, i.date) >= 14 && days(today, i.date) <= 400 && days(i.at, today) <= FRESH)
     .filter((i) => i.kind === "new" || (i.kind === "drop" && cut(i) >= 0.05))
     .filter((i) => !mine.some((l) => l.key === i.id) && !last(7).some((l) => l.ship === i.ship) && !last(2).some((l) => l.port === i.port))
     .map((i) => ({ i, s: score(i) }))
     .filter(({ i, s }) => s >= 60 || cut(i) >= 0.15)
-    .sort((a, b) => b.s - a.s || a.i.date.localeCompare(b.i.date) || a.i.id.localeCompare(b.i.id))[0]?.i || null;
+    .sort((a, b) => b.s - a.s || a.i.date.localeCompare(b.i.date) || a.i.id.localeCompare(b.i.id)).map(({ i }) => i);
 }
 const num = (won) => (won >= 1e6 ? Math.round(won / 1e4) : Math.round(won / 1e3) / 10); // 만원 단위, 홈페이지와 같은 자리수
 const say = (n) => (Number.isInteger(n) ? `${n.toLocaleString("ko-KR")}만원` : `${Math.trunc(n) ? `${Math.trunc(n)}만 ` : ""}${Math.round((n % 1) * 10)}천원`);
@@ -119,7 +122,7 @@ export async function freshToken({ file, secret, key, save, warn, now, fetchFn }
   let st = null;
   try { st = open(fs.readFileSync(file, "utf8"), key); } catch {}
   const isNew = !st || st.seed !== seed;
-  if (isNew) st = { token: secret, seed, at: now.toISOString() };
+  if (isNew) st = { token: secret, seed, at: now.toISOString(), exp: new Date(+now + 59 * DAY).toISOString() }; // 한 번도 못 늘리면 이때쯤 끝난다
   let changed = isNew;
   if (isNew || now - Date.parse(st.at) > 7 * DAY) {
     try {
@@ -127,7 +130,7 @@ export async function freshToken({ file, secret, key, save, warn, now, fetchFn }
       if (j.access_token) { st = { ...st, token: j.access_token, at: now.toISOString(), exp: new Date(+now + Number(j.expires_in || 0) * 1000).toISOString() }; changed = true; }
     } catch (e) {
       // 받은 지 하루가 안 된 토큰은 아직 늘릴 수 없다 → 그대로 쓰고 다음에 다시
-      if (!isNew && st.exp && Date.parse(st.exp) - now < 14 * DAY) warn(`스레드 연결이 ${mdDay(st.exp)}에 끝나요. 클로드에게 '스레드 다시 연결'이라고 말해 주세요(set-threads.mjs 를 한 번 더 실행하면 이어져요).\n(${e.message})`);
+      if (!isNew && st.exp && Date.parse(st.exp) - now < 14 * DAY) warn(`스레드 연결이 ${mdDay(st.exp)}쯤 끝나요. 클로드에게 '스레드 다시 연결'이라고 말해 주세요(set-threads.mjs 를 한 번 더 실행하면 이어져요).\n(${e.message})`);
       if (isNew) st.at = new Date(+now - 8 * DAY).toISOString(); // 다음 실행 때 다시 늘려 본다
     }
   }
@@ -136,7 +139,7 @@ export async function freshToken({ file, secret, key, save, warn, now, fetchFn }
 }
 
 // ─── 글 올리기 ───
-const same = (a, b) => String(a || "").replace(/\s+/g, " ").trim() === String(b || "").replace(/\s+/g, " ").trim();
+const flat = (t) => String(t || "").replace(/\s+/g, " ").trim(), same = (got, mine) => flat(got).startsWith(flat(mine)); // 뒤에 주제 이름이 붙어 와도 알아본다
 export async function findPosted({ token, uid, text, fetchFn }) {
   const j = await call({ token, path: `/v1.0/${uid}/threads`, params: { fields: "id,text,timestamp,permalink", limit: "25" }, what: "내 최근 글 보기", fetchFn });
   return (j.data || []).find((t) => same(t.text, text)) || null;
@@ -153,7 +156,7 @@ export async function publish({ token, uid, post, fetchFn, wait = sleep }) {
 }
 
 // ─── 실행 ───
-export async function run({ mode, env = process.env, fetchFn = fetch, wait = sleep, root = ROOT, queue, saveQueue = () => {}, alert = () => {}, now = new Date() }) {
+export async function run({ mode, env = process.env, fetchFn = fetch, wait = sleep, root = ROOT, queue, saveQueue = () => {}, alert = () => {}, good = () => {}, now = new Date() }) {
   const log = (...a) => console.log("[threads]", ...a), today = seoulDay(now);
   const onFile = path.join(root, "cloud", "threads.on"), conf = fs.existsSync(onFile) ? readJson(onFile, {}) : null;
   if (!conf && !["check", "show"].includes(mode)) { log("꺼져 있음(cloud/threads.on 없음)"); return { off: true }; }
@@ -164,8 +167,9 @@ export async function run({ mode, env = process.env, fetchFn = fetch, wait = sle
     if (kind === "alert") {
       const res = await fetchFn(ALERTS());
       if (!res.ok) throw new ThError(`알림감(alerts.json)을 못 받음 ${res.status}`);
-      const i = pickAlert((await res.json()).items || [], ledger, today);
-      return i && alertPost(i);
+      let first = null; // 글 검사에 걸리는 일정은 건너뛰고 다음 것. 모두 걸리면 그 까닭을 알린다
+      for (const i of rankAlerts((await res.json()).items || [], ledger, today)) { const p = alertPost(i); if (!p.problems.length) return p; first ||= p; }
+      return first;
     }
     const l = readJson(path.join(queue, "ledger", "posts.json"), []).filter((x) => realPost(x) && x.date === today).at(-1), d = l && dataOf(l.data_file);
     if (!d || ledger.some((x) => x.kind === "episode" && x.key === d.slug && x.day !== today)) return null;
@@ -177,24 +181,31 @@ export async function run({ mode, env = process.env, fetchFn = fetch, wait = sle
   }
   if (!env.THREADS_TOKEN || !env.THREADS_KEY) { alert("스레드 연결 값이 비어 있어요(THREADS_TOKEN · THREADS_KEY)."); return { failed: 1 }; }
   let row = mode === "check" ? null : ledger.find((l) => l.day === today && l.kind === mode);
-  if (row && (row.state === "done" || row.tries >= MAX_TRIES)) { log(row.state === "done" ? "오늘 것은 이미 올렸음" : "오늘은 세 번 실패해 쉼"); return { posted: 0 }; }
+  if (row && (row.state === "done" || row.tries >= MAX_TRIES)) { log(row.state === "done" ? "오늘 것은 이미 올렸음" : `오늘은 ${MAX_TRIES}번 실패해 쉼`); return { posted: 0 }; }
+  const tried = row?.tries || 0; // 글을 만들기 전에 막힌 것도 한 번으로 센다
   try {
     let post = row?.post;
     if (mode !== "check" && !post) {
       post = await compose(mode);
-      if (!post) { log("오늘은 쓸 것이 없음"); return { posted: 0 }; }
+      if (!post) {
+        log("오늘은 쓸 것이 없음");
+        const last = ledger.filter((l) => l.kind === mode && l.state === "done").at(-1)?.day;
+        if (last && days(last, today) > 7) alert(`스레드 ${mode === "alert" ? "점심" : "저녁"} 글이 7일 넘게 쉬고 있어요.\n쓸 만한 자료를 찾지 못했어요. 클로드에게 '스레드 확인해 줘'라고 말해 주세요.`);
+        return { posted: 0 };
+      }
       if (post.problems.length) throw new ThError(`글 검사에 걸림(${post.key}): ${post.problems.join("; ")}`);
     }
     const token = await freshToken({ file: path.join(queue, "state", "threads-token.enc"), secret: env.THREADS_TOKEN, key: env.THREADS_KEY, save: saveQueue, warn: alert, now, fetchFn });
     const me = await call({ token, path: "/v1.0/me", params: { fields: "id,username" }, what: "계정 확인", fetchFn });
     if (me.username !== ACCOUNT) throw new ThError(`다른 계정에 연결돼 있어 멈춤(@${ACCOUNT} 이어야 함)`, { reconnect: true });
     if (mode === "check") { log(`연결됨: @${ACCOUNT}`); return { ok: true }; }
-    if (row) {
-      // 지난번에 올리다 멈췄으면 이미 올라갔는지부터 본다
-      const have = await findPosted({ token, uid: me.id, text: post.text, fetchFn });
-      if (have) { Object.assign(row, { state: "done", thread_id: have.id, permalink: have.permalink, note: "이미 올라가 있음" }); await save(`스레드 확인 ${post.key}`); return { posted: 0 }; }
-    } else { const { problems, ...p } = post; ledger.push((row = { day: today, kind: mode, key: p.key, ...(p.ship ? { ship: p.ship, port: p.port } : {}), post: p })); }
-    Object.assign(row, { state: "posting", tries: (row.tries || 0) + 1 });
+    const { problems, ...p } = post;
+    if (!row) ledger.push((row = { day: today, kind: mode }));
+    Object.assign(row, { key: p.key, ...(p.ship ? { ship: p.ship, port: p.port } : {}), post: p });
+    // 지난번에 올리다 멈췄거나 장부가 없어졌어도, 이미 올라가 있으면 또 쓰지 않는다
+    const have = await findPosted({ token, uid: me.id, text: post.text, fetchFn });
+    if (have) { Object.assign(row, { state: "done", tries: tried, thread_id: have.id, permalink: have.permalink, note: "이미 올라가 있음" }); await save(`스레드 확인 ${post.key}`); good(FIXED); return { posted: 0 }; }
+    Object.assign(row, { state: "posting", tries: tried + 1 });
     await save(`스레드 쓰는 중 ${post.key}`);
     const id = await publish({ token, uid: me.id, post, fetchFn, wait });
     Object.assign(row, { state: "done", thread_id: id, posted_at: new Date().toISOString() });
@@ -202,20 +213,30 @@ export async function run({ mode, env = process.env, fetchFn = fetch, wait = sle
     try { row.permalink = (await call({ token, path: `/v1.0/${id}`, params: { fields: "permalink" }, what: "글 주소", fetchFn })).permalink; } catch {}
     await save(`스레드 올림 ${post.key}`);
     log(`올림: ${mode} ${post.key} → ${row.permalink || id}`);
+    good(FIXED);
     return { posted: 1 };
   } catch (e) {
     const note = String(e.message).slice(0, 220);
     console.error(`[threads] ${note}`);
-    if (row) { Object.assign(row, { state: "failed", note }); if (e.reconnect) row.tries = Math.max(0, row.tries - 1); await save("스레드 실패 기록"); }
+    let saved = true;
+    if (mode !== "check") {
+      if (!row) ledger.push((row = { day: today, kind: mode }));
+      // 글은 올라갔는데 그 뒤에 막힌 것이면 '올림'을 그대로 둔다
+      Object.assign(row, { state: row.thread_id ? "done" : "failed", tries: e.reconnect ? tried : tried + 1, note });
+      try { await save("스레드 실패 기록"); } catch (x) { saved = false; console.error(`[threads] ${x.message}`); }
+      if (row.thread_id && saved) return { posted: 1 };
+    }
     if (e.reconnect) alert(`스레드 연결이 끊겼어요. 클로드에게 '스레드 다시 연결'이라고 말해 주세요(set-threads.mjs 를 한 번 더 실행하면 이어져요).\n(${note})`);
-    else if (!row || row.tries >= MAX_TRIES) alert(`스레드에 글을 올리지 못했어요.\n까닭: ${note}\n인스타 게시는 그대로예요.`);
+    else if (!saved) alert(`스레드 장부를 저장하지 못했어요.\n까닭: ${note}\n${row.thread_id ? "글은 올라갔어요." : "글은 올리지 않았어요."} 인스타 게시는 그대로예요.`);
+    else if (row?.tries >= MAX_TRIES) alert(`스레드에 글을 올리지 못했어요.\n까닭: ${note}\n인스타 게시는 그대로예요.`);
     return { failed: 1 };
   }
 }
+const FIXED = /연결이 끊겼어요|올리지 못했어요|저장하지 못했어요|비어 있어요|쉬고 있어요/; // 글이 다시 올라가면 닫을 알림
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const mode = process.argv[2] || "show", queue = process.env.CRUISE_QUEUE || path.join(ROOT, "queue");
   if (!["alert", "episode", "check", "show"].includes(mode)) { console.error("사용: node cloud/threads.mjs alert | episode | check | show"); process.exit(2); }
-  const r = await run({ mode, queue, saveQueue: pushQueue(queue, ["ledger/threads.json", "state/threads-token.enc"]), alert: openIssue("스레드 글 확인 필요(크루즈알리미)") });
+  const r = await run({ mode, queue, saveQueue: pushQueue(queue, ["ledger/threads.json", "state/threads-token.enc"]), ...issues("스레드 글 확인 필요(크루즈알리미)") });
   if (r.failed) process.exit(1);
 }

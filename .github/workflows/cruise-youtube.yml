@@ -26,6 +26,7 @@ jobs:
             cloud
             kit
             data
+            reserve
       - uses: actions/setup-node@v5
         with: { node-version: 22 }
       - name: 보관함

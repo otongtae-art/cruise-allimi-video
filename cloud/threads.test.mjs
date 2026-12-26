@@ -6,6 +6,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { jobsAt } from "./clock.mjs";
 import { ACCOUNT, MAX_TRIES, TEXT_MAX, alertPost, episodePost, open, pickAlert, run, seal } from "./threads.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -36,6 +37,8 @@ test("점심 글 고르기: 한국 출발이 먼저, 같은 일정·같은 배·
   assert.equal(pickAlert([far], [], today), null);
   assert.equal(pickAlert([item({ date: "2027-01-10" })], [], today), null);                                // 너무 가까움
   assert.equal(pickAlert([], [], today), null);
+  assert.equal(pickAlert([item({ at: "2027-01-01" })], [], today), null);                                  // 나흘 전에 확인한 요금
+  assert.equal(pickAlert([item(), drop()], [{ ...done(item()), state: "posting", day: "2027-01-04" }], today).id, "bbbb2222"); // 어제 올리다 멈춘 것
 });
 test("저녁 글: 예약해 둔 편 전부가 검사를 통과하고, 스레드에서 안 되는 말은 빠진다", () => {
   const files = fs.readdirSync(path.join(ROOT, "reserve")).filter((f) => /^\d{4}.*\.json$/.test(f)).map((f) => JSON.parse(fs.readFileSync(path.join(ROOT, "reserve", f), "utf8")).data_file).filter((f) => f.includes("story-"));
@@ -68,7 +71,7 @@ function fake(t, o = {}) {
       const f = new URLSearchParams(q.method === "GET" ? u.search : Buffer.concat(chunks).toString()), tok = f.get("access_token"), p = u.pathname;
       st.calls.push(`${q.method} ${p}`);
       const json = (code, j) => { s.writeHead(code, { "content-type": "application/json" }); s.end(JSON.stringify(j)); };
-      if (p === "/alerts.json") return json(200, { items: o.items || [item()] });
+      if (p === "/alerts.json") return o.noList ? json(500, {}) : json(200, { items: o.items || [item()] });
       if (o.revoked || !st.valid.has(tok)) return json(401, { error: { message: `Error validating access token: ${tok}`, code: 190 } });
       if (p === "/refresh_access_token") { if (o.young) return json(400, { error: { message: "too young", code: 10 } }); st.refreshed++; return json(200, { access_token: "SECOND-VALUE", expires_in: 5184000 }); }
       if (p === "/v1.0/me") return json(200, { id: "77", username: o.who || ACCOUNT });
@@ -90,13 +93,13 @@ function place(t, { on = {} } = {}) {
   fs.copyFileSync(path.join(ROOT, FILE), path.join(root, FILE));
   fs.writeFileSync(path.join(queue, "ledger", "posts.json"), JSON.stringify([{ date: "2027-01-05", data_file: FILE, practice: false, ig_media_id: "9" }]));
   t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
-  const alerts = [], saves = [], out = [], enc = path.join(queue, "state", "threads-token.enc");
-  const go = async (mode, day = "2027-01-05", env = {}) => {
+  const alerts = [], saves = [], out = [], fixed = [], enc = path.join(queue, "state", "threads-token.enc");
+  const go = async (mode, day = "2027-01-05", env = {}, save = (w) => saves.push(w)) => {
     const [a, b] = [console.log, console.error]; console.log = console.error = (...x) => out.push(x.join(" "));
-    try { return await run({ mode, env: { THREADS_TOKEN: "FIRST-VALUE", THREADS_KEY: KEY, ...env }, root, queue, wait: async () => {}, saveQueue: (w) => saves.push(w), alert: (x) => alerts.push(x), now: new Date(`${day}T03:10:00Z`) }); } finally { [console.log, console.error] = [a, b]; }
+    try { return await run({ mode, env: { THREADS_TOKEN: "FIRST-VALUE", THREADS_KEY: KEY, ...env }, root, queue, wait: async () => {}, saveQueue: save, alert: (x) => alerts.push(x), good: (re) => fixed.push(re), now: new Date(`${day}T03:10:00Z`) }); } finally { [console.log, console.error] = [a, b]; }
   };
   const book = () => JSON.parse(fs.readFileSync(path.join(queue, "ledger", "threads.json"), "utf8"));
-  return { go, alerts, saves, out, book, token: () => open(fs.readFileSync(enc, "utf8"), KEY), raw: () => fs.readFileSync(enc, "utf8"), edit: (f) => { const b = book(); f(b); fs.writeFileSync(path.join(queue, "ledger", "threads.json"), JSON.stringify(b)); } };
+  return { go, alerts, saves, out, fixed, book, token: () => open(fs.readFileSync(enc, "utf8"), KEY), raw: () => fs.readFileSync(enc, "utf8"), edit: (f) => { const b = book(); f(b); fs.writeFileSync(path.join(queue, "ledger", "threads.json"), JSON.stringify(b)); } };
 }
 
 test("스위치가 없으면 부르지 않고, 연결 값이 비면 알리기만 한다", async (t) => {
@@ -144,8 +147,10 @@ test("올리자마자 끊겨도 다음번에 이미 올라간 것을 알아보�
   assert.equal(y.st.posts.length, 1);
   assert.equal(p.book()[0].state, "done");
 });
-test("계속 안 되면 하루 세 번에서 멈추고 한 번 알린다", async (t) => {
+test("계속 안 되면 하루 두 번(시계가 부르는 만큼)에서 멈추고 한 번 알린다", async (t) => {
   const y = await fake(t, { refuse: true }), p = place(t);
+  const slots = []; for (let h = 0; h < 24; h++) for (let m = 0; m < 60; m++) slots.push(...jobsAt({ h, m, wd: "Tue" }, { th: true }).filter(([w]) => w === "cruise-threads.yml").map(([, i]) => i.mode));
+  assert.deepEqual(["alert", "episode"].map((k) => slots.filter((x) => x === k).length), [MAX_TRIES, MAX_TRIES]);
   for (let i = 0; i < 5; i++) await p.go("alert");
   assert.equal(p.book()[0].tries, MAX_TRIES);
   assert.equal(p.alerts.length, 1);
@@ -166,4 +171,63 @@ test("알릴 만한 일정이 없는 날은 조용히 쉰다", async (t) => {
   assert.deepEqual(await p.go("alert"), { posted: 0 });
   assert.equal(p.alerts.length, 0);
   assert.equal(y.st.posts.length, 0);
+});
+
+// ─── 혼자 도는 동안 생길 수 있는 일(2026-12-26 다른 눈 검사에서 나온 것) ───
+const two = () => [item(), drop({ korea: true, at: "2027-01-06" })];
+test("마지막 번에 올라갔는데 답을 못 받아도, 다음 날 같은 글을 또 쓰지 않는다", async (t) => {
+  const y = await fake(t, { dropAfter: true, items: two() }), p = place(t);
+  assert.deepEqual(await p.go("alert"), { failed: 1 });
+  assert.deepEqual(await p.go("alert", "2027-01-06"), { posted: 1 });
+  assert.equal(y.st.posts.length, 2);
+  assert.notEqual(y.st.posts[0].text, y.st.posts[1].text);
+});
+test("장부가 통째로 없어져도 이미 올라간 글은 또 쓰지 않는다", async (t) => {
+  const y = await fake(t), p = place(t);
+  assert.deepEqual(await p.go("alert"), { posted: 1 });
+  p.edit((b) => b.splice(0));
+  assert.deepEqual(await p.go("alert"), { posted: 0 });
+  assert.equal(y.st.posts.length, 1);
+  assert.equal(p.book()[0].state, "done");
+});
+test("첫 번에 잠깐 막히고 두 번째에 되면 알리지 않는다. 두 번 다 막히면 알린다", async (t) => {
+  const o = { noList: true }, y = await fake(t, o), p = place(t), q = place(t);
+  assert.deepEqual(await p.go("alert"), { failed: 1 });
+  o.noList = false;
+  assert.deepEqual(await p.go("alert"), { posted: 1 });
+  assert.equal(p.alerts.length, 0);
+  o.noList = true;
+  await q.go("alert"); await q.go("alert");
+  assert.equal(q.alerts.length, 1);
+});
+test("날마다 거절당하면 날마다 알릴 거리가 남고, 풀리면 올리고 알림을 닫는다", async (t) => {
+  const o = { refuse: true, items: [item(), drop({ korea: true, at: "2027-01-08" })] }, y = await fake(t, o), p = place(t);
+  for (const d of ["2027-01-05", "2027-01-06"]) for (let i = 0; i < 2; i++) await p.go("alert", d);
+  assert.equal(p.alerts.length, 2);
+  assert.deepEqual(p.book().map((l) => l.key), ["bbbb2222", "aaaa1111"]); // 거절당한 일정이 다음 날도 앞을 막지 않는다
+  o.refuse = false;
+  assert.deepEqual(await p.go("episode"), { posted: 1 });
+  assert.ok(p.fixed.at(-1).test(p.alerts[0].split("\n")[0]));
+});
+test("장부를 저장하지 못하면 쓰지 않고 알린다. 올린 뒤에만 못 적으면 올라갔다고 알린다", async (t) => {
+  const y = await fake(t), p = place(t), q = place(t), stop = () => { throw new Error("장부를 저장하지 못해 멈춤"); };
+  assert.deepEqual(await p.go("alert", undefined, {}, stop), { failed: 1 });
+  assert.equal(y.st.posts.length, 0);
+  assert.match(p.alerts[0], /^스레드 장부를 저장하지 못했어요[^]*글은 올리지 않았어요/);
+  let n = 0;
+  assert.deepEqual(await q.go("alert", undefined, {}, (w) => { if (/올림|실패/.test(w)) stop(); n++; }), { failed: 1 });
+  assert.equal(y.st.posts.length, 1);
+  assert.match(q.alerts[0], /글은 올라갔어요/);
+});
+test("글 검사에 걸리는 일정은 건너뛰고 다음 것을 쓴다", async (t) => {
+  const y = await fake(t, { items: [item({ ship: "역대급 특가 null" }), drop({ korea: true })] }), p = place(t);
+  assert.deepEqual(await p.go("alert"), { posted: 1 });
+  assert.match(y.st.posts[0].text, /밀레니엄/);
+});
+test("토큰을 한 번도 못 늘리면 끝나기 2주 전에 알린다", async (t) => {
+  const y = await fake(t, { young: true }), p = place(t);
+  await p.go("check"); await p.go("check", "2027-02-10");
+  assert.equal(p.alerts.length, 0);
+  await p.go("check", "2027-02-20");
+  assert.match(p.alerts[0], /3월 5일쯤 끝나요/);
 });

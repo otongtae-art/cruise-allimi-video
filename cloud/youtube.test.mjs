@@ -6,7 +6,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { buildMeta, hasPage, pageOf, pick, readSwitch, run, videoBody, TITLE_MAX, DESC_MAX, MAX_TRIES } from "./youtube.mjs";
+import { buildMeta, hasPage, pageOf, pick, readSwitch, run, useUntil, videoBody, TITLE_MAX, DESC_MAX, MAX_TRIES } from "./youtube.mjs";
 import { needsCredit } from "../kit/clipcredits.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -71,7 +71,7 @@ function fake(t, o = {}) {
     q.on("end", () => {
       if (u.pathname === "/token") return o.revoked ? json(400, { error: "invalid_grant", error_description: "Token has been expired or revoked." }) : json(200, { access_token: "ACCESS-VALUE", expires_in: 3599 });
       if (q.headers.authorization !== "Bearer ACCESS-VALUE") return json(401, { error: { code: 401, message: "no auth" } });
-      if (u.pathname === "/youtube/v3/channels") return json(200, { items: [{ contentDetails: { relatedPlaylists: { uploads: "UU1" } } }] });
+      if (u.pathname === "/youtube/v3/channels") return o.down ? json(o.down, { error: { code: o.down, message: "API disabled", errors: [{ reason: "accessNotConfigured" }] } }) : json(200, { items: [{ id: o.channel || "UC-OURS", contentDetails: { relatedPlaylists: { uploads: "UU1" } } }] });
       if (u.pathname === "/youtube/v3/playlistItems") return st.videos.length ? json(200, { items: st.videos.map((v) => ({ snippet: { description: v.snippet.description, resourceId: { videoId: v.id } } })) }) : json(404, { error: { code: 404, errors: [{ reason: "playlistNotFound" }] } });
       if (u.pathname === "/upload/youtube/v3/videos") {
         if (o.refuse) return json(o.refuse, { error: { code: o.refuse, message: "nope", errors: [{ reason: "backendError" }] } });
@@ -94,7 +94,7 @@ function fake(t, o = {}) {
   return new Promise((r) => srv.listen(0, "127.0.0.1", () => { process.env.YT_API = `http://127.0.0.1:${srv.address().port}`; process.env.YT_TOKEN_URL = `${process.env.YT_API}/token`; t.after(() => { srv.closeAllConnections(); srv.close(); }); r({ st }); }));
 }
 const FILE = "data/story-12-30-harbor-pilot.json", SECRET = { YT_CLIENT_ID: "ID-VAL", YT_CLIENT_SECRET: "SEC-VAL", YT_REFRESH_TOKEN: "REF-VAL" };
-function place(t, { on = { since: "2027-01-05" }, ledger, date = "2027-01-05" } = {}) {
+function place(t, { on = { since: "2027-01-05", channel: "UC-OURS" }, ledger, date = "2027-01-05" } = {}) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "yt-test-")), root = path.join(dir, "root"), queue = path.join(dir, "queue");
   for (const d of [path.join(root, "cloud"), path.join(root, "data"), path.join(queue, "ledger")]) fs.mkdirSync(d, { recursive: true });
   if (on) fs.writeFileSync(path.join(root, "cloud", "youtube.on"), JSON.stringify(on));
@@ -104,12 +104,12 @@ function place(t, { on = { since: "2027-01-05" }, ledger, date = "2027-01-05" } 
   const video = path.join(dir, "x-reels.mp4"), cover = path.join(dir, "reels-cover.jpg");
   fs.writeFileSync(video, VIDEO); fs.writeFileSync(cover, Buffer.alloc(2048, 1));
   t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
-  const alerts = [], saves = [], out = [];
+  const alerts = [], saves = [], out = [], fixed = [];
   const go = async (o = {}) => {
     const [a, b] = [console.log, console.error]; console.log = console.error = (...x) => out.push(x.join(" "));
-    try { return await run({ env: SECRET, root, queue, wait: async () => {}, download: () => ({ video, cover }), saveQueue: (w) => saves.push(w), alert: (t) => alerts.push(t), now: new Date("2027-01-05T11:30:00Z"), ...o }); } finally { [console.log, console.error] = [a, b]; }
+    try { return await run({ env: SECRET, root, queue, wait: async () => {}, download: () => ({ video, cover }), saveQueue: (w) => saves.push(w), alert: (t) => alerts.push(t), good: (re) => fixed.push(re), now: new Date("2027-01-05T11:30:00Z"), ...o }); } finally { [console.log, console.error] = [a, b]; }
   };
-  return { go, alerts, saves, out, book: () => JSON.parse(fs.readFileSync(path.join(queue, "ledger", "youtube.json"), "utf8")), wipe: () => fs.rmSync(path.join(queue, "ledger", "youtube.json")) };
+  return { go, alerts, saves, out, fixed, root, queue, video, cover, book: () => JSON.parse(fs.readFileSync(path.join(queue, "ledger", "youtube.json"), "utf8")), wipe: () => fs.rmSync(path.join(queue, "ledger", "youtube.json")) };
 }
 
 test("스위치가 없으면 아무것도 부르지 않고, 연결 값이 비면 알리기만 한다", async (t) => {
@@ -166,7 +166,65 @@ test("연결 시험은 스위치 없이도 '일부 공개'로 한 번, 진짜 �
 test("스위치 파일: 이상한 값은 안전한 값으로", () => {
   const f = path.join(os.tmpdir(), `yt-on-${process.pid}`);
   fs.writeFileSync(f, '{"since":"어제","privacy":"everyone","per_day":99}');
-  assert.deepEqual(readSwitch(f), { since: null, privacy: "public", per_day: 3 });
+  assert.deepEqual(readSwitch(f), { since: null, channel: null, privacy: "public", per_day: 3 });
   fs.rmSync(f);
   assert.equal(readSwitch(f), null);
+});
+
+// ─── 혼자 도는 동안 생길 수 있는 일(2026-12-26 다른 눈 검사에서 나온 것) ───
+test("스위치에 채널 번호가 없거나 다른 채널에 연결돼 있으면 올리지 않고 알린다", async (t) => {
+  let y = await fake(t); const a = place(t, { on: { since: "2027-01-05" } });
+  assert.deepEqual(await a.go(), { failed: 1 });
+  assert.match(a.alerts[0], /채널 번호가 없어요/);
+  assert.equal(y.st.calls.length, 0);
+  y = await fake(t, { channel: "UC-OTHER" }); const b = place(t);
+  assert.deepEqual(await b.go(), { uploaded: 0, failed: 1 });
+  assert.equal(y.st.videos.length, 0);
+  assert.match(b.alerts[0], /다른 채널/);
+});
+test("올리기 전에 유튜브가 계속 거절하면 세 번째에 알리고, 편의 실패로 세지 않는다. 풀리면 올리고 알림을 닫는다", async (t) => {
+  const o = { down: 403 }, y = await fake(t, o), p = place(t);
+  await p.go(); await p.go();
+  assert.equal(p.alerts.length, 0);
+  await p.go();
+  assert.equal(p.alerts.length, 1);
+  assert.match(p.alerts[0], /^유튜브 연결에서 막혀/);
+  assert.equal(p.book()[0].tries, undefined);
+  o.down = 0;
+  assert.deepEqual(await p.go(), { uploaded: 1, failed: 0 });
+  assert.ok(p.fixed.at(-1).test(p.alerts[0].split("\n")[0]));
+  assert.equal(p.book()[0].fails, undefined);
+});
+test("파일을 못 받는 편은 세 번 뒤에 알리고 넘어간다(뒤의 편을 막지 않는다)", async (t) => {
+  const y = await fake(t), p = place(t, { date: "2027-01-02", on: { since: "2027-01-01", channel: "UC-OURS" } });
+  const next = "data/story-01-03-ship-wake.json"; fs.copyFileSync(path.join(ROOT, next), path.join(p.root, next));
+  const f = path.join(p.queue, "ledger", "posts.json"); fs.writeFileSync(f, JSON.stringify([...JSON.parse(fs.readFileSync(f, "utf8")), { date: "2027-01-03", data_file: next, release: "tag2", practice: false, ig_media_id: "8", prerendered: true }]));
+  const download = (tag) => { if (tag === "tag") throw new Error("release not found"); return { video: p.video, cover: p.cover }; };
+  for (let i = 0; i < 3; i++) await p.go({ download });
+  assert.equal(p.alerts.length, 1);
+  assert.match(p.alerts[0], /harbor-pilot/);
+  assert.deepEqual(await p.go({ download }), { uploaded: 1, failed: 0 });
+  assert.equal(p.book().at(-1).data_file, next);
+});
+test("장부를 저장하지 못하면 올리지 않고 알린다", async (t) => {
+  const y = await fake(t), p = place(t);
+  assert.deepEqual(await p.go({ saveQueue: () => { throw new Error("장부를 저장하지 못해 멈춤"); } }), { uploaded: 0, failed: 1 });
+  assert.equal(y.st.videos.length, 0);
+  assert.match(p.alerts[0], /^유튜브 장부를 저장하지 못했어요/);
+});
+test("밀린 편: 예약 파일의 use_until 이나 마지막 출발일이 지났으면 올리지 않는다", () => {
+  const until = useUntil(ROOT);
+  assert.ok(until.size >= 3);
+  const one = (f, today, data) => pick({ posts: [{ date: "2027-01-01", data_file: f, release: "r", ig_media_id: "1", prerendered: true }], ledger: [], conf: { since: "2027-01-01", per_day: 1 }, today, dataOf: () => data, until }).length;
+  for (const [f, day] of until) { const later = new Date(Date.parse(day) + 864e5).toISOString().slice(0, 10); assert.equal(one(f, day, read(f)), 1, f); assert.equal(one(f, later, read(f)), 0, f); }
+  assert.equal(one("x", "2027-02-01", { sailings: [{ depart_date: "2027-01-10" }, { depart_date: "2027-01-31" }] }), 0);
+  assert.equal(one("x", "2027-01-31", { sailings: [{ depart_date: "2027-01-10" }, { depart_date: "2027-01-31" }] }), 1);
+});
+test("올릴 편이 이레 넘게 없으면 알린다", async (t) => {
+  const p = place(t, { ledger: [{ data_file: FILE, state: "done", day: "2027-01-05", video_id: "v" }] });
+  await fake(t);
+  await p.go({ now: new Date("2027-01-12T11:30:00Z") });
+  assert.equal(p.alerts.length, 0);
+  await p.go({ now: new Date("2027-01-13T11:30:00Z") });
+  assert.match(p.alerts[0], /올릴 편이 7일 넘게 없어요/);
 });

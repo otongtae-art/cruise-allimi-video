@@ -85,4 +85,4 @@
 - `video.credits` 의 저작자(`author`)와 원본 주소(`url`)가 비어 있으면 유튜브에 올리지 않는다.
 - 실제 사진·영상처럼 보이는 AI 장면이 한 컷이라도 있으면 `"video": { "synthetic": true }` 를 적는다(유튜브가 알리라고 하는 칸. 3D 만화·단면도·본인 목소리 합성은 해당 없음).
 - 스레드 글은 게시글(`instagram_caption`)에서 "팔로우하고 댓글에 '크루즈'"만 빼고 질문을 남겨 쓴다. 다르게 쓰고 싶으면 `posts.threads_text`(500자)를 넣는다.
-- 켜는 법: `cloud/youtube.on` = `{"since":"YYYY-MM-DD","privacy":"public","per_day":1}`, `cloud/threads.on` = `{}`. 지우면 꺼진다.
+- 켜는 법: `cloud/youtube.on` = `{"since":"YYYY-MM-DD","channel":"UC…","privacy":"public","per_day":1}`(channel 은 우리 채널 번호. 없거나 다른 채널에 연결돼 있으면 올리지 않고 알린다), `cloud/threads.on` = `{}`. 지우면 꺼진다.
