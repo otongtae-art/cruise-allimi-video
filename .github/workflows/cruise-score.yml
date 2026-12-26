@@ -1,0 +1,29 @@
+# 인스타 성적 적기(2026-12-26). 시계(cruise-clock)가 매일 18:30 KST 에 부른다. 규칙은 cloud/score.mjs 맨 위.
+# 인스타 게시(cruise-video)와 따로 돌아 서로 막지 않는다. 팔로워·좋아요·댓글 수만 적는다(값은 화면에 찍지 않음).
+name: cruise-score
+on:
+  workflow_dispatch:
+permissions:
+  contents: write   # 장부(cruise-queue 브랜치 ledger/score.json)
+concurrency: { group: cruise-score, cancel-in-progress: false }
+jobs:
+  score:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      CRUISE_QUEUE: ${{ github.workspace }}/queue
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          sparse-checkout: |
+            cloud
+            kit
+      - uses: actions/setup-node@v5
+        with: { node-version: 22 }
+      - name: 보관함
+        run: git clone -q --depth 1 --branch cruise-queue "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" queue
+      - name: 성적 적기
+        env:
+          INSTAGRAM_ACCESS_TOKEN: ${{ secrets.INSTAGRAM_ACCESS_TOKEN }}
+          INSTAGRAM_USER_ID: ${{ secrets.INSTAGRAM_USER_ID }}
+        run: node cloud/score.mjs

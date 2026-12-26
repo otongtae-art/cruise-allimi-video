@@ -31,6 +31,8 @@ export function jobsAt({ h, m, wd }, { yt = false, th = false } = ON) {
   if ([7, 22, 37, 52].includes(m)) out.push(["cruise-comments.yml", {}]);
   // 인스타 토큰 만료 확인: 매일 09:05(7일 안에 끝나면 저장소 이슈로 알림)
   if (h === 9 && m === 5) out.push(["cruise-token.yml", {}]);
+  // 인스타 성적(팔로워·좋아요·댓글 수) 적기: 매일 18:30, 그날 편이 올라가기 전
+  if (h === 18 && m === 30) out.push(["cruise-score.yml", {}]);
   // 꿀팁 사실 확인: 월요일 06:40
   if (wd === "Mon" && h === 6 && m === 40) out.push(["cruise-tips.yml", {}]);
   // 유튜브 쇼츠: 인스타 게시(19:50 칸, 늦으면 20:17·20:47·22:47) 뒤에 세 번 본다. 올렸으면 다음 번은 바로 끝난다
@@ -74,7 +76,7 @@ function watch() {
 if (process.argv[1]?.endsWith("clock.mjs")) {
   if (process.argv[2] === "--self-test") {
     const t = (h, m, wd = "Tue") => jobsAt({ h, m, wd }).map((x) => x[0]).join(",");
-    const ok = t(7, 17) === "cruise-video.yml" && t(19, 52) === "cruise-video.yml,cruise-comments.yml" && t(19, 50) === "" && t(19, 40) === "cruise-video.yml" && t(6, 40, "Mon") === "cruise-tips.yml" && t(3, 7) === "cruise-comments.yml" && t(12, 47) === "cruise-video.yml" && t(9, 5) === "cruise-token.yml"
+    const ok = t(7, 17) === "cruise-video.yml" && t(19, 52) === "cruise-video.yml,cruise-comments.yml" && t(19, 50) === "" && t(19, 40) === "cruise-video.yml" && t(6, 40, "Mon") === "cruise-tips.yml" && t(3, 7) === "cruise-comments.yml" && t(12, 47) === "cruise-video.yml" && t(9, 5) === "cruise-token.yml" && t(18, 30) === "cruise-score.yml"
       && jobsAt({ h: 20, m: 27, wd: "Tue" }, { yt: true }).map((x) => x[0]).join() === "cruise-youtube.yml" && jobsAt({ h: 20, m: 27, wd: "Tue" }, {}).length === 0
       && jobsAt({ h: 12, m: 7, wd: "Tue" }, { th: true }).some((x) => x[0] === "cruise-threads.yml" && x[1].mode === "alert") && jobsAt({ h: 20, m: 37, wd: "Tue" }, { th: true }).some((x) => x[1].mode === "episode") && jobsAt({ h: 12, m: 7, wd: "Tue" }, {}).length === 1;
     const H = 36e5, now = Date.parse("2026-12-19T13:00:00Z"), at = (h) => new Date(now - h * H).toISOString();
