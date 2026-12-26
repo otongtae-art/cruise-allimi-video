@@ -226,10 +226,11 @@
         "스펙트럼 오브 더 시즈",
         "네비게이터 오브 더 시즈"
       ],
-      "used_before": false,
+      "used_before": true,
       "novelty": false,
       "note": "같은 FAQ의 일부 국가판은 대상 배 목록이 다르게 나온다는 검색 요약이 있었음. 미국판(royalcaribbean.com/faq) 원문에는 두 배 모두 포함 확인.",
-      "checked_at": "2026-12-23"
+      "checked_at": "2026-12-23",
+      "used_in": "virtual-balcony (2027-01-05)"
     },
     {
       "id": "A05",
@@ -374,10 +375,11 @@
         "스펙트럼 오브 더 시즈",
         "네비게이터 오브 더 시즈"
       ],
-      "used_before": false,
+      "used_before": true,
       "novelty": false,
       "note": "USB 충전기 예외 문장은 추출 중 'U.'에서 잘림. 검색 요약상 'recognized U.S. or European conformity certification'. MSC·프린세스 금지 목록은 확인 안 함(MSC 사이트는 자동 읽기 401 차단).",
-      "checked_at": "2026-12-23"
+      "checked_at": "2026-12-23",
+      "used_in": "two-to-remove (2027-01-07)"
     },
     {
       "id": "A08",
@@ -594,12 +596,13 @@
         "네비게이터 오브 더 시즈",
         "스펙트럼 오브 더 시즈"
       ],
-      "used_before": false,
+      "used_before": true,
       "novelty": false,
       "pair": [
         "B02"
       ],
-      "checked_at": "2026-12-23"
+      "checked_at": "2026-12-23",
+      "used_in": "baby-months (2027-01-11)"
     },
     {
       "id": "B02",
@@ -740,13 +743,14 @@
         "네비게이터 오브 더 시즈",
         "스펙트럼 오브 더 시즈"
       ],
-      "used_before": false,
+      "used_before": true,
       "novelty": false,
       "pair": [
         "B05"
       ],
       "note": "NCL 혼자 방이 노르웨이지안 제이드에 있는지는 공식 문장으로 확인 못 함(“fleetwide” 문장만 있음) → 배 이름과 함께 말하지 않는다.",
-      "checked_at": "2026-12-23"
+      "checked_at": "2026-12-23",
+      "used_in": "solo-price (2027-01-08)"
     },
     {
       "id": "B05",
@@ -1102,11 +1106,12 @@
       "ships": [
         "노르웨이지안 제이드"
       ],
-      "used_before": false,
+      "used_before": true,
       "novelty": false,
       "changed_at": "2026-12-22",
       "note": "NCL 은 지역마다 다른 페이지를 줘서 짧은 인용으로 확인.",
-      "checked_at": "2026-12-23"
+      "checked_at": "2026-12-23",
+      "used_in": "left-behind (2027-01-06)"
     },
     {
       "id": "C02",

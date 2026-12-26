@@ -58,6 +58,7 @@ function dispatch(wf, inputs) {
 export const WATCH = [
   { wf: "cruise-catalog.yml", maxHours: 14 },  // 하루 2~3번 도는 일정 목록
   { wf: "cruise-collect.yml", maxHours: 26 },  // 하루 1번 도는 매일 수집
+  { wf: "cruise-score.yml", maxHours: 26 },    // 하루 1번 적는 인스타 성적(18:30 칸을 놓치면 20:42 에 다시)
 ];
 export function needsKick(runs, maxHours, nowMs = Date.now()) {
   if (runs.some((r) => ["in_progress", "queued", "pending", "waiting", "requested"].includes(r.status))) return false;
