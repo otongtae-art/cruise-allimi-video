@@ -123,5 +123,16 @@
   "prerendered": true,
   "comment_mode": "keyword",
   "posted_at": "2026-12-25T10:44:48.536Z"
+ },
+ {
+  "date": "2026-12-26",
+  "slot": "evening",
+  "data_file": "data/story-12-29-smallest-room-bellissima.json",
+  "release": "cruise-2026-12-26-evening-r51859638236-1",
+  "practice": false,
+  "ig_media_id": "18514543642101505",
+  "prerendered": true,
+  "comment_mode": "keyword",
+  "posted_at": "2026-12-26T10:44:28.129Z"
  }
 ]

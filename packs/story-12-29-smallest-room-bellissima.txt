@@ -1,0 +1,9 @@
+MSC 벨리시마 2027.2.4 부산 출발 4박, 
+요청하신 크루즈 일정 정리예요.
+
+조건: 
+경로: 부산 → 상하이 → 부산
+공식: https://cruisebooking.co.kr/bbs/board.php
+2026.12.22 MSC 공식 사이트 기준이에요.
+
+정리 페이지: https://cruise-allimi.vercel.app/v
