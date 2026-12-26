@@ -76,3 +76,13 @@
 ### 다시 올리기(repost, 2026-12-19)
 
 예전에 자동판으로 이미 게시한 정보 파일을 새 미리 렌더 영상으로 한 번 더 올리려면 예약 json 에 `"repost": true` 를 넣는다(video 칸 필수). 미리 렌더 판끼리는 두 번 올리지 않는다.
+
+## 유튜브·스레드로도 나갈 때(2026-12-26, 스위치가 켜졌을 때만)
+
+예약한 편은 인스타에 올라간 뒤 그 정보 파일 그대로 유튜브 쇼츠(`cloud/youtube.mjs`)와 스레드(`cloud/threads.mjs`)에도 쓰인다. 따로 넣을 것은 없고, 아래만 지킨다.
+
+- `posts.youtube_title` 100자, `posts.youtube_description` 에 `<` `>` 를 쓰지 않는다. 편 주소와 영상 출처(CC BY)는 올릴 때 저절로 붙는다.
+- `video.credits` 의 저작자(`author`)와 원본 주소(`url`)가 비어 있으면 유튜브에 올리지 않는다.
+- 실제 사진·영상처럼 보이는 AI 장면이 한 컷이라도 있으면 `"video": { "synthetic": true }` 를 적는다(유튜브가 알리라고 하는 칸. 3D 만화·단면도·본인 목소리 합성은 해당 없음).
+- 스레드 글은 게시글(`instagram_caption`)에서 "팔로우하고 댓글에 '크루즈'"만 빼고 질문을 남겨 쓴다. 다르게 쓰고 싶으면 `posts.threads_text`(500자)를 넣는다.
+- 켜는 법: `cloud/youtube.on` = `{"since":"YYYY-MM-DD","privacy":"public","per_day":1}`, `cloud/threads.on` = `{}`. 지우면 꺼진다.

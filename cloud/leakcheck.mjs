@@ -15,10 +15,12 @@ const ALLOW_FILE = [/^(kit\/)?sfx\/[\w.-]+\.wav$/]; // 저장소 뿌리에서 �
 const BAD_TEXT = [
   [/AIza[0-9A-Za-z_\-]{30,}/, "Google API 키"],
   [/EAA[A-Za-z0-9]{40,}/, "Meta(인스타) 토큰"],
+  [/\bTH[A-Z]{2}[A-Za-z0-9_\-]{60,}/, "스레드 토큰"],
+  [/GOCSPX-[A-Za-z0-9_\-]{20,}|ya29\.[A-Za-z0-9_\-]{30,}|\b1\/\/0[A-Za-z0-9_\-]{30,}/, "구글(유튜브) 연결 값"],
   [/gh[pousr]_[A-Za-z0-9]{30,}|github_pat_[A-Za-z0-9_]{30,}/, "GitHub 토큰"],
   [/-----BEGIN [A-Z ]*PRIVATE KEY-----/, "개인 키"],
   [/[A-Za-z]:[\\/]+Users[\\/]+|\/home\/(?!runner\b)[a-z]/, "이 PC 사용자 경로"],
-  [/(VOICE_KEY|GEMINI_API_KEY|INSTAGRAM_TOKEN)\s*[=:]\s*["']?[A-Za-z0-9_\-]{12,}/, "비밀값 대입"],
+  [/(VOICE_KEY|GEMINI_API_KEY|INSTAGRAM_TOKEN|YT_CLIENT_SECRET|YT_REFRESH_TOKEN|THREADS_TOKEN|THREADS_KEY)\s*[=:]\s*["']?[A-Za-z0-9_\-]{12,}/, "비밀값 대입"],
   [/"(recipient|recipient_id|sender|sender_id|username|igsid|comment_from|from_user)"\s*:/, "사람 관련 칸(공개 금지)"],
 ];
 const TEXT_EXT = new Set([".js", ".mjs", ".cjs", ".json", ".md", ".txt", ".yml", ".yaml", ".csv", ".html", ".py", ".sh", ".ts", ""]);

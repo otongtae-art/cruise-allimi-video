@@ -1,0 +1,39 @@
+# 유튜브 쇼츠 올리기(2026-12-26). 처음에는 꺼 둔다: cloud/youtube.on 이 생기면 시계(cruise-clock)가 저녁 20:27 · 21:27 · 23:07 KST 에 부른다.
+# 인스타 게시(cruise-video)와 따로 돌아 서로 막지 않는다. 규칙은 cloud/youtube.mjs 맨 위.
+# Secrets: YT_CLIENT_ID · YT_CLIENT_SECRET · YT_REFRESH_TOKEN (대표가 set-youtube.mjs 로 직접 넣는다. 값은 찍지 않는다)
+name: cruise-youtube
+on:
+  workflow_dispatch:
+    inputs:
+      test:
+        description: "1 = 연결 시험(마지막 편을 '일부 공개'로 한 번). 비우면 평소대로"
+        required: false
+permissions:
+  contents: write   # 장부(cruise-queue 브랜치 ledger/youtube.json)
+  issues: write     # 연결이 끊기거나 못 올렸을 때 알림
+concurrency: { group: cruise-youtube, cancel-in-progress: false }
+jobs:
+  upload:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      CRUISE_QUEUE: ${{ github.workspace }}/queue
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          sparse-checkout: |
+            cloud
+            kit
+            data
+      - uses: actions/setup-node@v5
+        with: { node-version: 22 }
+      - name: 보관함
+        run: git clone -q --depth 1 --branch cruise-queue "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" queue
+      - name: 올리기
+        env:
+          TEST: ${{ inputs.test }}
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+        run: node cloud/youtube.mjs $([ "$TEST" = "1" ] && echo --test)

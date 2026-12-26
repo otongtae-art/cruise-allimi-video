@@ -4,6 +4,7 @@
 // GITHUB_TOKEN 으로 부른 workflow_dispatch 는 새 실행을 만든다(GitHub 문서의 예외). 5시간 40분이 되면 자기 자신을 다시 부르고 끝낸다(사슬).
 // cruise-clock.yml 의 예약은 사슬이 끊겼을 때 다시 잇는 백업이다. 사람 정보는 다루지 않는다.
 import { execFileSync } from "node:child_process";
+import { existsSync } from "node:fs";
 
 const REPO = process.env.GITHUB_REPOSITORY;
 const LIMIT_MIN = Number(process.env.CLOCK_LIMIT_MIN || 340);
@@ -15,8 +16,12 @@ function kst() {
   return { date: `${p.year}-${p.month}-${p.day}`, h: Number(p.hour), m: Number(p.minute), wd: p.weekday, hm: `${p.hour}:${p.minute}` };
 }
 
+// 유튜브·스레드 스위치 파일(cloud/youtube.on · threads.on). 없으면 부르지 않는다
+const isOn = (name) => existsSync(new URL(`./${name}.on`, import.meta.url));
+const ON = { yt: isOn("youtube"), th: isOn("threads") };
+
 // 할 일: 한국 시각에 맞으면 [워크플로, 입력]
-export function jobsAt({ h, m, wd }) {
+export function jobsAt({ h, m, wd }, { yt = false, th = false } = ON) {
   const out = [];
   // 영상(쓰기·만들기·게시 점검): 아침 07~10시·저녁 19~20시 17·47분, 12:47·15:47·22:47, 그리고 19:52(19:50 게시 칸 바로 뒤)
   // 19:40: 19:50 게시 칸 준비를 10분 일찍 시작(대장 12-18, due.mjs PUBLISH_LEAD_MIN) → 19:50 전에 올라감. 19:52 는 놓쳤을 때 다시
@@ -28,6 +33,11 @@ export function jobsAt({ h, m, wd }) {
   if (h === 9 && m === 5) out.push(["cruise-token.yml", {}]);
   // 꿀팁 사실 확인: 월요일 06:40
   if (wd === "Mon" && h === 6 && m === 40) out.push(["cruise-tips.yml", {}]);
+  // 유튜브 쇼츠: 인스타 게시(19:50 칸, 늦으면 20:17·20:47·22:47) 뒤에 세 번 본다. 올렸으면 다음 번은 바로 끝난다
+  if (yt && ((h === 20 && m === 27) || (h === 21 && m === 27) || (h === 23 && m === 7))) out.push(["cruise-youtube.yml", {}]);
+  // 스레드: 점심에 일정 하나, 저녁에 그날 편. 두 번째는 첫 번째가 안 됐을 때만 일한다
+  if (th && m === 7 && (h === 12 || h === 13)) out.push(["cruise-threads.yml", { mode: "alert" }]);
+  if (th && m === 37 && (h === 20 || h === 21)) out.push(["cruise-threads.yml", { mode: "episode" }]);
   return out;
 }
 
@@ -64,7 +74,9 @@ function watch() {
 if (process.argv[1]?.endsWith("clock.mjs")) {
   if (process.argv[2] === "--self-test") {
     const t = (h, m, wd = "Tue") => jobsAt({ h, m, wd }).map((x) => x[0]).join(",");
-    const ok = t(7, 17) === "cruise-video.yml" && t(19, 52) === "cruise-video.yml,cruise-comments.yml" && t(19, 50) === "" && t(19, 40) === "cruise-video.yml" && t(6, 40, "Mon") === "cruise-tips.yml" && t(3, 7) === "cruise-comments.yml" && t(12, 47) === "cruise-video.yml" && t(9, 5) === "cruise-token.yml";
+    const ok = t(7, 17) === "cruise-video.yml" && t(19, 52) === "cruise-video.yml,cruise-comments.yml" && t(19, 50) === "" && t(19, 40) === "cruise-video.yml" && t(6, 40, "Mon") === "cruise-tips.yml" && t(3, 7) === "cruise-comments.yml" && t(12, 47) === "cruise-video.yml" && t(9, 5) === "cruise-token.yml"
+      && jobsAt({ h: 20, m: 27, wd: "Tue" }, { yt: true }).map((x) => x[0]).join() === "cruise-youtube.yml" && jobsAt({ h: 20, m: 27, wd: "Tue" }, {}).length === 0
+      && jobsAt({ h: 12, m: 7, wd: "Tue" }, { th: true }).some((x) => x[0] === "cruise-threads.yml" && x[1].mode === "alert") && jobsAt({ h: 20, m: 37, wd: "Tue" }, { th: true }).some((x) => x[1].mode === "episode") && jobsAt({ h: 12, m: 7, wd: "Tue" }, {}).length === 1;
     const H = 36e5, now = Date.parse("2026-12-19T13:00:00Z"), at = (h) => new Date(now - h * H).toISOString();
     const ok2 = needsKick([{ status: "completed", conclusion: "success", createdAt: at(15) }], 14, now) === true
       && needsKick([{ status: "completed", conclusion: "success", createdAt: at(3) }], 14, now) === false

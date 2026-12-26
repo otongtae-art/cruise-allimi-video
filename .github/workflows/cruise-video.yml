@@ -11,10 +11,10 @@
 #   Secrets:   GEMINI_API_KEY   B 찾기·쓰기(무료 등급)
 #              ASSETS_DEPLOY_KEY  비공개 저장소 cruise-allimi-assets 배포 키(ed25519 개인키, 읽기 전용). 자료화면 보정본 조각 받기
 #              PEXELS_API_KEY·PIXABAY_API_KEY  (선택) 새 클립 받기. 자료화면은 공개 장소에 두지 않는다(약관 Standalone 금지)
-#              VOICE_KEY        목소리 견본 잠금 암호(긴 무작위 문자열). 견본은 voice-prompt.enc(AES-256, openssl) 로만 릴리스에 둔다
+#              VOICE_KEY        목소리 견본 잠금 암호(긴 무작위 문자열). 견본은 voice-prompt.enc(AES-256, openssl) 로만 둔다
 #              (게시 단계를 켤 때) 인스타·유튜브 토큰 — 지금은 넣지 않는다
 #   Variables: CRUISE_PUBLISH   1 이면 실제 게시. 비우면 연습 모드(기본)
-# 재료: 자료화면 = 비공개 저장소 cruise-allimi-assets 의 stock/ 조각(git, LFS 아님). 목소리 견본 = 이 저장소 릴리스 assets-v1 의 암호 파일:
+# 재료: 자료화면 = 비공개 저장소 cruise-allimi-assets 의 stock/ 조각(git, LFS 아님). 목소리 견본 = 비공개 저장소 voice/ 의 암호 파일(없으면 이 저장소 릴리스 assets-v1):
 #   voice-prompt.enc     대표 목소리 견본(prompt.wav·prompt.txt 를 tar 로 묶어 VOICE_KEY 로 잠근 것). 원본은 어디에도 올리지 않는다
 # 공개 저장소 주의: 포크에서 온 PR 실행에는 Secrets 가 전달되지 않는다(GitHub 기본). pull_request_target 은 쓰지 않는다.
 name: cruise-video
@@ -107,11 +107,13 @@ jobs:
           # 버전 고정(0.10.10, 사람 손 0 — 새 판이 막 나온 때 받기 실패 방지). 실패하면 2번까지 다시
           for i in 1 2 3; do npm install --no-save --no-package-lock --prefix "$RUNNER_TEMP/hf" hyperframes@0.10.10 >/dev/null && break; [ $i = 3 ] && exit 1; echo "HyperFrames 설치 실패 — 다시($i)"; sleep $((i*30)); done
           echo "HF_BIN=$RUNNER_TEMP/hf/node_modules/hyperframes/bin/hyperframes.mjs" >> "$GITHUB_ENV"
-          mkdir -p kit/fonts && curl -sSfL -o kit/fonts/NotoSansKR-VF.ttf "https://raw.githubusercontent.com/google/fonts/main/ofl/notosanskr/NotoSansKR%5Bwght%5D.ttf"
+          # 글꼴 주소가 잠깐 안 될 때(12-26 07:17 응답 503으로 그 실행이 멈췄음) 다섯 번까지 다시 받는다
+          AGAIN="--retry 5 --retry-delay 5 --retry-all-errors --connect-timeout 20 --max-time 180"
+          mkdir -p kit/fonts && curl -sSfL $AGAIN -o kit/fonts/NotoSansKR-VF.ttf "https://raw.githubusercontent.com/google/fonts/main/ofl/notosanskr/NotoSansKR%5Bwght%5D.ttf"
           # v3 제목·훅 숫자 글꼴(대표 선택 2026-12-09: Black Han Sans, OFL) — 다른 글꼴은 kit/FONTS.md
-          curl -sSfL -o kit/fonts/BlackHanSans-Regular.ttf "https://raw.githubusercontent.com/google/fonts/main/ofl/blackhansans/BlackHanSans-Regular.ttf"
+          curl -sSfL $AGAIN -o kit/fonts/BlackHanSans-Regular.ttf "https://raw.githubusercontent.com/google/fonts/main/ofl/blackhansans/BlackHanSans-Regular.ttf"
           # 본문 Pretendard 1.3.9(OFL, 대장 12-09 결정) — 릴리스 zip 안 파일과 같은 것(sha256 3090ccde…)
-          curl -sSfL -o kit/fonts/PretendardVariable.ttf "https://raw.githubusercontent.com/orioncactus/pretendard/v1.3.9/packages/pretendard/dist/public/variable/PretendardVariable.ttf"
+          curl -sSfL $AGAIN -o kit/fonts/PretendardVariable.ttf "https://raw.githubusercontent.com/orioncactus/pretendard/v1.3.9/packages/pretendard/dist/public/variable/PretendardVariable.ttf"
       # 자료화면은 공개되는 곳에 두지 않는다 — Pexels 약관이 보정·자르기만 한 파일의 배포(Standalone)를 막음(2026-12-09 확인).
       # 기존 29개(Pexels 보정본)는 비공개 저장소 cruise-allimi-assets 의 git 안 stock/ 조각(90MiB 이하, LFS 아님)으로 둔다.
       # 받기: 배포 키 ASSETS_DEPLOY_KEY(그 저장소 하나, 읽기 전용)로 ssh clone → 조각 sha256 확인 → 합치기 → 전체 sha256 확인 → 러너 안에서 풀기.
@@ -136,6 +138,8 @@ jobs:
               echo "실제 영상 컷 $(ls sources/real/clips | wc -l)개"
             else echo "::warning::실제 영상 컷 sha256 이 다름 — 안 씀(q4 편은 사진으로만 고르거나 보류)"; fi
           fi
+          # 목소리 견본(암호로 잠근 파일)은 비공개 저장소 voice/ 에 둔 것을 먼저 쓴다(12-26). 푸는 것은 아래 목소리 단계에서만
+          if [ -f "$A/voice/voice-prompt.enc" ] && (cd "$A/voice" && sha256sum -c --quiet voice-prompt.sha256); then mkdir -p "$RUNNER_TEMP/a" && cp "$A/voice/voice-prompt.enc" "$RUNNER_TEMP/a/"; fi
           rm -rf "$A"
           node cloud/fetch-stock.mjs
           node kit/grade.mjs
@@ -195,7 +199,7 @@ jobs:
         if: needs.check.outputs.make == '1' || inputs.step == 'make' || inputs.step == 'all' || env.CRUISE_WRITTEN != ''
         env: { GH_TOKEN: "${{ github.token }}", VOICE_KEY: "${{ secrets.VOICE_KEY }}" }
         run: |
-          gh release download assets-v1 -p 'voice-prompt.enc' -D "$RUNNER_TEMP/a"
+          [ -f "$RUNNER_TEMP/a/voice-prompt.enc" ] || gh release download assets-v1 -p 'voice-prompt.enc' -D "$RUNNER_TEMP/a"
           mkdir -p "$RUNNER_TEMP/voice"
           openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -md sha256 -pass env:VOICE_KEY -in "$RUNNER_TEMP/a/voice-prompt.enc" | tar -x -C "$RUNNER_TEMP/voice"
           echo "CRUISE_VOICE_DIR=$RUNNER_TEMP/voice" >> "$GITHUB_ENV"

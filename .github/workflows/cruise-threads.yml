@@ -1,0 +1,39 @@
+# 스레드 글 쓰기(2026-12-26). 처음에는 꺼 둔다: cloud/threads.on 이 생기면 시계(cruise-clock)가 점심 12:07(안 되면 13:07)과 저녁 20:37(21:37) KST 에 부른다.
+# 인스타 게시(cruise-video)와 따로 돌아 서로 막지 않는다. 규칙은 cloud/threads.mjs 맨 위.
+# Secrets: THREADS_TOKEN · THREADS_KEY (대표가 set-threads.mjs 로 직접 넣는다. 값은 찍지 않는다)
+name: cruise-threads
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "alert(점심 일정) · episode(그날 편) · check(연결만 확인) · show(쓸 글만 보기)"
+        required: false
+        default: show
+permissions:
+  contents: write   # 장부(cruise-queue 브랜치 ledger/threads.json · 잠근 토큰)
+  issues: write     # 연결이 끊기거나 못 올렸을 때 알림
+concurrency: { group: cruise-threads, cancel-in-progress: false }
+jobs:
+  write:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      CRUISE_QUEUE: ${{ github.workspace }}/queue
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          sparse-checkout: |
+            cloud
+            kit
+            data
+      - uses: actions/setup-node@v5
+        with: { node-version: 22 }
+      - name: 보관함
+        run: git clone -q --depth 1 --branch cruise-queue "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" queue
+      - name: 글 쓰기
+        env:
+          MODE: ${{ inputs.mode || 'show' }}
+          THREADS_TOKEN: ${{ secrets.THREADS_TOKEN }}
+          THREADS_KEY: ${{ secrets.THREADS_KEY }}
+        run: node cloud/threads.mjs "$MODE"
