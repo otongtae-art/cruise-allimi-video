@@ -389,5 +389,15 @@
    "MSC 벨리시마|2027-02-13"
   ],
   "data_file": "data/story-12-30-harbor-pilot.json"
+ },
+ {
+  "date": "2026-12-28",
+  "format": "story",
+  "reserved": true,
+  "reserve_src": "reserve/2026-12-28.json",
+  "ships": [
+   "MSC 벨리시마|2027-02-04"
+  ],
+  "data_file": "data/story-12-31-ship-standing-up.json"
  }
 ]
