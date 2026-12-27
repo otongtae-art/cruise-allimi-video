@@ -134,5 +134,16 @@
   "prerendered": true,
   "comment_mode": "keyword",
   "posted_at": "2026-12-26T10:44:28.129Z"
+ },
+ {
+  "date": "2026-12-27",
+  "slot": "evening",
+  "data_file": "data/story-12-30-harbor-pilot.json",
+  "release": "cruise-2026-12-27-evening-r52016874532-1",
+  "practice": false,
+  "ig_media_id": "18006304401102210",
+  "prerendered": true,
+  "comment_mode": "keyword",
+  "posted_at": "2026-12-27T10:46:08.146Z"
  }
 ]

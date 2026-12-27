@@ -4,13 +4,23 @@
     "time": "19:50",
     "data_file": "data/story-12-30-harbor-pilot.json",
     "format": "story",
-    "status": "made",
+    "status": "posted",
     "reserved": true,
     "reserve_src": "reserve/2026-12-27.json",
     "made_at": "2026-12-26T22:21:57.306Z",
     "release": "cruise-2026-12-27-evening-r52016874532-1",
     "episode": "run-harbor-pilot",
     "verifier": "skipped",
-    "pre_sha": "adec6b49c8bb2a227dcde33efd62a6bc4fcf88303bfee66668d052ae79efe08a"
+    "pre_sha": "adec6b49c8bb2a227dcde33efd62a6bc4fcf88303bfee66668d052ae79efe08a",
+    "prerendered": true,
+    "ig_audio_id": "1099701293997638",
+    "ig_audio": "German Brass - Winterwonderland",
+    "publish_attempts": 1,
+    "ig_container": "18046032101683367",
+    "practice": false,
+    "posted_at": "2026-12-27T10:46:08.146Z",
+    "ig_media_id": "18006304401102210",
+    "dm_pack": "packs/story-12-30-harbor-pilot.txt",
+    "dm_pack_problems": "1번 요금 없음"
   }
 ]
