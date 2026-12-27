@@ -1,14 +1,14 @@
 {
- "generated_at": "2026-12-26T18:14:47.750Z",
+ "generated_at": "2026-12-27T01:49:21.926Z",
  "today": "2026-12-27",
- "count": 4792,
+ "count": 4851,
  "by_line": {
-  "셀러브리티 크루즈": 1053,
-  "로열캐리비안": 1820,
+  "셀러브리티 크루즈": 1063,
+  "로열캐리비안": 1840,
   "드림 크루즈": 230,
   "스타 크루즈": 113,
   "팬스타": 139,
-  "프린세스 크루즈": 407,
+  "프린세스 크루즈": 436,
   "MSC": 69,
   "디즈니 크루즈": 105,
   "아도라 크루즈": 206,
@@ -27,20 +27,20 @@
  "paused": {},
  "backup": {
   "rci": {
-   "sailings": 1820,
-   "also_on_tripcom": 243,
+   "sailings": 1840,
+   "also_on_tripcom": 249,
    "tripcom_only": 0,
    "ships": 32,
    "ships_on_tripcom": 22,
-   "last_checked": "2026-12-26"
+   "last_checked": "2026-12-27"
   },
   "cel": {
-   "sailings": 1051,
+   "sailings": 1061,
    "also_on_tripcom": 143,
    "tripcom_only": 2,
    "ships": 22,
    "ships_on_tripcom": 10,
-   "last_checked": "2026-12-26"
+   "last_checked": "2026-12-27"
   }
  },
  "fails": []
