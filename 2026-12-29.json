@@ -1,0 +1,16 @@
+[
+  {
+    "slot": "evening",
+    "time": "19:50",
+    "data_file": "data/story-01-01-ship-horn-signals.json",
+    "format": "story",
+    "status": "made",
+    "reserved": true,
+    "reserve_src": "reserve/2026-12-29.json",
+    "made_at": "2026-12-28T22:22:37.679Z",
+    "release": "cruise-2026-12-29-evening-r52397385225-1",
+    "episode": "run-ship-horn-signals",
+    "verifier": "skipped",
+    "pre_sha": "9731ac620dd11e7543427607ea52766c64f1bce8ee69622fa3fbeb0cbcc9bc3a"
+  }
+]
