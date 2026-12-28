@@ -4,13 +4,23 @@
     "time": "19:50",
     "data_file": "data/story-12-31-ship-standing-up.json",
     "format": "story",
-    "status": "made",
+    "status": "posted",
     "reserved": true,
     "reserve_src": "reserve/2026-12-28.json",
     "made_at": "2026-12-27T22:23:53.818Z",
     "release": "cruise-2026-12-28-evening-r52179930509-1",
     "episode": "run-ship-standing-up",
     "verifier": "skipped",
-    "pre_sha": "abc410205a2e2c137b3cd0eac893601bcff357c72d46746f539423e30a4e2c2c"
+    "pre_sha": "abc410205a2e2c137b3cd0eac893601bcff357c72d46746f539423e30a4e2c2c",
+    "prerendered": true,
+    "ig_audio_id": "944456601590030",
+    "ig_audio": "Vladimir Takinov - Merry Christmas",
+    "publish_attempts": 1,
+    "ig_container": "18046237772683367",
+    "practice": false,
+    "posted_at": "2026-12-28T10:46:02.393Z",
+    "ig_media_id": "18121920686119210",
+    "dm_pack": "packs/story-12-31-ship-standing-up.txt",
+    "dm_pack_problems": "1번 요금 없음"
   }
 ]

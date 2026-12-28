@@ -145,5 +145,16 @@
   "prerendered": true,
   "comment_mode": "keyword",
   "posted_at": "2026-12-27T10:46:08.146Z"
+ },
+ {
+  "date": "2026-12-28",
+  "slot": "evening",
+  "data_file": "data/story-12-31-ship-standing-up.json",
+  "release": "cruise-2026-12-28-evening-r52179930509-1",
+  "practice": false,
+  "ig_media_id": "18121920686119210",
+  "prerendered": true,
+  "comment_mode": "keyword",
+  "posted_at": "2026-12-28T10:46:02.393Z"
  }
 ]
