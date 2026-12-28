@@ -1,0 +1,124 @@
+{
+  "date": "2026-12-28",
+  "first_run": false,
+  "new_sailings": [],
+  "korea_new": [],
+  "price_changes": [],
+  "removed": [],
+  "new_deals": [],
+  "deal_price_changes": [],
+  "news": [
+    {
+      "text": "Buzios Celebrates Maiden Call from MSC Virtuosa",
+      "topics": [
+        "새 배"
+      ],
+      "url": "https://cruiseindustrynews.com/cruise-news/2026/12/buzios-celebrates-maiden-call-from-msc-virtuosa/",
+      "published": "2026-12-27",
+      "feed": "Cruise Industry News"
+    }
+  ],
+  "info_files": [
+    {
+      "file": "info/sch-korea-departures-2026-2027.json",
+      "type": 3,
+      "title": "2026~27년 한국에서 출발하는 크루즈 11개",
+      "pass": true,
+      "missing": []
+    },
+    {
+      "file": "info/sch-deals-2026-12.json",
+      "type": 4,
+      "title": "이번 달 한국인 대상 크루즈 특가",
+      "pass": false,
+      "missing": [
+        "금액",
+        "조건(1인/객실·기준 인원·선실·세금)",
+        "포함 항목",
+        "불포함 항목",
+        "해당 날짜",
+        "알려 줄 사실 3개 이상"
+      ]
+    },
+    {
+      "file": "info/sch-picks-2026-12.json",
+      "type": 2,
+      "title": "앞으로 3달, 한국에서 짧게 타는 크루즈 3개",
+      "pass": false,
+      "missing": [
+        "후보1 금액(조건 포함)"
+      ]
+    },
+    {
+      "file": "info/shp-msc-bellissima-2026-12.json",
+      "type": 5,
+      "title": "MSC 벨리시마, 숫자로 보고 한국에서 타는 날까지",
+      "pass": true,
+      "missing": []
+    }
+  ],
+  "errors": [
+    "princess H705A 판매 안 뜸(요금 칸 없음) 화면: FIND A CRUISE Back to search results 25-Day Southeast Asia & Japan with Halong Bay What's included SHARE Sat, Feb 20, 2027 - Wed, Mar 17, 2027 Sapphire Princess Rooms & guests 1 room / 2 guests Accessible stateroom Select Stateroom Type Suite Sold Out Mini-Sui",
+    "princess 3709B 판매 안 뜸(요금 칸 없음) 화면: FIND A CRUISE Back to search results 7-Day Southern Caribbean with Puerto Rico What's included SHARE Fri, Feb 26, 2027 - Fri, Mar 5, 2027 Change date Crown Princess Rooms & guests 1 room / 2 guests Accessible stateroom Select Stateroom Type Suite Sold Out Mini",
+    "princess A715 판매 안 뜸(일정표 끊김·날짜 못 읽음) 화면: FIND A CRUISE Back to search results 20-Day Circle Pacific Segment (Los Angeles to Tokyo) What's included Up to 40% Off SHARE Thu, Jul 15, 2027 - Thu, Aug 5, 2027 Grand Princess Rooms & guests 1 room / 2 guests Accessible stateroom Select Stateroom Type Suite ",
+    "princess A715A 판매 안 뜸(일정표 끊김·날짜 못 읽음) 화면: FIND A CRUISE Back to search results 50-Day Circle Pacific Liner (Los Angeles to Sydney) What's included Up to 40% Off SHARE Thu, Jul 15, 2027 - Sat, Sep 4, 2027 Grand Princess Rooms & guests 1 room / 2 guests Accessible stateroom Select Stateroom Type Suite S",
+    "princess 3701 판매 안 뜸(일정표 없음) 화면: FIND A CRUISE Back to search results 16-Day Panama Canal - Ocean to Ocean Holiday What's included Last Minute Deals SHARE Dates Not Available Change date Rooms & guests 1 room / 2 guests Accessible stateroom Select Stateroom Type Suite $6,699 Mini-Suite Sold O",
+    "princess 판매 안 뜸 이유: {\"요금 칸 없음\":7,\"일정표 끊김·날짜 못 읽음\":4,\"일정표 없음\":1}"
+  ],
+  "notes": [
+    "부산시 선석스케줄 API: 인증키(DATA_GO_KR_KEY) 없음 — 건너뜀"
+  ],
+  "names_missing": {
+    "port": [
+      "Panama Canal Full Transit Historic Locks",
+      "Fuerte Amador",
+      "Puerto Chiapas",
+      "Huatulco",
+      "Limon",
+      "Colon",
+      "Astoria",
+      "Riga",
+      "Klaipeda",
+      "Gdansk (Gdynia)",
+      "Prince Rupert, British Columbia",
+      "Boston",
+      "Saguenay",
+      "Quebec",
+      "Kauai (Nawiliwili)",
+      "Ravenna",
+      "Sept Iles",
+      "Havre-Saint-Pierre",
+      "Iles De La Madeleine (Cap-Aux-Meules)",
+      "Puerto Quetzal",
+      "New York City (Manhattan Or Brooklyn)",
+      "Santa Barbara",
+      "Tilbury",
+      "Porto (Leixoes)",
+      "Ceuta, Spanish Morocco",
+      "Honningsvag (For North Cape)",
+      "Manzanillo",
+      "Tortola",
+      "Panama Canal Partial Transit New Locks",
+      "Guaymas",
+      "Panama Canal Full Transit New Locks",
+      "Newport",
+      "Stavanger",
+      "Bornholm",
+      "Olden",
+      "Bergen",
+      "Seydisfjordur",
+      "Akureyri",
+      "Isafjordur",
+      "Reykjavik",
+      "Wrangell",
+      "Grundarfjordur",
+      "Stornoway",
+      "Nordfjordeid",
+      "Runavik",
+      "Eastport",
+      "Lombok",
+      "Exmouth"
+    ],
+    "ship": []
+  }
+}
