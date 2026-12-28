@@ -477,11 +477,10 @@
         {
           "claim": "프린세스 5일 이상 크루즈는 정장 저녁 최소 1회",
           "quote": "Cruises five days or longer include at least one formal dining night",
-          "checked_at": "2026-12-23",
-          "check": "unknown",
+          "checked_at": "2026-12-28",
+          "check": "ok",
           "url": "https://www.princess.com/why-princess/top-fifteen-faq",
-          "quote_check": "Cruises five days or longer include at least one formal dining night",
-          "check_note": "이번에 못 봄(브라우저 없음·막힘)"
+          "quote_check": "Cruises five days or longer include at least one formal dining night"
         }
       ],
       "verified": true,
@@ -495,8 +494,7 @@
       "used_before": false,
       "novelty": false,
       "note": "같은 로얄캐리비안 드레스코드 페이지에 'Dress Your Best 1 to 4'라는 다른 문구도 함께 보임 → 지역·시점별로 1~3/1~4가 섞여 있으니 영상에서는 '1~3번(일부 안내 1~4번)'처럼 조심. MSC 갈라 나이트 공식 페이지는 자동 읽기 401 차단으로 미확인.",
-      "checked_at": "2026-12-23",
-      "note_check": "확인 못 한 사실 1개(지난 결과 유지)"
+      "checked_at": "2026-12-28"
     },
     {
       "id": "A10",
@@ -828,11 +826,10 @@
         {
           "claim": "프린세스 일반 객실 1인 1일 18달러",
           "quote": "All other stateroom types | $18.00 USD per person per day",
-          "checked_at": "2026-12-23",
-          "check": "unknown",
+          "checked_at": "2026-12-28",
+          "check": "ok",
           "url": "https://www.princess.com/html/global/disclaimers/crew-appreciation/index.html",
-          "quote_check": "All other stateroom types | $18.00 USD per person per day",
-          "check_note": "이번에 못 봄(브라우저 없음·막힘)"
+          "quote_check": "All other stateroom types | $18.00 USD per person per day"
         },
         {
           "claim": "노르웨이지안 클럽 발코니 스위트 이하 1인 1일 20달러(2023-01-01 이후 예약)",
@@ -854,8 +851,7 @@
       ],
       "used_before": false,
       "novelty": false,
-      "checked_at": "2026-12-23",
-      "note_check": "확인 못 한 사실 1개(지난 결과 유지)"
+      "checked_at": "2026-12-28"
     },
     {
       "id": "B07",
@@ -884,11 +880,10 @@
         {
           "claim": "프린세스 음료 구매 시 20% 서비스 요금 자동 부과, 환불 불가",
           "quote": "A nonrefundable Service Charge of 20% of purchase will be automatically added to optional purchases of drinks",
-          "checked_at": "2026-12-23",
-          "check": "unknown",
+          "checked_at": "2026-12-28",
+          "check": "ok",
           "url": "https://www.princess.com/html/global/disclaimers/crew-appreciation/index.html",
-          "quote_check": "A nonrefundable Service Charge of 20% of purchase will be automatically added to optional purchases",
-          "check_note": "이번에 못 봄(브라우저 없음·막힘)"
+          "quote_check": "A nonrefundable Service Charge of 20% of purchase will be automatically added to optional purchases"
         }
       ],
       "verified": true,
@@ -900,8 +895,7 @@
       ],
       "used_before": false,
       "novelty": false,
-      "checked_at": "2026-12-23",
-      "note_check": "확인 못 한 사실 1개(지난 결과 유지)"
+      "checked_at": "2026-12-28"
     },
     {
       "id": "B08",
@@ -1138,29 +1132,26 @@
         {
           "claim": "중국 외교부가 2026.12.1 한국 포함 49개국 일반여권 무비자를 2028.12.31까지 연장 발표",
           "quote": "한시적인 사증 면제 방침을 2028.12.31.까지 연장 적용을 발표하였으므로",
-          "checked_at": "2026-12-23",
-          "check": "unknown",
+          "checked_at": "2026-12-28",
+          "check": "ok",
           "url": "https://www.mofa.go.kr/cn-qingdao-ko/brd/m_24477/view.do?seq=1357064",
-          "quote_check": "한시적인 사증 면제 방침을 2028.12.31.까지 연장 적용을 발표하였으므로",
-          "check_note": "이번에 못 봄(fetch failed)"
+          "quote_check": "한시적인 사증 면제 방침을 2028.12.31.까지 연장 적용을 발표하였으므로"
         },
         {
           "claim": "체류기간 30일 이내",
           "quote": "체류기간 : 30일 이내",
-          "checked_at": "2026-12-23",
-          "check": "unknown",
+          "checked_at": "2026-12-28",
+          "check": "ok",
           "url": "https://www.mofa.go.kr/cn-qingdao-ko/brd/m_24477/view.do?seq=1357064",
-          "quote_check": "체류기간 : 30일 이내",
-          "check_note": "이번에 못 봄(fetch failed)"
+          "quote_check": "체류기간 : 30일 이내"
         },
         {
           "claim": "입국 목적은 관광, 친지 방문, 경유, 교류 방문이며 대상은 일반여권",
           "quote": "입국목적 : 관광, 친지 방문, 경유 및 교류 방문",
-          "checked_at": "2026-12-23",
-          "check": "unknown",
+          "checked_at": "2026-12-28",
+          "check": "ok",
           "url": "https://www.mofa.go.kr/cn-qingdao-ko/brd/m_24477/view.do?seq=1357064",
-          "quote_check": "입국목적 : 관광, 친지 방문, 경유 및 교류 방문",
-          "check_note": "이번에 못 봄(fetch failed)"
+          "quote_check": "입국목적 : 관광, 친지 방문, 경유 및 교류 방문"
         },
         {
           "claim": "(참고) 중국은 2024.5.15부터 크루즈 외국인 단체(2인 이상, 중국 여행사 주관)에 최대 15일 무비자 입국을 허용",
@@ -1177,8 +1168,7 @@
       "ships": [],
       "used_before": false,
       "novelty": false,
-      "checked_at": "2026-12-23",
-      "note_check": "확인 못 한 사실 3개(지난 결과 유지)"
+      "checked_at": "2026-12-28"
     },
     {
       "id": "C03",
@@ -1436,56 +1426,50 @@
         {
           "claim": "아일랜드 프린세스 목록은 하루 기준",
           "quote": "Food Supplies used or prepared per day:",
-          "checked_at": "2026-12-23",
-          "check": "unknown",
+          "checked_at": "2026-12-28",
+          "check": "ok",
           "url": "https://www.princess.com/news/backgrounders-and-fact-sheets/island-princess-fun-facts",
-          "quote_check": "Food Supplies used or prepared per day:",
-          "check_note": "이번에 못 봄(브라우저 없음·막힘)"
+          "quote_check": "Food Supplies used or prepared per day:"
         },
         {
           "claim": "과일 하루 4,700파운드",
           "quote": "4,700 lbs. Fruit",
-          "checked_at": "2026-12-23",
-          "check": "unknown",
+          "checked_at": "2026-12-28",
+          "check": "ok",
           "url": "https://www.princess.com/news/backgrounders-and-fact-sheets/island-princess-fun-facts",
-          "quote_check": "4,700 lbs. Fruit",
-          "check_note": "이번에 못 봄(브라우저 없음·막힘)"
+          "quote_check": "4,700 lbs. Fruit"
         },
         {
           "claim": "갓 구운 빵 하루 1,400파운드",
           "quote": "1,400 lbs. Freshly baked bread",
-          "checked_at": "2026-12-23",
-          "check": "unknown",
+          "checked_at": "2026-12-28",
+          "check": "ok",
           "url": "https://www.princess.com/news/backgrounders-and-fact-sheets/island-princess-fun-facts",
-          "quote_check": "1,400 lbs. Freshly baked bread",
-          "check_note": "이번에 못 봄(브라우저 없음·막힘)"
+          "quote_check": "1,400 lbs. Freshly baked bread"
         },
         {
           "claim": "랍스터 하루 850파운드",
           "quote": "850 lbs. Lobster",
-          "checked_at": "2026-12-23",
-          "check": "unknown",
+          "checked_at": "2026-12-28",
+          "check": "ok",
           "url": "https://www.princess.com/news/backgrounders-and-fact-sheets/island-princess-fun-facts",
-          "quote_check": "850 lbs. Lobster",
-          "check_note": "이번에 못 봄(브라우저 없음·막힘)"
+          "quote_check": "850 lbs. Lobster"
         },
         {
           "claim": "피자 하루 1,000판",
           "quote": "1,000 Pizzas",
-          "checked_at": "2026-12-23",
-          "check": "unknown",
+          "checked_at": "2026-12-28",
+          "check": "ok",
           "url": "https://www.princess.com/news/backgrounders-and-fact-sheets/island-princess-fun-facts",
-          "quote_check": "1,000 Pizzas",
-          "check_note": "이번에 못 봄(브라우저 없음·막힘)"
+          "quote_check": "1,000 Pizzas"
         },
         {
           "claim": "달걀 하루 2,400개",
           "quote": "2,400 Eggs",
-          "checked_at": "2026-12-23",
-          "check": "unknown",
+          "checked_at": "2026-12-28",
+          "check": "ok",
           "url": "https://www.princess.com/news/backgrounders-and-fact-sheets/island-princess-fun-facts",
-          "quote_check": "2,400 Eggs",
-          "check_note": "이번에 못 봄(브라우저 없음·막힘)"
+          "quote_check": "2,400 Eggs"
         }
       ],
       "verified": true,
@@ -1496,8 +1480,7 @@
       ],
       "used_before": false,
       "novelty": true,
-      "checked_at": "2026-12-23",
-      "note_check": "확인 못 한 사실 6개(지난 결과 유지)"
+      "checked_at": "2026-12-28"
     },
     {
       "id": "C08",
@@ -1534,11 +1517,10 @@
         {
           "claim": "아일랜드 프린세스는 하루 1,600톤 물 생산",
           "quote": "1,600 Tons of water produced daily by ship",
-          "checked_at": "2026-12-23",
-          "check": "unknown",
+          "checked_at": "2026-12-28",
+          "check": "ok",
           "url": "https://www.princess.com/news/backgrounders-and-fact-sheets/island-princess-fun-facts",
-          "quote_check": "1,600 Tons of water produced daily by ship",
-          "check_note": "이번에 못 봄(브라우저 없음·막힘)"
+          "quote_check": "1,600 Tons of water produced daily by ship"
         }
       ],
       "verified": true,
@@ -1552,8 +1534,7 @@
       "used_before": true,
       "novelty": true,
       "used_in": "H",
-      "checked_at": "2026-12-23",
-      "note_check": "확인 못 한 사실 1개(지난 결과 유지)"
+      "checked_at": "2026-12-28"
     },
     {
       "id": "C09",
