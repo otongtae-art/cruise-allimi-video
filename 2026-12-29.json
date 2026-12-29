@@ -4,13 +4,23 @@
     "time": "19:50",
     "data_file": "data/story-01-01-ship-horn-signals.json",
     "format": "story",
-    "status": "made",
+    "status": "posted",
     "reserved": true,
     "reserve_src": "reserve/2026-12-29.json",
     "made_at": "2026-12-28T22:22:37.679Z",
     "release": "cruise-2026-12-29-evening-r52397385225-1",
     "episode": "run-ship-horn-signals",
     "verifier": "skipped",
-    "pre_sha": "9731ac620dd11e7543427607ea52766c64f1bce8ee69622fa3fbeb0cbcc9bc3a"
+    "pre_sha": "9731ac620dd11e7543427607ea52766c64f1bce8ee69622fa3fbeb0cbcc9bc3a",
+    "prerendered": true,
+    "ig_audio_id": "1678552559829911",
+    "ig_audio": "아이유(IU) - 너랑 나",
+    "publish_attempts": 1,
+    "ig_container": "18046450661683367",
+    "practice": false,
+    "posted_at": "2026-12-29T11:02:28.800Z",
+    "ig_media_id": "18596129506074543",
+    "dm_pack": "packs/story-01-01-ship-horn-signals.txt",
+    "dm_pack_problems": "1번 요금 없음"
   }
 ]

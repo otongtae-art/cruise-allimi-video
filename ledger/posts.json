@@ -156,5 +156,16 @@
   "prerendered": true,
   "comment_mode": "keyword",
   "posted_at": "2026-12-28T10:46:02.393Z"
+ },
+ {
+  "date": "2026-12-29",
+  "slot": "evening",
+  "data_file": "data/story-01-01-ship-horn-signals.json",
+  "release": "cruise-2026-12-29-evening-r52397385225-1",
+  "practice": false,
+  "ig_media_id": "18596129506074543",
+  "prerendered": true,
+  "comment_mode": "keyword",
+  "posted_at": "2026-12-29T11:02:28.800Z"
  }
 ]
