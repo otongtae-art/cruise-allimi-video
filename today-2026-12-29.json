@@ -7,18 +7,7 @@
   "removed": [],
   "new_deals": [],
   "deal_price_changes": [],
-  "news": [
-    {
-      "text": "Seven Seas Prestige Kicks Off Maiden Season in Miami",
-      "topics": [
-        "새 배",
-        "새 항로·배치"
-      ],
-      "url": "https://cruiseindustrynews.com/cruise-news/2026/12/seven-seas-prestige-kicks-off-maiden-season-in-miami/",
-      "published": "2026-12-28",
-      "feed": "Cruise Industry News"
-    }
-  ],
+  "news": [],
   "info_files": [
     {
       "file": "info/sch-korea-departures-2026-2027.json",
@@ -59,8 +48,8 @@
     }
   ],
   "errors": [
-    "princess 8730 판매 안 뜸(목록 머리 없음) 화면: that's an error This request cannot be served at this time. Reference Id:18.2851db17.1798515779.6a300b62 For immediate assistance: North America: 1-800-774-6237 United Kingdom: 0344 338 8663 Australia: 1300 551 853 New Zealand: 0800 780 717 Hong Kong: (852) 29",
-    "princess R722 판매 안 뜸(목록 머리 없음) 화면: that's an error This request cannot be served at this time. Reference Id:18.2851db17.1798515799.6a31d140 For immediate assistance: North America: 1-800-774-6237 United Kingdom: 0344 338 8663 Australia: 1300 551 853 New Zealand: 0800 780 717 Hong Kong: (852) 29",
+    "princess H726A 판매 안 뜸(목록 머리 없음) 화면: that's an error This request cannot be served at this time. Reference Id:18.6b6c3817.1798518317.3d71d641 For immediate assistance: North America: 1-800-774-6237 United Kingdom: 0344 338 8663 Australia: 1300 551 853 New Zealand: 0800 780 717 Hong Kong: (852) 29",
+    "princess H726B 판매 안 뜸(목록 머리 없음) 화면: that's an error This request cannot be served at this time. Reference Id:18.6b6c3817.1798518337.3d732e8e For immediate assistance: North America: 1-800-774-6237 United Kingdom: 0344 338 8663 Australia: 1300 551 853 New Zealand: 0800 780 717 Hong Kong: (852) 29",
     "princess 시간 몫(40분) 다 씀 — 나머지는 다음 날",
     "princess 판매 안 뜸 이유: {\"목록 머리 없음\":120}"
   ],
