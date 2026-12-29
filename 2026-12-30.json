@@ -1,0 +1,16 @@
+[
+  {
+    "slot": "evening",
+    "time": "19:50",
+    "data_file": "data/story-01-02-one-card-no-wallet.json",
+    "format": "story",
+    "status": "made",
+    "reserved": true,
+    "reserve_src": "reserve/2026-12-30.json",
+    "made_at": "2026-12-29T22:23:13.289Z",
+    "release": "cruise-2026-12-30-evening-r52625761174-1",
+    "episode": "run-one-card-no-wallet",
+    "verifier": "skipped",
+    "pre_sha": "2dbca96ecf68643538c9104d22f2f2cc88fa895a708dd03b66a28b10a1e8cbac"
+  }
+]
