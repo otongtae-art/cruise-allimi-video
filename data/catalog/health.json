@@ -1,25 +1,25 @@
 {
- "generated_at": "2026-12-29T06:58:49.575Z",
- "today": "2026-12-29",
- "count": 4844,
+ "generated_at": "2026-12-29T20:03:19.906Z",
+ "today": "2026-12-30",
+ "count": 4806,
  "by_line": {
-  "팬스타": 139,
-  "프린세스 크루즈": 463,
-  "로열캐리비안": 1810,
-  "드림 크루즈": 232,
-  "RCI": 49,
+  "프린세스 크루즈": 461,
+  "로열캐리비안": 1811,
   "스타 크루즈": 112,
   "디즈니 크루즈": 105,
-  "셀러브리티 크루즈": 1061,
-  "아도라 크루즈": 205,
+  "드림 크루즈": 232,
+  "셀러브리티 크루즈": 1027,
+  "팬스타": 138,
   "MSC": 68,
   "미쓰이 오션 크루즈": 68,
   "실버시": 62,
   "시본": 36,
+  "아도라 크루즈": 206,
   "노르웨이지안 크루즈 라인": 27,
   "아자마라": 2,
   "PONANT": 21,
   "센추리 크루즈": 10,
+  "RCI": 46,
   "카니발 크루즈": 299,
   "홀랜드 아메리카": 29,
   "익스플로라 저니": 46
@@ -27,20 +27,20 @@
  "paused": {},
  "backup": {
   "rci": {
-   "sailings": 1810,
-   "also_on_tripcom": 238,
+   "sailings": 1811,
+   "also_on_tripcom": 241,
    "tripcom_only": 0,
    "ships": 32,
-   "ships_on_tripcom": 20,
-   "last_checked": "2026-12-28"
+   "ships_on_tripcom": 19,
+   "last_checked": "2026-12-29"
   },
   "cel": {
-   "sailings": 1059,
-   "also_on_tripcom": 141,
-   "tripcom_only": 2,
-   "ships": 22,
-   "ships_on_tripcom": 10,
-   "last_checked": "2026-12-28"
+   "sailings": 1026,
+   "also_on_tripcom": 140,
+   "tripcom_only": 1,
+   "ships": 21,
+   "ships_on_tripcom": 9,
+   "last_checked": "2026-12-29"
   }
  },
  "fails": []
