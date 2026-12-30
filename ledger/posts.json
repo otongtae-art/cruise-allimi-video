@@ -167,5 +167,16 @@
   "prerendered": true,
   "comment_mode": "keyword",
   "posted_at": "2026-12-29T11:02:28.800Z"
+ },
+ {
+  "date": "2026-12-30",
+  "slot": "evening",
+  "data_file": "data/story-01-02-one-card-no-wallet.json",
+  "release": "cruise-2026-12-30-evening-r52625761174-1",
+  "practice": false,
+  "ig_media_id": "18122009117127658",
+  "prerendered": true,
+  "comment_mode": "keyword",
+  "posted_at": "2026-12-30T10:45:58.129Z"
  }
 ]
