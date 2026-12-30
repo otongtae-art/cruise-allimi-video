@@ -419,5 +419,15 @@
    "스펙트럼 오브 더 시즈|2027-11-15"
   ],
   "data_file": "data/story-01-02-one-card-no-wallet.json"
+ },
+ {
+  "date": "2026-12-31",
+  "format": "story",
+  "reserved": true,
+  "reserve_src": "reserve/2026-12-31.json",
+  "ships": [
+   "앤섬 오브 더 시즈|2027-05-14"
+  ],
+  "data_file": "data/story-01-03-ship-wake.json"
  }
 ]

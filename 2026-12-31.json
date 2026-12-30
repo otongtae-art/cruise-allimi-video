@@ -1,0 +1,16 @@
+[
+  {
+    "slot": "evening",
+    "time": "19:50",
+    "data_file": "data/story-01-03-ship-wake.json",
+    "format": "story",
+    "status": "made",
+    "reserved": true,
+    "reserve_src": "reserve/2026-12-31.json",
+    "made_at": "2026-12-30T22:23:10.604Z",
+    "release": "cruise-2026-12-31-evening-r52851342635-1",
+    "episode": "run-ship-wake",
+    "verifier": "skipped",
+    "pre_sha": "50daac6c2cbcc87ee44b9186768aaa460841ee11fda71a73e9d10d97a66156d2"
+  }
+]
