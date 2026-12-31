@@ -1,9 +1,9 @@
 {
- "generated_at": "2026-12-30T20:01:37.208Z",
+ "generated_at": "2026-12-31T03:04:33.297Z",
  "today": "2026-12-31",
- "count": 4846,
+ "count": 4858,
  "by_line": {
-  "로열캐리비안": 1828,
+  "로열캐리비안": 1839,
   "디즈니 크루즈": 105,
   "스타 크루즈": 126,
   "드림 크루즈": 232,
@@ -20,19 +20,19 @@
   "PONANT": 21,
   "센추리 크루즈": 10,
   "RCI": 46,
-  "카니발 크루즈": 299,
+  "카니발 크루즈": 300,
   "홀랜드 아메리카": 29,
   "익스플로라 저니": 47
  },
  "paused": {},
  "backup": {
   "rci": {
-   "sailings": 1828,
-   "also_on_tripcom": 243,
+   "sailings": 1839,
+   "also_on_tripcom": 245,
    "tripcom_only": 0,
    "ships": 32,
    "ships_on_tripcom": 19,
-   "last_checked": "2026-12-30"
+   "last_checked": "2026-12-31"
   },
   "cel": {
    "sailings": 1035,
@@ -40,7 +40,7 @@
    "tripcom_only": 1,
    "ships": 21,
    "ships_on_tripcom": 9,
-   "last_checked": "2026-12-30"
+   "last_checked": "2026-12-31"
   }
  },
  "fails": []
