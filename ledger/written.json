@@ -429,5 +429,15 @@
    "앤섬 오브 더 시즈|2027-05-14"
   ],
   "data_file": "data/story-01-03-ship-wake.json"
+ },
+ {
+  "date": "2027-01-01",
+  "format": "story",
+  "reserved": true,
+  "reserve_src": "reserve/2027-01-01.json",
+  "ships": [
+   "마리너 오브 더 시즈|2027-05-11"
+  ],
+  "data_file": "data/story-01-04-why-ship-stays-upright.json"
  }
 ]
