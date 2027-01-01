@@ -1,5 +1,5 @@
 {
- "generated_at": "2027-01-01T02:40:21.929Z",
+ "generated_at": "2027-01-01T06:43:24.496Z",
  "today": "2027-01-01",
  "count": 4859,
  "by_line": {
@@ -44,6 +44,7 @@
   }
  },
  "fails": [
-  "princess: 매일 수집 결과가 없거나 3일 넘게 안 바뀜 — 지난 목록 유지"
+  "princess: 매일 수집 결과가 없거나 3일 넘게 안 바뀜 — 지난 목록 유지",
+  "온라인투어 메뉴 11582: The operation was aborted due to timeout"
  ]
 }
