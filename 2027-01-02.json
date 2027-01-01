@@ -1,0 +1,16 @@
+[
+  {
+    "slot": "evening",
+    "time": "19:50",
+    "data_file": "data/story-01-05-seawater-shower.json",
+    "format": "story",
+    "status": "made",
+    "reserved": true,
+    "reserve_src": "reserve/2027-01-02.json",
+    "made_at": "2027-01-01T22:23:21.835Z",
+    "release": "cruise-2027-01-02-evening-r53208102336-1",
+    "episode": "run-seawater-shower",
+    "verifier": "skipped",
+    "pre_sha": "83a81e52ec893b2d21121739a06c502332b1bc281584eca0475232a6d7bfce0c"
+  }
+]

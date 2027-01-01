@@ -439,5 +439,15 @@
    "마리너 오브 더 시즈|2027-05-11"
   ],
   "data_file": "data/story-01-04-why-ship-stays-upright.json"
+ },
+ {
+  "date": "2027-01-02",
+  "format": "story",
+  "reserved": true,
+  "reserve_src": "reserve/2027-01-02.json",
+  "ships": [
+   "MSC 벨리시마|2027-02-26"
+  ],
+  "data_file": "data/story-01-05-seawater-shower.json"
  }
 ]
