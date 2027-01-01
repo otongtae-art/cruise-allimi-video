@@ -4,13 +4,23 @@
     "time": "19:50",
     "data_file": "data/story-01-04-why-ship-stays-upright.json",
     "format": "story",
-    "status": "made",
+    "status": "posted",
     "reserved": true,
     "reserve_src": "reserve/2027-01-01.json",
     "made_at": "2026-12-31T22:23:10.645Z",
     "release": "cruise-2027-01-01-evening-r53047175838-1",
     "episode": "run-why-ship-stays-upright",
     "verifier": "skipped",
-    "pre_sha": "af5fe23107d4c63ba709f5339aa501be7606e4eede682f5aa193af5f9e8f47d8"
+    "pre_sha": "af5fe23107d4c63ba709f5339aa501be7606e4eede682f5aa193af5f9e8f47d8",
+    "prerendered": true,
+    "ig_audio_id": "1830986458218570",
+    "ig_audio": "Bradley McFly, The Christmas Collective - Bye Bye 2026",
+    "publish_attempts": 1,
+    "ig_container": "18047167691683367",
+    "practice": false,
+    "posted_at": "2027-01-01T10:50:47.392Z",
+    "ig_media_id": "18184196134453690",
+    "dm_pack": "packs/story-01-04-why-ship-stays-upright.txt",
+    "dm_pack_problems": "1번 요금 없음"
   }
 ]
