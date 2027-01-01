@@ -1,12 +1,10 @@
 {
   "kind": "korea_watch",
   "note": "한국(부산·인천·제주·속초) 출발 일정 목록. 가격은 여기서 확정하지 않음 — 특보 전 url 의 공식 페이지로 확인",
-  "checked_at": "2026-12-31",
+  "checked_at": "2027-01-01",
   "first_run": false,
   "new_today": [],
-  "gone_today": [
-    "ponant-lesolal-2027-03-26"
-  ],
+  "gone_today": [],
   "items": [
     {
       "key": "silversea-sm270510014",
@@ -19,7 +17,7 @@
       "url": "https://www.silversea.com/destinations/asia-cruise/incheon-seoul-to-tokyo-sm270510014.html",
       "official_kind": "cruise_line",
       "first_seen": "2026-12-18",
-      "last_seen": "2026-12-31"
+      "last_seen": "2027-01-01"
     },
     {
       "key": "ponant-lesolal-2027-05-17",
@@ -32,7 +30,7 @@
       "url": "https://www.ponant.com/croisieres/passant-par/busan-krpus",
       "official_kind": "cruise_line",
       "first_seen": "2026-12-18",
-      "last_seen": "2026-12-31"
+      "last_seen": "2027-01-01"
     },
     {
       "key": "silversea-sm270607014",
@@ -45,7 +43,7 @@
       "url": "https://www.silversea.com/destinations/asia-cruise/incheon-seoul-to-tokyo-sm270607014.html",
       "official_kind": "cruise_line",
       "first_seen": "2026-12-18",
-      "last_seen": "2026-12-31"
+      "last_seen": "2027-01-01"
     },
     {
       "key": "silversea-sm270820012",
@@ -58,7 +56,7 @@
       "url": "https://www.silversea.com/destinations/asia-cruise/incheon-seoul-to-tokyo-sm270820012.html",
       "official_kind": "cruise_line",
       "first_seen": "2026-12-18",
-      "last_seen": "2026-12-31"
+      "last_seen": "2027-01-01"
     },
     {
       "key": "ponant-lesolal-2027-10-07",
@@ -71,7 +69,7 @@
       "url": "https://www.ponant.com/croisieres/passant-par/busan-krpus",
       "official_kind": "cruise_line",
       "first_seen": "2026-12-18",
-      "last_seen": "2026-12-31"
+      "last_seen": "2027-01-01"
     },
     {
       "key": "ponant-lesolal-2027-10-23",
@@ -84,7 +82,7 @@
       "url": "https://www.ponant.com/croisieres/passant-par/busan-krpus",
       "official_kind": "cruise_line",
       "first_seen": "2026-12-18",
-      "last_seen": "2026-12-31"
+      "last_seen": "2027-01-01"
     },
     {
       "key": "silversea-sm271025013",
@@ -97,7 +95,7 @@
       "url": "https://www.silversea.com/destinations/asia-cruise/incheon-seoul-to-hong-kong-sm271025013.html",
       "official_kind": "cruise_line",
       "first_seen": "2026-12-18",
-      "last_seen": "2026-12-31"
+      "last_seen": "2027-01-01"
     },
     {
       "key": "ponant-lesolal-2028-03-17",
@@ -110,7 +108,7 @@
       "url": "https://www.ponant.com/croisieres/passant-par/busan-krpus",
       "official_kind": "cruise_line",
       "first_seen": "2026-12-18",
-      "last_seen": "2026-12-31"
+      "last_seen": "2027-01-01"
     },
     {
       "key": "silversea-sm280320013",
@@ -123,7 +121,7 @@
       "url": "https://www.silversea.com/destinations/asia-cruise/incheon-seoul-to-tokyo-sm280320013.html",
       "official_kind": "cruise_line",
       "first_seen": "2026-12-18",
-      "last_seen": "2026-12-31"
+      "last_seen": "2027-01-01"
     },
     {
       "key": "silversea-sm280430015",
@@ -136,7 +134,7 @@
       "url": "https://www.silversea.com/destinations/asia-cruise/incheon-seoul-to-tokyo-sm280430015.html",
       "official_kind": "cruise_line",
       "first_seen": "2026-12-18",
-      "last_seen": "2026-12-31"
+      "last_seen": "2027-01-01"
     },
     {
       "key": "ponant-lesolal-2028-05-04",
@@ -149,7 +147,7 @@
       "url": "https://www.ponant.com/croisieres/passant-par/busan-krpus",
       "official_kind": "cruise_line",
       "first_seen": "2026-12-18",
-      "last_seen": "2026-12-31"
+      "last_seen": "2027-01-01"
     },
     {
       "key": "ponant-lesolal-2028-05-20",
@@ -162,7 +160,7 @@
       "url": "https://www.ponant.com/croisieres/passant-par/busan-krpus",
       "official_kind": "cruise_line",
       "first_seen": "2026-12-18",
-      "last_seen": "2026-12-31"
+      "last_seen": "2027-01-01"
     },
     {
       "key": "silversea-wh280701012",
@@ -175,7 +173,7 @@
       "url": "https://www.silversea.com/destinations/asia-cruise/incheon-seoul-to-tokyo-wh280701012.html",
       "official_kind": "cruise_line",
       "first_seen": "2026-12-18",
-      "last_seen": "2026-12-31"
+      "last_seen": "2027-01-01"
     },
     {
       "key": "silversea-wh280913010",
@@ -188,7 +186,7 @@
       "url": "https://www.silversea.com/destinations/asia-cruise/incheon-seoul-to-osaka-wh280913010.html",
       "official_kind": "cruise_line",
       "first_seen": "2026-12-18",
-      "last_seen": "2026-12-31"
+      "last_seen": "2027-01-01"
     },
     {
       "key": "silversea-sm281113014",
@@ -201,7 +199,7 @@
       "url": "https://www.silversea.com/destinations/asia-cruise/incheon-seoul-to-hong-kong-sm281113014.html",
       "official_kind": "cruise_line",
       "first_seen": "2026-12-18",
-      "last_seen": "2026-12-31"
+      "last_seen": "2027-01-01"
     },
     {
       "key": "silversea-sm290502014",
@@ -214,9 +212,9 @@
       "url": "https://www.silversea.com/destinations/asia-cruise/incheon-seoul-to-tokyo-sm290502014.html",
       "official_kind": "cruise_line",
       "first_seen": "2026-12-18",
-      "last_seen": "2026-12-31"
+      "last_seen": "2027-01-01"
     }
   ],
-  "sha256": "19fef99f1c0276589799aad03576c765c96880d617732fd0ca97e39fcb04bd99",
+  "sha256": "b19ca2fde4b773a8ab50f964c8f8965c9d5b73ca196ec02045b8aa428ba71f1b",
   "notes": []
 }
