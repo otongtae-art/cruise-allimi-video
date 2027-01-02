@@ -1,20 +1,20 @@
 {
- "generated_at": "2027-01-02T06:03:43.070Z",
- "today": "2027-01-02",
- "count": 4875,
+ "generated_at": "2027-01-02T18:27:24.401Z",
+ "today": "2027-01-03",
+ "count": 4864,
  "by_line": {
-  "셀러브리티 크루즈": 1036,
-  "프린세스 크루즈": 463,
-  "로열캐리비안": 1851,
-  "스타 크루즈": 125,
+  "셀러브리티 크루즈": 1032,
   "팬스타": 138,
-  "MSC": 66,
+  "로열캐리비안": 1848,
   "드림 크루즈": 233,
   "미쓰이 오션 크루즈": 68,
   "실버시": 62,
+  "스타 크루즈": 124,
+  "프린세스 크루즈": 462,
   "디즈니 크루즈": 104,
   "시본": 36,
-  "아도라 크루즈": 206,
+  "MSC": 65,
+  "아도라 크루즈": 205,
   "노르웨이지안 크루즈 라인": 27,
   "홀랜드 아메리카": 30,
   "아자마라": 2,
@@ -27,34 +27,24 @@
  "paused": {},
  "backup": {
   "rci": {
-   "sailings": 1851,
-   "also_on_tripcom": 258,
+   "sailings": 1848,
+   "also_on_tripcom": 257,
    "tripcom_only": 0,
    "ships": 32,
    "ships_on_tripcom": 22,
-   "last_checked": "2027-01-01"
+   "last_checked": "2027-01-02"
   },
   "cel": {
-   "sailings": 1035,
-   "also_on_tripcom": 144,
+   "sailings": 1031,
+   "also_on_tripcom": 141,
    "tripcom_only": 1,
    "ships": 21,
    "ships_on_tripcom": 9,
-   "last_checked": "2027-01-01"
+   "last_checked": "2027-01-02"
   }
  },
  "fails": [
   "princess: 매일 수집 결과가 없거나 3일 넘게 안 바뀜 — 지난 목록 유지",
-  "참좋은여행 목록 120040109 p1: fetch failed",
-  "참좋은여행 목록 120040101 p1: fetch failed",
-  "참좋은여행 목록 120040102 p1: fetch failed",
-  "참좋은여행 목록 120040103 p1: fetch failed",
-  "참좋은여행 목록 120040104 p1: fetch failed",
-  "참좋은여행 목록 120040108 p1: fetch failed",
-  "참좋은여행 목록 120040107 p1: fetch failed",
-  "참좋은여행 상세 KPI005: fetch failed",
-  "참좋은여행 상세 EPC000: fetch failed",
-  "참좋은여행 상세 PPI003: fetch failed",
   "온라인투어 크루즈 목록: 상품 0개(모양 바뀜?) — 지난 목록 유지"
  ]
 }
