@@ -200,5 +200,16 @@
   "prerendered": true,
   "comment_mode": "keyword",
   "posted_at": "2027-01-01T10:50:47.392Z"
+ },
+ {
+  "date": "2027-01-02",
+  "slot": "evening",
+  "data_file": "data/story-01-05-seawater-shower.json",
+  "release": "cruise-2027-01-02-evening-r53208102336-1",
+  "practice": false,
+  "ig_media_id": "18122925239612019",
+  "prerendered": true,
+  "comment_mode": "keyword",
+  "posted_at": "2027-01-02T10:47:30.204Z"
  }
 ]

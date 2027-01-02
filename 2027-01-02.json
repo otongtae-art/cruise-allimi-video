@@ -4,13 +4,23 @@
     "time": "19:50",
     "data_file": "data/story-01-05-seawater-shower.json",
     "format": "story",
-    "status": "made",
+    "status": "posted",
     "reserved": true,
     "reserve_src": "reserve/2027-01-02.json",
     "made_at": "2027-01-01T22:23:21.835Z",
     "release": "cruise-2027-01-02-evening-r53208102336-1",
     "episode": "run-seawater-shower",
     "verifier": "skipped",
-    "pre_sha": "83a81e52ec893b2d21121739a06c502332b1bc281584eca0475232a6d7bfce0c"
+    "pre_sha": "83a81e52ec893b2d21121739a06c502332b1bc281584eca0475232a6d7bfce0c",
+    "prerendered": true,
+    "ig_audio_id": "1830986458218570",
+    "ig_audio": "Bradley McFly, The Christmas Collective - Bye Bye 2026",
+    "publish_attempts": 1,
+    "ig_container": "18047371964683367",
+    "practice": false,
+    "posted_at": "2027-01-02T10:47:30.204Z",
+    "ig_media_id": "18122925239612019",
+    "dm_pack": "packs/story-01-05-seawater-shower.txt",
+    "dm_pack_problems": "1번 요금 없음"
   }
 ]
