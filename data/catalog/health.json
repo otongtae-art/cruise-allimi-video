@@ -1,5 +1,5 @@
 {
- "generated_at": "2027-01-02T02:46:20.751Z",
+ "generated_at": "2027-01-02T06:03:43.070Z",
  "today": "2027-01-02",
  "count": 4875,
  "by_line": {
@@ -45,6 +45,16 @@
  },
  "fails": [
   "princess: 매일 수집 결과가 없거나 3일 넘게 안 바뀜 — 지난 목록 유지",
+  "참좋은여행 목록 120040109 p1: fetch failed",
+  "참좋은여행 목록 120040101 p1: fetch failed",
+  "참좋은여행 목록 120040102 p1: fetch failed",
+  "참좋은여행 목록 120040103 p1: fetch failed",
+  "참좋은여행 목록 120040104 p1: fetch failed",
+  "참좋은여행 목록 120040108 p1: fetch failed",
+  "참좋은여행 목록 120040107 p1: fetch failed",
+  "참좋은여행 상세 KPI005: fetch failed",
+  "참좋은여행 상세 EPC000: fetch failed",
+  "참좋은여행 상세 PPI003: fetch failed",
   "온라인투어 크루즈 목록: 상품 0개(모양 바뀜?) — 지난 목록 유지"
  ]
 }
